@@ -39,6 +39,8 @@ DiveAtlas is for exploration, not navigation or safety decisions. Check current 
 
 ## Sources
 
+Dive-site search includes local names from dive operators, marine parks and dive directories. The [search-name data](js/area-search.js) marks the records derived from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). That section is available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
 DiveAtlas combines data from OBIS, UNEP-WCMC, AODN/NRMN, GEBCO, NOAA, NOAA Coral Reef Watch, EOT20, and Copernicus Marine. Select the information icon in a layer or result for details where available. Browse [dive sites](https://diveatlas.site/dive-sites/) or [regions](https://diveatlas.site/regions/).
 
 ## Rights

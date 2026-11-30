@@ -16,6 +16,8 @@
   function decorate(header, map = false) {
     header.classList.add('shared-site-header');
     header.dataset.sharedHeaderReady = 'true';
+    header.querySelector('.top-menu-about-tooltip')?.insertAdjacentHTML('beforeend',
+      '<p><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></p>');
     // Keep comparison units in the shared settings rail, using the same
     // segmented-control styles and existing preference handlers as the map.
     if (!map) {
@@ -255,7 +257,7 @@
         await loadScript('/js/data-assets-config.js'); await loadScript('/js/data-assets.js');
       }
       await loadScript('/js/seo-page-controls.js?v=29');
-      if (!document.querySelector('script[src*="seo-site-search.js"]')) await loadScript('/js/seo-site-search.js?v=48');
+      if (!document.querySelector('script[src*="seo-site-search.js"]')) await loadScript('/js/seo-site-search.js?v=49');
       await loadScript('/js/seo-search-catalog-loader.js?v=1');
     })().catch(error => console.error('Shared header could not initialize.', error));
   }

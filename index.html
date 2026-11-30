@@ -7160,7 +7160,7 @@
 <link rel="stylesheet" href="assets/liquid-glass.css?v=52">
 <link rel="stylesheet" href="/assets/site-header.css?v=13">
 <link rel="stylesheet" href="assets/map-welcome.css?v=5">
-<script src="/js/site-header.js?v=10" defer></script>
+<script src="/js/site-header.js?v=11" defer></script>
 <script type="module" src="/js/dive-site-reviewed-thumbnails.js"></script>
 </head>
 
@@ -8128,7 +8128,7 @@ ZSD·2016–2025</span></span>
 <!-- V34 embedded biodiversity payloads. The Builder fills these with gzip+base64 JSON. -->
 <meta name="embedded-biodiversity-snapshot" id="embeddedSnapshotMeta" content='{"builtAt":"2026-09-22T05:38:01.320229+00:00","fishSource":"AODN/NRMN Cloud Optimised Parquet","fishRawRows":1906844,"fishSurveyUnits":71949,"fishEmbedded":false,"fishAsset":"data/fish_map_units.json.gz?v=1"}'>
 <script id="embeddedObisData" type="application/octet-stream" data-encoding="gzip-base64"></script>
-    <script src="js/area-search.js?v=35"></script>
+    <script src="js/area-search.js?v=36"></script>
     <script src="js/mobile-sheet-motion.js?v=2"></script>
     <script src="js/search-results-menu.js?v=19"></script>
     <script src="js/map-welcome.js?v=6"></script>
@@ -20224,7 +20224,7 @@ ZSD·2016–2025</span></span>
       loadLocalScript('datasets/dive-site-photos.js?v=2'),
       import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Reviewed previews unavailable:', error)),
       loadLocalScript('datasets/dive-site-fallback-photos.js?v=1'),
-      loadLocalScript('datasets/dive-site-name-translations.js?v=2')
+      loadLocalScript('datasets/dive-site-name-translations.js?v=3')
     ])
       .then(() => {
         for (const photo of Object.values(window.DIVE_SITE_PHOTOS || {})) {
@@ -23351,6 +23351,9 @@ function closeShareDialog() {
     const q = normalizeDiveSearchText(query);
     if (!q) return [];
 
+    // A character edit can send an exact CJK dive name to an unrelated site.
+    const exactCjkAlias = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(q)
+      && DIVE_SEARCH_INDEX.some(item => item.curatedSiteAliasKeys.includes(q));
     const qTokens = q.split(' ').filter(Boolean);
     const scored = [];
 
@@ -23371,7 +23374,7 @@ function closeShareDialog() {
           if (fieldText === queryToken) matchQuality = Math.min(matchQuality, 0);
           else if (fieldText.startsWith(queryToken)) matchQuality = Math.min(matchQuality, 1);
           else if (fieldText.includes(queryToken)) matchQuality = Math.min(matchQuality, 2);
-          if (!Number.isFinite(matchQuality)) {
+          if (!Number.isFinite(matchQuality) && !exactCjkAlias) {
             const distance = diveSearchFuzzyDistance(queryToken, tokens);
             if (Number.isFinite(distance)) matchQuality = 20 + distance;
           }

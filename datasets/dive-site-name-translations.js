@@ -6,8 +6,8 @@
 window.DIVE_SITE_NAME_TRANSLATIONS = {
   schema: 'dive-site-name-translations-v1',
   verifiedBySiteId: {
-    'efcdea6b-2e97-4cdf-8d5e-49d8550193ae': {
-      zh: {name: '海狼风暴点', source: 'PADI', sourceUrl: 'https://blog.padi.com/cn/diveinsipadan/', checkedAt: '2026-11-12'}
+    'e10c7269-113a-46a5-8b2f-307ffcfced94': {
+      zh: {name: '海狼风暴点', source: 'PADI', sourceUrl: 'https://blog.padi.com/cn/diveinsipadan/', checkedAt: '2026-11-30'}
     },
     '0bf0cafb-6178-4107-bba7-afa72a66eae0': {
       ja: {name: 'バラクーダポイント', source: 'PADI', sourceUrl: 'https://www.padi.com/ja/dive-site/hahuaniyu-kinia/barracuda-point-3/', checkedAt: '2026-11-12'}
