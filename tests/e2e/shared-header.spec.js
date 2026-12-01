@@ -16,13 +16,17 @@ test('map icon button backgrounds remain square', async ({ page }) => {
 });
 test('Chinese language control stays clear of the header menu', async ({ page }) => {
   await page.addInitScript(()=>localStorage.setItem('global-coral-map-lang','zh'));
+  // The page header can mount with every optional map layer disabled.
+  await page.route('**/*_manifest.js*', route => route.fulfill({contentType:'application/javascript',body:''}));
+  await page.goto('/', {waitUntil:'domcontentloaded'});
+  await expect(page.locator('body')).toHaveClass(/has-shared-header/);
+  await expect(page.locator('html')).toHaveAttribute('lang', /^zh/);
+  const language = page.locator('#languageMenuButton');
+  const menu = page.locator('#topMenuButton');
   for (const width of [1400, 1024, 721, 390]) {
     await page.setViewportSize({width,height:900});
-    await page.goto('/');
-    const language = page.locator('#languageMenuButton');
-    const menu = page.locator('#topMenuButton');
     await expect(language).toBeVisible();
-    await expect(page.locator('body')).toHaveClass(/has-shared-header/);
+    await expect(menu).toBeVisible();
     // Browser translation can replace the label after the initial layout.
     await page.locator('#languageMenuLabel').evaluate(el=>el.textContent='简体中文');
     const a = await language.boundingBox(), b = await menu.boundingBox();

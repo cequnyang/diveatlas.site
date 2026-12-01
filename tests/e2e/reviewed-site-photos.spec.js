@@ -18,13 +18,33 @@ test('reviewed thumbnails follow stable permalinks across initial, dynamic and c
  await page.route('https://**',r=>r.abort());await mockR2Images(page);
  await page.goto('/dive-sites/richelieu-rock/');
  await page.waitForFunction(()=>Boolean(window.DiveAtlasReviewedPhotos));
- for(let offset=0;offset<photos.length;offset+=24){
-  const batch=photos.slice(offset,offset+24);
+ // Check every UUID/permalink in one lookup pass. Repeatedly decoding all
+ // 18k photos as cloned DOM cards makes UI coverage grow with catalogue size;
+ // exercise that shared renderer on initial, middle, tail and UUID-only rows.
+ const joins=photos.map(p=>({id:p.site_id,slug:p.slug,src:displayURL(p.hero)}));
+ const failures=await page.evaluate(rows=>{
+  const failures=[];
+  for(const row of rows){
+   const links=['/dive-site.html?id=reviewed-'+row.id];
+   if(typeof row.slug==='string')links.push('/dive-sites/'+row.slug+'/');
+   for(const href of links){
+    const photo=window.DiveAtlasReviewedPhotos.photoForLink(href);
+    if(photo?.siteId!==row.id||photo.src!==row.src)failures.push({id:row.id,href});
+   }
+  }
+  return failures;
+ },joins);
+ expect(failures).toEqual([]);
+ const batches=[photos.slice(0,24),photos.slice(Math.floor(photos.length/2),Math.floor(photos.length/2)+24),
+  photos.slice(-24),photos.filter(p=>p.slug===null).slice(0,24)];
+ for(const batch of batches){
   await page.evaluate(photos=>{
    document.querySelector('#thumbnail-regression')?.remove();
    const list=document.createElement('ul');list.id='thumbnail-regression';
    for(const [i,p] of photos.entries()){
-    const li=document.createElement('li');const a=document.createElement('a');a.className='site-recommendations__card';a.href=i%2?'/dive-sites/'+p.slug+'/':'/dive-site.html?id=reviewed-'+p.site_id;
+    const li=document.createElement('li');const a=document.createElement('a');a.className='site-recommendations__card';
+    // UUID-only records have no static permalink; never manufacture /null/.
+    a.href=i%2&&typeof p.slug==='string'?'/dive-sites/'+p.slug+'/':'/dive-site.html?id=reviewed-'+p.site_id;
     a.innerHTML='<span class="site-recommendations__image site-recommendations__image--placeholder"></span>';li.append(a);list.append(li);
    }
    document.body.append(list);
