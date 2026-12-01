@@ -126,6 +126,7 @@ def stage(
     environmental_query_only: bool = False,
     dive_site_details_only: bool = False,
     dive_site_recommendations_only: bool = False,
+    dive_site_search_catalogs_from: Path | None = None,
 ) -> dict:
     if not RELEASE_ID_RE.fullmatch(release_id):
         raise ValueError("Release ID must be 1-64 letters, digits, dots, underscores, or hyphens and start with a letter or digit.")
@@ -134,7 +135,7 @@ def stage(
         raise FileExistsError(f"Refusing to overwrite immutable data release: {destination}")
     if sum((manifests_only, temperature_metadata_only, dive_site_catalog_only,
             dive_site_search_assets_only, dive_site_summary_only, environmental_query_only,
-            dive_site_details_only, dive_site_recommendations_only)) > 1:
+            dive_site_details_only, dive_site_recommendations_only, dive_site_search_catalogs_from is not None)) > 1:
         raise ValueError("Choose only one R2 extension mode.")
     files = selected_files(
         manifests_only=manifests_only,
@@ -145,14 +146,27 @@ def stage(
         environmental_query_only=environmental_query_only,
         dive_site_details_only=dive_site_details_only,
         dive_site_recommendations_only=dive_site_recommendations_only,
-    )
-    if not files:
+    ) if dive_site_search_catalogs_from is None else []
+    if not files and dive_site_search_catalogs_from is None:
         raise ValueError("No external production data files were found to stage.")
 
     destination.mkdir(parents=True)
     entries = []
     try:
-        if dive_site_catalog_only:
+        if dive_site_search_catalogs_from is not None:
+            recommendations = dive_site_search_catalogs_from / "recommendations.json"
+            catalog = json.loads(recommendations.read_text(encoding="utf-8"))
+            shards = [shard["file"] for shard in catalog["shards"]]
+            if (catalog["schema"] != "dive-site-recommendation-manifest-v1" or not shards
+                    or len(shards) != len(set(shards))
+                    or any(not re.fullmatch(r"recommendations-\d{4}\.json", shard) for shard in shards)):
+                raise ValueError("Expected a sharded recommendation export with unique, valid filenames.")
+            # Keep the active release prefix and give both refreshed catalogs new object keys.
+            recommendation_prefix = Path("data/dive-site-details/v3")
+            sources = [(Path("data/dive-sites-v4.js"), ROOT / "datasets/dive-sites.js")]
+            sources.extend((recommendation_prefix / filename, dive_site_search_catalogs_from / filename)
+                           for filename in [recommendations.name, *shards])
+        elif dive_site_catalog_only:
             # R2 objects are immutable. Publish replacements under a new key
             # rather than overwriting the existing catalog in the active release.
             sources = [(Path("data/dive-sites-v3.js"), ROOT / "datasets/dive-sites.js")]
@@ -168,7 +182,9 @@ def stage(
             sources = [(Path("data/dive-site-summaries-v5.json.gz"), ROOT / "datasets/dive-site-summaries.json.gz")]
         else:
             sources = [(release_path_for_source(relative), ROOT / relative) for relative in files]
-        if not manifests_only and not temperature_metadata_only and not dive_site_catalog_only and not dive_site_search_assets_only and not dive_site_summary_only and not environmental_query_only and not dive_site_details_only and not dive_site_recommendations_only:
+        if not any((manifests_only, temperature_metadata_only, dive_site_catalog_only,
+                    dive_site_search_assets_only, dive_site_summary_only, environmental_query_only,
+                    dive_site_details_only, dive_site_recommendations_only, dive_site_search_catalogs_from is not None)):
             sources.extend(
                 (Path(relative), resolve_r2_source_file(relative, source_data_asset_base_url))
                 for relative in R2_SOURCE_DATA_PATHS
@@ -283,6 +299,10 @@ def main() -> None:
         "--dive-site-recommendations-only", action="store_true",
         help="stage only the versioned shared-page recommendation manifest and shards",
     )
+    parser.add_argument(
+        "--dive-site-search-catalogs-from", type=Path, metavar="RECOMMENDATION_DIRECTORY",
+        help="stage the current map catalog and a recommendation export under new R2 keys",
+    )
     args = parser.parse_args()
     print(json.dumps(stage(args.release, args.releases_directory, args.source_data_asset_base_url,
                            manifests_only=args.manifests_only,
@@ -292,7 +312,8 @@ def main() -> None:
                            dive_site_summary_only=args.dive_site_summary_only,
                            environmental_query_only=args.environmental_query_only,
                            dive_site_details_only=args.dive_site_details_only,
-                           dive_site_recommendations_only=args.dive_site_recommendations_only), indent=2))
+                           dive_site_recommendations_only=args.dive_site_recommendations_only,
+                           dive_site_search_catalogs_from=args.dive_site_search_catalogs_from), indent=2))
 
 
 if __name__ == "__main__":

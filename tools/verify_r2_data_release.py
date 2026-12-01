@@ -27,7 +27,8 @@ DETAIL_RECORD_PATH_RE = re.compile(
     re.IGNORECASE,
 )
 RECOMMENDATIONS_MANIFEST_PATH = "data/dive-site-details/v2/recommendations.json"
-RECOMMENDATIONS_PREFIX = "data/dive-site-details/v2/"
+SEARCH_RECOMMENDATIONS_MANIFEST_PATH = "data/dive-site-details/v3/recommendations.json"
+MAP_SEARCH_CATALOG_PATH = "data/dive-sites-v4.js"
 RECOMMENDATION_SHARD_RE = re.compile(r"recommendations-\d{4}\.json")
 # Must match the exporter so oversized shards cannot pass release verification.
 MAX_RECOMMENDATION_SHARD_BYTES = 512 * 1024
@@ -62,11 +63,72 @@ def cors_allows_origin(headers: dict[str, str], origin: str) -> bool:
     return allowed_origin == "*" and headers.get("access-control-allow-credentials", "").lower() != "true"
 
 
+def verify_recommendation_catalog(base: str, origin: str, by_path: dict, manifest_path: str) -> list[str]:
+    prefix = manifest_path.rsplit("/", 1)[0]
+    verified_shards = []
+    recommendations = by_path.get(manifest_path)
+    if not recommendations:
+        raise SystemExit(f"Public release inventory omits the dive-site recommendation catalog: {manifest_path}")
+    status, headers, payload = get(base + recommendations["path"], origin)
+    if status != 200 or not cors_allows_origin(headers, origin):
+        raise SystemExit("The shared-page recommendation catalog is not browser-readable.")
+    if len(payload) != recommendations["bytes"] or hashlib.sha256(payload).hexdigest() != recommendations["sha256"]:
+        raise SystemExit("The recommendation catalog differs from its release inventory.")
+    catalog = json.loads(payload)
+    if catalog.get("schema") == "dive-site-recommendations-v1" and isinstance(catalog.get("sites"), list):
+        # Older immutable releases used one catalog file; continue to verify them.
+        pass
+    elif (catalog.get("schema") == "dive-site-recommendation-manifest-v1"
+          and isinstance(catalog.get("site_count"), int) and catalog["site_count"] >= 0
+          and isinstance(catalog.get("shards"), list)):
+        shard_files = set()
+        declared_sites = 0
+        for shard in catalog["shards"]:
+            filename = shard.get("file") if isinstance(shard, dict) else None
+            site_count = shard.get("site_count") if isinstance(shard, dict) else None
+            byte_count = shard.get("bytes") if isinstance(shard, dict) else None
+            if (not isinstance(filename, str) or not RECOMMENDATION_SHARD_RE.fullmatch(filename)
+                    or filename in shard_files or not isinstance(site_count, int) or site_count < 1
+                    or not isinstance(byte_count, int) or byte_count < 1
+                    or byte_count > MAX_RECOMMENDATION_SHARD_BYTES):
+                raise SystemExit("The recommendation manifest contains an invalid shard entry.")
+            shard_files.add(filename)
+            declared_sites += site_count
+            shard_path = f"{prefix}/{filename}"
+            shard_item = by_path.get(shard_path)
+            if not shard_item:
+                raise SystemExit(f"Recommendation shard is missing from the release inventory: {shard_path}")
+            stored_byte_count = shard_item.get("bytes")
+            # Earlier Windows text-mode exports added CR before the final LF; verify actual stored bytes below.
+            if (not isinstance(stored_byte_count, int) or stored_byte_count > MAX_RECOMMENDATION_SHARD_BYTES
+                    or stored_byte_count not in (byte_count, byte_count + 1)):
+                raise SystemExit(f"Recommendation shard size metadata is inconsistent: {shard_path}")
+            status, headers, shard_payload = get(base + shard_path, origin)
+            if status != 200 or not cors_allows_origin(headers, origin):
+                raise SystemExit(f"Recommendation shard is not browser-readable: {shard_path}")
+            if (len(shard_payload) != stored_byte_count or hashlib.sha256(shard_payload).hexdigest() != shard_item["sha256"]
+                    or len(shard_payload) > MAX_RECOMMENDATION_SHARD_BYTES):
+                raise SystemExit(f"Recommendation shard differs from its release inventory: {shard_path}")
+            shard_catalog = json.loads(shard_payload)
+            if (shard_catalog.get("schema") != "dive-site-recommendations-v1"
+                    or not isinstance(shard_catalog.get("sites"), list)
+                    or len(shard_catalog["sites"]) != site_count):
+                raise SystemExit(f"Recommendation shard has an invalid schema or site count: {shard_path}")
+            verified_shards.append(shard_path)
+        if declared_sites != catalog["site_count"]:
+            raise SystemExit("Recommendation shard site counts do not match the manifest.")
+    else:
+        raise SystemExit("The shared-page recommendation catalog has an invalid schema.")
+    return verified_shards
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--asset-base-url", required=True, help="Public immutable release URL ending in /releases/<id>/")
     parser.add_argument("--app-origin", required=True, help="Exact HTTPS origin of the deployed app")
     parser.add_argument("--require-site-details", action="store_true", help="Require and verify a shared-page detail record")
+    parser.add_argument("--require-search-catalogs", action="store_true",
+                        help="Require and verify the published map and Compare search catalogs")
     parser.add_argument(
         "--startup-assets-only",
         "--startup-manifests-only",
@@ -123,59 +185,21 @@ def main() -> None:
         record = json.loads(payload)
         if record.get("schema") != "dive-site-detail-v1" or not detail["path"].endswith(f"/{record.get('site_id')}.json"):
             raise SystemExit("The shared-page detail sample has an invalid schema or ID.")
-        recommendations = by_path.get(RECOMMENDATIONS_MANIFEST_PATH)
-        if not recommendations:
-            raise SystemExit("Publish the dive-site recommendation catalog before deploying the shared detail page.")
-        status, headers, payload = get(base + recommendations["path"], origin)
+        verified_recommendation_shards = verify_recommendation_catalog(
+            base, origin, by_path, RECOMMENDATIONS_MANIFEST_PATH)
+    verified_search_catalogs = []
+    if args.require_search_catalogs:
+        item = by_path.get(MAP_SEARCH_CATALOG_PATH)
+        if not item:
+            raise SystemExit(f"Public release inventory omits the map search catalog: {MAP_SEARCH_CATALOG_PATH}")
+        status, headers, payload = get(base + MAP_SEARCH_CATALOG_PATH + "?v=1", origin)
         if status != 200 or not cors_allows_origin(headers, origin):
-            raise SystemExit("The shared-page recommendation catalog is not browser-readable.")
-        if len(payload) != recommendations["bytes"] or hashlib.sha256(payload).hexdigest() != recommendations["sha256"]:
-            raise SystemExit("The recommendation catalog differs from its release inventory.")
-        catalog = json.loads(payload)
-        if catalog.get("schema") == "dive-site-recommendations-v1" and isinstance(catalog.get("sites"), list):
-            # Older immutable releases used one catalog file; continue to verify them.
-            pass
-        elif (catalog.get("schema") == "dive-site-recommendation-manifest-v1"
-              and isinstance(catalog.get("site_count"), int) and catalog["site_count"] >= 0
-              and isinstance(catalog.get("shards"), list)):
-            shard_files = set()
-            declared_sites = 0
-            for shard in catalog["shards"]:
-                filename = shard.get("file") if isinstance(shard, dict) else None
-                site_count = shard.get("site_count") if isinstance(shard, dict) else None
-                byte_count = shard.get("bytes") if isinstance(shard, dict) else None
-                if (not isinstance(filename, str) or not RECOMMENDATION_SHARD_RE.fullmatch(filename)
-                        or filename in shard_files or not isinstance(site_count, int) or site_count < 1
-                        or not isinstance(byte_count, int) or byte_count < 1
-                        or byte_count > MAX_RECOMMENDATION_SHARD_BYTES):
-                    raise SystemExit("The recommendation manifest contains an invalid shard entry.")
-                shard_files.add(filename)
-                declared_sites += site_count
-                shard_path = f"{RECOMMENDATIONS_PREFIX}{filename}"
-                shard_item = by_path.get(shard_path)
-                if not shard_item:
-                    raise SystemExit(f"Recommendation shard is missing from the release inventory: {shard_path}")
-                stored_byte_count = shard_item.get("bytes")
-                # Earlier Windows text-mode exports added CR before the final LF; verify actual stored bytes below.
-                if (not isinstance(stored_byte_count, int) or stored_byte_count > MAX_RECOMMENDATION_SHARD_BYTES
-                        or stored_byte_count not in (byte_count, byte_count + 1)):
-                    raise SystemExit(f"Recommendation shard size metadata is inconsistent: {shard_path}")
-                status, headers, shard_payload = get(base + shard_path, origin)
-                if status != 200 or not cors_allows_origin(headers, origin):
-                    raise SystemExit(f"Recommendation shard is not browser-readable: {shard_path}")
-                if (len(shard_payload) != stored_byte_count or hashlib.sha256(shard_payload).hexdigest() != shard_item["sha256"]
-                        or len(shard_payload) > MAX_RECOMMENDATION_SHARD_BYTES):
-                    raise SystemExit(f"Recommendation shard differs from its release inventory: {shard_path}")
-                shard_catalog = json.loads(shard_payload)
-                if (shard_catalog.get("schema") != "dive-site-recommendations-v1"
-                        or not isinstance(shard_catalog.get("sites"), list)
-                        or len(shard_catalog["sites"]) != site_count):
-                    raise SystemExit(f"Recommendation shard has an invalid schema or site count: {shard_path}")
-                verified_recommendation_shards.append(shard_path)
-            if declared_sites != catalog["site_count"]:
-                raise SystemExit("Recommendation shard site counts do not match the manifest.")
-        else:
-            raise SystemExit("The shared-page recommendation catalog has an invalid schema.")
+            raise SystemExit("The map search catalog is not browser-readable.")
+        if len(payload) != item["bytes"] or hashlib.sha256(payload).hexdigest() != item["sha256"]:
+            raise SystemExit("The map search catalog differs from its release inventory.")
+        verified_search_catalogs = [MAP_SEARCH_CATALOG_PATH, SEARCH_RECOMMENDATIONS_MANIFEST_PATH]
+        verified_search_catalogs.extend(verify_recommendation_catalog(
+            base, origin, by_path, SEARCH_RECOMMENDATIONS_MANIFEST_PATH))
     for required in REQUIRED_STARTUP_DATA:
         if required not in by_path:
             raise SystemExit(f"Public release inventory omits required startup asset: {required}")
@@ -223,6 +247,7 @@ def main() -> None:
                       "totalBytes": manifest.get("totalBytes"), "sampledAssets": [item["path"] for item in sampled],
                       "verifiedStartupAssets": verified_startup_assets,
                       "verifiedRecommendationShards": verified_recommendation_shards,
+                      "verifiedSearchCatalogs": verified_search_catalogs,
                       "cors": "passed", "cacheHeaders": "passed",
                       "missingObject": "404" if not args.startup_assets_only else None}, indent=2))
 

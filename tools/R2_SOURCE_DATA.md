@@ -49,6 +49,29 @@ python tools/stage_data_release.py --release 2026-10-05-v2 --dive-site-search-as
 
 Append mode publishes `data/dive-sites-v3.js` plus `data/dive-site-search-locations-v4.json.gz` and `data/dive-site-summaries-v3.json.gz` in addition to the designated startup files. Later summary-only refreshes use a new summary version so existing cached clients keep their verified data. The catalog and sidecar inventories can be staged separately, then appended in sequence; each inventory is updated after its objects are uploaded and verified.
 
+For the map and Compare search catalogs, export recommendations from the same
+checkout as `datasets/dive-sites.js` and stage both catalogs together. The
+current search pages use `data/dive-sites-v4.js` and
+`data/dive-site-details/v3/recommendations.json` with its listed shards.
+
+```powershell
+python tools/export_dive_site_details.py --output data/.build/r2/search-catalog-export
+python tools/stage_data_release.py --release 2026-10-05-v2 `
+  --dive-site-search-catalogs-from data/.build/r2/search-catalog-export/data/dive-site-details/v2 `
+  --releases-directory data/.build/r2/search-catalog-release
+./tools/upload_r2_data_release.ps1 `
+  -ReleaseDirectory data/.build/r2/search-catalog-release/2026-10-05-v2 `
+  -AssetBaseUrl https://assets.diveatlas.site/releases/2026-10-05-v2/ `
+  -AppOrigin https://diveatlas.site -AppendExisting
+python tools/verify_r2_data_release.py `
+  --asset-base-url https://assets.diveatlas.site/releases/2026-10-05-v2/ `
+  --app-origin https://diveatlas.site --startup-assets-only --require-search-catalogs
+```
+
+Validate the public objects before deploying the new browser paths. For the
+next catalog refresh, increment both sets of R2 keys together with the staging
+and runtime references.
+
 ## Environmental query slices
 
 Dive Conditions reads only the selected month and 5 m temperature slice plus the selected month's clarity slice. Temperature profile and annual-chart slices are fetched only when those popup tabs are opened. The v2 data is a byte-preserving split of the current v1 quantized chunks; nearest-cell lookup, missing sentinels, and source values do not change. The extra small objects increase the Temperature archive by about 26 MB in the current dataset, while making the common point query substantially smaller.

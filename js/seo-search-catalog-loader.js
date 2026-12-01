@@ -1,13 +1,13 @@
 (() => {
   'use strict';
 
-  const path = 'data/dive-site-details/v2/recommendations.json';
   const assets = window.DiveAtlasDataAssets;
+  const directory = assets?.external ? 'data/dive-site-details/v3' : 'data/dive-site-details/v2';
   const urlFor = value => assets?.external ? assets.url(value) : `/${value}`;
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   async function loadCatalog() {
-    const response = await fetch(urlFor(path), { signal:AbortSignal.timeout(15000) });
+    const response = await fetch(urlFor(`${directory}/recommendations.json`), { signal:AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error(`Recommendation catalog HTTP ${response.status}`);
     const payload = await response.json();
     let sites;
@@ -28,7 +28,7 @@
       }, 0);
       if (count !== payload.site_count) throw new Error('Recommendation shard counts do not match the manifest');
       const shards = await Promise.all(payload.shards.map(async shard => {
-        const shardResponse = await fetch(urlFor(`data/dive-site-details/v2/${shard.file}`),
+        const shardResponse = await fetch(urlFor(`${directory}/${shard.file}`),
           { signal:AbortSignal.timeout(15000) });
         if (!shardResponse.ok) throw new Error(`Recommendation shard HTTP ${shardResponse.status}`);
         const data = await shardResponse.json();

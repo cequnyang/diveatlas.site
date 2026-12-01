@@ -1,6 +1,6 @@
 (async () => {
   'use strict';
-  if (!window.DiveAtlasHeader) await import('/js/site-header.js?v=11');
+  if (!window.DiveAtlasHeader) await import('/js/site-header.js?v=12');
   window.DiveAtlasHeader.mount();
 
   const slot = document.getElementById('seoSiteSearchSlot');

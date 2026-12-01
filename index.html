@@ -7160,7 +7160,7 @@
 <link rel="stylesheet" href="assets/liquid-glass.css?v=52">
 <link rel="stylesheet" href="/assets/site-header.css?v=13">
 <link rel="stylesheet" href="assets/map-welcome.css?v=5">
-<script src="/js/site-header.js?v=11" defer></script>
+<script src="/js/site-header.js?v=12" defer></script>
 <script type="module" src="/js/dive-site-reviewed-thumbnails.js"></script>
 </head>
 
@@ -20215,7 +20215,7 @@ ZSD·2016–2025</span></span>
     if (diveSiteDataPromise) return diveSiteDataPromise;
 
     const diveSitesScriptUrl = window.DiveAtlasDataAssets?.external
-      ? window.DiveAtlasDataAssets.url('data/dive-sites-v3.js?v=1')
+      ? window.DiveAtlasDataAssets.url('data/dive-sites-v4.js?v=1')
       : 'datasets/dive-sites.js?v=2';
     diveSiteDataPromise = Promise.all([
       loadLocalScript(diveSitesScriptUrl),

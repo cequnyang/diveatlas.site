@@ -32,6 +32,7 @@ $appendableStartupDataPaths = @(
     'data/terrain_manifest.js',
     'data/temperature/metadata.json',
     'data/dive-sites-v3.js',
+    'data/dive-sites-v4.js',
     'data/dive-site-search-locations-v4.json.gz',
     'data/dive-site-summaries-v3.json.gz',
     'data/dive-site-summaries-v4.json.gz',
@@ -90,7 +91,7 @@ try {
             $_ -notin $appendableStartupDataPaths -and
             $_ -notlike 'data/temperature/query/v2/*' -and
             $_ -notlike 'data/dive-site-details/v1/*.json' -and
-            $_ -notmatch '^data/dive-site-details/v2/recommendations(?:-\d{4})?\.json$' -and
+            $_ -notmatch '^data/dive-site-details/v[23]/recommendations(?:-\d{4})?\.json$' -and
             $_ -notlike 'data/water_clarity/query/v2/*'
         }).Count -gt 0) {
             throw 'Append mode accepts only designated startup data, per-site detail records, or versioned environmental query assets.'
