@@ -27,6 +27,36 @@ def dump(path, value):
 
 
 class SharedHeroTests(unittest.TestCase):
+    def test_historical_photo_keeps_visible_context_and_original_attribution(self):
+        from tools.detail_photo_data import load_detail_photos
+        from tools.generate_seo_pages import render_site_photo
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            base = root / 'assets/dive-sites'
+            hero = base / SID / 'hero.jpg'
+            hero.parent.mkdir(parents=True)
+            hero.write_bytes(b'fixture photo')
+            entry = {'site_id': SID, 'name': 'Fixture Wreck', 'role': 'main',
+                     'hero': f'/assets/dive-sites/{SID}/hero.jpg',
+                     'creator': 'Original Photographer', 'label': 'Historical photograph before sinking.',
+                     'source_page': 'https://example.org/ship-photo',
+                     'licence': 'CC BY 4.0', 'licence_url': 'https://creativecommons.org/licenses/by/4.0/'}
+            dump(base / 'assignments.json', [entry])
+            dump(root / 'datasets/detail-photo-rollout.json', {'selection': 'all-main-assignments'})
+            for context in ('Historical photograph', 'Regional photograph', 'Regional photograph · Historical satellite imagery (circa 2000–2001)'):
+                with self.subTest(context=context):
+                    entry['label'] = context + ' with a documented relationship to the site.'
+                    if 'satellite imagery' in context:
+                        entry['credit_context'] = context
+                    dump(base / 'assignments.json', [entry])
+                    photo = load_detail_photos(root)[SID]
+                    markup = render_site_photo({'site_id': SID, 'name': entry['name'], 'lat': 0, 'lon': 0, 'photo': photo})
+                    self.assertIn(context + ' · Original Photographer', markup)
+                    self.assertIn(entry['source_page'], markup)
+                    self.assertIn(entry['licence_url'], markup)
+                    self.assertEqual(photo['credit'], context + ' · Original Photographer')
+                    self.assertEqual(json.loads((base / 'assignments.json').read_text())[0]['creator'], 'Original Photographer')
+
     def test_publication_keeps_rights_evidence_and_filters_nested_private_locators(self):
         publication = module('photo_assignment_publication')
         entry = {'source_review_manifest': 'data/private/review.json',
@@ -119,7 +149,8 @@ class SharedHeroTests(unittest.TestCase):
                 importer.main()
                 rebuild.assert_called_once()
             hero_digest = hashlib.sha256((base / SID / 'hero.jpg').read_bytes()).hexdigest()
-            with patch.object(builder, 'ROOT', root), patch.object(builder, 'ASSETS', base), patch.object(builder, 'refresh', return_value={}) as refresh, patch.object(builder, 'build_directory'):
+            row = ['Fixture Reef'] + [None] * 11 + [SID]
+            with patch.object(builder, 'ROOT', root), patch.object(builder, 'ASSETS', base), patch.object(builder, 'load_rows', return_value=[row]), patch.object(builder, 'refresh', return_value={}) as refresh, patch.object(builder, 'build_directory'):
                 builder.build()
                 builder.build()
                 self.assertEqual(refresh.call_count, 2)

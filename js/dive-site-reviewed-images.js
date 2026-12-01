@@ -32,6 +32,11 @@ async function apply() {
   };
   function credit(full = false) {
     const node = element(full ? 'p' : 'span', 'reviewed-credit');
+    if (entry.credit_context) {
+      node.append(entry.credit_context + ' · ');
+    } else for (const prefix of ['Historical photograph', 'Regional photograph']) {
+      if (entry.label.startsWith(prefix)) { node.append(prefix + ' · '); break; }
+    }
     if (entry.creator.includes('Woodym555')) {
       node.append(link('https://commons.wikimedia.org/wiki/User:Woodym555', 'Woodym555'),
         ', edited by ', link('https://commons.wikimedia.org/wiki/User:Fir0002', 'Fir0002'));

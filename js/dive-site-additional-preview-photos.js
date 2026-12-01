@@ -36729,5 +36729,455 @@ export const additionalPreviewPhotos = [
     "rightsStatus": "Supplied evidence, not independently verified: {\"license\": \"Public domain; individual NPS metadata ConstraintsInformation Public domain, GrantingRights Full; no individual copyright restriction.\", \"licence_url\": \"https://www.nps.gov/npgallery/AssetDetail/0a0aa6bf-a542-155a-be28-ec2f82c28808\"}",
     "publication": "NOT_AUTHORIZED",
     "label": "Context photo — site identity not independently verified"
+  },
+  {
+    "siteId": "6bd14848-b2fb-4f2d-aa69-166d6bf42573",
+    "slug": "sweepstakes-schooner",
+    "photoNo": 26,
+    "batch": "first-photo-coverage-20261129",
+    "src": "/assets/dive-sites/1716394a-dc29-4814-a695-791fe52f95c5/preview-option-d4533e77fa63d4cc.jpg",
+    "alt": "Named Sweepstakes schooner wreck in Big Tub Harbour, seen through a glass-bottom boat.",
+    "credit": "Andre Carrotflower / Wikimedia Commons / CC BY-SA 4.0",
+    "creditLinks": [
+      {
+        "label": "Source",
+        "url": "https://commons.wikimedia.org/wiki/File:20150704_-_019_-_Tobermory%2C_Ont._-_Wreck_of_the_%22Sweepstakes%22_%28view_through_glass-bottom_boat%29.jpg"
+      },
+      {
+        "label": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    ],
+    "creditSuffix": "Resized",
+    "attributionDetail": "Owner-selected preview; identity and reuse evidence have NOT been newly verified. Supplied status: HELD. Human approval and live-catalogue verification pending.   Original bytes unchanged. Review preview resized and JPEG recompressed.  Full EXIF-oriented composition resized without upscaling and JPEG re-encoded; no crop, enhancement or watermark removal. Preserve applicable ShareAlike. No publication/deployment performed.",
+    "originalSha256": "d4533e77fa63d4cc4f5cdfcad966aed13f732262eee82e640e3fab84610df189",
+    "originalDimensions": [
+      2048,
+      1536
+    ],
+    "identityStatus": "Named Sweepstakes schooner wreck in Big Tub Harbour, seen through a glass-bottom boat.",
+    "rightsStatus": "Creator and reuse licence recorded from the Commons file page.",
+    "publication": "NOT_AUTHORIZED",
+    "label": "Named Sweepstakes schooner wreck in Big Tub Harbour, seen through a glass-bottom boat."
+  },
+  {
+    "siteId": "8775bbe4-738a-49fc-83c9-0290e333373c",
+    "slug": "vaersenbaai-kokomo",
+    "photoNo": 4,
+    "batch": "first-photo-coverage-20261129",
+    "src": "/assets/dive-sites/535829d6-3761-482b-ac4a-141132a3bbdc/preview-option-0a4fcf4fc7a5bfa1.jpg",
+    "alt": "Kokomo Beach at Vaersenbaai, shore and pier.",
+    "credit": "Baklu23 / Wikimedia Commons / CC BY-SA 4.0",
+    "creditLinks": [
+      {
+        "label": "Source",
+        "url": "https://commons.wikimedia.org/wiki/File:Kokomo_Beach.jpg"
+      },
+      {
+        "label": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/deed.en"
+      }
+    ],
+    "creditSuffix": "Resized",
+    "attributionDetail": "Owner-selected preview; identity and reuse evidence have NOT been newly verified. Supplied status: READY FOR HUMAN REVIEW. Human approval and live-catalogue verification pending.   Item declares own-work reusable CC licence. Preserve attribution and licence; share-alike applies where specified. Source-provided rotations/crops retained unchanged, no new edits.  Full EXIF-oriented composition resized without upscaling and JPEG re-encoded; no crop, enhancement or watermark removal. Preserve applicable ShareAlike. No publication/deployment performed. Supplied visual / hold note: Kokomo beach and rocky bay shoreline with turquoise water and a pier, elevated shore view.",
+    "originalSha256": "0a4fcf4fc7a5bfa17ca927f545ce63ebba0e9af210a2189e2f1dc0d3bdcb8aef",
+    "originalDimensions": [
+      4422,
+      3000
+    ],
+    "identityStatus": "Kokomo Beach at Vaersenbaai, shore and pier.",
+    "rightsStatus": "Creator and reuse licence recorded from the Commons file page.",
+    "publication": "NOT_AUTHORIZED",
+    "label": "Kokomo Beach at Vaersenbaai, shore and pier."
+  },
+  {
+    "siteId": "d4ace894-cce7-4bea-846a-23f1c90e10d4",
+    "slug": null,
+    "photoNo": 15,
+    "batch": "first-photo-coverage-20261129",
+    "src": "/assets/dive-sites/a75478db-e5bd-4084-b504-480d261f6ed6/preview-option-e8eaf7b711769060.jpg",
+    "alt": "Cape Ose in Suruga Bay seen from the surface.",
+    "credit": "Alpsdake / Wikimedia Commons / CC BY-SA 4.0",
+    "creditLinks": [
+      {
+        "label": "Source",
+        "url": "https://commons.wikimedia.org/wiki/File:Cape_Ose_and_Mount_Fuji.jpg"
+      },
+      {
+        "label": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    ],
+    "creditSuffix": "Resized",
+    "attributionDetail": "Owner-selected preview; identity and reuse evidence have NOT been newly verified. Supplied status: READY FOR HUMAN REVIEW. Human approval and live-catalogue verification pending.   Original unchanged; review preview resized and JPEG recompressed.  Full EXIF-oriented composition resized without upscaling and JPEG re-encoded; no crop, enhancement or watermark removal. Preserve applicable ShareAlike. No publication/deployment performed.",
+    "originalSha256": "e8eaf7b7117690600017a4169978fd679cd27cd226a20c9309e115b0a0ad5ae3",
+    "originalDimensions": [
+      6000,
+      4000
+    ],
+    "identityStatus": "Cape Ose in Suruga Bay seen from the surface.",
+    "rightsStatus": "Creator and reuse licence recorded from the Commons file page.",
+    "publication": "NOT_AUTHORIZED",
+    "label": "Cape Ose in Suruga Bay seen from the surface."
+  },
+  {
+    "siteId": "1741dea7-aa4b-43b2-a3eb-80258be91016",
+    "slug": null,
+    "photoNo": 11,
+    "batch": "first-photo-coverage-20261129",
+    "src": "/assets/dive-sites/1f6d5f42-9692-4077-9bc1-5c06f17a5e86/preview-option-df019cc6435ee5ac.jpg",
+    "alt": "View of the harbour at Kolymbia, Rhodes.",
+    "credit": "Marc Ryckaert (MJJR) / Wikimedia Commons / CC BY 3.0",
+    "creditLinks": [
+      {
+        "label": "Source",
+        "url": "https://commons.wikimedia.org/wiki/File:Rhodos_Kolymbia_Harbour_R01.jpg"
+      },
+      {
+        "label": "CC BY 3.0",
+        "url": "https://creativecommons.org/licenses/by/3.0/"
+      }
+    ],
+    "creditSuffix": "Resized",
+    "attributionDetail": "Owner-selected preview; identity and reuse evidence have NOT been newly verified. Supplied status: READY FOR HUMAN REVIEW. Human approval and live-catalogue verification pending.   Marc Ryckaert (MJJR) own-work CC BY3.0. Preserve author/source/license/change notices; no share-alike requirement. No creator outreach.  Full EXIF-oriented composition resized without upscaling and JPEG re-encoded; no crop, enhancement or watermark removal. Preserve applicable ShareAlike. No publication/deployment performed.",
+    "originalSha256": "df019cc6435ee5acd2ca0df8921c0657e97539efb3aa927c64654774296ffb76",
+    "originalDimensions": [
+      3836,
+      2560
+    ],
+    "identityStatus": "View of the harbour at Kolymbia, Rhodes.",
+    "rightsStatus": "Creator and reuse licence recorded from the Commons file page.",
+    "publication": "NOT_AUTHORIZED",
+    "label": "View of the harbour at Kolymbia, Rhodes."
+  },
+  {
+    "siteId": "edc7b9d5-3438-433c-ad65-5a710c312f90",
+    "slug": "tobermory",
+    "photoNo": 26,
+    "batch": "first-photo-coverage-20261129",
+    "src": "/assets/dive-sites/1716394a-dc29-4814-a695-791fe52f95c5/preview-option-d4533e77fa63d4cc.jpg",
+    "alt": "The wreck of the Sweepstakes at Tobermory, Ontario.",
+    "credit": "Andre Carrotflower / Wikimedia Commons / CC BY-SA 4.0",
+    "creditLinks": [
+      {
+        "label": "Source",
+        "url": "https://commons.wikimedia.org/wiki/File:20150704_-_019_-_Tobermory%2C_Ont._-_Wreck_of_the_%22Sweepstakes%22_%28view_through_glass-bottom_boat%29.jpg"
+      },
+      {
+        "label": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    ],
+    "creditSuffix": "Resized",
+    "attributionDetail": "Owner-selected preview; identity and reuse evidence have NOT been newly verified. Supplied status: HELD. Human approval and live-catalogue verification pending.   Original bytes unchanged. Review preview resized and JPEG recompressed.  Full EXIF-oriented composition resized without upscaling and JPEG re-encoded; no crop, enhancement or watermark removal. Preserve applicable ShareAlike. No publication/deployment performed.",
+    "originalSha256": "d4533e77fa63d4cc4f5cdfcad966aed13f732262eee82e640e3fab84610df189",
+    "originalDimensions": [
+      2048,
+      1536
+    ],
+    "identityStatus": "The wreck of the Sweepstakes at Tobermory, Ontario.",
+    "rightsStatus": "Creator and reuse licence recorded from the Commons file page.",
+    "publication": "NOT_AUTHORIZED",
+    "label": "The wreck of the Sweepstakes at Tobermory, Ontario."
+  },
+  {
+    "siteId": "f9190b69-a107-4c8b-a59d-bd542e58d0eb",
+    "slug": null,
+    "photoNo": 15,
+    "batch": "first-photo-coverage-20261129",
+    "src": "/assets/dive-sites/a75478db-e5bd-4084-b504-480d261f6ed6/preview-option-e8eaf7b711769060.jpg",
+    "alt": "Cape Ose on Suruga Bay, Japan.",
+    "credit": "Alpsdake / Wikimedia Commons / CC BY-SA 4.0",
+    "creditLinks": [
+      {
+        "label": "Source",
+        "url": "https://commons.wikimedia.org/wiki/File:Cape_Ose_and_Mount_Fuji.jpg"
+      },
+      {
+        "label": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    ],
+    "creditSuffix": "Resized",
+    "attributionDetail": "Owner-selected preview; identity and reuse evidence have NOT been newly verified. Supplied status: READY FOR HUMAN REVIEW. Human approval and live-catalogue verification pending.   Original unchanged; review preview resized and JPEG recompressed.  Full EXIF-oriented composition resized without upscaling and JPEG re-encoded; no crop, enhancement or watermark removal. Preserve applicable ShareAlike. No publication/deployment performed.",
+    "originalSha256": "e8eaf7b7117690600017a4169978fd679cd27cd226a20c9309e115b0a0ad5ae3",
+    "originalDimensions": [
+      6000,
+      4000
+    ],
+    "identityStatus": "Cape Ose on Suruga Bay, Japan.",
+    "rightsStatus": "Creator and reuse licence recorded from the Commons file page.",
+    "publication": "NOT_AUTHORIZED",
+    "label": "Cape Ose on Suruga Bay, Japan."
+  },
+  {
+    "siteId": "2d12ee31-3d0d-45e1-8b8d-440e8c35b5aa",
+    "slug": null,
+    "photoNo": 18,
+    "batch": "first-photo-coverage-20261129",
+    "src": "/assets/dive-sites/32c9e8a6-a38c-49de-99be-a78d2c0de1a8/preview-option-33015a6c167ad7d0.jpg",
+    "alt": "The shoreline of Mangel Halto, Aruba.",
+    "credit": "Ginelly.Q / Wikimedia Commons / CC0 1.0",
+    "creditLinks": [
+      {
+        "label": "Source",
+        "url": "https://commons.wikimedia.org/wiki/File:Mangel_halto%2C_Aruba_%28abou_di_awa%29_01.jpg"
+      },
+      {
+        "label": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    ],
+    "creditSuffix": "Resized",
+    "attributionDetail": "Owner-selected preview; identity and reuse evidence have NOT been newly verified. Supplied status: READY FOR HUMAN REVIEW. Human approval and live-catalogue verification pending.   Original unchanged. Review preview resized and JPEG recompressed.  Full EXIF-oriented composition resized without upscaling and JPEG re-encoded; no crop, enhancement or watermark removal. Preserve applicable ShareAlike. No publication/deployment performed.",
+    "originalSha256": "33015a6c167ad7d0cfc83da7aabe8f17f6f23db9f85c7a55624b0ec1c26bbb1a",
+    "originalDimensions": [
+      4608,
+      3456
+    ],
+    "identityStatus": "The shoreline of Mangel Halto, Aruba.",
+    "rightsStatus": "Creator and reuse licence recorded from the Commons file page.",
+    "publication": "NOT_AUTHORIZED",
+    "label": "The shoreline of Mangel Halto, Aruba."
+  },
+  {
+    "siteId": "5b0a6fc7-7d5c-411f-afb1-c1e3e378361f",
+    "slug": "big-brother",
+    "photoNo": 68,
+    "batch": "first-photo-coverage-20261129",
+    "src": "/assets/dive-sites/088f0ba1-e72f-4e8a-8c45-7c6c1471e081/photo-184d47e63fb683a8.jpg",
+    "alt": "Underwater wreck of the Numidia on Big Brother Island in the Red Sea.",
+    "credit": "W.Strickling / Wikimedia Commons / CC BY-SA 4.0",
+    "creditLinks": [
+      {
+        "label": "Source",
+        "url": "https://commons.wikimedia.org/wiki/File:Ship_wreck_Numidia_(1901)_2015-05-02_12-41-06_Brothers-5820.jpg"
+      },
+      {
+        "label": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    ],
+    "creditSuffix": "Resized",
+    "attributionDetail": "Owner-selected preview; identity and reuse evidence have NOT been newly verified. Supplied status: REVIEW CANDIDATE ASSOCIATION; NOT PUBLICATION-APPROVED. [\"Metadata-only proposal; original already collected and must not be downloaded or exported again.\", \"No publication approval, exact entry, route, safety, current-condition, or release assertion.\", \"Wide deck structure visible; blue haze.\"] Equivalent named locality/site: Big Brother - Numidia / SS Numidia Wreck; catalogue pins 113.800 m apart in consistent specific geography. Saved source named identity plus local geometry supports association; proximity alone is not relied upon. Saved source point 26.315728, 34.841938 is 88.6 m from this proposed target, subject to the source-point caveat. [] [] Full EXIF-oriented composition resized without upscaling and JPEG re-encoded; no crop, enhancement or watermark removal. Preserve applicable ShareAlike. No publication/deployment performed.",
+    "originalSha256": "184d47e63fb683a8b2c2d6c55f3e9124160783d4eaae9e308870195e845933ad",
+    "originalDimensions": [
+      2935,
+      2160
+    ],
+    "identityStatus": "Underwater wreck of the Numidia on Big Brother Island in the Red Sea.",
+    "rightsStatus": "Creator and reuse licence recorded from the Commons file page.",
+    "publication": "NOT_AUTHORIZED",
+    "label": "Underwater wreck of the Numidia on Big Brother Island in the Red Sea."
+  },
+  {
+    "siteId": "7ae04779-3687-4d34-9f94-90cc6f5a3e48",
+    "slug": "lom-sifr",
+    "photoNo": 18,
+    "batch": "first-photo-coverage-20261129",
+    "src": "/assets/dive-sites/88cb31f9-d576-4105-be26-7a756a99c6b2/preview-option-a3e5bd8a0f1be628.jpg",
+    "alt": "View of the flooded Šífr quarry at Svobodné Heřmanice.",
+    "credit": "Niessnet / Wikimedia Commons / CC BY-SA 4.0",
+    "creditLinks": [
+      {
+        "label": "Source",
+        "url": "https://commons.wikimedia.org/wiki/File:Pohled_na_lom_%C5%A0%C3%ADfr_ze_severu.jpg"
+      },
+      {
+        "label": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    ],
+    "creditSuffix": "Resized",
+    "attributionDetail": "Owner-selected preview; identity and reuse evidence have NOT been newly verified. Supplied status: READY FOR HUMAN REVIEW. Human approval and live-catalogue verification pending.   Own-work declaration by Niessnet under CC BY-SA 4.0. Attribution and share-alike for adaptations required. Declaration is not independent ownership verification. No publication or outreach.  Full EXIF-oriented composition resized without upscaling and JPEG re-encoded; no crop, enhancement or watermark removal. Preserve applicable ShareAlike. No publication/deployment performed.",
+    "originalSha256": "a3e5bd8a0f1be6285dabd994315cfe9242d669497bd6b46a073ca6e94800c63b",
+    "originalDimensions": [
+      4000,
+      2250
+    ],
+    "identityStatus": "View of the flooded Šífr quarry at Svobodné Heřmanice.",
+    "rightsStatus": "Creator and reuse licence recorded from the Commons file page.",
+    "publication": "NOT_AUTHORIZED",
+    "label": "View of the flooded Šífr quarry at Svobodné Heřmanice."
+  },
+  {
+    "siteId": "aa47766f-9d31-44b8-a404-c61c97fba624",
+    "slug": "punta-sur",
+    "photoNo": 39,
+    "batch": "first-photo-coverage-20261129",
+    "src": "/assets/dive-sites/37ffb544-7497-491c-9728-59c8aa20df87/preview-option-5ba945490efa9e8c.jpg",
+    "alt": "Punta Sur on Isla Mujeres in Quintana Roo, Mexico.",
+    "credit": "Suwanosejima / Wikimedia Commons / CC BY-SA 4.0",
+    "creditLinks": [
+      {
+        "label": "Source",
+        "url": "https://commons.wikimedia.org/wiki/File:Punta_Sur,_Isla_Mujeres,_Quintana_Roo.jpg"
+      },
+      {
+        "label": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/deed.en"
+      }
+    ],
+    "creditSuffix": "Resized",
+    "attributionDetail": "Owner-selected preview; identity and reuse evidence have NOT been newly verified. Supplied status: READY FOR HUMAN REVIEW. Human approval and live-catalogue verification pending.   Explicit commercial CC licence. Preserve attribution and licence; share-alike where specified. Source-provided edits retained unchanged.  Full EXIF-oriented composition resized without upscaling and JPEG re-encoded; no crop, enhancement or watermark removal. Preserve applicable ShareAlike. No publication/deployment performed. Supplied visual / hold note: Waves breaking over rocks at source-identified Punta Sur, Isla Mujeres.",
+    "originalSha256": "5ba945490efa9e8c1a635ae279a7357592aee9d003f700438217e60fbf979183",
+    "originalDimensions": [
+      5152,
+      3864
+    ],
+    "identityStatus": "Punta Sur on Isla Mujeres in Quintana Roo, Mexico.",
+    "rightsStatus": "Creator and reuse licence recorded from the Commons file page.",
+    "publication": "NOT_AUTHORIZED",
+    "label": "Punta Sur on Isla Mujeres in Quintana Roo, Mexico."
+  },
+  {
+    "siteId": "ed2c7ea2-6d33-4a8c-abe0-8b824edbd657",
+    "slug": "aquarium-dominican-republic-dominican-republic",
+    "photoNo": 22,
+    "batch": "first-photo-coverage-20261129",
+    "src": "/assets/dive-sites/cc9101ec-157d-4bb6-b240-23d7da4352e5/preview-option-15890708ba42c9af.jpg",
+    "alt": "The Aquarium dive site at Catalina Island.",
+    "credit": "BavaroGirl2014 / Wikimedia Commons, CC BY-SA 4.0",
+    "creditLinks": [
+      {
+        "label": "Source",
+        "url": "https://commons.wikimedia.org/wiki/File:The_Aquarium%2C_Catalina_Island_.jpg"
+      },
+      {
+        "label": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    ],
+    "creditSuffix": "Resized",
+    "attributionDetail": "Owner-selected preview; identity and reuse evidence have NOT been newly verified. Supplied status: READY FOR HUMAN REVIEW. Human approval and live-catalogue verification pending.   Commons own-work declaration under stated Creative Commons licence. Attribution and share-alike for adaptations when applicable required. Declaration is not independent ownership verification. Original retained unchanged. No publication or provider contact.  Full EXIF-oriented composition resized without upscaling and JPEG re-encoded; no crop, enhancement or watermark removal. Preserve applicable ShareAlike. No publication/deployment performed.",
+    "originalSha256": "15890708ba42c9af124e2394e46710c4548523dbe25b1ab5fc11318a11bbaf73",
+    "originalDimensions": [
+      3648,
+      2736
+    ],
+    "identityStatus": "The Aquarium dive site at Catalina Island.",
+    "rightsStatus": "Creator and reuse licence recorded from the Commons file page.",
+    "publication": "NOT_AUTHORIZED",
+    "label": "The Aquarium dive site at Catalina Island."
+  },
+  {
+    "siteId": "0f8fa208-d75c-48d9-a1c8-b2d88e27e328",
+    "slug": null,
+    "photoNo": 31,
+    "batch": "first-photo-coverage-20261129",
+    "src": "/assets/dive-sites/3b971788-aaff-49db-9893-37d103c3e980/preview-option-e164c517026df8bf.jpg",
+    "alt": "Coral at Lodestone Reef on the Great Barrier Reef, Australia.",
+    "credit": "Holobionics / Wikimedia Commons / CC BY-SA 4.0",
+    "creditLinks": [
+      {
+        "label": "Source",
+        "url": "https://commons.wikimedia.org/wiki/File:Lodestone_Reef%2C_Valentines_Day_2016_CoralScape.jpg"
+      },
+      {
+        "label": "CC BY-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    ],
+    "creditSuffix": "Resized",
+    "attributionDetail": "Owner-selected preview; identity and reuse evidence have NOT been newly verified. Supplied status: READY FOR HUMAN REVIEW. Human approval and live-catalogue verification pending.   Holobionics declares own work under CC BY-SA4.0. Preserve attribution, source/license/change notices and share-alike for adaptations. No outreach or publication.  Full EXIF-oriented composition resized without upscaling and JPEG re-encoded; no crop, enhancement or watermark removal. Preserve applicable ShareAlike. No publication/deployment performed.",
+    "originalSha256": "e164c517026df8bf6ab0c64fb67a594978e6ded808c348c168a03da848dc3b71",
+    "originalDimensions": [
+      4592,
+      3072
+    ],
+    "identityStatus": "Coral at Lodestone Reef on the Great Barrier Reef, Australia.",
+    "rightsStatus": "Creator and reuse licence recorded from the Commons file page.",
+    "publication": "NOT_AUTHORIZED",
+    "label": "Coral at Lodestone Reef on the Great Barrier Reef, Australia."
+  },
+  {
+    "siteId": "5f16cf35-57d7-497f-82d3-aeb5ae57fbf0",
+    "slug": "racha-yai",
+    "photoNo": 34,
+    "batch": "first-photo-coverage-20261129",
+    "src": "/assets/dive-sites/90e6c284-8af8-4bdd-acd9-5c49fa78fc2e/preview-option-d1623065b6d000d6.jpg",
+    "alt": "View of Racha Yai Island in Thailand.",
+    "credit": "ELPHUKET / Wikimedia Commons / CC Attribution-Share Alike 4.0 International",
+    "creditLinks": [
+      {
+        "label": "Source",
+        "url": "https://commons.wikimedia.org/wiki/File:Racha_Yai_Island.jpg"
+      },
+      {
+        "label": "CC Attribution-Share Alike 4.0 International",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/deed.en"
+      }
+    ],
+    "creditSuffix": "Resized",
+    "attributionDetail": "Owner-selected preview; identity and reuse evidence have NOT been newly verified. Supplied status: READY FOR HUMAN REVIEW. Human approval and live-catalogue verification pending.  Surface context; compare alias UUID39e04e8b-744f-4346-8051-90e183a0314d; no duplicate photo. Item declares own work and explicit reusable commercial CC licence. Preserve attribution, licence and adaptation notice; share-alike where specified.  Full EXIF-oriented composition resized without upscaling and JPEG re-encoded; no crop, enhancement or watermark removal. Preserve applicable ShareAlike. No publication/deployment performed.",
+    "originalSha256": "d1623065b6d000d6acc875ddb4371bcb8f8c864087696d1b8e158990a910201c",
+    "originalDimensions": [
+      4000,
+      3000
+    ],
+    "identityStatus": "View of Racha Yai Island in Thailand.",
+    "rightsStatus": "Creator and reuse licence recorded from the Commons file page.",
+    "publication": "NOT_AUTHORIZED",
+    "label": "View of Racha Yai Island in Thailand."
+  },
+  {
+    "siteId": "fa5ec60c-75f1-4e69-955f-822ca276f78b",
+    "slug": "marianne",
+    "photoNo": 45,
+    "batch": "first-photo-coverage-20261129",
+    "src": "/assets/dive-sites/06506552-f91c-4c64-bd4e-e0dd24a54e6a/preview-option-641a308e8db37326.jpg",
+    "alt": "Aerial view of Marianne Island near La Digue, Seychelles.",
+    "credit": "A.Savin, Wikipedia / Free Art License / http://artlibre.org/licence/lal/en",
+    "creditLinks": [
+      {
+        "label": "Source",
+        "url": "https://commons.wikimedia.org/wiki/File:La_Digue_asv2024-10_img61_Aerial_view_of_Marianne_Island.jpg"
+      },
+      {
+        "label": "Free Art License",
+        "url": "http://artlibre.org/licence/lal/en"
+      }
+    ],
+    "creditSuffix": "Resized",
+    "attributionDetail": "Owner-selected preview; identity and reuse evidence have NOT been newly verified. Supplied status: READY FOR HUMAN REVIEW. Human approval and live-catalogue verification pending.   Free Art License permits commercial reuse subject to attribution and copyleft. Requested credit: A.Savin, Wikipedia. Preserve licence and source; no publication authorized.  Full EXIF-oriented composition resized without upscaling and JPEG re-encoded; no crop, enhancement or watermark removal. Preserve applicable ShareAlike. No publication/deployment performed. Supplied visual / hold note: Entire Marianne Island seen across the sea from an elevated camera position; source describes an aerial view.",
+    "originalSha256": "641a308e8db3732693c28790a24ba9a999588c5d370ad9cbc3bc8ba2646147fd",
+    "originalDimensions": [
+      3000,
+      1875
+    ],
+    "identityStatus": "Aerial view of Marianne Island near La Digue, Seychelles.",
+    "rightsStatus": "Creator and reuse licence recorded from the Commons file page.",
+    "publication": "NOT_AUTHORIZED",
+    "label": "Aerial view of Marianne Island near La Digue, Seychelles."
+  },
+  {
+    "siteId": "0425285d-b8a6-436b-aaee-ec5b2f572239",
+    "slug": "one-bay",
+    "photoNo": 10,
+    "batch": "first-photo-coverage-20261129",
+    "src": "/assets/dive-sites/4dc8ce6b-287d-4098-a3d0-2aa8057a4125/preview-option-d5092bb434effe5d.jpg",
+    "alt": "Regional photograph: Caves of Babylon, Fiji, about 111.4 km from One Bay. Verified underwater photography from the broader Fiji diving area; not an exact One Bay view.",
+    "credit": "Photoeverywhere.co.uk / CC BY 2.5. Credit and link https://photoeverywhere.co.uk/ and the licence; identify any future edits.",
+    "creditLinks": [
+      {
+        "label": "Source",
+        "url": "https://www.photoeverywhere.co.uk/east/fiji/slides/cave_dive.htm"
+      },
+      {
+        "label": "CC BY 2.5",
+        "url": "https://creativecommons.org/licenses/by/2.5/"
+      }
+    ],
+    "creditSuffix": "Resized",
+    "attributionDetail": "Owner-selected preview; identity and reuse evidence have NOT been newly verified. Supplied status: READY FOR HUMAN REVIEW.  []  The individual item explicitly provides CC BY 2.5 and marks the image not property released. Saved source terms affirm Photoeverywhere owns the digital-file copyrights and require an online hyperlink credit. Embedded artist and copyright tags identify photoeverywhere.co.uk. No personal photographer name supplied. Original native public download is unchanged; a reduced preview was made separately. No model or property releases supplied. Two divers are visible with obscured faces; human reuse review remains required.  Full EXIF-oriented composition resized without upscaling and JPEG re-encoded; no crop, enhancement or watermark removal. Preserve applicable ShareAlike. No publication/deployment performed. Supplied visual / hold note: Portrait underwater photograph looking through dark rock walls and fan corals toward blue light. A large silhouetted scuba diver and a smaller diver are visible; faces are obscured. Slight underwater haze and dark exposure are part of the scene, with useful diver and cave detail. No watermark, illustration, map, extracted panel or video frame. Supplied geographic/date/survey evidence: {\"status\": \"READY_FOR_REVIEW\", \"rights_note\": \"The individual item explicitly provides CC BY 2.5 and marks the image not property released. Saved source terms affirm Photoeverywhere owns the digital-file copyrights and require an online hyperlink credit. Embedded artist and copyright tags identify photoeverywhere.co.uk. No personal photographer name supplied. Original native public download is unchanged; a reduced preview was made separately. No model or property releases supplied. Two divers are visible with obscured faces; human reuse review remains required.\"}",
+    "originalSha256": "d5092bb434effe5d4d31798edb28714055729a594f2fd1b8011a91954ee7e462",
+    "originalDimensions": [
+      1650,
+      2200
+    ],
+    "identityStatus": "Related Fiji dive-area context under the owner's relaxed association rule.",
+    "rightsStatus": "Supplied creator, licence and attribution evidence retained; no fresh source or ownership verification. The individual item explicitly provides CC BY 2.5 and marks the image not property released. Saved source terms affirm Photoeverywhere owns the digital-file copyrights and require an online hyperlink credit. Embedded artist and copyright tags identify photoeverywhere.co.uk. No personal photographer name supplied. Original native public download is unchanged; a reduced preview was made separately. No model or property releases supplied. Two divers are visible with obscured faces; human reuse review remains required.",
+    "publication": "NOT_AUTHORIZED",
+    "label": "Regional photograph: Caves of Babylon, Fiji, about 111.4 km from One Bay. Verified underwater photography from the broader Fiji diving area; not an exact One Bay view."
   }
 ];

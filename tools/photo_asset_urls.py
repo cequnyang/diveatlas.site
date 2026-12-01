@@ -37,7 +37,9 @@ def rollback_photo_files(root):
 
 def photo_asset_available(root,src):
  """A verified remote object is sufficient; ignored backups are optional."""
- return (root/src.lstrip('/')).is_file() or '/'+src.lstrip('/') in _mapping(root)
+ # Most assignments share verified remote objects. Check the in-memory map
+ # first rather than probing absent backup files thousands of times per build.
+ return '/'+src.lstrip('/') in _mapping(root) or (root/src.lstrip('/')).is_file()
 
 def photo_asset_size(root,src):
  local=root/src.lstrip('/')

@@ -20,13 +20,14 @@ def build():
     cards = []
     for entry in entries:
         photo = photos[entry["site_id"]]
-        static_url = f'dive-sites/{quote(entry["slug"])}/'
         shared_url = f'dive-site.html?id={entry["site_id"]}'
+        static_url = f'dive-sites/{quote(entry["slug"])}/' if entry["slug"] is not None else None
+        static_link = f'<a href="{static_url}">Static detail ↗</a>' if static_url else ''
         creator_links = "".join(f' · <a href="{esc(link["url"])}" rel="noreferrer">{esc(link["label"])}</a>' for link in photo["creator_links"])
         cards.append(f'''<article class="card" data-country="{esc(entry.get('country', ''))}">
-<a class="thumbnail" href="{static_url}" tabindex="-1" aria-hidden="true"><img src="{esc(photo['src'].lstrip('/'))}" alt="{esc(photo['alt'])}" loading="lazy" width="640" height="400"></a>
+<a class="thumbnail" href="{static_url or shared_url}" tabindex="-1" aria-hidden="true"><img src="{esc(photo['src'].lstrip('/'))}" alt="{esc(photo['alt'])}" loading="lazy" width="640" height="400"></a>
 <div class="content"><p class="country">{esc(entry.get('country', ''))}</p><h2>{esc(entry['name'])}</h2>
-<nav aria-label="Detail pages for {esc(entry['name'])}"><a href="{static_url}">Static detail ↗</a><a href="{shared_url}">Shared detail ↗</a></nav>
+<nav aria-label="Detail pages for {esc(entry['name'])}">{static_link}<a href="{shared_url}">Shared detail ↗</a></nav>
 <p class="credit">{esc(photo['credit'])}{creator_links} · <a href="{esc(photo['source_page'])}" rel="noreferrer">Source</a> · <a href="{esc(photo['licence_url'])}" rel="noreferrer">{esc(photo['licence'])}</a> · Cropped/resized</p></div></article>''')
     countries = sorted({entry.get("country", "") for entry in entries if entry.get("country")})
     options = "".join(f'<option>{esc(country)}</option>' for country in countries)
