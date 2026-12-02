@@ -82,6 +82,7 @@ playwright-report/
 !/tests/e2e/dive-site-detail.spec.js
 !/tests/unit/
 /tests/unit/*
+!/tests/unit/test_mercers_location.py
 !/tests/unit/test_dive_site_details.py
 !/tests/unit/test_release_menu_version.py
 !/tools/site_header_assets.py
@@ -147,6 +148,8 @@ playwright-report/
 !/maintenance/use_shared_dive_site_heroes.py
 !/tests/unit/test_shared_dive_site_heroes.py
 !/maintenance/build_reviewed_site_photo_catalog.py
+!/maintenance/distinct_photo_allocation.py
+!/maintenance/test_distinct_photo_allocation.py
 !/maintenance/photo_assignment_publication.py
 
 # Shared detail-photo normalization is source, not generated tooling.

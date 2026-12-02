@@ -22,6 +22,31 @@ On 2026-11-13, the owner explicitly authorized R2 hosting for the remaining 65 G
 
 Reviewed assignments use a single `hero` URL. Existing heroes preserve the former desktop composition byte-for-byte; separate mobile crops were removed by `maintenance/use_shared_dive_site_heroes.py`. Future imports resize the full EXIF-oriented source composition to fit within 1600×1600 without pre-cropping. Cards and map popups use that same hero URL and crop it within their frames; no separate thumbnail file is generated. This reduces stored derivatives but makes small previews download the full image. Browser cropping changes presentation, not downloaded file size. Preserve the recorded source crop evidence for older heroes; browser cropping cannot restore content outside those stored images.
 
+For regional context, allocate eligible photographs across sites together with
+`maintenance/distinct_photo_allocation.py`. Independent nearest-photo choices
+can give an entire cluster the same hero. Key candidates by original-photo
+identity (source revision hash where available), not derivative URL, crop or
+storage UUID. Reserve confirmed site heroes and their originals. The allocator
+maximizes the number of distinct matches before minimizing distance/cost, so a
+site with several candidates does not take another site's only photograph.
+Unmatched sites remain an explicit collection backlog; the allocator never
+silently shares one original or changes page layout to conceal a shortage.
+For an already populated region with too few originals, `spread_existing`
+reduces nearby duplicate pairs among eligible existing photos. It keeps
+confirmed heroes fixed and leaves shortages visible in the allocation report.
+This is an improvement to finite existing coverage, not a claim that every site
+now has its own photograph. New independently sourced photos remain preferable.
+Apply verified replacements through the assignment/catalog builders so map
+popups, detail pages and cards continue to use the same assigned photo and
+linked attribution. Verify the allocator offline with
+`python maintenance/test_distinct_photo_allocation.py -v`.
+When a canonical `photo-*.jpg` or `preview-option-*.jpg` becomes a hero, retain
+its UUID/source join in `additional-preview-options.json`. The assignment owns
+the hero role; the preview registry must not create a second gallery copy of
+the same original. Keep an unknown original SHA-256 explicitly null and retain
+the source revision SHA-1 when available, rather than using a derivative's
+hash as if it described the original.
+
 A photo is requested only when its dive-site popup opens.
 
 When a site has no verified user-provided photo, the popup uses an illustrative fallback from the public R2 feature-image catalog. It prefers a matching reviewed feature, then a matching legacy type; a stable site UUID selects among images of that type so the choice is consistent across visits. Sites without a matching type use a reef image as the general fallback. A verified user-provided photo always takes precedence. Fallback alt text and visible credits identify the image as illustrative and retain its source and license attribution.

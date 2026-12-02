@@ -23,6 +23,23 @@
         ],
         "source_record_id": "257960"
       }
+    ],
+    "e2c8b475-fc14-4667-aef1-5ec74fc757b5": [
+      {
+        "source": "Superseded incorrect imported location; owner corrected it on 2026-12-01",
+        "url": null,
+        "name": "Mercers Lake",
+        "lat": 47.37292,
+        "lon": 8.51698,
+        "difficulty": [],
+        "depths": [
+          {
+            "value": 15,
+            "meaning": "unknown",
+            "field": "recorded_depth"
+          }
+        ]
+      }
     ]
   },
   "identities": [
@@ -35,6 +52,19 @@
       "reason": "Nearby records with potentially related English and Japanese names. Shared site or route identity has not been established.",
       "evidence": [
         "https://www.divessi.com/en/mydiveguide/divesite/antonio-gaudi-japan-257960"
+      ]
+    },
+    {
+      "status": "confirmed",
+      "site_ids": [
+        "e2c8b475-fc14-4667-aef1-5ec74fc757b5",
+        "68a24075-2bca-48fe-875f-55048e9c2e85"
+      ],
+      "canonical_id": "68a24075-2bca-48fe-875f-55048e9c2e85",
+      "reason": "Owner confirmed the UK Surrey location on 2026-12-01. The former Swiss location was incorrect. The existing Redhill record matches the named venue and published PADI coordinates; preserve both UUID endpoints and the confirmed Redhill photograph.",
+      "evidence": [
+        "https://www.padi.com/dive-site/united-kingdom/mercers-lake-redhill/",
+        "https://oysterdiving.com/mercers-country-park-inland-diving/"
       ]
     }
   ]

@@ -13,6 +13,15 @@ for (const photo of additionalPreviewPhotos) {
 
 const byId = new Map(reviewedPhotos.map(photo => [photo.siteId, photo]));
 const bySlug = new Map(reviewedPhotos.map(photo => [photo.slug, photo]));
+function isHeroPhoto(photo, hero) {
+  if (!hero) return false;
+  // An unknown original hash is not an identity. Service display derivatives
+  // can lack that hash while still being different, fully verified photos.
+  if (photo.src === hero.src) return true;
+  if (photo.originalSha256 && photo.originalSha256 === hero.originalSha256) return true;
+  const source = photo.creditLinks?.find(link => link.label === 'Source')?.url;
+  return Boolean(source && source === hero.sourcePage);
+}
 const uuid = /(?:^|-)([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i;
 export function photoForLink(href) {
   try {
@@ -32,7 +41,7 @@ window.DiveAtlasReviewedPhotos = {
   // The same original may have been promoted from an extra option to the hero.
   // Keep its evidence/asset record, but show that photograph only once.
   additionalForSite: id => (additionalById.get(id) || []).filter(photo =>
-    photo.originalSha256 !== byId.get(id)?.originalSha256),
+    !isHeroPhoto(photo, byId.get(id))),
   get: id => byId.get(id) || null,
   photoForLink,
   openPreview(photo, options = {}) {

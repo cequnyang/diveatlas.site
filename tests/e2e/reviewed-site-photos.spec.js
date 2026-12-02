@@ -3,6 +3,69 @@ const {openMap, setMapView}=require('./support');
 const {displayURL,mockR2Images}=require('./photo-assets.cjs');
 const fs=require('node:fs');
 const photos=JSON.parse(fs.readFileSync('assets/dive-sites/assignments.json','utf8'));
+
+test('Mercers old and Redhill routes retain the UK lake photograph',async({page})=>{
+ test.setTimeout(120_000);
+ const canonical=photos.find(p=>p.site_id==='68a24075-2bca-48fe-875f-55048e9c2e85');
+ await page.route('https://**',r=>r.abort());await mockR2Images(page);
+ for(const slug of ['mercers-lake','mercers-lake-redhill']){
+  await page.goto('/dive-sites/'+slug+'/');
+  await page.waitForFunction(()=>Boolean(window.DiveAtlasReviewedPhotos));
+  await expect(page.locator('main[data-canonical-id="'+canonical.site_id+'"]')).toHaveCount(1);
+  await expect(page.locator('.site-hero img.reviewed-photo').first()).toHaveAttribute('src',displayURL(canonical.hero));
+  await expect(page.locator('body')).toContainText('Surrey');
+  await expect(page.locator('.source-list a[href="https://www.padi.com/dive-site/united-kingdom/mercers-lake-redhill/"]')).toHaveCount(1);
+ }
+});
+
+test('distinct preview with unknown original hash appears without replacing the hero',async({page})=>{
+ const options=JSON.parse(fs.readFileSync('assets/dive-sites/additional-preview-options.json','utf8'));
+ const extra=options.find(o=>!o.originalSha256&&photos.some(p=>p.site_id===o.siteId&&p.slug&&displayURL(p.hero)!==displayURL(o.src)&&!o.creditLinks?.some(l=>l.label==='Source'&&l.url===p.source_page)));
+ expect(extra).toBeTruthy();
+ const hero=photos.find(p=>p.site_id===extra.siteId);
+ await page.route('https://**',r=>r.abort());await mockR2Images(page);
+ await page.goto('/dive-sites/'+hero.slug+'/');
+ await page.waitForFunction(()=>Boolean(window.DiveAtlasReviewedPhotos));
+ await expect(page.locator('.site-hero img.reviewed-photo').first()).toHaveAttribute('src',displayURL(hero.hero));
+ await page.locator('.site-hero .hero-copy h1').click();
+ const dialog=page.locator('.dive-photo-preview[open]');
+ const thumbnail=dialog.locator('.dive-photo-preview__thumbnail').filter({has:page.locator('img[src="'+displayURL(extra.src)+'"]')});
+ await expect(thumbnail).toHaveCount(1);
+ await thumbnail.click();
+ await expect(dialog.locator('.dive-photo-preview__image')).toHaveAttribute('src',displayURL(extra.src));
+ const source=extra.creditLinks.find(l=>l.label==='Source');
+ await expect(dialog.locator('.dive-photo-preview__credit a[href="'+source.url+'"]')).toHaveCount(1);
+ await dialog.locator('.dive-photo-preview__close').click();
+ await expect(page.locator('.site-hero img.reviewed-photo').first()).toHaveAttribute('src',displayURL(hero.hero));
+});
+
+test('nearby sites retain distinct assigned photos in map popups and UUID details',async({page})=>{
+ test.setTimeout(120_000);
+ // These nearby Maldives records previously inherited the same regional RLS
+ // photograph. Their independent source photos must survive both render paths.
+ const pair=['d9d26550-cc98-44f8-bb3d-d766bd485375','f01a7e7f-9c98-4fc1-824b-0914857b74df']
+  .map(id=>photos.find(photo=>photo.site_id===id));
+ expect(pair.every(Boolean)).toBe(true);
+ expect(displayURL(pair[0].hero)).not.toBe(displayURL(pair[1].hero));
+ await openMap(page);await mockR2Images(page);
+ await page.waitForFunction(()=>Boolean(window.DiveAtlasReviewedPhotos));
+ for(const photo of pair){
+  await page.evaluate(photo=>{
+   window.__DIVEATLAS_TEST__.map.closePopup();
+   window.__DIVEATLAS_TEST__.addDiveSite(-5.7,131,photo.site_id,{withFallbackPhoto:true}).openPopup();
+  },photo);
+  // Leaflet briefly retains the closing popup during its fade-out. Bind the
+  // assertion to this photo rather than counting both popup DOM trees.
+  const popup=page.locator('.leaflet-popup').filter({has:page.locator('img.dive-popup-photo[src="'+displayURL(photo.hero)+'"]')});
+  await expect(popup).toBeVisible();
+  await expect(popup.locator('.dive-popup-photo')).toHaveAttribute('src',displayURL(photo.hero));
+ }
+ for(const photo of pair){
+  await page.goto('/dive-site.html?id='+photo.site_id);
+  await expect(page.locator('.site-hero .site-photo-gallery-main img').first()).toHaveAttribute('src',displayURL(photo.hero));
+  await expect(page.locator('.site-hero a[href="'+photo.source_page+'"]')).toBeAttached();
+ }
+});
 test('personal map heroes remain eligible after R2 resolution',async({page})=>{
  await openMap(page);await mockR2Images(page);
  const id='f7d2465f-0fe3-421d-9b35-2337c9d457f1';
