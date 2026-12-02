@@ -3,6 +3,7 @@
   const copy = {
     en:['Areas','Dive sites','Country','Region','Ocean area','No matching areas','Search a country or region','Mapped dive sites'],
     zh:['区域','潜点','国家','地区','海域','没有匹配的区域','搜索国家或地区','已收录潜点'],
+    'zh-TW':['區域','潛點','國家','地區','海域','沒有符合的區域','搜尋國家或地區','已收錄潛點'],
     ja:['エリア','ダイブサイト','国','地域','海域','一致するエリアがありません','国や地域を検索','登録ダイブサイト'],
     fr:['Zones','Sites de plongée','Pays','Région','Zone maritime','Aucune zone correspondante','Rechercher un pays ou une région','Sites répertoriés'],
     de:['Gebiete','Tauchplätze','Land','Region','Meeresgebiet','Keine passenden Gebiete','Land oder Region suchen','Erfasste Tauchplätze'],
@@ -9107,16 +9108,18 @@
   };
   const countryNames = new Map();
   if (typeof Intl.DisplayNames === 'function') {
-    const languages = [...Object.keys(copy), 'zh-Hant'];
-    const displays = languages.map(lang => new Intl.DisplayNames([lang], {type:'region'}));
+    const languages = Object.keys(copy);
+    const displays = languages.map(lang => new Intl.DisplayNames([lang === 'zh-TW' ? 'zh-Hant' : lang], {type:'region'}));
     const english = displays[0];
+    const namesForCode = code => Object.fromEntries(displays.map((display, index) => [languages[index], display.of(code)])
+      .filter(([, name]) => name && name !== code));
     for (let a = 65; a <= 90; a++) for (let b = 65; b <= 90; b++) {
       const code = String.fromCharCode(a,b), name = english.of(code);
       if (!name || name === code) continue;
-      countryNames.set(normalize(name), displays.map(display => display.of(code)).filter(value => value && value !== code));
+      countryNames.set(normalize(name), namesForCode(code));
     }
     for (const [label, code] of Object.entries(countryCodes)) {
-      countryNames.set(label, displays.map(display => display.of(code)).filter(value => value && value !== code));
+      countryNames.set(label, namesForCode(code));
     }
   }
   // Search indexes ask for aliases once per mapped site. Normalize the static
@@ -9140,10 +9143,37 @@
   }
   const placeAliasIndex = aliasIndex(placeAliases);
   const siteAliasIndex = aliasIndex(siteAliases, true);
+  function nameLocale(lang) {
+    const locale = String(lang || 'en').toLowerCase().replaceAll('_','-');
+    return /^zh-(?:hant|tw|hk|mo)(?:-|$)/.test(locale) ? 'zh-TW' : locale.split('-')[0];
+  }
+  function countryDisplayName(country, lang) {
+    const locale = nameLocale(lang);
+    return locale === 'en' ? country : countryNames.get(normalize(country))?.[locale] || country;
+  }
+  function placeDisplayNames(countryKey, placeKey) {
+    return root.DIVE_SITE_NAME_TRANSLATIONS?.searchNamesByPlace?.[countryKey]?.[placeKey];
+  }
+  function placeDisplayName(name, country, lang) {
+    const label = placeDisplayNames(normalize(country),normalize(name))?.[nameLocale(lang)];
+    return typeof label === 'string' ? label : name;
+  }
+  function areaDisplayName(area, lang) {
+    return area.type === 'country' ? countryDisplayName(area.name,lang) : placeDisplayName(area.name,area.country,lang);
+  }
+  function localizedSiteName(siteId, lang) {
+    const locale = nameLocale(lang), catalog = root.DIVE_SITE_NAME_TRANSLATIONS;
+    const entry = catalog?.verifiedBySiteId?.[siteId]?.[locale];
+    return (typeof entry === 'string' ? entry : entry?.name) || catalog?.searchNamesBySiteId?.[siteId]?.[locale] || '';
+  }
   function aliasesFor(name, country = '') {
     const parent = normalize(country);
+    const label = normalize(name);
     // The index retains explicitly blank-country aliases for records without a country.
-    return [...(placeAliasIndex.get(JSON.stringify([parent, normalize(name)])) || [])].flatMap(entry => entry.aliases);
+    const aliases = [...(placeAliasIndex.get(JSON.stringify([parent,label])) || [])].flatMap(entry => entry.aliases);
+    const displayNames = placeDisplayNames(parent,label);
+    if (!displayNames) return aliases;
+    return [...aliases, ...Object.values(displayNames).filter(value => !aliases.includes(value))];
   }
   function verifiedSiteNames(siteId) {
     const entries = root.DIVE_SITE_NAME_TRANSLATIONS?.verifiedBySiteId?.[String(siteId || '')] || {};
@@ -9158,12 +9188,13 @@
   }
   function searchAliases(country, labels, siteName = '', siteId = '') {
     const parent = normalize(country);
-    return [...(countryNames.get(parent) || []), ...(countryAliases[parent] || []), ...aliasesFor(country, country),
+    return [...Object.values(countryNames.get(parent) || {}), ...(countryAliases[parent] || []), ...aliasesFor(country, country),
       ...labels.flatMap(label => aliasesFor(label, country)), ...siteSearchAliases(country, siteName, siteId)];
   }
   const resultCopy = {
     en:['Destinations','Dive sites','Explore {name}','{count} dive sites','Destination','Dive site','Search a destination or dive site, or choose a filter.','No destinations or dive sites match your search.','Loading destinations and dive sites…'],
     zh:['目的地','潜点','探索{name}','{count} 个潜点','目的地','潜点','搜索目的地或潜点，或选择筛选条件。','没有匹配的目的地或潜点。','正在加载目的地和潜点…'],
+    'zh-TW':['目的地','潛點','探索{name}','{count} 個潛點','目的地','潛點','搜尋目的地或潛點，或選擇篩選條件。','沒有符合的目的地或潛點。','正在載入目的地和潛點…'],
     ja:['目的地','ダイブサイト','{name}を探索','{count} ダイブサイト','目的地','ダイブサイト','目的地やダイブサイトを検索するか、絞り込みを選択してください。','一致する目的地やダイブサイトはありません。','目的地とダイブサイトを読み込み中…'],
     fr:['Destinations','Sites de plongée','Explorer {name}','{count} sites de plongée','Destination','Site de plongée'],
     de:['Reiseziele','Tauchplätze','{name} erkunden','{count} Tauchplätze','Reiseziel','Tauchplatz'],
@@ -9178,16 +9209,18 @@
     id:['Destinasi','Lokasi selam','Jelajahi {name}','{count} lokasi selam','Destinasi','Lokasi selam']
   };
   function resultsText(lang) {
+    lang = nameLocale(lang);
     const text = resultCopy[lang] || resultCopy.en;
     const value = index => text[index] || resultCopy.en[index];
-    const showAll = {en:'Show all {count} destinations',zh:'显示全部 {count} 个目的地',ja:'目的地をすべて表示（{count}件）',fr:'Afficher les {count} destinations',de:'Alle {count} Reiseziele anzeigen',es:'Mostrar los {count} destinos',it:'Mostra tutte le {count} destinazioni',pt:'Mostrar todos os {count} destinos',ru:'Показать все направления: {count}',ko:'목적지 {count}곳 모두 보기',nl:'Alle {count} bestemmingen tonen',sv:'Visa alla {count} resmål',no:'Vis alle {count} reisemål',id:'Tampilkan semua {count} destinasi'};
-    const back = {en:'Back to results',zh:'返回搜索结果',ja:'検索結果に戻る',fr:'Retour aux résultats',de:'Zurück zu den Ergebnissen',es:'Volver a los resultados',it:'Torna ai risultati',pt:'Voltar aos resultados',ru:'Назад к результатам',ko:'검색 결과로 돌아가기',nl:'Terug naar resultaten',sv:'Tillbaka till resultaten',no:'Tilbake til resultatene',id:'Kembali ke hasil'};
+    const showAll = {en:'Show all {count} destinations',zh:'显示全部 {count} 个目的地','zh-TW':'顯示全部 {count} 個目的地',ja:'目的地をすべて表示（{count}件）',fr:'Afficher les {count} destinations',de:'Alle {count} Reiseziele anzeigen',es:'Mostrar los {count} destinos',it:'Mostra tutte le {count} destinazioni',pt:'Mostrar todos os {count} destinos',ru:'Показать все направления: {count}',ko:'목적지 {count}곳 모두 보기',nl:'Alle {count} bestemmingen tonen',sv:'Visa alla {count} resmål',no:'Vis alle {count} reisemål',id:'Tampilkan semua {count} destinasi'};
+    const back = {en:'Back to results',zh:'返回搜索结果','zh-TW':'返回搜尋結果',ja:'検索結果に戻る',fr:'Retour aux résultats',de:'Zurück zu den Ergebnissen',es:'Volver a los resultados',it:'Torna ai risultati',pt:'Voltar aos resultados',ru:'Назад к результатам',ko:'검색 결과로 돌아가기',nl:'Terug naar resultaten',sv:'Tillbaka till resultaten',no:'Tilbake til resultatene',id:'Kembali ke hasil'};
     return {destinations:value(0),sites:value(1),explore:name => value(2).replace('{name}',name),count:count => (text === resultCopy.en && count === 1 ? '{count} dive site' : value(3)).replace('{count}',new Intl.NumberFormat(lang).format(count)),showAll:count => (showAll[lang] || showAll.en).replace('{count}',new Intl.NumberFormat(lang).format(count)),back:back[lang] || back.en,destination:value(4),site:value(5),prompt:value(6),empty:value(7),loading:value(8)};
   }
   function context(area, lang) {
-    const text = copy[lang] || copy.en;
+    const language = nameLocale(lang);
+    const text = copy[language] || copy.en;
     const missingCountry = {
-      en:'Country not recorded',zh:'未记录国家',ja:'国の記録なし',fr:'Pays non renseigné',
+      en:'Country not recorded',zh:'未记录国家','zh-TW':'未記錄國家',ja:'国の記録なし',fr:'Pays non renseigné',
       de:'Land nicht erfasst',es:'País no registrado',it:'Paese non registrato',pt:'País não registrado',
       ru:'Страна не указана',ko:'국가 기록 없음',nl:'Land niet vastgelegd',sv:'Land ej registrerat',
       no:'Land ikke registrert',id:'Negara tidak tercatat'
@@ -9195,7 +9228,7 @@
     // Identical names can describe an ocean and multiple national regions.
     // Keep their distinct memberships; never infer a missing parent country.
     return [text[area.type === 'country' ? 2 : area.type === 'ocean' ? 4 : 3],
-      area.type === 'region' ? area.country || missingCountry[lang] || missingCountry.en : ''
+      area.type === 'region' ? countryDisplayName(area.country,lang) || missingCountry[language] || missingCountry.en : ''
     ].filter(Boolean).join(' · ');
   }
   function destinations(areas, query, acceptsSite = () => true) {
@@ -9252,7 +9285,8 @@
     const west = start > 180 ? start - 360 : start;
     return [[Math.min(...points.map(point => point[0])),west],[Math.max(...points.map(point => point[0])),west + 360 - gap]];
   }
-  const api = {build,search,bounds,destinations,resultsText,context,searchAliases,siteSearchAliases,verifiedSiteNames,text:lang => copy[lang] || copy.en};
+  const api = {build,search,bounds,destinations,resultsText,context,searchAliases,siteSearchAliases,verifiedSiteNames,
+    areaDisplayName,countryDisplayName,placeDisplayName,localizedSiteName,text:lang => copy[nameLocale(lang)] || copy.en};
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.DiveAtlasAreaSearch = api;
 })(typeof window === 'object' ? window : globalThis);

@@ -1480,11 +1480,13 @@ test('localized dive names search both shared header and map without merging nam
   const sites = [
     {name:'Nudi Falls',country:'Indonesia',region:'Lembeh Strait',lat:1.45,lon:125.2},
     {name:'Blue Corner',country:'Palau',region:'Palau',lat:7.14,lon:134.21,site_id:'67b0fa7f-b4d9-4fdb-89c0-ae8fb5d10dcb'},
-    {name:'Blue Corner',country:'Indonesia',region:'Bali',lat:-8.7,lon:115.5}
+    {name:'Blue Corner',country:'Indonesia',region:'Bali',lat:-8.7,lon:115.5},
+    {name:'Palancar Caves',country:'Mexico',region:'Cozumel',lat:20.36,lon:-87.01,site_id:'ab8ba4f7-e048-46b6-8bb2-b2d6d2e63a0a'}
   // Scoped aliases require the catalog ID; synthetic IDs remain useful for namesakes.
   ].map((site,i) => ({...site,site_id:site.site_id || `1a532e42-9890-4ea9-b239-${String(i+1).padStart(12,'0')}`,features:[]}));
   sites.push({name:'Twins Koh Tao',country:'Thailand',region:'Koh Tao',lat:10.1166,lon:99.8119,site_id:'0d11452c-967f-4504-beb0-f1d57794177e',features:[]},
     {name:'Twins Koh Tao',country:'Thailand',region:'Other',lat:8,lon:98,site_id:'1a532e42-9890-4ea9-b239-000000000099',features:[]});
+  await page.addInitScript(() => localStorage.setItem('global-coral-map-lang','zh'));
   await page.route('**/data/dive-site-details/v2/recommendations.json', route => route.fulfill({json:{schema:'dive-site-recommendations-v1',sites}}));
   // Share the small catalog fixture across both entry points so map search does
   // not depend on indexing the entire changing production catalog before timeout.
@@ -1495,25 +1497,40 @@ test('localized dive names search both shared header and map without merging nam
       site.country, site.region, null, site.site_id
     ]))};`
   }));
-  await page.goto('/compare/');
+  const lembeh = '[data-area-key="region:indonesia:lembeh strait"]';
+  await page.goto('/compare/', {waitUntil:'domcontentloaded'});
   await expect.poll(() => page.evaluate(() => window.DIVE_ATLAS_SEO_SEARCH_STATUS)).toBe('ready');
+  await expect(page.locator('html')).toHaveAttribute('lang', /^zh/);
   if (hasTouch) await page.locator('#seoSiteSearchToggle').click();
   const input = page.locator('#seoSiteSearchInput');
   const results = page.locator('#seoSiteSearchResultsScroll');
   await input.fill('蓝碧');
-  await expect(results).toContainText('Lembeh Strait');
+  await expect(results.locator(lembeh).locator('.dive-search-result-title')).toHaveText('探索蓝碧海峡');
+  await expect(results.locator(lembeh).locator('.dive-search-result-original')).toHaveText('Lembeh Strait');
+  await expect(results.locator(lembeh).locator('.dive-search-result-meta')).toContainText('印度尼西亚');
   await expect(results).toContainText('Nudi Falls');
   await input.fill('ブルーコーナー');
-  await expect(results).toContainText('Palau');
-  await expect(results).not.toContainText('Bali');
+  await expect(results.locator(`[data-site-id="${sites[1].site_id}"]`)).toContainText('帕劳');
+  await expect(results.locator(`[data-site-id="${sites[2].site_id}"]`)).toHaveCount(0);
   await input.fill('双子岩');
-  await expect(results).toContainText('Koh Tao');
-  await expect(results).not.toContainText('Other');
-  await page.goto('/');
+  await expect(results.locator(`[data-site-id="${sites[4].site_id}"]`)).toBeVisible();
+  await expect(results.locator(`[data-site-id="${sites[5].site_id}"]`)).toHaveCount(0);
+  await input.fill('帕兰卡洞穴');
+  const compareCaves = results.locator(`[data-site-id="${sites[3].site_id}"]`);
+  await expect(compareCaves.locator('.dive-search-result-title')).toHaveText('帕兰卡洞穴');
+  await expect(compareCaves.locator('.dive-search-result-original')).toContainText('Palancar Caves');
+  await page.goto('/', {waitUntil:'domcontentloaded'});
   if (await page.locator('#diveSearchToggle').getAttribute('aria-expanded') !== 'true') await page.locator('#diveSearchToggle').click();
-  await page.locator('#diveSearchInput').fill('蓝碧');
-  await expect(page.locator('#diveSearchResultsScroll')).toContainText('Lembeh Strait', {timeout:20000});
-  await page.locator('#diveSearchInput').fill('双子岩');
+  const mapInput = page.locator('#diveSearchInput');
+  const mapResults = page.locator('#diveSearchResultsScroll');
+  await mapInput.fill('蓝碧');
+  await expect(mapResults.locator(lembeh).locator('.dive-search-result-title')).toHaveText('探索蓝碧海峡', {timeout:20000});
+  await expect(mapResults.locator(lembeh).locator('.dive-search-result-original')).toHaveText('Lembeh Strait');
+  await expect(mapResults.locator(lembeh).locator('.dive-search-result-meta')).toContainText('印度尼西亚');
+  await mapInput.fill('帕兰卡洞穴');
+  const mapCaves = mapResults.locator('[data-site-index]').filter({hasText:'Palancar Caves'});
+  await expect(mapCaves.locator('.dive-search-result-title')).toHaveText('帕兰卡洞穴');
+  await mapInput.fill('双子岩');
   await expect(page.locator('#diveSearchResults [data-site-index]').first()).toContainText('Twins Koh Tao');
 });
 

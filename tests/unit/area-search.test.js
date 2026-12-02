@@ -71,8 +71,10 @@ test('same-name ocean and regional destinations have distinct contexts without m
   assert.equal(new Set(all.map(area => area.key)).size,4);
   assert.deepEqual(all.map(area => context(area,'en')),['Ocean area','Region · Country not recorded','Region · Egypt','Region · Israel']);
   assert.deepEqual(all.map(area => area.siteIndices.length),[1,1,1,1]);
-  assert.equal(context(all[2],'zh'),'地区 · Egypt');
+  assert.equal(context(all[2],'zh'),'地区 · 埃及');
   assert.equal(context(all[1],'zh'),'地区 · 未记录国家');
+  assert.equal(context(all[1],'zh-TW'),'地區 · 未記錄國家');
+  assert.equal(resultsText('zh-TW').count(14),'14 個潛點');
 });
 
 test('localized aliases match destinations and remain scoped to their country', () => {

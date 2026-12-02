@@ -7160,7 +7160,7 @@
 <link rel="stylesheet" href="assets/liquid-glass.css?v=52">
 <link rel="stylesheet" href="/assets/site-header.css?v=13">
 <link rel="stylesheet" href="assets/map-welcome.css?v=5">
-<script src="/js/site-header.js?v=12" defer></script>
+<script src="/js/site-header.js?v=13" defer></script>
 <script type="module" src="/js/dive-site-reviewed-thumbnails.js"></script>
 </head>
 
@@ -8128,7 +8128,7 @@ ZSD·2016–2025</span></span>
 <!-- V34 embedded biodiversity payloads. The Builder fills these with gzip+base64 JSON. -->
 <meta name="embedded-biodiversity-snapshot" id="embeddedSnapshotMeta" content='{"builtAt":"2026-09-22T05:38:01.320229+00:00","fishSource":"AODN/NRMN Cloud Optimised Parquet","fishRawRows":1906844,"fishSurveyUnits":71949,"fishEmbedded":false,"fishAsset":"data/fish_map_units.json.gz?v=1"}'>
 <script id="embeddedObisData" type="application/octet-stream" data-encoding="gzip-base64"></script>
-    <script src="js/area-search.js?v=36"></script>
+    <script src="js/area-search.js?v=37"></script>
     <script src="js/mobile-sheet-motion.js?v=2"></script>
     <script src="js/search-results-menu.js?v=19"></script>
     <script src="js/map-welcome.js?v=6"></script>
@@ -11452,8 +11452,8 @@ ZSD·2016–2025</span></span>
   }
   let diveSearchAreaCatalog = null;
   const currentDiveSearchMode = () => currentDiveSearchInput().id === 'mapWelcomeSearch' ? 'areas' : 'grouped';
-  const areaSearchText = () => window.DiveAtlasAreaSearch.text(currentLang);
-  const groupedSearchText = () => window.DiveAtlasAreaSearch.resultsText(currentLang);
+  const areaSearchText = () => window.DiveAtlasAreaSearch.text(currentLanguageChoice);
+  const groupedSearchText = () => window.DiveAtlasAreaSearch.resultsText(currentLanguageChoice);
   const currentDiveSearchInput = () => activeDiveSearchInput || els.diveSearchInput;
   function activateDiveSearchInput(input) {
     // Starting an area lookup is already a new navigation intent. Do not let
@@ -20224,7 +20224,7 @@ ZSD·2016–2025</span></span>
       loadLocalScript('datasets/dive-site-photos.js?v=2'),
       import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Reviewed previews unavailable:', error)),
       loadLocalScript('datasets/dive-site-fallback-photos.js?v=1'),
-      loadLocalScript('datasets/dive-site-name-translations.js?v=3')
+      loadLocalScript('datasets/dive-site-name-translations.js?v=4')
     ])
       .then(() => {
         for (const photo of Object.values(window.DIVE_SITE_PHOTOS || {})) {
@@ -23248,26 +23248,29 @@ function closeShareDialog() {
   function diveSearchMeta(site) {
     const country = String(site[9] || '').trim();
     const location = DIVE_SITE_SEARCH_LOCATIONS?.bySiteId?.[String(site[12] || '')] || {};
+    const search = window.DiveAtlasAreaSearch;
     const parts = [];
 
-    if (country) parts.push(country);
+    if (country) parts.push(search.countryDisplayName(country,currentLanguageChoice));
     const locationLabels = [
-      location.oceanArea?.[0],
-      location.stateProvince?.[0],
-      location.commonArea?.[0]
-    ].filter(Boolean);
+      [location.oceanArea?.[0],''],
+      [location.stateProvince?.[0],country],
+      [location.commonArea?.[0],country]
+    ].filter(([label]) => Boolean(label));
     const seenLocationLabels = new Set();
-    for (const label of locationLabels) {
+    for (const [label,parent] of locationLabels) {
       const cleanLabel = String(label || '').trim();
       const normalizedLabel = normalizeDiveSearchText(cleanLabel);
       if (cleanLabel && normalizedLabel !== normalizeDiveSearchText(country) && !seenLocationLabels.has(normalizedLabel)) {
-        parts.push(cleanLabel);
+        parts.push(search.placeDisplayName(cleanLabel,parent,currentLanguageChoice));
         seenLocationLabels.add(normalizedLabel);
       }
     }
     if (!locationLabels.length) {
       const region = String(site[10] || '').trim();
-      if (region && normalizeDiveSearchText(region) !== normalizeDiveSearchText(country)) parts.push(region);
+      if (region && normalizeDiveSearchText(region) !== normalizeDiveSearchText(country)) {
+        parts.push(search.placeDisplayName(region,country,currentLanguageChoice));
+      }
     }
 
     const depthMin =
@@ -23937,12 +23940,16 @@ function closeShareDialog() {
         const text = groupedSearchText();
         if (siteIndex?.expandDestinations) return {name:siteIndex.name,group:text.destinations,kind:'expand-destinations'};
         if (siteIndex?.backToResults) return {name:siteIndex.name,meta:`${text.destinations}: ${new Intl.NumberFormat(currentLang).format(siteIndex.totalDestinations)}`,group:text.destinations,kind:'back-to-results'};
-        if (typeof siteIndex !== 'number') return {
-          name:text.explore(siteIndex.name), group:text.destinations, kind:'destination',
-          meta:window.DiveAtlasAreaSearch.context(siteIndex,currentLang),
-          count:text.count(siteIndex.siteIndices.length), attributes:{'area-key':siteIndex.key}
-        };
+        const search = window.DiveAtlasAreaSearch;
+        if (typeof siteIndex !== 'number') {
+          const name = search.areaDisplayName(siteIndex,currentLanguageChoice);
+          return {name:text.explore(name), group:text.destinations, kind:'destination',
+            originalName:name !== siteIndex.name ? siteIndex.name : '', meta:search.context(siteIndex,currentLanguageChoice),
+            count:text.count(siteIndex.siteIndices.length), attributes:{'area-key':siteIndex.key}};
+        }
         const site = DIVE_SITES[siteIndex], localized = getDiveSiteDisplayName(site);
+        const preferred = search.localizedSiteName(getDiveSiteStableId(site),currentLanguageChoice);
+        if (preferred) Object.assign(localized,{displayName:preferred,isLocalized:preferred !== localized.originalName,isVerified:true});
         return {name:localized.displayName, group:text.sites, kind:'site', originalName:localized.originalName !== localized.displayName ? localized.originalName : '', badgeHtml:diveSiteNameBadge(localized,{interactive:false}), description:localized.isLocalized && !localized.isVerified ? t('diveSiteNameAutoExplanation') : '', meta:diveSearchMeta(site), attributes:{'site-index':siteIndex}};
       })
     });
@@ -23978,7 +23985,14 @@ function closeShareDialog() {
     if (!diveSearchMatches.length) searchResultsMenu.empty(text[5]);
     else searchResultsMenu.render({
       query, total:diveSearchMatches.length, activeIndex:diveSearchActiveIndex, moreLabel:t('loadMore'),
-      items:diveSearchMatches.slice(0,diveSearchVisibleCount).map(area => ({name:area.name, meta:[text[area.type === 'country' ? 2 : area.type === 'ocean' ? 4 : 3],area.country,`${text[7]}: ${new Intl.NumberFormat(currentLang).format(area.siteIndices.length)}`].filter(Boolean).join(' · '), attributes:{'area-key':area.key}}))
+      items:diveSearchMatches.slice(0,diveSearchVisibleCount).map(area => {
+        const search = window.DiveAtlasAreaSearch;
+        const name = search.areaDisplayName(area,currentLanguageChoice);
+        const type = text[area.type === 'country' ? 2 : area.type === 'ocean' ? 4 : 3];
+        return {name, originalName:name !== area.name ? area.name : '',
+          meta:[type,search.countryDisplayName(area.country,currentLanguageChoice),`${text[7]}: ${new Intl.NumberFormat(currentLang).format(area.siteIndices.length)}`].filter(Boolean).join(' · '),
+          attributes:{'area-key':area.key}};
+      })
     });
     els.diveSearchSuggestion.hidden = true;
     els.diveSearchResultsScroll.append(els.diveSearchLoadHint);
