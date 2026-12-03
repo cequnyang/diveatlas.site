@@ -227,8 +227,11 @@ async function handle(req, res) {
     if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') return send(res, 500, 'Read error');
   }
 
+  // Mirror js/data-assets.js: refreshed detail records live under v5 in R2.
   const remoteAssetPath = segments[0] === 'data'
     ? segments.join('/')
+      .replace(/^data\/dive-site-details\/v1\/([0-9a-f-]{36}\.json)$/i, 'data/dive-site-details/v5/$1')
+      .replace(/^data\/dive-site-details\/v2\/(recommendations(?:-\d{4})?\.json)$/, 'data/dive-site-details/v5/$1')
     : isR2DatasetAsset
       ? R2_VERSIONED_DATASET_PATHS[datasetRelativePath] || `data/${datasetRelativePath}`
       : null;

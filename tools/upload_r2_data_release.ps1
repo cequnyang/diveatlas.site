@@ -94,7 +94,8 @@ try {
             $_ -notin $appendableStartupDataPaths -and
             $_ -notlike 'data/temperature/query/v2/*' -and
             $_ -notlike 'data/dive-site-details/v1/*.json' -and
-            $_ -notmatch '^data/dive-site-details/v[234]/recommendations(?:-\d{4})?\.json$' -and
+            $_ -notlike 'data/dive-site-details/v5/*.json' -and
+            $_ -notmatch '^data/dive-site-details/v[2345]/recommendations(?:-\d{4})?\.json$' -and
             $_ -notlike 'data/water_clarity/query/v2/*'
         }).Count -gt 0) {
             throw 'Append mode accepts only designated startup data, per-site detail records, or versioned environmental query assets.'
@@ -161,10 +162,10 @@ try {
                 if ($LASTEXITCODE -ne 0) { throw 'Environmental query asset batch upload failed. The release manifest was not changed.' }
             }
 
-            $siteDetailFiles = @($manifest.files | Where-Object { $_.path -like 'data/dive-site-details/v1/*.json' })
+            $siteDetailFiles = @($manifest.files | Where-Object { $_.path -like 'data/dive-site-details/v1/*.json' -or $_.path -like 'data/dive-site-details/v5/*.json' })
             if ($siteDetailFiles.Count -gt 0) {
                 & aws s3 sync $release "s3://$bucket/$prefix/" --endpoint-url $endpoint `
-                    --exclude '*' --include 'data/dive-site-details/v1/*.json' `
+                    --exclude '*' --include 'data/dive-site-details/v1/*.json' --include 'data/dive-site-details/v5/*.json' `
                     --cache-control 'public, max-age=31536000, immutable' --content-type 'application/json' --no-progress
                 if ($LASTEXITCODE -ne 0) { throw 'Dive-site detail batch upload failed. The release manifest was not changed.' }
             }
@@ -172,7 +173,8 @@ try {
             foreach ($file in $manifest.files) {
                 if ($file.path -like 'data/temperature/query/v2/*' -or
                     $file.path -like 'data/water_clarity/query/v2/*' -or
-                    $file.path -like 'data/dive-site-details/v1/*.json') {
+                    $file.path -like 'data/dive-site-details/v1/*.json' -or
+                    $file.path -like 'data/dive-site-details/v5/*.json') {
                     continue
                 }
                 $source = Join-Path $release ($file.path -replace '/', [IO.Path]::DirectorySeparatorChar)

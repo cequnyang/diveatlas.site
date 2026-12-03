@@ -21,7 +21,17 @@
       throw new TypeError('Data asset paths cannot contain empty or traversal segments.');
     }
     const base = externalBase || new URL('./', document.baseURI);
-    return new URL(assetPath.split('/').map(encodeURIComponent).join('/') + suffix, base).href;
+    const releasePath = externalBase ? releaseDataPath(assetPath) : assetPath;
+    return new URL(releasePath.split('/').map(encodeURIComponent).join('/') + suffix, base).href;
+  }
+
+  // R2 objects are immutable, so refreshed per-site records and detail-page
+  // recommendations are published under a new release directory. Local
+  // development keeps serving the authored v1/v2 paths from data/.
+  function releaseDataPath(assetPath) {
+    return assetPath
+      .replace(/^data\/dive-site-details\/v1\/([0-9a-f-]{36}\.json)$/i, 'data/dive-site-details/v5/$1')
+      .replace(/^data\/dive-site-details\/v2\/(recommendations(?:-\d{4})?\.json)$/, 'data/dive-site-details/v5/$1');
   }
 
   function shouldRewriteDataPath(pathname, appPath) {

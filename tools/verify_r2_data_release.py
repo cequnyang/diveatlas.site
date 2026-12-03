@@ -23,10 +23,10 @@ REQUIRED_STARTUP_DATA = (
     "data/temperature/metadata.json",
 )
 DETAIL_RECORD_PATH_RE = re.compile(
-    r"data/dive-site-details/v1/[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json",
+    r"data/dive-site-details/v5/[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json",
     re.IGNORECASE,
 )
-RECOMMENDATIONS_MANIFEST_PATH = "data/dive-site-details/v2/recommendations.json"
+RECOMMENDATIONS_MANIFEST_PATH = "data/dive-site-details/v5/recommendations.json"
 SEARCH_RECOMMENDATIONS_MANIFEST_PATH = "data/dive-site-details/v4/recommendations.json"
 MAP_SEARCH_CATALOG_PATH = "data/dive-sites-v5.js"
 RECOMMENDATION_SHARD_RE = re.compile(r"recommendations-\d{4}\.json")
