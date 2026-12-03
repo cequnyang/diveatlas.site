@@ -20152,7 +20152,7 @@ ZSD·2016–2025</span></span>
         throw new Error('This browser does not support gzip decompression for dive-site summaries.');
       }
       const summariesUrl = window.DiveAtlasDataAssets?.external
-        ? window.DiveAtlasDataAssets.url('data/dive-site-summaries-v5.json.gz?v=1')
+        ? window.DiveAtlasDataAssets.url('data/dive-site-summaries-v6.json.gz?v=1')
         : 'datasets/dive-site-summaries.json.gz?v=5';
       const response = await fetch(summariesUrl);
       if (!response.ok || !response.body) {
@@ -20188,7 +20188,7 @@ ZSD·2016–2025</span></span>
       // Keep search assets together in the active R2 release so the deployed
       // catalog and its location index always use a matching version.
       const locationsUrl = window.DiveAtlasDataAssets?.external
-        ? window.DiveAtlasDataAssets.url('data/dive-site-search-locations-v4.json.gz?v=1')
+        ? window.DiveAtlasDataAssets.url('data/dive-site-search-locations-v5.json.gz?v=1')
         : 'datasets/dive-site-search-locations.json.gz?v=3';
       const response = await fetch(locationsUrl);
       if (!response.ok || !response.body) {
@@ -20215,7 +20215,7 @@ ZSD·2016–2025</span></span>
     if (diveSiteDataPromise) return diveSiteDataPromise;
 
     const diveSitesScriptUrl = window.DiveAtlasDataAssets?.external
-      ? window.DiveAtlasDataAssets.url('data/dive-sites-v4.js?v=1')
+      ? window.DiveAtlasDataAssets.url('data/dive-sites-v5.js?v=1')
       : 'datasets/dive-sites.js?v=2';
     diveSiteDataPromise = Promise.all([
       loadLocalScript(diveSitesScriptUrl),

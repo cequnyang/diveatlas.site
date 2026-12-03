@@ -162,8 +162,8 @@ def stage(
                     or any(not re.fullmatch(r"recommendations-\d{4}\.json", shard) for shard in shards)):
                 raise ValueError("Expected a sharded recommendation export with unique, valid filenames.")
             # Keep the active release prefix and give both refreshed catalogs new object keys.
-            recommendation_prefix = Path("data/dive-site-details/v3")
-            sources = [(Path("data/dive-sites-v4.js"), ROOT / "datasets/dive-sites.js")]
+            recommendation_prefix = Path("data/dive-site-details/v4")
+            sources = [(Path("data/dive-sites-v5.js"), ROOT / "datasets/dive-sites.js")]
             sources.extend((recommendation_prefix / filename, dive_site_search_catalogs_from / filename)
                            for filename in [recommendations.name, *shards])
         elif dive_site_catalog_only:
@@ -173,8 +173,8 @@ def stage(
         elif dive_site_search_assets_only:
             # Keep sidecars versioned for long-lived cache headers in R2.
             sources = [
-                (Path("data/dive-site-search-locations-v4.json.gz"), ROOT / "datasets/dive-site-search-locations.json.gz"),
-                (Path("data/dive-site-summaries-v3.json.gz"), ROOT / "datasets/dive-site-summaries.json.gz"),
+                (Path("data/dive-site-search-locations-v5.json.gz"), ROOT / "datasets/dive-site-search-locations.json.gz"),
+                (Path("data/dive-site-summaries-v6.json.gz"), ROOT / "datasets/dive-site-summaries.json.gz"),
             ]
         elif dive_site_summary_only:
             # Keep R2's existing summary object immutable; publish revised popup

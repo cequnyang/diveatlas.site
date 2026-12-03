@@ -36,9 +36,9 @@ const R2_DATASET_ASSETS = new Set([
   'temperature/metadata.json'
 ]);
 const R2_VERSIONED_DATASET_PATHS = {
-  'dive-sites.js': 'data/dive-sites-v4.js',
-  'dive-site-search-locations.json.gz': 'data/dive-site-search-locations-v4.json.gz',
-  'dive-site-summaries.json.gz': 'data/dive-site-summaries-v5.json.gz'
+  'dive-sites.js': 'data/dive-sites-v5.js',
+  'dive-site-search-locations.json.gz': 'data/dive-site-search-locations-v5.json.gz',
+  'dive-site-summaries.json.gz': 'data/dive-site-summaries-v6.json.gz'
 };
 const contentTypes = new Map([
   ['.bin', 'application/octet-stream'],

@@ -27,8 +27,8 @@ DETAIL_RECORD_PATH_RE = re.compile(
     re.IGNORECASE,
 )
 RECOMMENDATIONS_MANIFEST_PATH = "data/dive-site-details/v2/recommendations.json"
-SEARCH_RECOMMENDATIONS_MANIFEST_PATH = "data/dive-site-details/v3/recommendations.json"
-MAP_SEARCH_CATALOG_PATH = "data/dive-sites-v4.js"
+SEARCH_RECOMMENDATIONS_MANIFEST_PATH = "data/dive-site-details/v4/recommendations.json"
+MAP_SEARCH_CATALOG_PATH = "data/dive-sites-v5.js"
 RECOMMENDATION_SHARD_RE = re.compile(r"recommendations-\d{4}\.json")
 # Must match the exporter so oversized shards cannot pass release verification.
 MAX_RECOMMENDATION_SHARD_BYTES = 512 * 1024
