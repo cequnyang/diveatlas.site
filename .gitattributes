@@ -1,0 +1,3 @@
+# Files published to R2 are compared by SHA-256 with CI's Linux checkout.
+# Keep their line endings identical on every OS.
+datasets/dive-sites.js text eol=lf

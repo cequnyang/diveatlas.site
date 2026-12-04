@@ -20215,7 +20215,7 @@ ZSD·2016–2025</span></span>
     if (diveSiteDataPromise) return diveSiteDataPromise;
 
     const diveSitesScriptUrl = window.DiveAtlasDataAssets?.external
-      ? window.DiveAtlasDataAssets.url('data/dive-sites-v5.js?v=1')
+      ? window.DiveAtlasDataAssets.url('data/dive-sites-v6.js?v=1')
       : 'datasets/dive-sites.js?v=2';
     diveSiteDataPromise = Promise.all([
       loadLocalScript(diveSitesScriptUrl),

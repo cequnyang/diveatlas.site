@@ -96,7 +96,9 @@ objects, when R2 does not hold byte-identical copies. When a commit changes
 any of those sources, stage and upload the refreshed files under new versions,
 then update `r2_release_paths.json` and the browser references;
 `tests/unit/test_r2_release_paths.py` fails if they disagree. Never overwrite
-an existing version.
+an existing version. Hashes are compared with CI's Linux checkout, so the
+exporter writes LF line endings and `.gitattributes` keeps `datasets/dive-sites.js`
+in LF on Windows too; stage uploads from such a checkout.
 
 The browser suite caches each R2 object it requests in `.cache/r2-test-data`
 (`DIVEATLAS_TEST_R2_CACHE_DIR`), and CI persists that directory between runs,

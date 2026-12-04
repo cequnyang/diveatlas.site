@@ -178,7 +178,7 @@ def export(output: Path) -> dict:
             if other.get("canonical_id", other["site_id"]) != record.get("canonical_id", record["site_id"])
         ][:8] if record["region"] else []
         (destination / f"{record['site_id']}.json").write_text(
-            json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+            json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
     # Keep the optional regional related-site lists small; the shared rating
     # catalog below still covers every public detail record.
     catalog = recommendation_catalog(records, locations)
@@ -188,7 +188,7 @@ def export(output: Path) -> dict:
     for filename, payload in shard_payloads.items():
         (recommendation_destination / filename).write_bytes(payload.encode("utf-8"))
     (output / RECOMMENDATIONS_PATH).write_text(
-        json.dumps(catalog_manifest, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        json.dumps(catalog_manifest, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
     # Remove stale records only inside this exporter-owned version directory.
     current = {record["site_id"] for record in records}
     for previous in destination.glob("*.json"):
