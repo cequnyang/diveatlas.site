@@ -47,6 +47,30 @@ def fetch_manifest(base_url: str) -> dict:
     raise SystemExit(f"Could not read the R2 release manifest: {last_error}")
 
 
+def restore_source_inputs(base_url: str) -> None:
+    """Download export inputs kept out of Git, pinned by size and SHA-256."""
+    for local, entry in PATHS.get("sourceInputs", {}).items():
+        target = ROOT / local
+        if target.is_file() and sha256_file(target) == entry["sha256"]:
+            continue
+        request = urllib.request.Request(base_url + entry["release"], headers={
+            "Origin": "https://diveatlas.site", "User-Agent": "DiveAtlas-release-check/1"})
+        body = None
+        for _attempt in range(3):
+            try:
+                with urllib.request.urlopen(request, timeout=120) as response:
+                    body = response.read()
+                break
+            except Exception as error:  # noqa: BLE001 - retried, then reported
+                last_error = error
+        if body is None:
+            raise SystemExit(f"Could not download source input {local}: {last_error}")
+        if len(body) != entry["bytes"] or hashlib.sha256(body).hexdigest() != entry["sha256"]:
+            raise SystemExit(f"Source input {local} from R2 does not match its pinned SHA-256.")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(body)
+
+
 def expected_files(export_root: Path) -> dict[str, Path]:
     """Map each R2 release path to the local file that must match it."""
     expected = {release: ROOT / "datasets" / source for source, release in PATHS["datasets"].items()}
@@ -83,6 +107,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as temporary:
         export_root = args.export_dir
         if export_root is None:
+            restore_source_inputs(base)
             sys.path.insert(0, str(ROOT / "tools"))
             import export_dive_site_details  # noqa: PLC0415 - heavy import only when exporting
             export_root = Path(temporary)
