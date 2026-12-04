@@ -110,6 +110,20 @@ jobs:
         with:
           python-version: '3.12'
 
+      # Fail in minutes, with the exact stale files, when a commit changes data
+      # that R2 does not serve yet. Otherwise the browser suite reports it an
+      # hour later as scattered UI timeouts.
+      - name: Check R2 holds this commit's data
+        id: r2_release
+        env:
+          DATA_ASSET_BASE_URL: ${{ vars.DATA_ASSET_BASE_URL }}
+        run: |
+          if [[ -z "$DATA_ASSET_BASE_URL" ]]; then
+            echo "Repository variable DATA_ASSET_BASE_URL is required." >&2
+            exit 1
+          fi
+          python tools/check_r2_release_matches_source.py --asset-base-url "$DATA_ASSET_BASE_URL"
+
       - name: Install locked test dependencies
         run: npm ci
 
@@ -143,10 +157,42 @@ jobs:
       - name: Install Chromium
         run: npx playwright install chromium
 
+      # R2 release objects are immutable, so a cache from an earlier release
+      # stays valid; new objects are added as tests request them.
+      - name: Restore cached R2 test data
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/r2-test-data
+          key: r2-test-data-${{ steps.r2_release.outputs.inventory }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            r2-test-data-${{ steps.r2_release.outputs.inventory }}-
+            r2-test-data-
+
+      - name: Count cached R2 objects
+        id: r2_cache_before
+        run: echo "count=$(find .cache/r2-test-data -name '*.body' 2>/dev/null | wc -l)" >> "$GITHUB_OUTPUT"
+
       - name: Run desktop and touch browser regressions
         env:
           DIVEATLAS_TEST_FORCE_R2_STARTUP_ASSETS: '1'
+          DIVEATLAS_TEST_R2_CACHE_DIR: .cache/r2-test-data
         run: npm run test:e2e
+
+      - name: Count R2 objects after tests
+        id: r2_cache_after
+        if: always()
+        run: |
+          count="$(find .cache/r2-test-data -name '*.body' 2>/dev/null | wc -l)"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          echo "Cached R2 objects: ${{ steps.r2_cache_before.outputs.count }} before, $count after ($(du -sh .cache/r2-test-data 2>/dev/null | cut -f1))."
+
+      # Save even when tests fail, so the next run starts warm.
+      - name: Save new R2 test data
+        if: always() && steps.r2_cache_after.outputs.count != steps.r2_cache_before.outputs.count
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/r2-test-data
+          key: r2-test-data-${{ steps.r2_release.outputs.inventory }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       # Playwright already captures screenshots, videos, and traces for failures;
       # retain them even when this step fails so mobile-only regressions can be

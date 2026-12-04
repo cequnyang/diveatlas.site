@@ -35,11 +35,94 @@ const R2_DATASET_ASSETS = new Set([
   'dive-site-summaries.json.gz',
   'temperature/metadata.json'
 ]);
-const R2_VERSIONED_DATASET_PATHS = {
-  'dive-sites.js': 'data/dive-sites-v5.js',
-  'dive-site-search-locations.json.gz': 'data/dive-site-search-locations-v5.json.gz',
-  'dive-site-summaries.json.gz': 'data/dive-site-summaries-v6.json.gz'
-};
+const R2_RELEASE_PATHS = require('./r2_release_paths.json');
+const R2_VERSIONED_DATASET_PATHS = R2_RELEASE_PATHS.datasets;
+// Mirror js/data-assets.js: refreshed detail records and recommendations are
+// published under a new release directory while local paths stay authored.
+function releaseDataPath(assetPath) {
+  const remap = (entry, pattern) => assetPath.startsWith(`${entry.local}/`) && pattern.test(assetPath.slice(entry.local.length + 1))
+    ? `${entry.release}/${assetPath.slice(entry.local.length + 1)}` : null;
+  return remap(R2_RELEASE_PATHS.detailRecords, /^[0-9a-f-]{36}\.json$/i)
+    || remap(R2_RELEASE_PATHS.detailRecommendations, /^recommendations(?:-\d{4})?\.json$/)
+    || assetPath;
+}
+
+// Browser tests used to fetch every missing data file from R2 on every
+// request, so network latency became test timing noise. With a cache
+// directory, each immutable release object is fetched once and then served
+// from disk; CI persists the directory between runs.
+const r2CacheDir = process.env.DIVEATLAS_TEST_R2_CACHE_DIR
+  ? path.resolve(root, process.env.DIVEATLAS_TEST_R2_CACHE_DIR) : null;
+const pendingR2Fetches = new Map();
+const R2_FETCH_ATTEMPTS = 3;
+
+function r2CachePaths(remoteUrl) {
+  const key = require('node:crypto').createHash('sha256').update(remoteUrl.href).digest('hex');
+  const directory = path.join(r2CacheDir, key.slice(0, 2));
+  return { directory, meta: path.join(directory, `${key}.json`), body: path.join(directory, `${key}.body`) };
+}
+
+function readCachedR2Asset(remoteUrl) {
+  if (!r2CacheDir) return null;
+  const files = r2CachePaths(remoteUrl);
+  try {
+    const meta = JSON.parse(fs.readFileSync(files.meta, 'utf8'));
+    const body = fs.readFileSync(files.body);
+    if (meta.url !== remoteUrl.href || meta.bytes !== body.length) return null;
+    return { status: 200, headers: meta.headers, body };
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedR2Asset(remoteUrl, response) {
+  // The release manifest is rewritten on every append; versioned objects are not.
+  if (!r2CacheDir || response.status !== 200 || remoteUrl.pathname.endsWith('/release-manifest.json')) return;
+  const files = r2CachePaths(remoteUrl);
+  fs.mkdirSync(files.directory, { recursive: true });
+  const suffix = `.${process.pid}.${Date.now()}.tmp`;
+  fs.writeFileSync(files.body + suffix, response.body);
+  fs.renameSync(files.body + suffix, files.body);
+  fs.writeFileSync(files.meta + suffix, JSON.stringify({ url: remoteUrl.href, bytes: response.body.length, headers: response.headers }));
+  fs.renameSync(files.meta + suffix, files.meta);
+}
+
+async function fetchR2AssetWithRetry(remoteUrl, signal) {
+  let lastError;
+  for (let attempt = 1; attempt <= R2_FETCH_ATTEMPTS; attempt++) {
+    try {
+      const response = await fetchR2Asset(remoteUrl, signal);
+      // Retry transient upstream errors; a 404 is a real answer.
+      if (response.status < 500 || attempt === R2_FETCH_ATTEMPTS) return response;
+      lastError = new Error(`R2 returned HTTP ${response.status}`);
+    } catch (error) {
+      if (signal.aborted) throw error;
+      lastError = error;
+    }
+    await new Promise(resolve => setTimeout(resolve, 500 * attempt));
+  }
+  throw lastError;
+}
+
+// One upstream fetch per object, shared by concurrent requests and cached.
+function loadR2Asset(remoteUrl, signal) {
+  const cached = readCachedR2Asset(remoteUrl);
+  if (cached) return Promise.resolve(cached);
+  if (!pendingR2Fetches.has(remoteUrl.href)) {
+    const timeout = AbortSignal.timeout(90_000);
+    const pending = fetchR2AssetWithRetry(remoteUrl, timeout)
+      .then(response => { writeCachedR2Asset(remoteUrl, response); return response; })
+      .finally(() => pendingR2Fetches.delete(remoteUrl.href));
+    pendingR2Fetches.set(remoteUrl.href, pending);
+  }
+  const shared = pendingR2Fetches.get(remoteUrl.href);
+  return new Promise((resolve, reject) => {
+    const abort = () => reject(new Error('R2 request aborted'));
+    if (signal.aborted) return abort();
+    signal.addEventListener('abort', abort, { once: true });
+    shared.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
+  });
+}
 const contentTypes = new Map([
   ['.bin', 'application/octet-stream'],
   ['.css', 'text/css; charset=utf-8'],
@@ -227,18 +310,16 @@ async function handle(req, res) {
     if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') return send(res, 500, 'Read error');
   }
 
-  // Mirror js/data-assets.js: refreshed detail records live under v5 in R2.
   const remoteAssetPath = segments[0] === 'data'
-    ? segments.join('/')
-      .replace(/^data\/dive-site-details\/v1\/([0-9a-f-]{36}\.json)$/i, 'data/dive-site-details/v5/$1')
-      .replace(/^data\/dive-site-details\/v2\/(recommendations(?:-\d{4})?\.json)$/, 'data/dive-site-details/v5/$1')
+    ? releaseDataPath(segments.join('/'))
     : isR2DatasetAsset
       ? R2_VERSIONED_DATASET_PATHS[datasetRelativePath] || `data/${datasetRelativePath}`
       : null;
   if (remoteAssetPath && dataAssetBase) {
     const clientAbort = new AbortController();
-    const timeout = AbortSignal.timeout(60_000);
-    const signal = AbortSignal.any([clientAbort.signal, timeout]);
+    // The shared upstream fetch has its own deadline; a closed page only stops
+    // waiting, so the object is still cached for the next test.
+    const signal = clientAbort.signal;
     const abortWhenClientDisconnects = () => {
       if (!res.writableEnded) clientAbort.abort();
     };
@@ -251,7 +332,7 @@ async function handle(req, res) {
       // Use the same Python HTTP client as the release preflight. Cloudflare
       // challenges the Node client used by this test server, even though the
       // public release assets are available to the application's data loader.
-      const response = await fetchR2Asset(remoteUrl, signal);
+      const response = await loadR2Asset(remoteUrl, signal);
       const headers = {};
       for (const name of ['cache-control', 'content-type', 'content-encoding', 'etag', 'last-modified']) {
         const value = response.headers[name];

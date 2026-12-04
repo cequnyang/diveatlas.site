@@ -85,3 +85,20 @@ python tools/stage_data_release.py --release <current-release-id> --environmenta
 ```
 
 Review and verify the generated release before using the existing append procedure. The uploader sends the many small v2 chunks through the AWS transfer manager and writes the release inventory last. The query readers use v2 when its metadata exists and fall back to v1 on HTTP 404, so the application code and the additive R2 assets can be released in either order without making lookups unavailable.
+
+## Keeping R2 in step with a commit
+
+`tools/r2_release_paths.json` names the current versioned R2 keys for the map
+catalog, search sidecars, per-site detail records and recommendation shards.
+CI runs `tools/check_r2_release_matches_source.py` first: it rebuilds the
+detail export from this commit and fails, listing the stale or missing
+objects, when R2 does not hold byte-identical copies. When a commit changes
+any of those sources, stage and upload the refreshed files under new versions,
+then update `r2_release_paths.json` and the browser references;
+`tests/unit/test_r2_release_paths.py` fails if they disagree. Never overwrite
+an existing version.
+
+The browser suite caches each R2 object it requests in `.cache/r2-test-data`
+(`DIVEATLAS_TEST_R2_CACHE_DIR`), and CI persists that directory between runs,
+so tests read release data from disk instead of the network. Set the same
+variable locally to make R2-backed test runs repeatable.

@@ -90,6 +90,9 @@ playwright-report/
 !/tests/unit/test_dive_site_region_enrichment.py
 !/tests/unit/test_dive_site_location_enrichment.py
 !/tests/unit/dive-conditions-service-metadata.test.js
+!/tools/r2_release_paths.json
+!/tools/check_r2_release_matches_source.py
+!/tests/unit/test_r2_release_paths.py
 
 # Local dive-site catalog inputs and review tooling.
 /datasets/country-boundaries-50m.geojson
@@ -219,3 +222,6 @@ playwright-report/
 
 # Playwright runs may use named output directories during debugging.
 /test-results-*/
+
+# Browser-test cache of immutable R2 release objects (persisted by CI).
+/.cache/
