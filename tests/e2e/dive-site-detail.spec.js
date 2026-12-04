@@ -755,7 +755,7 @@ test('uses the configured cloud URL and treats record text as text', async ({ pa
     contentType:'text/javascript', body:'window.DIVEATLAS_DATA_ASSET_BASE_URL="https://data.example.com/releases/test/";'
   }));
   let requested = '';
-  await page.route('https://data.example.com/releases/test/data/dive-site-details/v1/*.json', route => {
+  await page.route('https://data.example.com/releases/test/data/dive-site-details/v5/*.json', route => {
     if (route.request().url().endsWith('/recommendations.json')) return route.fulfill({ status:404 });
     requested = route.request().url();
     const site = record(FIRST, '<img src=x onerror="window.injected=true">');
@@ -764,7 +764,7 @@ test('uses the configured cloud URL and treats record text as text', async ({ pa
   });
   await page.goto(`/dive-site.html?id=${FIRST}`);
   await expect(page.locator('h1')).toHaveText('<img src=x onerror="window.injected=true">');
-  expect(requested).toBe(`https://data.example.com/releases/test/data/dive-site-details/v1/${FIRST}.json`);
+  expect(requested).toBe(`https://data.example.com/releases/test/data/dive-site-details/v5/${FIRST}.json`);
   await expect(page.locator('.source-list a')).toHaveCount(1);
   expect(await page.evaluate(() => window.injected)).toBeUndefined();
 });
