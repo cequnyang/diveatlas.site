@@ -66,7 +66,7 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     # too; retaining the old renderer could replace newly bound header nodes.
     markup = re.sub(r'<script\b[^>]*src=["\']/js/seo-browse-header\.js[^"\']*["\'][^>]*>\s*</script>\s*', '', markup)
     markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=41', markup)
-    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=208', markup)
+    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=209', markup)
     markup = re.sub(r'(/js/dive-conditions-chart\.js)\?v=\d+', r'\1?v=56', markup)
     markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=51', markup)
     markup = re.sub(r'(/js/seo-search-catalog-loader\.js)\?v=\d+', r'\1?v=2', markup)
