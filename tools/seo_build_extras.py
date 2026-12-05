@@ -39,8 +39,10 @@ SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 SITEMAP_CHUNK = 10_000
 SHARE_INDEX_DIR = Path("dive-sites/share-index")
 
+# Served by the share-preview Worker from R2 (the same credited fallback card that
+# map and dive-site shares use); assets/share-preview/ is not part of the repository.
 DEFAULT_SOCIAL_IMAGE = {
-    "path": "/assets/share-preview/diveatlas-general-coral-background-1200x630.jpg",
+    "url": "https://share.diveatlas.site/image/share-preview/v1/fallbacks/general-coral.jpg",
     "width": 1200,
     "height": 630,
     "type": "image/jpeg",
@@ -83,7 +85,7 @@ def install_social_meta(markup: str) -> str:
     canonical_match = CANONICAL_RE.search(head)
     canonical = html.unescape(canonical_match.group(1)).strip() if canonical_match else ""
     image = DEFAULT_SOCIAL_IMAGE
-    image_url = f"{BASE_URL}{image['path']}"
+    image_url = image["url"]
 
     tags = [
         '<meta property="og:type" content="website">',

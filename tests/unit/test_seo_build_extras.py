@@ -33,7 +33,7 @@ class SocialMetaTest(unittest.TestCase):
         self.assertIn('<meta property="og:title" content="1000 Rocks Dive Site in Maldives | DiveAtlas">', head)
         self.assertIn('<meta property="og:description" content="Explore 1000 Rocks &amp; more.">', head)
         self.assertIn('<meta property="og:url" content="https://diveatlas.site/dive-sites/1000-rocks/">', head)
-        self.assertIn(f'<meta property="og:image" content="https://diveatlas.site{extras.DEFAULT_SOCIAL_IMAGE["path"]}">', head)
+        self.assertIn(f'<meta property="og:image" content="{extras.DEFAULT_SOCIAL_IMAGE["url"]}">', head)
         self.assertIn('<meta name="twitter:card" content="summary_large_image">', head)
 
     def test_is_idempotent_and_respects_existing_tags(self):
@@ -48,8 +48,10 @@ class SocialMetaTest(unittest.TestCase):
         self.assertNotIn("og:url", markup)
         self.assertIn("og:title", markup)
 
-    def test_default_social_image_exists(self):
-        self.assertTrue((extras.ROOT / extras.DEFAULT_SOCIAL_IMAGE["path"].lstrip("/")).is_file())
+    def test_default_social_image_is_the_share_worker_fallback(self):
+        # The image is not in the repository; it must be an absolute, publicly served URL.
+        self.assertTrue(extras.DEFAULT_SOCIAL_IMAGE["url"].startswith(
+            "https://share.diveatlas.site/image/share-preview/v1/fallbacks/"))
 
 
 class AnalyticsTest(unittest.TestCase):
