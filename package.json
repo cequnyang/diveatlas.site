@@ -8,7 +8,7 @@
     "patch:dive-site-regions": "python tools/enrich_dive_site_regions.py --apply",
     "audit:dive-site-locations": "python tools/enrich_dive_site_locations.py",
     "patch:dive-site-locations": "python tools/enrich_dive_site_locations.py --apply",
-    "test:unit": "python -m unittest tests.unit.test_dive_site_details tests.unit.test_photo_packaging_refresh tests.unit.test_rechunk_environmental_queries tests.unit.test_dive_site_region_enrichment tests.unit.test_dive_site_location_enrichment tests.unit.test_r2_release_paths -v && node --test tests/unit/*.test.js && node tools/test_map_marker_semantics.js",
+    "test:unit": "python -m unittest tests.unit.test_dive_site_details tests.unit.test_photo_packaging_refresh tests.unit.test_rechunk_environmental_queries tests.unit.test_dive_site_region_enrichment tests.unit.test_dive_site_location_enrichment tests.unit.test_r2_release_paths tests.unit.test_destination_overview tests.unit.test_mercers_location tests.unit.test_photo_asset_upload_plan tests.unit.test_photo_asset_urls tests.unit.test_release_menu_version tests.unit.test_search_css_version tests.unit.test_shared_dive_site_heroes tests.unit.test_site_header_assets -v && python -m unittest discover -s tools/image_discovery -p \"test_*.py\" && python -m unittest discover -s maintenance -p \"test_*.py\" && node --test tests/unit/*.test.js && node tools/test_map_marker_semantics.js",
     "build:auth-preview": "python tools/prepare_pages.py --output _site --skip-external-data",
     "prepare:local-manifests": "python tools/fetch_local_startup_manifests.py",
     "test:e2e": "playwright test",

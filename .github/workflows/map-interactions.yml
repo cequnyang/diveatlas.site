@@ -125,7 +125,9 @@ jobs:
           python tools/check_r2_release_matches_source.py --asset-base-url "$DATA_ASSET_BASE_URL"
 
       - name: Install locked test dependencies
-        run: npm ci
+        run: |
+          npm ci
+          python -m pip install -r tools/image_discovery/requirements.txt
 
       - name: Run pure interaction contracts
         run: npm run test:unit

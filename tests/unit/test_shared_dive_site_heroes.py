@@ -1,4 +1,4 @@
-"""Offline regressions for shared-hero migration and future photo imports."""
+"""Offline regressions for photo assignment publication and future photo imports."""
 import hashlib
 import importlib.util
 import json
@@ -73,57 +73,6 @@ class SharedHeroTests(unittest.TestCase):
         self.assertIn('source_provenance', entry['previous_review_assessment'])
         with self.assertRaises(ValueError):
             publication.public_assignment({'unexpected_field': 'data/private/file'})
-    def test_existing_shared_hero_is_reused_when_removing_its_thumbnail(self):
-        migration = module('use_shared_dive_site_heroes')
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory).resolve(); base = root / 'assets/dive-sites'; site = base / SID
-            site.mkdir(parents=True)
-            (site / 'hero.jpg').write_bytes(b'unchanged hero')
-            (site / 'thumbnail.jpg').write_bytes(b'obsolete thumbnail')
-            hero = f'/assets/dive-sites/{SID}/hero.jpg'
-            entry = {'site_id': SID, 'hero': hero, 'creator': 'Fixture'}
-            dump(base / 'assignments.json', [entry])
-            catalog = root / 'js/dive-site-reviewed-photo-catalog.js'; catalog.parent.mkdir()
-            catalog.write_text(json.dumps({'src': f'/assets/dive-sites/{SID}/thumbnail.jpg', 'fullSrc': hero}))
-            with patch.object(migration, 'ROOT', root), patch.object(migration, 'BASE', base), patch.object(migration, 'refresh_photo_outputs') as refresh_outputs:
-                migration.migrate()
-                refresh_outputs.assert_called_once()
-            self.assertEqual(json.loads((base / 'assignments.json').read_text(encoding='utf-8')), [entry])
-            self.assertEqual((site / 'hero.jpg').read_bytes(), b'unchanged hero')
-            self.assertEqual(list(site.iterdir()), [site / 'hero.jpg'])
-            self.assertEqual(json.loads(catalog.read_text(encoding='utf-8')), {'src': hero, 'fullSrc': hero})
-
-    def test_migration_preserves_hero_and_credits_removes_derivatives_and_rejects_replay(self):
-        migration = module('use_shared_dive_site_heroes')
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory).resolve(); base = root / 'assets/dive-sites'; site = base / SID
-            site.mkdir(parents=True)
-            for name in ['desktop', 'mobile', 'thumbnail']:
-                (site / (name + '.jpg')).write_bytes(name.encode())
-            entry = {'site_id': SID, 'desktop': f'/assets/dive-sites/{SID}/desktop.jpg',
-                     'mobile': f'/assets/dive-sites/{SID}/mobile.jpg', 'creator': 'Fixture',
-                     'original_archive': 'data/private/original.jpg',
-                     'source_review_manifest': 'data/private/review.json',
-                     'licence_url': 'https://creativecommons.org/licenses/by/4.0/',
-                     'crop_boxes': {'desktop': [0, 0, 1600, 900], 'mobile': [0, 0, 900, 675]}}
-            dump(base / 'assignments.json', [entry])
-            catalog = root / 'js/dive-site-reviewed-photo-catalog.js'
-            catalog.parent.mkdir(); catalog.write_text(json.dumps({'fullSrc': entry['desktop']}))
-            with patch.object(migration, 'ROOT', root), patch.object(migration, 'BASE', base), patch.object(migration, 'refresh_photo_outputs') as refresh_outputs:
-                migration.migrate()
-                refresh_outputs.assert_called_once()
-                with self.assertRaises(ValueError): migration.migrate()
-            result = json.loads((base / 'assignments.json').read_text(encoding='utf-8'))[0]
-            self.assertEqual((site / 'hero.jpg').read_bytes(), b'desktop')
-            self.assertFalse((site / 'thumbnail.jpg').exists())
-            self.assertFalse((site / 'mobile.jpg').exists())
-            self.assertEqual(result['hero_crop_box'], entry['crop_boxes']['desktop'])
-            self.assertEqual(result['creator'], entry['creator'])
-            self.assertEqual(result['licence_url'], entry['licence_url'])
-            self.assertNotIn('original_archive', result)
-            self.assertNotIn('source_review_manifest', result)
-            self.assertEqual(json.loads(catalog.read_text(encoding='utf-8'))['fullSrc'], result['hero'])
-
     def test_import_and_catalog_builder_use_only_one_full_composition_image(self):
         importer = module('apply_additional_reviewed_photos')
         builder = module('build_reviewed_site_photo_catalog')
