@@ -98,6 +98,7 @@ playwright-report/
 /tools/add_category_batch_v*.py
 /tools/resolve_category_batch_v*.py
 /tools/analyze_*
+/tools/r2_source_data.js
 /tools/fish_ecological_*
 /tools/prototype_fish_abundance_outlook.py
 /tools/validate_fish_*

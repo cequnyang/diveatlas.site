@@ -6,11 +6,11 @@ The Raja Ampat landing page uses three compact sections: overview, seasonal cond
 
 ```powershell
 node tools/render_destination_map.cjs
-python -m tools.preview_raja_ampat
+python -m tools.preview_destinations
 python -m http.server 8796 --bind 127.0.0.1
 ```
 
-Open [the local Raja Ampat page](http://127.0.0.1:8796/regions/indonesia/raja-ampat/). The scoped regeneration command writes only this landing page. The normal SEO generator also renders it, so the design survives subsequent builds. Pagination and other destinations retain their existing layouts.
+Open [the local Raja Ampat page](http://127.0.0.1:8796/regions/indonesia/raja-ampat/). The scoped regeneration command writes only destination landing pages, leaving site pages untouched. The normal SEO generator also renders it, so the design survives subsequent builds. Pagination and other destinations retain their existing layouts.
 
 ## Shared components and scope
 

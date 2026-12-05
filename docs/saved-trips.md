@@ -18,7 +18,7 @@ Site IDs and stored coordinates allow offline fallback location when the current
 
 ## Verification
 
-Run `npx playwright test --config=playwright.saved-trips.config.cjs`. The focused desktop and mobile tests cover first save, named trips, reload persistence, travel month, empty lists, removal, resume position, unchanged map position on close, and unavailable browser storage. The config reuses the existing test server and project devices, with its own output directory.
+Run `npx playwright test saved-trips`. The focused desktop and mobile tests cover first save, named trips, reload persistence, travel month, empty lists, removal, resume position, unchanged map position on close, and unavailable browser storage. The filter runs `saved-trips.spec.js` on the desktop and mobile projects and `saved-trips-mobile.spec.js` on the mobile ones, using the standard test server.
 
 AI assistance contributed to this implementation and its checks. It does not add server storage, synchronization, booking, or deployment configuration.
 

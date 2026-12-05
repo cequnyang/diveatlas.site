@@ -2,7 +2,7 @@
 
 The coral-record and fish-survey snapshots are canonical in the immutable R2 data release. The site and offline data-release builder read them from R2; they are not checked into the GitHub repository.
 
-Python and Node analysis tools use `tools/r2_source_data.py` and `tools/r2_source_data.js`. Each helper reads the current release URL from `SOURCE_DATA_ASSET_BASE_URL` or `DATA_ASSET_BASE_URL`, then from the generated `_site/js/data-assets-config.js`, and finally from the public deployed site config. It checks the release manifest and verifies each downloaded file's byte count and SHA-256 before caching it under ignored `data/.build/r2/source-cache/`.
+Python tools use `tools/r2_source_data.py`; local Node analysis tools use an ignored `tools/r2_source_data.js` counterpart. Each helper reads the current release URL from `SOURCE_DATA_ASSET_BASE_URL` or `DATA_ASSET_BASE_URL`, then from the generated `_site/js/data-assets-config.js`, and finally from the public deployed site config. It checks the release manifest and verifies each downloaded file's byte count and SHA-256 before caching it under ignored `data/.build/r2/source-cache/`.
 
 The five small startup manifests and temperature metadata also live only in R2 as their canonical copy. Their ignored working copies are needed only for local development, where the app serves data from disk. On a fresh checkout, run `npm run prepare:local-manifests`; it downloads the startup files from the configured public release and verifies their checksums before writing them under `datasets/`. If a local file differs, the command stops instead of replacing it unless `--force` is explicitly passed through to the script.
 
