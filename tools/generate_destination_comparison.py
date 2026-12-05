@@ -98,7 +98,7 @@ def build():
     # Match the existing evidence component's icon/text slots; plain text would
     # occupy its 16px icon column and wrap vertically.
     markup = re.sub(r'<summary>([^<]+)</summary>', r'<summary><span class="note-icon" aria-hidden="true"></span><span class="record-evidence-action">\1</span></summary>', markup)
-    markup = markup.replace('</head>', '<link rel="stylesheet" href="/assets/scroll-wheel.css?v=1">\n<link rel="stylesheet" href="/assets/destination-overview.css?v=78">\n</head>')
+    markup = markup.replace('</head>', '<link rel="stylesheet" href="/assets/scroll-wheel.css?v=1">\n<link rel="stylesheet" href="/assets/destination-overview.css?v=79">\n</head>')
     markup = markup.replace('</body>', ''.join(f'<script src="/js/{name}.js?v={24 if name in ["destination-comparison", "destination-comparison-data"]  else 1}" defer></script>\n' for name in modules) + '</body>')
     output = ROOT / 'compare' / 'index.html'
     output.parent.mkdir(exist_ok=True)

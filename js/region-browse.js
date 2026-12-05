@@ -133,7 +133,7 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
     for (const feature of featureValues) {
       const badge = document.createElement('span');
       badge.className = 'site-recommendations__feature';
-      badge.textContent = feature;
+      badge.textContent = String(feature).replaceAll('_', ' ');
       features.append(badge);
     }
     if (!features.childElementCount) {
