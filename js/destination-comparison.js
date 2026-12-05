@@ -359,6 +359,10 @@
   if (Number.isInteger(requestedMonth) && requestedMonth >= 1 && requestedMonth <= 12) {
     select.value = String(requestedMonth);
     select.dispatchEvent(new Event('change'));
+  } else {
+    // Without a shared month, plan around the visitor's current month.
+    select.value = String(new Date().getMonth() + 1);
+    select.dispatchEvent(new Event('change'));
   }
   function syncSelection() {
     destinations = pickers.map(picker => catalog.find(d => d.id === picker.value));

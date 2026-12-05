@@ -381,6 +381,11 @@
       -webkit-touch-callout: none;
     }
 
+    /* Shown from first parse until the basemap style has rendered once. */
+    .map-boot-status { position:absolute; top:50%; left:50%; z-index:1; display:flex; align-items:center; gap:8px; padding:8px 12px; border:1px solid var(--line); border-radius:6px; background:var(--map-view-legend-bg); color:var(--map-view-legend-fg); font-size:13px; line-height:1.4; transform:translate(-50%,-50%); pointer-events:none; }
+    .map-boot-status__spinner { width:14px; height:14px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; opacity:.7; animation:map-boot-spin 800ms linear infinite; }
+    @keyframes map-boot-spin { to { transform:rotate(360deg); } }
+    @media (prefers-reduced-motion:reduce) { .map-boot-status__spinner { animation:none; } }
     .map-view-legend-control[hidden], .map-view-legend[hidden], .map-view-legend-collapsed-button[hidden] { display:none; }
     .map-view-legend, .map-view-legend-collapsed-button { grid-area:1 / 1; transform-origin:bottom left; transition:opacity 180ms ease, transform 180ms ease; }
     .map-view-legend-collapsed-button { align-self:end; justify-self:start; }
@@ -7160,13 +7165,15 @@
 <link rel="stylesheet" href="assets/liquid-glass.css?v=52">
 <link rel="stylesheet" href="/assets/site-header.css?v=13">
 <link rel="stylesheet" href="assets/map-welcome.css?v=5">
-<script src="/js/site-header.js?v=13" defer></script>
+<script src="/js/site-header.js?v=14" defer></script>
 <script type="module" src="/js/dive-site-reviewed-thumbnails.js"></script>
 </head>
 
 <body>
 <div id="app">
   <div id="map"></div>
+  <div class="map-boot-status" id="mapBootStatus" role="status" aria-live="polite"><span class="map-boot-status__spinner" aria-hidden="true"></span><span id="mapBootStatusText">Loading map…</span></div>
+  <script>try { const t = { zh:'正在加载地图…', 'zh-TW':'正在載入地圖…', ja:'地図を読み込み中…', de:'Karte wird geladen…', fr:'Chargement de la carte…', es:'Cargando el mapa…', ru:'Загрузка карты…', nl:'Kaart laden…', it:'Caricamento mappa…', pt:'A carregar o mapa…', sv:'Laddar kartan…', no:'Laster kart…', ko:'지도 불러오는 중…', id:'Memuat peta…' }[localStorage.getItem('global-coral-map-lang')]; if (t) document.getElementById('mapBootStatusText').textContent = t; } catch (_) {}</script>
 
   <header class="top-menu-bar" id="topMenuBar" role="banner">
     <div class="top-menu-brand">
@@ -7587,7 +7594,7 @@
       </div>
       </div>
       <select id="environmentViewSelect" class="environment-view-source" aria-hidden="true" tabindex="-1">
-        <option value="dive-experience-outlook">Dive Experience</option><option value="temperature">Water TEMP</option><option value="water-clarity">Water Clarity</option><option value="currents">Current</option><option value="waves">Wave</option><option value="tide">Tide</option><option value="reef-survey-condition">Reef Condition</option><option value="default" selected>None</option>
+        <option value="dive-experience-outlook">DiveAtlas Rating</option><option value="temperature">Water TEMP</option><option value="water-clarity">Water Clarity</option><option value="currents">Current</option><option value="waves">Wave</option><option value="tide">Tide</option><option value="reef-survey-condition">Reef Condition</option><option value="default" selected>None</option>
       </select>
       <section class="temperature-controls reef-survey-controls" id="reefSurveyConditionControls" aria-label="Reef Condition controls" aria-hidden="true" inert hidden>
         <div class="temperature-controls-inner">
@@ -10127,6 +10134,16 @@ ZSD·2016–2025</span></span>
   let currentTheme = window.__DIVEATLAS_BOOT_THEME__ || 'light';
   const initialBasemapLayer = currentTheme === 'dark' ? darkLayer : lightLayer;
   initialBasemapLayer.addTo(map);
+  (() => {
+    const status = document.getElementById('mapBootStatus');
+    if (!status) return;
+    const done = () => status.remove();
+    const glMap = initialBasemapLayer.getMaplibreMap?.();
+    if (!glMap || glMap.loaded?.()) { done(); return; }
+    glMap.once('load', done);
+    glMap.once('error', done);
+    window.setTimeout(done, 30000);
+  })();
 
   // V82 basemap gap protection:
   // MapLibre tiles can briefly leave uncovered canvas areas during fast
@@ -14943,12 +14960,6 @@ ZSD·2016–2025</span></span>
     sv:'Utsikter för dykupplevelsen', no:'Utsikter for dykkeopplevelsen', es:'Perspectiva de buceo', ko:'다이빙 경험 전망', id:'Prospek pengalaman menyelam'
   };
   for (const [lang, title] of Object.entries(DIVE_EXPERIENCE_TITLE_I18N)) I18N[lang].diveExperienceTitle = title;
-  const DIVE_EXPERIENCE_TAB_I18N = {
-    en:'Dive Experience', zh:'潜水体验', ja:'ダイビング体験', fr:'Plongée', de:'Taucherlebnis',
-    nl:'Duikervaring', it:'Esperienza subacquea', ru:'Дайвинг', pt:'Mergulho', sv:'Dykning',
-    no:'Dykking', es:'Buceo', ko:'다이빙 경험', id:'Pengalaman menyelam'
-  };
-  for (const [lang, label] of Object.entries(DIVE_EXPERIENCE_TAB_I18N)) I18N[lang].diveExperienceTab = label;
   const DIVE_EXPERIENCE_INFO_I18N = {
     en:{ diveExperienceAboutCopy:'Historical monthly estimate of broad dive conditions from available physical and ecological data. It is not a dive-safety rating; actual conditions vary locally and day to day.', diveExperienceModelInfo:'7 weighted dimensions; some data may be unavailable at a location.', diveExperienceGridInfo:'0.5° output cells; input datasets have varying native resolutions.', diveExperienceMapColorsInfo:'Yellow is less favorable; dark purple-blue is more favorable. Opacity reflects evidence quality.' },
     zh:{ diveExperienceAboutCopy:'根据可用的物理与生态数据，对潜水环境作出的历史月度估值。这不是潜水安全评级；实际环境会因地点和日期而异。', diveExperienceModelInfo:'由 7 项加权指标组成；部分位置可能缺少数据。', diveExperienceGridInfo:'输出网格为 0.5°；输入数据集的原生分辨率各不相同。', diveExperienceMapColorsInfo:'黄色表示较不理想，深紫蓝色表示较理想。不透明度反映证据质量。' },
@@ -17477,7 +17488,7 @@ ZSD·2016–2025</span></span>
 
     const viewLabels = {
       default: t('environmentNone'),
-      'dive-experience-outlook': t('diveExperienceTab'),
+      'dive-experience-outlook': DIVEATLAS_RATING_LABEL,
       terrain: t('terrainLegend'),
       temperature: t('environmentTemperature'),
       'water-clarity': t('environmentWaterClarity'),
@@ -17880,7 +17891,7 @@ ZSD·2016–2025</span></span>
   function updateLegendCollapsedSummary() {
     const activeView = els.environmentViewRadios.find(input => input.checked)?.value || 'default';
     const summaries = {
-      'dive-experience-outlook': `${t('diveExperienceTab')} · ${localizedTemperatureMonth(diveConditionsMonth, 'short')}`,
+      'dive-experience-outlook': `${DIVEATLAS_RATING_LABEL} · ${localizedTemperatureMonth(diveConditionsMonth, 'short')}`,
       temperature: `${t('temperatureTitle')} · ${localizedTemperatureDepth(els.temperatureDepth.value)} · ${localizedTemperatureMonth(environmentalMonth('temperature'), 'short')}`,
       'water-clarity': `${t('waterClarityTitle')} · ${localizedTemperatureMonth(environmentalMonth('water-clarity'), 'short')}`,
       currents: `${t('currentsTitle')} · ${localizedTemperatureDepth(regionalCurrentsDepth)} · ${localizedTemperatureMonth(environmentalMonth('currents'), 'short')}`,

@@ -109,7 +109,7 @@ test('Dive Experience panel, popup, and info tooltip follow every supported lang
       await expect(logo).toHaveCount(1);
       await expect(logo.locator('image')).toHaveAttribute('href', 'assets/diveatlas-logo.svg?v=3');
     }
-    await expect(page.locator('#environmentViewSelect option[value="dive-experience-outlook"]')).toHaveText(tabLabels[language]);
+    await expect(page.locator('#environmentViewSelect option[value="dive-experience-outlook"]')).toHaveText('DiveAtlas Rating');
     const layout = await page.evaluate(() => {
       const panel = document.querySelector('#diveExperienceOutlookPanel');
       const popup = document.querySelector('.leaflet-popup');
@@ -120,7 +120,7 @@ test('Dive Experience panel, popup, and info tooltip follow every supported lang
     expect(layout.popupWidth).toBeLessThanOrEqual(page.viewportSize().width);
     expect(layout.popupWidth).toBeGreaterThanOrEqual(testInfo.project.name.includes('mobile') ? 300 : 340);
     await setLegendCollapsed(page, true);
-    await expect(page.locator('#bioLegendCollapsedSummary')).toContainText(`${tabLabels[language]} ·`);
+    await expect(page.locator('#bioLegendCollapsedSummary')).toContainText('DiveAtlas Rating ·');
     await setLegendCollapsed(page, false);
   }
   if (page.viewportSize().width <= 720) {

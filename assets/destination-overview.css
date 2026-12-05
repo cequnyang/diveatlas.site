@@ -97,6 +97,7 @@
 .destination-month-control .scroll-wheel-frame { width:100%; border:0; background:var(--panel-soft); border-radius:12px; }
 .destination-month-control select { max-width:100%; padding:10px; color:var(--text); background:var(--panel-solid); border:1px solid var(--line); border-radius:var(--radius-control); font:inherit; }
 .destination-conditions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:start; gap:24px; }
+.destination-conditions-unavailable { margin:0; color:var(--text-secondary); font-size:13px; line-height:1.5; }
 .destination-conditions h4 { margin:0 0 6px; color:var(--text-secondary); font-size:12px; line-height:1.5; font-weight:500; }
 .destination-conditions strong { display:block; color:var(--text-primary); font-size:21px; line-height:1.4; font-weight:550; letter-spacing:-.02em; }
 .destination-conditions p { margin:10px 0 0; color:var(--text-secondary); font-size:12px; line-height:1.75; }
