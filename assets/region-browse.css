@@ -9,11 +9,33 @@
   --region-paper: #f8f9fb;
   --region-line: #e5e8ee;
   --region-accent: #2674e8;
+  --region-secondary: #475569;
+  --region-surface: #fff;
+  --region-placeholder: #e9eef4;
+  --region-chip-line: #d5e2f4;
+  --region-chip-ink: #526b8e;
+  --region-disabled: #98a2b3;
   color-scheme: light;
   color: var(--region-ink);
   background: var(--region-paper);
   font-family: "Google Sans Flex", "Segoe UI", Arial, sans-serif;
 }
+
+:root[data-theme="dark"] .region-browser-page {
+  --region-ink: var(--text);
+  --region-muted: var(--muted);
+  --region-paper: var(--bg);
+  --region-line: var(--line-soft);
+  --region-accent: var(--primary);
+  --region-secondary: var(--muted);
+  --region-surface: var(--panel-solid);
+  --region-placeholder: var(--panel-soft);
+  --region-chip-line: var(--line);
+  --region-chip-ink: var(--muted);
+  --region-disabled: var(--faint);
+  color-scheme: dark;
+}
+
 
 .region-browser-page > .site-header,
 .region-browser-page > .region-browser,
@@ -76,7 +98,7 @@ body.region-browser-page.site-directory-page > .region-browser {
 .region-browser-page .lead {
   max-width: 720px;
   margin: 14px 0 8px;
-  color: #334155;
+  color: var(--region-secondary);
   font-size: 16px;
   line-height: 1.55;
 }
@@ -204,7 +226,7 @@ html.region-area-detail-page .region-index-page .region-area-browser__content { 
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 4px;
-  background: #e9eef4;
+  background: var(--region-placeholder);
 }
 
 .region-browser-page .region-area-card__image {
@@ -220,7 +242,7 @@ html.region-area-detail-page .region-index-page .region-area-browser__content { 
   justify-content: center;
   padding: 10px;
   border: 1px solid var(--region-line);
-  background: #fff;
+  background: var(--region-surface);
 }
 
 .region-browser-page .region-area-card__image--fallback {
@@ -236,10 +258,10 @@ html.region-area-detail-page .region-index-page .region-area-browser__content { 
   display: inline-flex;
   margin-top: 3px;
   padding: 1px 6px;
-  border-color: #d5e2f4;
+  border-color: var(--region-chip-line);
   border-radius: 3px;
-  color: #526b8e;
-  font-size: 9px;
+  color: var(--region-chip-ink);
+  font-size: 11px;
   letter-spacing: .02em;
 }
 
@@ -253,8 +275,8 @@ html.region-area-detail-page .region-index-page .region-area-browser__content { 
 
 .region-browser-page .region-area-card__name a { color: inherit; text-decoration: none; }
 .region-browser-page .region-area-card__name a:hover { text-decoration: underline; text-underline-offset: 2px; }
-.region-browser-page .region-area-card__photo-title { margin: 3px 0 5px; color: #58677d; font-size: 11px; line-height: 1.4; }
-.region-browser-page .region-area-card__attribution { margin: 0; color: #475569; font-size: 10px; line-height: 1.4; }
+.region-browser-page .region-area-card__photo-title { margin: 3px 0 5px; color: var(--region-secondary); font-size: 11px; line-height: 1.4; }
+.region-browser-page .region-area-card__attribution { margin: 0; color: var(--region-secondary); font-size: 10px; line-height: 1.4; }
 .region-browser-page .region-area-card__attribution a { color: var(--region-accent); }
 .region-browser-page .region-area-card__note { display: none; }
 
@@ -288,7 +310,7 @@ html.region-area-detail-page .region-index-page .region-area-browser__content { 
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 4px;
-  background: #e9eef4;
+  background: var(--region-placeholder);
 }
 
 .region-browser-page .destination-photo-card__image-link,
@@ -355,7 +377,7 @@ html.region-area-detail-page .region-index-page .region-area-browser__content { 
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 6px;
-  background: #e9eef4;
+  background: var(--region-placeholder);
 }
 .region-browser-page .destination-photo-detail__frame img,
 .region-destination-page .destination-photo-detail__frame img {
@@ -381,7 +403,7 @@ html.region-area-detail-page .region-index-page .region-area-browser__content { 
 }
 .region-browser-page #regionSiteSection h2 { margin-bottom: 12px; }
 .region-browser-page .region-browser__search { color: var(--region-muted); font-size: 12px; }
-.region-browser-page .region-browser__search input { border-color: var(--region-line); border-radius: 4px; background: #fff; color: var(--region-ink); }
+.region-browser-page .region-browser__search input { border-color: var(--region-line); border-radius: 4px; background: var(--region-surface); color: var(--region-ink); }
 .region-browser-page #regionSiteList {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   justify-items: stretch;
@@ -432,8 +454,8 @@ html.region-area-detail-page .region-index-page .region-area-browser__content { 
   font: inherit;
   cursor: pointer;
 }
-.region-browser-page .region-list-pagination button:hover:not(:disabled) { background: #fff; text-decoration: underline; text-underline-offset: 2px; }
-.region-browser-page .region-list-pagination button:disabled { color: #98a2b3; cursor: default; }
+.region-browser-page .region-list-pagination button:hover:not(:disabled) { background: var(--region-surface); text-decoration: underline; text-underline-offset: 2px; }
+.region-browser-page .region-list-pagination button:disabled { color: var(--region-disabled); cursor: default; }
 .region-browser-page .region-list-pagination button:focus-visible { outline: 2px solid var(--region-accent); outline-offset: 2px; }
 
 .region-destination-page section[aria-labelledby="related-heading"] {

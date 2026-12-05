@@ -132,6 +132,11 @@ def destination_overview(group, breadcrumbs, photo, render_card, feature_tokens,
         markup = re.sub(r'<strong id="destination-(clarity|current)">.*?</strong>', '<strong data-destination-text="waveValue">Not available</strong>', markup)
         markup = re.sub(r'<p id="destination-(clarity|current)-note">.*?</p>', '<p data-destination-text="genericConditionNote">No sourced destination-level data</p>', markup)
         markup = markup.replace('data-destination-text="waveNote">No wave data in source', 'data-destination-text="genericConditionNote">No sourced destination-level data')
+        # Four identical "Not available" cards read as a broken page; one visible
+        # line keeps the absence explicit without inventing destination numbers.
+        markup = re.sub(r'<div class="destination-conditions"[^>]*>.*?</p></div>\n      </div>',
+                        '<p class="destination-conditions-unavailable" data-destination-text="genericConditionNote">No sourced destination-level data</p>',
+                        markup, count=1, flags=re.S)
         markup = re.sub(r'<p><span data-destination-text="sourceIntro">.*?</p>', '<p data-destination-text="genericSources">Site profiles come from existing DiveAtlas records. No sourced destination-level seasonal data is available. Confirm conditions with a local guide.</p>', markup, flags=re.S)
         markup = markup.replace('data-destination-text="selected">Selected dive sites', 'data-destination-text="starting">A starting selection')
         markup = markup.replace('data-destination-text="selection">Selected for contrasting recorded features. Confirm suitability with a local guide.', 'data-destination-text="genericSelection">Automatically selected for recorded feature variety, not quality or suitability. Confirm with a local guide.')

@@ -128,6 +128,9 @@ jobs:
         run: |
           npm ci
           python -m pip install -r tools/image_discovery/requirements.txt
+          # maintenance/distinct_photo_allocation.py (and its test) needs SciPy;
+          # same pin as tools/fish_ecological_requirements.txt.
+          python -m pip install scipy==1.15.2
 
       - name: Run pure interaction contracts
         run: npm run test:unit

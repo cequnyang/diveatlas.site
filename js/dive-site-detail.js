@@ -533,13 +533,13 @@
       return;
     }
     // Apply appearance before the chart and recommendation modules bind.
-    try { await loadScript('/js/dive-site-cinematic-pilot.js?v=61'); }
+    try { await loadScript('/js/dive-site-cinematic-pilot.js?v=62'); }
     catch (_) { console.warn('Detail appearance could not load.'); }
     // Existing page modules inspect the DOM once at startup. Load them only
     // after the record is rendered so they bind to the correct site and title.
     for (const src of ['/datasets/dive-site-name-translations.js?v=4',
       '/js/dive-site-name-localization.js?v=1', '/js/dive-site-summary-translations.js?v=1',
-      '/js/dive-photo-preview.js?v=5', '/js/seo-page-controls.js?v=40',
+      '/js/dive-photo-preview.js?v=5', '/js/seo-page-controls.js?v=41',
       '/js/dive-conditions-chart.js?v=56', '/js/site-recommendations.js?v=20',
       '/js/dive-site-rating-card.js?v=28']) {
       try { await loadScript(src); }

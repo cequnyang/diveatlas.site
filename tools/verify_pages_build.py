@@ -111,7 +111,9 @@ def verify(output: Path) -> dict:
     ocean_heat = verify_ocean_heat_assets(output)
     dive_experience = ({"mode": "external"} if data_assets["mode"] == "external"
                        else verify_dive_experience_assets(output))
+    seo_extras = verify_seo_extras(output)
     return {
+        "seoExtras": seo_extras,
         "output": str(output),
         "period": metadata.get("periods"),
         "thermalHistory": thermal,
@@ -122,6 +124,42 @@ def verify(output: Path) -> dict:
         "tideAssets": tides,
         "dataAssets": data_assets,
     }
+
+
+def verify_seo_extras(output: Path) -> dict:
+    """Social cards, the share-preview Worker's static-page index and the sitemap index."""
+    if (output / "datasets" / "sitemap-lastmod.json").exists():
+        raise ValueError("Sitemap lastmod state is a build input and must not be published")
+    if 'property="og:image"' not in (output / "index.html").read_text(encoding="utf-8").split("</head>", 1)[0]:
+        raise ValueError("Pages index is missing its Open Graph image")
+    shards = sorted((output / "dive-sites" / "share-index").glob("*.json"))
+    if len(shards) != 256:
+        raise ValueError(f"Expected 256 dive-site share-index shards, found {len(shards)}")
+    entries = {}
+    for shard in shards:
+        payload = json.loads(shard.read_text(encoding="utf-8"))
+        for site_id, path in payload.items():
+            if not site_id.startswith(shard.stem) or not re.fullmatch(r"/dive-sites/[a-z0-9-]+/", path):
+                raise ValueError(f"Invalid share-index entry in {shard.name}: {site_id} -> {path}")
+        entries.update(payload)
+    for site_id, path in list(entries.items())[:: max(1, len(entries) // 25)]:
+        page = output / path.strip("/") / "index.html"
+        if not page.is_file():
+            raise ValueError(f"Share-index entry {site_id} points at a missing page: {path}")
+        if 'property="og:title"' not in page.read_text(encoding="utf-8"):
+            raise ValueError(f"Static dive-site page lacks social card tags: {path}")
+    namespace = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+    import xml.etree.ElementTree as ET
+    index = ET.parse(output / "sitemap.xml").getroot()
+    if index.tag != f"{namespace}sitemapindex":
+        raise ValueError("sitemap.xml must be a sitemap index in the Pages artifact")
+    url_count = 0
+    for loc in index.iter(f"{namespace}loc"):
+        child = output / urlsplit(loc.text).path.lstrip("/")
+        if not child.is_file():
+            raise ValueError(f"Sitemap index references a missing child sitemap: {loc.text}")
+        url_count += sum(1 for _ in ET.parse(child).getroot().iter(f"{namespace}url"))
+    return {"shareIndexEntries": len(entries), "sitemapUrls": url_count}
 
 
 def verify_data_assets(output: Path) -> dict:

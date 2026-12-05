@@ -92,7 +92,7 @@ test('Raja Ampat localizes all supported languages without resetting the chosen 
 });
 
 
-test('other destinations keep unavailable conditions and localize without a month wheel', async ({page}) => {
+test('other destinations state unavailable conditions once and localize without a month wheel', async ({page}) => {
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   for(const route of ['/regions/indonesia/komodo-national-park/','/regions/egypt/red-sea/']) {
@@ -100,13 +100,14 @@ test('other destinations keep unavailable conditions and localize without a mont
     expect(response.status()).toBe(200);
     await expect(page.locator('.destination-overview')).toHaveAttribute('data-condition-profile','unavailable');
     await expect(page.getByRole('spinbutton')).toHaveCount(0);
-    await expect(page.locator('.destination-conditions strong')).toHaveCount(4);
+    await expect(page.locator('.destination-conditions')).toHaveCount(0);
+    await expect(page.locator('.destination-conditions-unavailable')).toBeVisible();
     await expect(page.locator('.destination-shortlist .site-recommendations__card')).toHaveCount(3);
     for(const language of ['en','zh','de','fr','ja','ru','zh-TW']) {
       await page.locator('#seoLanguageSelect').selectOption(language);
-      const expected=await page.evaluate(()=>({summary:window.DiveAtlasDestinationI18n.t('genericSummary'), unavailable:window.DiveAtlasDestinationI18n.t('waveValue')}));
+      const expected=await page.evaluate(()=>({summary:window.DiveAtlasDestinationI18n.t('genericSummary'), unavailable:window.DiveAtlasDestinationI18n.t('genericConditionNote')}));
       await expect(page.locator('.destination-lead')).toHaveText(expected.summary);
-      for(const value of await page.locator('.destination-conditions strong').allTextContents()) expect(value).toBe(expected.unavailable);
+      await expect(page.locator('.destination-conditions-unavailable')).toHaveText(expected.unavailable);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     }
     await expect(page.locator('.destination-map-inset img')).toBeVisible();

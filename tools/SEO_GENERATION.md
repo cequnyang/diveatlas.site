@@ -91,6 +91,23 @@ Slugs are lowercase ASCII produced from Unicode NFKD normalization and punctuati
 - `/regions/?area=...` opens the area browser and lists all public dive sites matching a recorded continent, subregion, country, or local region. The page supports search and pagination, showing 30 areas or matching sites per page, and reads its membership lists from `/regions/area-index.json`; filtered views set `noindex,follow` while the root directory remains indexable and is not added to the SEO sitemap.
 - `sitemap.xml` contains the homepage, paginated browse pages, and only the detail URLs successfully generated in that run. It does not add resource files or unsupported `lastmod` values.
 
+## Build-time extras (`tools/seo_build_extras.py`)
+
+`tools/prepare_pages.py` post-processes the Pages artifact; the repository pages are not rewritten.
+
+- Every HTML page with a `<title>` gets Open Graph and Twitter card tags (title, description, canonical `og:url`, and the 1200×630 credited `general-coral.jpg` fallback card that the share-preview Worker serves from R2). Pages that already declare `og:` tags are left alone. Site photos are not used as card images because most need visible attribution that a social card cannot carry.
+- `dive-sites/share-index/<xx>.json` (256 shards keyed by the UUID's first two hex digits) maps each dive-site UUID, including identity members, to its indexed `/dive-sites/<slug>/` page. The share-preview Worker reads it to land detail shares on the static page.
+- The artifact's `sitemap.xml` is a sitemap index pointing to `sitemap-pages.xml`, `sitemap-regions.xml` and `sitemap-dive-sites.xml` (split into 10,000-URL files if needed). `<lastmod>` comes from `datasets/sitemap-lastmod.json`, which records, per URL path, a hash of the page with cache-busting `?v=` values and release labels removed, plus the date that content was first recorded. A URL gets `<lastmod>` only when its current hash matches the record; otherwise the date is omitted rather than guessed.
+- The page also loads `/js/analytics.js` (see `docs/analytics.md`).
+
+After regenerating or editing public pages, record content changes before committing:
+
+```powershell
+npm run sitemap:lastmod
+```
+
+`python tools/seo_build_extras.py update-lastmod --seed-from-git` seeds pages that have no record from their last commit date (or today, if modified and uncommitted).
+
 Detail pages use the shared `/assets/seo.css` stylesheet and do not load Leaflet, MapLibre, or map data. Their typography, surface colors, blue action color, panel width, corner radius and spacing follow the tutorial dialog in `index.html`; the header uses the same DiveAtlas SVG logo and includes a language selector, persistent light/dark toggle, and Google sign-in link. Language preference is shared with the map; available localized summaries and site names use the existing translation datasets. They present the site name and recorded location, exact-site or clearly marked illustrative photo, published site summary, coordinates, recorded depth, difficulty, reviewed setting/access/features (or the source site type when reviewed categories are absent), aliases, and available linked sources. Coordinates open Google Maps at the recorded point. Missing fields are omitted; summaries are included only when published, and no current-condition claims are generated. A small Schema.org `Place` record exposes only the name and coordinates already shown on the page.
 
 ## Review the generated catalog

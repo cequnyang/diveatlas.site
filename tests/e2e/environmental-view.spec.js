@@ -414,7 +414,7 @@ test('layer panel segments and native depth select keep existing state, keyboard
   const initialView = page.locator('input[name="environmentView"][value="dive-experience-outlook"]');
   await expect(initialView).toBeChecked();
   await expect(page.locator('#environmentViewSelect')).toHaveValue('dive-experience-outlook');
-  await expect(page.locator('#environmentViewSelect option[value="dive-experience-outlook"]')).toHaveText('Dive Experience');
+  await expect(page.locator('#environmentViewSelect option[value="dive-experience-outlook"]')).toHaveText('DiveAtlas Rating');
 
   const temperatureRadio = page.locator('input[name="environmentView"][value="temperature"]');
   await temperatureRadio.focus();
@@ -981,7 +981,7 @@ test('mobile Layers starts collapsed and expands on demand without temperature r
   await page.setViewportSize({ width: 390, height: 844 });
   await openMap(page);
   await expect(page.locator('#bioLegend')).toHaveClass(/is-collapsed/);
-  await expect(page.locator('#bioLegendCollapsedSummary')).toHaveText(/^Dive Experience · [A-Z][a-z]{2}$/);
+  await expect(page.locator('#bioLegendCollapsedSummary')).toHaveText(/^DiveAtlas Rating · [A-Z][a-z]{2}$/);
   await expect(page.locator('#bioLegendLayers')).toHaveAttribute('aria-hidden', 'true');
   expect(temperatureRequests).toEqual([]);
   await page.screenshot({ path: 'test-results/layers-panel-mobile-default-collapsed.png' });

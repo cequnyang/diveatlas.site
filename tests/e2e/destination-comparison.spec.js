@@ -19,7 +19,8 @@ test('comparison includes all records with shared components and auditable cover
   await page.goto('/compare/?left=bali&right=komodo');
   await ready(page);
   await expect(page.locator('.shared-site-header')).toBeVisible();
-  await expect(page.locator('.comparison-month .scroll-wheel')).toHaveAttribute('aria-valuetext', 'September');
+  const currentMonth = await page.evaluate(() => new Intl.DateTimeFormat('en', { month:'long' }).format(new Date()));
+  await expect(page.locator('.comparison-month .scroll-wheel')).toHaveAttribute('aria-valuetext', currentMonth);
   await expect(page.locator('[data-coverage="bali"]')).toContainText('138 mapped site records');
   await expect(page.locator('[data-coverage="komodo"]')).toContainText('63 mapped site records');
   const current = metric(page, 'current', 'komodo');
@@ -36,7 +37,8 @@ test('comparison includes all records with shared components and auditable cover
 });
 
 test('existing wheel, units and theme persist across reloads', async ({ page }) => {
-  await page.goto('/compare/?left=bali&right=komodo');
+  // Pin the starting month: the values below are September source ranges.
+  await page.goto('/compare/?left=bali&right=komodo&month=9');
   await ready(page);
   await page.locator('[data-temperature-unit="F"]').click();
   // Convert the unrounded source values; converting displayed Celsius endpoints
@@ -153,7 +155,7 @@ test('single-site destinations are selectable and duplicate choices are prevente
   await ready(page);
   await expect(page.locator('#comparisonRight')).toHaveValue(tiny.id);
   await expect(page.locator('#comparisonSelectionStatus')).toContainText('swapped');
-  await expect(page.locator('#comparisonMonth')).toHaveValue('9');
+  await expect(page.locator('#comparisonMonth')).toHaveValue(String(await page.evaluate(() => new Date().getMonth() + 1)));
 });
 
 test('searchable selectors reuse the shared picker for country search, keyboard selection and draft dismissal', async ({ page }) => {
