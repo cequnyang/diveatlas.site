@@ -1,227 +1,122 @@
+# Everything is tracked unless listed here. Add new local-only paths
+# explicitly instead of ignoring whole source directories.
+
+# OS and language caches
 .DS_Store
 Thumbs.db
 __pycache__/
 *.pyc
-data/.build/
+
+# Dependencies, builds and test output
+node_modules/
+_site/
+test-results/
+test-results-*/
+playwright-report/
+# Browser-test cache of immutable R2 release objects (persisted by CI).
+/.cache/
+# Local help output includes generated label and summary JSON files.
+/--help/
+
+# Runtime, research and per-site data stay local; published browser datasets
+# live under datasets/ or the external R2 release.
 /data/
+/artifacts/
+/reports/
+/intake-output/
+/design-explorations/
+/uncovered-sites.txt
+
+# Generated or source-only datasets
 /datasets/bathymetry_manifest.js
 /datasets/coral_occurrence_manifest.js
 /datasets/reef_raster_manifest.js
 /datasets/reef_vector_manifest.js
 /datasets/terrain_manifest.js
 /datasets/temperature/metadata.json
-node_modules/
-_site/
-test-results/
-playwright-report/
-
-# Authoring notes and data builders stay local; Pages publishes generated site assets.
-!/docs/
-/docs/*
-!/docs/dive-experience-outlook.md
-!/docs/ocean-missing-data-estimation-guide.md
-!/docs/dive-experience-score-guide.md
-!/docs/dive-experience-confidence-guide.md
-!/docs/dive-site-category-contract.md
-!/docs/export_dive_site_category_review.py
-!/docs/dive-site-summary-descriptions.md
-!/docs/country-boundaries.md
-!/docs/map-welcome.md
-!/docs/shared-search-menu.md
-/tools/SEO_GENERATION.md
-/tools/audit_coral_inland.py
-/tools/build_bathymetry.py
-/tools/build_coral_occurrence_chunks.py
-/tools/build_coral_species_local.py
-/tools/build_local_data.py
-/tools/coral_qc.py
-/tools/generate_seo_pages.py
-/tools/optimize_tutorial_images.py
-/tools/test_validate_coral_qc.py
-/tools/validate_coral_qc.py
-/tools/currents/
-/tools/temperature/
-/tools/water_clarity/
-/tools/coral_heat_stress/__pycache__/
-/tests/unit/*.py
-!/tests/unit/test_coral_heat_stress_build.py
-!/tests/unit/test_coral_heat_history_build.py
-!/tests/unit/test_reef_condition_mermaid_adapter.py
-!/tests/unit/test_seaview_adapter.py
-!/tests/unit/test_gcbd_adapter.py
-!/tests/unit/test_gcbd_pages.py
-!/tests/unit/test_ocean_heat_history_publish.py
-!/tests/unit/test_reef_condition_phase4_6_adapter.py
-!/tests/unit/test_tide_release.py
-/tools/visual_qa/
-
-# Local OAuth credentials for the standalone authentication Worker.
-/workers/auth/.dev.vars
-/workers/auth/.wrangler/
-
-# Runtime, generated, and research data stay local; published browser datasets live under datasets/ or the external release.
-# Per-site public records are generated for local previews and R2 publication.
-/data/dive-site-details/
-
-# Local research reports and profiling artifacts are not part of the published site.
-/artifacts/
-/reports/
-/uncovered-sites.txt
-
-# Keep core dive-site utilities visible in checkouts that locally ignore
-# authoring directories; continue excluding unrelated local tooling and tests.
-!/tools/
-/tools/*
-!/tools/export_dive_site_details.py
-!/tools/enrich_dive_site_regions.py
-!/tools/enrich_dive_site_locations.py
-!/tests/
-/tests/*
-!/tests/e2e/
-/tests/e2e/*
-!/tests/e2e/dive-site-detail.spec.js
-!/tests/unit/
-/tests/unit/*
-!/tests/unit/test_mercers_location.py
-!/tests/unit/test_dive_site_details.py
-!/tests/unit/test_release_menu_version.py
-!/tools/site_header_assets.py
-!/tests/unit/test_site_header_assets.py
-!/tests/unit/test_dive_site_region_enrichment.py
-!/tests/unit/test_dive_site_location_enrichment.py
-!/tests/unit/dive-conditions-service-metadata.test.js
-!/tools/r2_release_paths.json
-!/tools/check_r2_release_matches_source.py
-!/tests/unit/test_r2_release_paths.py
-
-# Local dive-site catalog inputs and review tooling.
 /datasets/country-boundaries-50m.geojson
 /datasets/dive-site-verified-depth-maxima.js
 /datasets/marine-regions-eez-v12-low-res.zip
 /datasets/marine-regions-eez-v12-source/
-/maintenance/build_dive_site_review_rating_inventory.py
-/tests/unit/dive-conditions-service-metadata.test.js
-
-# Keep authoring notes, maintenance utilities, and Worker source out of GitHub.
-/docs/
-/maintenance/
-/workers/
-
-# Keep shared detail-page documentation reviewable.
-!/docs/
-!/docs/shared-dive-site-details.md
-!/docs/shared-site-header.md
-
-# Offline generators are local inputs; their generated browser data stays tracked.
-/scripts/build_dive_experience_land_mask.js
-/scripts/build_dive_site_fallback_photo_catalog.py
-
-# Local photo asset instructions accompany the ignored generator.
-/assets/dive-sites/README.md
-
-# Optional photo discovery stays local; publish its generated manifest instead.
-/tools/generate_area_photo_manifest.py
-
-# Record safeguards and their reproducible generator/tests are source code.
-!/tools/dive_site_record_policy.py
-!/tools/dive_site_record_reviews.json
-
-# Preserve the conservative import boundary and its reference helper.
-!/maintenance/
-/maintenance/*
-!/maintenance/import_reviewed_dive_site_candidates.py
-!/maintenance/dive_site_references.py
-
-!/tests/unit/dive-site-record-policy.test.js
-
-!/assets/dive-sites/README.md
-
-!/tests/e2e/shared-header.spec.js
-
-# Reviewable image-discovery code; results, caches and private inventory remain under ignored data/.
-!/tools/discover_site_images.py
-!/tools/image_discovery/
-/tools/image_discovery/*
-!/tools/image_discovery/*.py
-!/tools/image_discovery/*.md
-!/tools/image_discovery/*.json
-!/tools/image_discovery/requirements.txt
-!/maintenance/organize_dive_site_photos.py
-!/tests/unit/dive-site-photo-storage.test.js
-!/maintenance/use_shared_dive_site_heroes.py
-!/tests/unit/test_shared_dive_site_heroes.py
-!/maintenance/build_reviewed_site_photo_catalog.py
-!/maintenance/distinct_photo_allocation.py
-!/maintenance/test_distinct_photo_allocation.py
-!/maintenance/photo_assignment_publication.py
-
-# Shared detail-photo normalization is source, not generated tooling.
-!tools/detail_photo_data.py
-!tools/refresh_detail_photos.py
-!/maintenance/build_photo_site_directory.py
-!/tests/unit/additional-preview-options.test.js
-!/maintenance/deduplicate_site_photos.py
-!/maintenance/upload_dive_site_photos_r2.py
-!tools/photo_asset_urls.py
-!/tests/unit/test_photo_asset_urls.py
-!/tests/unit/photo-asset-urls.test.js
-!/tests/e2e/photo-assets.cjs
-!/tests/unit/test_photo_asset_upload_plan.py
-!/assets/dive-sites/.gitignore
-!/tests/unit/area-search.test.js
-
-# Destination overview source and focused checks must survive regeneration.
-!/tools/destination_overview.py
-!/tools/preview_raja_ampat.py
-!/tools/preview_destinations.py
-!/tools/render_destination_map.cjs
-!/tools/serve_local_preview.py
-!/docs/raja-ampat-destination-overview.md
-!/tests/unit/test_destination_overview.py
-!/tests/e2e/destination-overview.spec.js
-
-!/tools/render_destination_maps.cjs
-!/tools/templates/
-!/tools/templates/destination-map.html
-
-# Keep the local saved-trips behavior and verification reviewable.
-!/docs/saved-trips.md
-!/tests/e2e/saved-trips.spec.js
+/datasets/search-name-review-ledger.json
 
 # Destination map renders stay local; verified R2 metadata is tracked in datasets/.
 /assets/destination-maps/
-!/maintenance/upload_destination_maps_r2.py
 
-# Local design prototypes and rendered previews.
-/design-explorations/
+# Cloudflare Workers (including local OAuth credentials) are kept out of GitHub.
+/workers/
 
-# Interaction policy is maintained source, not generated tooling.
-!/tools/interaction_test_policy.js
-!/tools/check_browser_test_selection.js
-!/tools/interaction_test_reporter.js
-!/tests/unit/interaction-test-policy.test.js
-!/docs/interaction-test-policy.md
-
-# Search-name research stays local; runtime aliases are tracked separately.
-/datasets/search-name-review-ledger.json
-
-# Local help output includes generated label and summary JSON files.
-/--help/
-/scripts/README-search-name-review.md
-/scripts/audit_search_names.js
-/scripts/merge_scubago_observations.py
-/scripts/research_scubago_names.py
-/scripts/test_research_scubago_names.py
-/scripts/_tmp-*
-
-# Local photo intake pilots and their generated output are not website releases.
+# Local photo intake pilots
 /.github/workflows/photo-intake.yml
 /.github/workflows/photo-intake-live-pilot.yml
 /.github/workflows/photo-intake-handoff-pilot.yml
-/intake-output/
 
-# Playwright runs may use named output directories during debugging.
-/test-results-*/
+# Local authoring notes
+/docs/area-photo-pilot.html
+/docs/cloud-photo-intake.md
+/docs/cloud-photo-intake-handoff.md
+/docs/cloud-photo-intake-live-pilot.md
+/docs/cloud-photo-site-builder.md
+/docs/dive-site-location-enrichment.md
+/docs/map-interaction-contract.md
+/docs/multilingual-dive-search.md
+/docs/ui-layout-preferences.md
+/docs/visual-qa.md
 
-# Browser-test cache of immutable R2 release objects (persisted by CI).
-/.cache/
+# Local data builders and review tooling
+/maintenance/audit_dive_site_summary_coverage.py
+/maintenance/build_dive_site_review_rating_inventory.py
+/maintenance/build_dive_site_search_locations.py
+/maintenance/build_dive_site_summaries.py
+/maintenance/build_dive_site_summary_translations.py
+/maintenance/dedupe_dive_site_references.py
+/maintenance/migrate_dive_site_reviewed_categories.py
+/maintenance/normalize_direct_dive_site_categories.py
+/maintenance/summary-translations/
+
+# Offline generators and search-name research; their outputs stay tracked.
+/scripts/
+
+/tools/coral_heat_stress/
+/tools/currents/
+/tools/temperature/
+/tools/tides/
+/tools/visual_qa/
+/tools/water_clarity/
+/tools/waves/
+/tools/reef_condition/*.md
+/tools/reef_condition/*.py
+/tools/reef_condition/requirements.txt
+/tools/add_category_batch_v*.py
+/tools/resolve_category_batch_v*.py
+/tools/analyze_*
+/tools/fish_ecological_*
+/tools/prototype_fish_abundance_outlook.py
+/tools/validate_fish_*
+/tools/photo_intake*
+/tools/verify-*.cjs
+/tools/capture-*.cjs
+/tools/DIVE_CONDITIONS_SCORE_MAP.md
+/tools/audit_coral_inland.py
+/tools/build_bathymetry.py
+/tools/build_coral_occurrence_chunks.py
+/tools/build_coral_species_local.py
+/tools/build_dive_experience_support.js
+/tools/build_dive_site_bathymetry_review_context.py
+/tools/build_local_data.py
+/tools/build_temperature_coverage_extension.py
+/tools/coral_qc.py
+/tools/test_validate_coral_qc.py
+/tools/validate_coral_qc.py
+/tools/export_dive_site_share_kv.py
+/tools/fetch_divespots_naples_pages_v145.py
+/tools/fetch_opendivemap_live_snapshot.py
+/tools/fetch_wikipedia_dive_site_reference_links.py
+/tools/generate_area_photo_manifest.py
+/tools/generate_dive_site_depth_display_snapshot.js
+/tools/optimize_tutorial_images.py
+/tools/prepare_area_photos_r2.py
+/tools/prepare_share_preview_r2_assets.py
+/tools/publish_dive_experience_outlook.js
+/tools/upload_area_photos_r2.ps1
+/tools/upload_share_preview_r2_assets.py
