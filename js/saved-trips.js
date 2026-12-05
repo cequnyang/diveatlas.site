@@ -232,6 +232,7 @@
       data.active = id;
       if (!exists) trip.context = pendingContext || adapter.capture(pending.id);
       persist(); updateButtons(); if (!panel.hidden) render();
+      if (!exists) window.DiveAtlasAnalytics?.track('trip_save', { kind: trip.sites.length === 1 ? 'first-site' : 'added-site' });
       if (keepOpen) {
         dialog.querySelectorAll('[data-trip]').forEach(node => {
           const item = data.trips.find(t => t.id === node.dataset.trip);

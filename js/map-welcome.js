@@ -317,10 +317,20 @@
         event.stopPropagation();onLanguage();
       } else if (name === 'apply') {
         if (monthEnabled && onMonth(Number(picker.value)) === false) return;
+        root.DiveAtlasAnalytics?.track('welcome_finish', { action: 'apply', step: steps[step] });
         dismiss();
-      } else if (name === 'close') dismiss();
+      } else if (name === 'close') {
+        root.DiveAtlasAnalytics?.track('welcome_finish', { action: 'close', step: steps[step] });
+        dismiss();
+      }
     });
-    section.addEventListener('keydown',event => { if (event.key === 'Escape') { event.stopPropagation();dismiss(); } });
+    section.addEventListener('keydown',event => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        if (!section.hidden) root.DiveAtlasAnalytics?.track('welcome_finish', { action: 'escape', step: steps[step] });
+        dismiss();
+      }
+    });
     return {render,dismiss,syncMapArea,
       syncMonth(month) { picker.value = String(month);syncStep(); },
       // Switching to another map task should not change the welcome preference.

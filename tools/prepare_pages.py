@@ -15,9 +15,11 @@ from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
 if __package__:
+    from .seo_build_extras import StaticSiteIndex, install_analytics, install_social_meta, write_sitemaps
     from .site_header_assets import install_shared_header_assets
     from .photo_asset_urls import migrated_photo_paths, rollback_photo_files
 else:
+    from seo_build_extras import StaticSiteIndex, install_analytics, install_social_meta, write_sitemaps
     from site_header_assets import install_shared_header_assets
     from photo_asset_urls import migrated_photo_paths, rollback_photo_files
 
@@ -48,6 +50,8 @@ EXCLUDED_FILES = {
     "package.json",
     "package-lock.json",
     "playwright.config.js",
+    # Build input for sitemap <lastmod>; the artifact gets the derived sitemaps.
+    "sitemap-lastmod.json",
     "coral-heat-stress-view.js",
     "coral-heat-history-view.js",
     "coral-heat-stress-style.js",
@@ -446,14 +450,22 @@ def main() -> None:
     selection_seconds = time.perf_counter() - selection_started
     copy_started = time.perf_counter()
     total_bytes = 0
+    static_site_index = StaticSiteIndex()
     for relative in paths:
         destination = output / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / relative, destination)
         if relative.suffix == ".html":
-            markup = destination.read_text(encoding="utf-8")
-            destination.write_text(install_shared_header_assets(markup, app_version), encoding="utf-8")
+            markup = install_shared_header_assets(destination.read_text(encoding="utf-8"), app_version)
+            markup = install_analytics(install_social_meta(markup))
+            static_site_index.add_page(relative, markup)
+            destination.write_text(markup, encoding="utf-8")
         total_bytes += destination.stat().st_size
+    # The share-preview Worker reads these shards to land detail shares on indexed pages.
+    share_index_count = static_site_index.write(output)
+    if (ROOT / "sitemap.xml").is_file():
+        sitemap_summary = write_sitemaps(ROOT, output)
+        print(f"Sitemaps: {sitemap_summary}; share index: {share_index_count:,} dive-site pages")
 
     render_app_version(output / "index.html", app_version)
     # Static detail/permalink menus and the JS-created browse header must show
