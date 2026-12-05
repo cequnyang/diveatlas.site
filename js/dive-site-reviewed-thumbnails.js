@@ -1,36 +1,25 @@
-import {reviewedPhotos} from './dive-site-reviewed-photo-catalog.js';
-import {additionalPreviewPhotos} from './dive-site-additional-preview-photos.js';
 import {photoAssetUrl} from './dive-site-photo-asset-urls.js';
+import {createReviewedPhotoRegistry} from './dive-site-reviewed-photo-records.js';
 
-// Preview-only selections must never enter byId/bySlug: those maps also drive
-// hero precedence, directory thumbnails and marker imagery.
-const additionalById = new Map();
-for (const photo of additionalPreviewPhotos) {
-  photo.src = photoAssetUrl(photo.src);
-  if (!additionalById.has(photo.siteId)) additionalById.set(photo.siteId, []);
-  additionalById.get(photo.siteId).push(photo);
+// Built from assets/dive-sites/*.json by tools/reviewed_photo_browser_data.py.
+// Startup reads only the compact hero index; attribution detail, supporting
+// photos and preview-only options load per shard when a preview needs them.
+const dataRoot = new URL('../assets/reviewed-photos/', import.meta.url);
+async function fetchReviewedPhotoData(path) {
+  const response = await fetch(new URL(path, dataRoot));
+  if (!response.ok) throw new Error(`Reviewed photo data ${path}: HTTP ${response.status}`);
+  return response.json();
 }
-
-const byId = new Map(reviewedPhotos.map(photo => [photo.siteId, photo]));
-const bySlug = new Map(reviewedPhotos.map(photo => [photo.slug, photo]));
-function isHeroPhoto(photo, hero) {
-  if (!hero) return false;
-  // An unknown original hash is not an identity. Service display derivatives
-  // can lack that hash while still being different, fully verified photos.
-  if (photo.src === hero.src) return true;
-  if (photo.originalSha256 && photo.originalSha256 === hero.originalSha256) return true;
-  const source = photo.creditLinks?.find(link => link.label === 'Source')?.url;
-  return Boolean(source && source === hero.sourcePage);
+const registry = createReviewedPhotoRegistry(await fetchReviewedPhotoData('index.json'), fetchReviewedPhotoData);
+// A detail page can open its preview from several controls; start loading its
+// own site's options now. openPreview waits for them, but the lookup API must
+// not: other page scripts can keep the main thread busy for seconds.
+const pageSiteId = document.querySelector('main.detail-page')?.dataset.siteId;
+if (pageSiteId) {
+  registry.loadDetails(pageSiteId).catch(error => console.warn('Reviewed photo details unavailable:', pageSiteId, error));
 }
-const uuid = /(?:^|-)([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i;
 export function photoForLink(href) {
-  try {
-    const url = new URL(href, location.origin);
-    if (url.origin !== location.origin) return null;
-    if (url.pathname === '/dive-site.html') return byId.get(url.searchParams.get('id')?.match(uuid)?.[1]) || null;
-    const slug = url.pathname.match(/^\/dive-sites\/([^/]+)\/?$/)?.[1];
-    return slug ? bySlug.get(decodeURIComponent(slug)) || null : null;
-  } catch { return null; }
+  return registry.photoForLink(href, location.origin);
 }
 
 // Keep context imagery separate from the personal/owned exact-site registry.
@@ -38,25 +27,35 @@ export function photoForLink(href) {
 // proximity must never propagate an assignment to a different site.
 window.DiveAtlasReviewedPhotos = {
   assetUrl: photoAssetUrl,
-  // The same original may have been promoted from an extra option to the hero.
-  // Keep its evidence/asset record, but show that photograph only once.
-  additionalForSite: id => (additionalById.get(id) || []).filter(photo =>
-    !isHeroPhoto(photo, byId.get(id))),
-  get: id => byId.get(id) || null,
+  additionalForSite: registry.additionalForSite,
+  get: registry.get,
+  // Resolves once the site's attribution detail and extra options are loaded.
+  loadDetails: id => registry.loadDetails(id).then(() => registry.get(id)),
   photoForLink,
   openPreview(photo, options = {}) {
     if (!photo || !window.DiveAtlasPhotoPreview) return false;
-    const photos = Array.isArray(photo.photos) && photo.photos.length ? photo.photos : [photo];
-    window.DiveAtlasPhotoPreview.open({
-      photos: photos.map(item => ({
-        src: item.fullSrc || item.src,
-        alt: item.alt,
-        credit: [item.role === 'supporting' ? 'Supporting photo' : '', item.label, item.creator].filter(Boolean).join(' · '),
-        creditLinks: item.links,
-        creditSuffix: item.role === 'additional' ? 'Resized' : 'Cropped/resized',
-        attributionDetail: item.attributionDetail
-      }))
-    }, options);
+    const show = () => {
+      const photos = Array.isArray(photo.photos) && photo.photos.length ? photo.photos : [photo];
+      window.DiveAtlasPhotoPreview.open({
+        photos: photos.map(item => ({
+          src: item.fullSrc || item.src,
+          alt: item.alt,
+          credit: [item.role === 'supporting' ? 'Supporting photo' : '', item.label, item.creator].filter(Boolean).join(' · '),
+          creditLinks: item.links,
+          creditSuffix: item.role === 'additional' ? 'Resized' : 'Cropped/resized',
+          attributionDetail: item.attributionDetail
+        }))
+      }, options);
+    };
+    if (registry.get(photo.siteId) !== photo || registry.detailsLoaded(photo.siteId)) {
+      show();
+    } else {
+      // Full attribution is fetched on first preview; the short credit and
+      // links stay usable if that request fails.
+      registry.loadDetails(photo.siteId)
+        .catch(error => console.warn('Reviewed photo details unavailable:', photo.siteId, error))
+        .then(show);
+    }
     return true;
   },
   appendCredit(node, photo) {

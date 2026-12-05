@@ -2,7 +2,7 @@
 'use strict';
 
 const fs = require('node:fs');
-const { spawn } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
 const http = require('node:http');
 const path = require('node:path');
 
@@ -17,6 +17,15 @@ function enrichmentMedia(siteId) {
   } catch (error) {
     if (error.code === 'ENOENT') return [];
     throw error;
+  }
+}
+// The reviewed-photo index and detail shards are ignored build outputs. Build
+// them from the tracked JSON before serving; an up-to-date build is a no-op.
+{
+  const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+  const result = spawnSync(python, [path.join(__dirname, 'reviewed_photo_browser_data.py')], { cwd: root, encoding: 'utf8' });
+  if (result.status !== 0) {
+    console.error(`Reviewed photo data build failed: ${result.error?.message || result.stderr || result.stdout}`);
   }
 }
 const configPath = path.join(root, '_site', 'js', 'data-assets-config.js');

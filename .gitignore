@@ -28,6 +28,10 @@ playwright-report/
 /uncovered-sites.txt
 # Local assigned-photo review page (maintenance/build_photo_site_directory.py).
 /photo-dive-sites.html
+# Browser reviewed-photo index and detail shards, derived from
+# assets/dive-sites/*.json by tools/reviewed_photo_browser_data.py.
+/assets/reviewed-photos/
+/assets/reviewed-photos.*/
 
 # Generated or source-only datasets
 /datasets/bathymetry_manifest.js

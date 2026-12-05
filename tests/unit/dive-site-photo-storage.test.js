@@ -78,17 +78,18 @@ test('stored image bytes have no exact duplicates', () => {
   }
 });
 
-test('all preview catalog images use the same shared hero as full previews', () => {
-  const script = fs.readFileSync(path.join(root, 'js/dive-site-reviewed-photo-catalog.js'), 'utf8');
-  const catalog = JSON.parse(script.slice(script.indexOf('=') + 1).trim().replace(/;$/, ''));
-  assert.equal(catalog.length, assignments.length);
+test('all preview catalog images use the same shared hero as full previews', async () => {
+  const {loadReviewedPhotoRegistry} = require('./reviewed-photo-data.cjs');
+  const {index, registry} = await loadReviewedPhotoRegistry();
+  assert.equal(index.photos.length, assignments.length);
   assert.equal(new Set(assignments.map(p => p.site_id)).size, assignments.length);
   for (const entry of assignments) {
-    const preview = catalog.find(p => p.siteId === entry.site_id);
+    const preview = registry.get(entry.site_id);
     assert.equal(preview.fullSrc, displayURL(entry.hero));
     assert.equal(preview.src, displayURL(entry.hero));
     assert.ok(available(entry.hero));
     if (entry.additional_photos?.length) {
+      await registry.loadDetails(entry.site_id);
       assert.equal(preview.photos.length, entry.additional_photos.length + 1);
       assert.equal(preview.photos[0].src, displayURL(entry.hero));
       assert.deepEqual(preview.photos.slice(1).map(photo => photo.src), entry.additional_photos.map(photo => displayURL(photo.src)));

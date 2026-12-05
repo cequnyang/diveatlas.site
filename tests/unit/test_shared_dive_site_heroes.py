@@ -157,7 +157,9 @@ class SharedHeroTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256((base / SID / 'hero.jpg').read_bytes()).hexdigest(), hero_digest)
             entry = json.loads((base / 'assignments.json').read_text(encoding='utf-8'))[0]
             self.assertEqual(entry['hero'], f'/assets/dive-sites/{SID}/hero.jpg')
-            catalog=(root/'js/dive-site-reviewed-photo-catalog.js').read_text(encoding='utf-8')
+            # The builder derives the browser index rather than a tracked JS copy.
+            self.assertFalse((root/'js/dive-site-reviewed-photo-catalog.js').exists())
+            catalog=(root/'assets/reviewed-photos/index.json').read_text(encoding='utf-8')
             self.assertNotIn('thumbnail.jpg',catalog)
             self.assertIn(entry['hero'],catalog)
             self.assertNotIn('mobile', entry); self.assertNotIn('desktop', entry)

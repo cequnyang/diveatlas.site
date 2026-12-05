@@ -408,6 +408,13 @@ def main() -> None:
     else:
         from refresh_detail_photos import refresh as refresh_detail_photos
     refresh_detail_photos(include_shared_records=data_asset_base_url is None)
+    # The browser's reviewed-photo index and detail shards are derived from the
+    # tracked assignment JSON; they are ignored in Git and built here.
+    if __package__:
+        from .reviewed_photo_browser_data import build as build_reviewed_photo_data, generated_files as reviewed_photo_files
+    else:
+        from reviewed_photo_browser_data import build as build_reviewed_photo_data, generated_files as reviewed_photo_files
+    build_reviewed_photo_data(ROOT)
     if output.exists():
         shutil.rmtree(output)
     output.mkdir(parents=True)
@@ -416,6 +423,7 @@ def main() -> None:
         externalize_tides=args.skip_external_data or tide_asset_base_url is not None or data_asset_base_url is not None,
         externalize_data=args.skip_external_data or data_asset_base_url is not None,
     )
+    paths.extend(path for path in reviewed_photo_files(ROOT) if path not in paths)
     if args.skip_external_data:
         # Keep the map's core catalog and small bathymetry release in this preview;
         # leave large terrain and other environmental payloads out.

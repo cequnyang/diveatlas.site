@@ -44,8 +44,8 @@ def main():
   save(work/'assignments-before.json',read(assignment_path));save(work/'preview-options-before.json',read(extra_path));save(work/'replacements.json',replacements)
   assert all(sha(p)==v for p,v in before.items()),'Concurrent metadata update'
   save(assignment_path,assignments);save(extra_path,extras)
-  (ROOT/'js/dive-site-additional-preview-photos.js').write_text('// Owner-selected additional preview options; never hero/thumbnail assignments.\nexport const additionalPreviewPhotos = '+json.dumps(extras,ensure_ascii=False,indent=2)+';\n','utf8')
-  # Rebuild dependent static/shared/catalogue references before removing bytes.
+  # Rebuild dependent static/shared/catalogue references (including the
+  # browser photo data derived from both JSON files) before removing bytes.
   subprocess.run(['python','-B','maintenance/build_reviewed_site_photo_catalog.py'],cwd=ROOT,check=True)
   for obj,key,old,digest in original_refs:assert photo_asset_sha256(ROOT,obj[key])==digest,(old,obj[key])
   for old,new in replacements.items():

@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
+const {pathToFileURL}=require('node:url');
 const root=path.resolve(__dirname,'../..');
 const options=JSON.parse(fs.readFileSync(path.join(root,'assets/dive-sites/additional-preview-options.json')));
 const hosted=JSON.parse(fs.readFileSync(path.join(root,'datasets/dive-site-photo-r2.json')));
@@ -39,23 +40,32 @@ test('site joins support UUID details while rejecting unknown IDs and mismatched
  assert.throws(()=>assertSiteJoin({...shared,slug:indexed.slug}),/Static page does not identify/);
 });
 test('preview-only registry does not masquerade as hero or thumbnail assignments',()=>{
- const src=fs.readFileSync(path.join(root,'js/dive-site-reviewed-thumbnails.js'),'utf8');
+ const src=fs.readFileSync(path.join(root,'js/dive-site-reviewed-photo-records.js'),'utf8');
  assert(src.includes('additionalForSite: id => (additionalById.get(id) || []).filter'));
  assert(src.includes('new Map(reviewedPhotos.map(photo => [photo.siteId, photo]))'));
  assert(!src.includes('reviewedPhotos.push'));
 });
-test('unknown original hashes keep distinct previews while the hero is shown once',()=>{
- const src=fs.readFileSync(path.join(root,'js/dive-site-reviewed-thumbnails.js'),'utf8');
- const hero={siteId:'site',src:'https://assets.example/hero.jpg',originalSha256:null,sourcePage:'https://source.example/hero'};
- const photos=[
-  {siteId:'site',src:hero.src,originalSha256:null},
-  {siteId:'site',src:'https://assets.example/another.jpg',originalSha256:null},
-  {siteId:'site',src:'https://assets.example/reencoded.jpg',originalSha256:null,creditLinks:[{label:'Source',url:hero.sourcePage}]},
- ];
- const context={window:{},reviewedPhotos:[hero],additionalPreviewPhotos:photos,photoAssetUrl:src=>src};
- const setup=src.slice(0,src.indexOf('const selector =')).replace(/^import .*;\r?\n/gm,'').replace('export function photoForLink','function photoForLink');
- vm.runInNewContext(setup,context);
- const actual=context.window.DiveAtlasReviewedPhotos.additionalForSite('site');
- assert.deepEqual(Array.from(actual,photo=>photo.src),['https://assets.example/another.jpg']);
- assert.equal(context.window.DiveAtlasReviewedPhotos.get('site'),hero);
+test('unknown original hashes keep distinct previews while the hero is shown once',async()=>{
+ const {createReviewedPhotoRegistry}=await import(pathToFileURL(path.join(root,'js/dive-site-reviewed-photo-records.js')).href);
+ const site='11111111-2222-3333-4444-555555555555';
+ const index={format:'diveatlas-reviewed-photos-v1',assetBase:'https://assets.example/',detailsVersion:'test',
+  creators:['Creator'],licences:[['CC BY 4.0','https://creativecommons.org/licenses/by/4.0/']],
+  photos:[[site,'site','hero.jpg',0,0,'Label',null,'https://source.example/hero',null]]};
+ const shard={[site]:{additional:[
+  {src:'https://assets.example/hero.jpg',originalSha256:null},
+  {src:'https://assets.example/another.jpg',originalSha256:null},
+  {src:'https://assets.example/reencoded.jpg',originalSha256:null,creditLinks:[{label:'Source',url:'https://source.example/hero'}]},
+ ]}};
+ const requested=[];
+ const registry=createReviewedPhotoRegistry(index,file=>{requested.push(file);return shard;});
+ const hero=registry.get(site);
+ assert.deepEqual(registry.additionalForSite(site),[],'options wait for the detail shard');
+ await registry.loadDetails(site);
+ assert.deepEqual(requested,['details/11.json?v=test']);
+ assert.deepEqual(Array.from(registry.additionalForSite(site),photo=>photo.src),['https://assets.example/another.jpg']);
+ assert.equal(registry.get(site),hero);
+ assert.equal(hero.src,'https://assets.example/hero.jpg');
+ assert.equal(registry.photoForLink('/dive-sites/site/','https://diveatlas.site'),hero);
+ assert.equal(registry.photoForLink('/dive-site.html?id=name-'+site,'https://diveatlas.site'),hero);
+ assert.equal(registry.photoForLink('https://elsewhere.example/dive-sites/site/','https://diveatlas.site'),null);
 });
