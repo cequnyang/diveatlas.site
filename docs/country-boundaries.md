@@ -12,3 +12,11 @@ The datasets load only when a location popup is opened and are decompressed in t
 - [Marine Regions World EEZ version 12](https://zenodo.org/records/16355917), DOI [10.14284/628](https://doi.org/10.14284/628), CC BY 4.0. The source notes that these boundaries have no legal value and are not intended for legal, economic, or navigational purposes.
 
 The bundled data is generalized and may not reflect current territorial changes. A maritime-zone label is not a statement about visa eligibility or which country's rules apply to a traveler.
+
+## Regenerating the bundled files
+
+`tools/build_location_boundaries.py` writes `datasets/country-boundaries.geojson.gz` and `datasets/maritime-zones-v12.geojson.gz`. Pass local copies of the sources with `--countries-geojson` and `--eez-shapefile`, or omit them to download the sources:
+
+```sh
+python tools/build_location_boundaries.py --output-dir datasets
+```

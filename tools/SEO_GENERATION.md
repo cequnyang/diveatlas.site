@@ -49,7 +49,7 @@ rollout membership; deploy those data artifacts together with renderer changes.
 
 Applying a reviewed photo batch with `maintenance/apply_additional_reviewed_photos.py --apply`
 now rebuilds the reviewed catalog, refreshes assigned photos in both existing
-detail-page outputs, and rebuilds `photo-dive-sites.html`. Running
+detail-page outputs, and rebuilds the local, unpublished `photo-dive-sites.html`. Running
 `python maintenance/build_reviewed_site_photo_catalog.py` does the same after
 other assignment edits. Staging without `--apply` does not refresh public outputs.
 The refresh preserves facts, map controls, recommendations and identity URLs;

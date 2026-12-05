@@ -26,6 +26,8 @@ playwright-report/
 /intake-output/
 /design-explorations/
 /uncovered-sites.txt
+# Local assigned-photo review page (maintenance/build_photo_site_directory.py).
+/photo-dive-sites.html
 
 # Generated or source-only datasets
 /datasets/bathymetry_manifest.js
@@ -78,6 +80,8 @@ playwright-report/
 /scripts/
 
 /tools/coral_heat_stress/
+# Checks the local data/.build prototype only; always skipped in a clean checkout.
+/tests/unit/ocean-heat-history-prototype.test.js
 /tools/currents/
 /tools/temperature/
 /tools/tides/
