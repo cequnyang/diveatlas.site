@@ -1,12 +1,13 @@
 // Context photos deliberately bypass the exact-site photo registry: their
 // source captions support a surface/context label, not underwater verification.
 const page = document.querySelector('main.detail-page');
-import {reviewedSiteIds} from './dive-site-reviewed-image-sites.js';
-import {photoAssetUrl} from './dive-site-photo-asset-urls.js';
-const supported = new Set(reviewedSiteIds);
+import {reviewedPhoto} from './dive-site-reviewed-thumbnails.js';
 
 async function apply() {
-  if (!page || !supported.has(page.dataset.siteId) || page.dataset.reviewedImages) return;
+  // The reviewed-photo index lists exactly the assigned sites, with the hero
+  // already resolved to its verified R2 URL.
+  const indexed = page && reviewedPhoto(page.dataset.siteId);
+  if (!indexed || page.dataset.reviewedImages) return;
   // Preserve the historical opt-in preview's own composition and review panel.
   if (new URL(location.href).searchParams.get('imageReview') === 'three') return;
   const response = await fetch('/assets/dive-sites/assignments.json?v=3');
@@ -60,7 +61,7 @@ async function apply() {
   });
   document.head.append(styles);
   const image = element('img', 'reviewed-photo');
-  image.src = photoAssetUrl(entry.hero);
+  image.src = indexed.src;
   image.alt = entry.alt || (entry.label === 'Surface view'
     ? `${entry.name} — surface view, as described by the source; not an underwater view.`
     : 'Winch and associated parts on the deck of SS Thistlegorm, as described by the source.');

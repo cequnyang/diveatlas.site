@@ -32,6 +32,9 @@ playwright-report/
 # assets/dive-sites/*.json by tools/reviewed_photo_browser_data.py.
 /assets/reviewed-photos/
 /assets/reviewed-photos.*/
+# Browser photo URL resolver, derived from datasets/dive-site-photo-r2.json
+# by tools/photo_asset_urls.py.
+/js/dive-site-photo-asset-urls.js
 
 # Generated or source-only datasets
 /datasets/bathymetry_manifest.js
