@@ -103,6 +103,22 @@ def season_summary(scores: list[int | None], thresholds: dict[str, int]) -> str:
             f"Lowest rated: {month_ranges(worst)} ({low}/100, {rating_label(low, thresholds)}).")
 
 
+def season_facts(scores: list[int | None], thresholds: dict[str, int]) -> str:
+    """The summary's facts as attributes, so the site-i18n Worker can word it in other languages."""
+    rated = [(month, score) for month, score in enumerate(scores, start=1) if score is not None]
+    peak = max(score for _, score in rated)
+    low = min(score for _, score in rated)
+    best = [month for month, score in rated if score >= peak - BEST_MONTH_MARGIN]
+    worst = [month for month, score in rated if score == low]
+    facts = {
+        "peak": peak, "low": low,
+        "peak-label": rating_label(peak, thresholds).lower(), "low-label": rating_label(low, thresholds).lower(),
+        "best": ",".join(map(str, best)), "worst": ",".join(map(str, worst)),
+        "flat": int(peak - low <= BEST_MONTH_MARGIN),
+    }
+    return " ".join(f'data-season-{key}="{value}"' for key, value in facts.items())
+
+
 def season_section(scores: list[int | None], thresholds: dict[str, int]) -> str:
     cells = []
     for month, score in enumerate(scores, start=1):
@@ -120,7 +136,7 @@ def season_section(scores: list[int | None], thresholds: dict[str, int]) -> str:
             f'<span class="season-month__label">{label}</span></li>'
         )
     return (
-        f'<section {SEASON_MARKER} aria-labelledby="season-heading">'
+        f'<section {SEASON_MARKER} aria-labelledby="season-heading" {season_facts(scores, thresholds)}>'
         '<h2 id="season-heading">DiveAtlas Rating by month</h2>'
         f'<p class="season-summary">{season_summary(scores, thresholds)}</p>'
         f'<ol class="season-months" aria-label="DiveAtlas rating by month, out of 100">{"".join(cells)}</ol>'

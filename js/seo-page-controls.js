@@ -78,13 +78,17 @@ reviewedPhotos.then(({reviewedPhoto}) => {
   const shareModal = byId('seoShareModal');
   const contactModal = byId('seoContactModal');
   const supportedLanguages = new Set(Array.from(languageSelect?.options || [], option => option.value));
+  // Languages that have /<lang>/dive-sites/ pages (tools/page_languages.py LANGUAGES).
+  const pageLanguages = new Set(['zh', 'es', 'de', 'fr', 'ja', 'pt', 'it', 'ru', 'ko', 'nl', 'id', 'sv', 'no']);
+  const pageLanguage = pageLanguages.has(document.documentElement.dataset.pageLanguage)
+    ? document.documentElement.dataset.pageLanguage : '';
   const detailI18nReady = (() => {
     if (!document.body.classList.contains('seo-site-detail-layout') || window.DiveAtlasSiteDetailI18n) {
       return Promise.resolve();
     }
     return new Promise(resolve => {
       const script = document.createElement('script');
-      script.src = '/js/dive-site-detail-i18n.js?v=12';
+      script.src = '/js/dive-site-detail-i18n.js?v=13';
       script.onload = resolve;
       script.onerror = resolve;
       document.head.append(script);
@@ -146,9 +150,27 @@ reviewedPhotos.then(({reviewedPhoto}) => {
     languageItems.set(option.value, item);
   });
 
+  // /<lang>/dive-sites/<slug>/ pages arrive translated by the site-i18n Worker
+  // (see tools/page_languages.py). Choosing another language opens that
+  // language's URL instead of translating in place.
+  function languagePageUrl(language) {
+    const englishPath = location.pathname.replace(new RegExp(`^/${pageLanguage}(?=/)`), '');
+    const pathLanguage = language === 'zh-TW' ? 'zh' : language;
+    const path = pathLanguage === 'en' || !pageLanguages.has(pathLanguage) ? englishPath : `/${pathLanguage}${englishPath}`;
+    return path === location.pathname ? null : `${path}${location.search}${location.hash}`;
+  }
+
   async function setLanguage(language, persist = false) {
     await detailI18nReady;
     if (!supportedLanguages.has(language)) language = 'en';
+    if (pageLanguage && persist) {
+      const target = languagePageUrl(language);
+      if (target) {
+        try { localStorage.setItem('global-coral-map-lang', language); } catch (_) {}
+        location.assign(target);
+        return;
+      }
+    }
     if (languageSelect) languageSelect.value = language;
     document.documentElement.lang = language;
     if (languageLabel) languageLabel.textContent = languageShort[language] || language.toUpperCase();
@@ -159,6 +181,11 @@ reviewedPhotos.then(({reviewedPhoto}) => {
     const title = document.querySelector('[data-seo-site-name]');
     const nameLocalization = window.DIVE_SITE_NAME_LOCALIZATION;
     const translationLanguage = language === 'zh-TW' ? 'zh' : language;
+    if (pageLanguage) {
+      // The name and summary are already in the page's language.
+      window.dispatchEvent(new CustomEvent('diveatlas:language-change', { detail:{ language } }));
+      return;
+    }
     if (title) title.textContent = translationLanguage === 'en' || !nameLocalization ? originalName : nameLocalization.localize(originalName, translationLanguage, siteId);
     window.dispatchEvent(new CustomEvent('diveatlas:language-change', { detail:{ language } }));
     if (!summary) return;
@@ -175,6 +202,8 @@ reviewedPhotos.then(({reviewedPhoto}) => {
     const preference = localStorage.getItem('global-coral-map-lang');
     if (supportedLanguages.has(preference)) savedLanguage = preference;
   } catch (_) {}
+  // A language URL always shows its own language; zh-TW readers keep their label on /zh/.
+  if (pageLanguage) savedLanguage = savedLanguage === 'zh-TW' && pageLanguage === 'zh' ? 'zh-TW' : pageLanguage;
   void setLanguage(savedLanguage);
   languageSelect?.addEventListener('change', () => void setLanguage(languageSelect.value, true));
 
