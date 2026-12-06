@@ -14,9 +14,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 try:
-    from .page_languages import HREFLANG, LANGUAGES, TRANSLATIONS_DIR
+    from .page_languages import HREFLANG, LANGUAGES, LAUNCHED_LANGUAGES, TRANSLATIONS_DIR
 except ImportError:
-    from page_languages import HREFLANG, LANGUAGES, TRANSLATIONS_DIR
+    from page_languages import HREFLANG, LANGUAGES, LAUNCHED_LANGUAGES, TRANSLATIONS_DIR
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -185,6 +185,10 @@ def verify_page_languages(output: Path) -> dict:
     """hreflang links and the site-i18n Worker's translation files (tools/page_languages.py)."""
     root = output / TRANSLATIONS_DIR
     for language in LANGUAGES:
+        if language not in LAUNCHED_LANGUAGES:
+            if (root / "ui" / f"{language}.json").exists():
+                raise ValueError(f"{language} is not a launched page language but has translation files")
+            continue
         ui = root / "ui" / f"{language}.json"
         if not ui.is_file() or not json.loads(ui.read_text(encoding="utf-8")).get("Dive Site"):
             raise ValueError(f"Missing UI translations for {language}: {ui}")
@@ -202,19 +206,23 @@ def verify_page_languages(output: Path) -> dict:
             continue
         sampled += 1
         for language in LANGUAGES:
-            expected = f'hreflang="{HREFLANG.get(language, language)}" href="https://diveatlas.site/{language}{path}"'
-            if expected not in head:
-                raise ValueError(f"{path} lacks its {language} hreflang link")
+            declared = f'hreflang="{HREFLANG.get(language, language)}" href="https://diveatlas.site/{language}{path}"' in head
+            if language not in LAUNCHED_LANGUAGES:
+                if declared:
+                    raise ValueError(f"{path} declares {language}, which is not a launched page language")
+                continue
+            if not declared:
+                continue
             key = (language, site_id[:2])
             if key not in shard_cache:
                 shard_cache[key] = json.loads((root / "sites" / language / f"{site_id[:2]}.json").read_text(encoding="utf-8"))
             entry = shard_cache[key].get(site_id)
-            if not isinstance(entry, list) or not entry or not isinstance(entry[0], str) or not entry[0]:
-                raise ValueError(f"{path} has hreflang links but no {language} translation entry")
+            if not isinstance(entry, list) or len(entry) != 2 or not all(isinstance(value, str) and value for value in entry):
+                raise ValueError(f"{path} declares {language} but has no {language} translation entry")
     # Nearly every share-indexed page is its own canonical; none with hreflang means the step did not run.
     if len(share_index) >= 25 and sampled == 0:
         raise ValueError("No sampled dive-site page has hreflang links")
-    return {"languages": len(LANGUAGES), "hreflangSamples": sampled}
+    return {"languages": list(LAUNCHED_LANGUAGES), "hreflangSamples": sampled}
 
 
 def verify_data_assets(output: Path) -> dict:

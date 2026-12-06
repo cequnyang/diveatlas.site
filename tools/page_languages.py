@@ -6,15 +6,25 @@
 translations the browser applies today. A full static copy per language would
 not fit GitHub Pages' 1 GB site limit, so the build only:
 
-* adds ``<link rel="alternate" hreflang>`` for English and every language to
-  each indexable dive-site page (the Worker serves only pages that have them);
+* adds ``<link rel="alternate" hreflang>`` links to each indexable dive-site
+  page, for English and each launched language in which the site's summary is
+  translated (the Worker serves only the versions a page declares);
 * writes ``i18n/v1/`` with ``tools/build_page_translations.js``: the fixed UI
-  strings per language and, per site, the localized name and summary, sharded
-  so the Worker reads one small file per request.
+  strings per launched language and, per declared version, the localized name
+  and summary, sharded so the Worker reads one small file per request.
+
+The Worker runs on the Workers free plan: 100,000 requests a day for the whole
+account (the auth and share-preview Workers included), and every request to a
+language URL counts, cached or not. So only ``LAUNCHED_LANGUAGES`` are
+published, and only for sites with a translated summary; a page without one
+would be little more than the English page with translated labels. To launch
+another language, add it here and add its route to
+``workers/site-i18n/wrangler.jsonc`` before the build that publishes it.
 """
 
 from __future__ import annotations
 
+import gzip
 import html
 import json
 import re
@@ -29,8 +39,10 @@ BASE_URL = "https://diveatlas.site"
 # Same order and codes as js/dive-site-detail-i18n.js. zh-TW is left out: the
 # browser shows it the Simplified Chinese text, so it has no page of its own.
 LANGUAGES = ("zh", "es", "de", "fr", "ja", "pt", "it", "ru", "ko", "nl", "id", "sv", "no")
+LAUNCHED_LANGUAGES = ("zh", "es", "de", "ja")
 HREFLANG = {"zh": "zh-Hans"}
 TRANSLATIONS_DIR = Path("i18n/v1")
+SUMMARY_TRANSLATIONS = Path("datasets/dive-site-summary-translations")
 HREFLANG_MARKER = 'hreflang="x-default"'
 
 SITE_ID_RE = re.compile(r'<main\s[^>]*?class="detail-page[^"]*"[^>]*?data-site-id="([^"]+)"')
@@ -65,42 +77,72 @@ def indexable_slug(relative: Path, markup: str) -> str | None:
     return slug
 
 
-def install_hreflang(relative: Path, markup: str) -> str:
-    if HREFLANG_MARKER in markup:
-        return markup
-    slug = indexable_slug(relative, markup)
-    head_end = markup.find("</head>")
-    if not slug or head_end < 0:
-        return markup
+def hreflang_links(slug: str, languages: list[str] | tuple[str, ...]) -> str:
     links = [f'<link rel="alternate" hreflang="en" href="{BASE_URL}/dive-sites/{slug}/">']
     links += [f'<link rel="alternate" hreflang="{HREFLANG.get(language, language)}" href="{BASE_URL}{language_path(language, slug)}">'
-              for language in LANGUAGES]
+              for language in languages]
     links.append(f'<link rel="alternate" hreflang="x-default" href="{BASE_URL}/dive-sites/{slug}/">')
-    return markup[:head_end] + "".join(f"  {link}\n" for link in links) + markup[head_end:]
+    return "".join(f"  {link}\n" for link in links)
 
 
 def _text(fragment: str) -> str:
     return html.unescape(TAG_RE.sub("", fragment)).strip()
 
 
-class PageTranslations:
-    """Collect English names and summaries, then write the Worker's translation shards."""
+def load_summary_translations(root: Path, languages: tuple[str, ...]) -> dict[str, dict[str, str]]:
+    """``{language: {English summary: translation}}``, as the browser and the translation build read them."""
+    translations = {}
+    for language in languages:
+        path = root / SUMMARY_TRANSLATIONS / f"{language}.json.gz"
+        if not path.is_file():
+            translations[language] = {}
+            continue
+        with gzip.open(path, "rt", encoding="utf-8") as handle:
+            payload = json.load(handle)
+        if payload.get("schema") != "dive-site-summary-translations-v1" or payload.get("language") != language:
+            raise SystemExit(f"Unexpected summary translation dataset: {path}")
+        translations[language] = payload.get("byEnglish") or {}
+    return translations
 
-    def __init__(self) -> None:
-        self.sites: dict[str, dict[str, str]] = {}
 
-    def add_page(self, relative: Path, markup: str) -> None:
-        if HREFLANG_MARKER not in markup or not indexable_slug(relative, markup):
-            return
-        site_id = SITE_ID_RE.search(markup).group(1).strip().lower()
+class PageLanguages:
+    """Add hreflang links to dive-site pages, then write the Worker's translation shards."""
+
+    def __init__(self, root: Path = ROOT, languages: tuple[str, ...] = LAUNCHED_LANGUAGES,
+                 summaries: dict[str, dict[str, str]] | None = None) -> None:
+        unknown = set(languages) - set(LANGUAGES)
+        if unknown:
+            raise SystemExit(f"Unknown page languages: {sorted(unknown)}")
+        self.root = root
+        self.languages = languages
+        self.summaries = summaries if summaries is not None else load_summary_translations(root, languages)
+        self.sites: dict[str, dict] = {}
+
+    def versions(self, summary: str) -> list[str]:
+        """Launched languages in which this English summary has a translation."""
+        if not summary:
+            return []
+        return [language for language in self.languages
+                if isinstance(self.summaries[language].get(summary), str) and self.summaries[language][summary].strip()]
+
+    def install(self, relative: Path, markup: str) -> str:
+        if HREFLANG_MARKER in markup:
+            return markup
+        slug = indexable_slug(relative, markup)
+        head_end = markup.find("</head>")
         name = NAME_RE.search(markup)
         summary = SUMMARY_RE.search(markup)
-        if not name:
-            return
-        self.sites[site_id] = {"id": site_id, "name": _text(name.group(1)),
-                               "summary": _text(summary.group(1)) if summary else ""}
+        if not slug or head_end < 0 or not name or not summary:
+            return markup
+        english = _text(summary.group(1))
+        languages = self.versions(english)
+        if not languages:
+            return markup
+        site_id = SITE_ID_RE.search(markup).group(1).strip().lower()
+        self.sites[site_id] = {"id": site_id, "name": _text(name.group(1)), "summary": english, "languages": languages}
+        return markup[:head_end] + hreflang_links(slug, languages) + markup[head_end:]
 
-    def write(self, output: Path, root: Path = ROOT) -> dict:
+    def write(self, output: Path) -> dict:
         node = shutil.which("node")
         if not node:
             raise SystemExit("Node.js is required to build the dive-site page translations")
@@ -108,8 +150,9 @@ class PageTranslations:
             sites_file = Path(directory) / "sites.json"
             sites_file.write_text(json.dumps(list(self.sites.values()), ensure_ascii=False), encoding="utf-8")
             result = subprocess.run(
-                [node, str(root / "tools" / "build_page_translations.js"), str(sites_file), str(output)],
-                cwd=root, capture_output=True, text=True, encoding="utf-8",
+                [node, str(self.root / "tools" / "build_page_translations.js"), str(sites_file), str(output),
+                 ",".join(self.languages)],
+                cwd=self.root, capture_output=True, text=True, encoding="utf-8",
             )
         if result.returncode != 0:
             raise SystemExit(f"Dive-site page translations failed:\n{result.stderr}")

@@ -3,12 +3,13 @@
 // site-i18n Worker can serve /<lang>/dive-sites/<slug>/ without loading the
 // full translation catalogs (Workers free plan: 10 ms CPU per request).
 //
-// Usage: node tools/build_page_translations.js <sites.json> <output-dir>
-//   sites.json: [{"id": "<uuid>", "name": "<English name>", "summary": "<English summary or empty>"}]
-// Writes, under <output-dir>:
+// Usage: node tools/build_page_translations.js <sites.json> <output-dir> <lang,lang,...>
+//   sites.json: [{"id": "<uuid>", "name": "<English name>", "summary": "<English summary>",
+//                 "languages": ["zh", ...]}]  (the versions its page declares in hreflang)
+// Writes, under <output-dir>, for each listed language:
 //   i18n/v1/ui/<lang>.json            fixed page UI text: {English: translated}
-//   i18n/v1/sites/<lang>/<xx>.json    per-site {uuid: [localized name, translated summary or null]}
-//                                     sharded by the UUID's first two hex digits
+//   i18n/v1/sites/<lang>/<xx>.json    {uuid: [localized name, translated summary]} for the
+//                                     sites with that version, sharded by the UUID's first two hex digits
 //
 // The translations are the browser's own: js/dive-site-detail-i18n.js rows,
 // js/dive-site-name-localization.js with datasets/dive-site-name-translations.js,
@@ -61,14 +62,20 @@ function writeJson(file, value) {
 }
 
 function main() {
-  const [sitesFile, outputDir] = process.argv.slice(2);
-  if (!sitesFile || !outputDir) throw new Error('Usage: build_page_translations.js <sites.json> <output-dir>');
+  const [sitesFile, outputDir, languageList] = process.argv.slice(2);
+  if (!sitesFile || !outputDir || !languageList) {
+    throw new Error('Usage: build_page_translations.js <sites.json> <output-dir> <lang,lang,...>');
+  }
   const sites = JSON.parse(fs.readFileSync(sitesFile, 'utf8'));
   const { languages, rows } = detailI18n();
+  const published = languageList.split(',').filter(Boolean);
+  const unknown = published.filter(language => !languages.includes(language));
+  if (unknown.length) throw new Error(`Unknown page languages: ${unknown.join(', ')}`);
   const localizer = nameLocalizer();
-  const summary = { languages: languages.length, sites: sites.length, uiStrings: rows.length, translatedSummaries: {} };
+  const summary = { languages: published, sites: sites.length, uiStrings: rows.length, versions: {} };
 
-  languages.forEach((language, index) => {
+  for (const language of published) {
+    const index = languages.indexOf(language);
     const ui = {};
     for (const [source, values] of rows) {
       if (typeof values[index] === 'string' && values[index]) ui[source] = values[index];
@@ -77,13 +84,16 @@ function main() {
 
     const byEnglish = summaries(language);
     const shards = new Map();
-    let translated = 0;
+    let versions = 0;
     for (const site of sites) {
+      if (!Array.isArray(site.languages) || !site.languages.includes(language)) continue;
       const id = String(site.id).toLowerCase();
       const name = localizer.localize(site.name, language, id) || site.name;
       const english = site.summary || '';
       const text = english && typeof byEnglish[english] === 'string' && byEnglish[english].trim() ? byEnglish[english] : null;
-      if (text) translated += 1;
+      // tools/page_languages.py declares a version only when this translation exists.
+      if (!text) throw new Error(`${id} declares ${language} but its summary has no ${language} translation.`);
+      versions += 1;
       const prefix = id.slice(0, 2);
       if (!shards.has(prefix)) shards.set(prefix, {});
       shards.get(prefix)[id] = [name, text];
@@ -93,8 +103,8 @@ function main() {
       const prefix = value.toString(16).padStart(2, '0');
       writeJson(path.join(outputDir, OUTPUT_PREFIX, 'sites', language, `${prefix}.json`), shards.get(prefix) || {});
     }
-    summary.translatedSummaries[language] = translated;
-  });
+    summary.versions[language] = versions;
+  }
   console.log(JSON.stringify(summary));
 }
 

@@ -17,13 +17,13 @@ from urllib.parse import urlsplit, urlunsplit
 if __package__:
     from .seo_build_extras import StaticSiteIndex, install_analytics, install_social_meta, write_sitemaps
     from .detail_page_extras import MonthlyRatings, NearbyFallback
-    from .page_languages import PageTranslations, install_hreflang
+    from .page_languages import PageLanguages
     from .site_header_assets import install_shared_header_assets
     from .photo_asset_urls import migrated_photo_paths, rollback_photo_files, write_browser_url_map
 else:
     from seo_build_extras import StaticSiteIndex, install_analytics, install_social_meta, write_sitemaps
     from detail_page_extras import MonthlyRatings, NearbyFallback
-    from page_languages import PageTranslations, install_hreflang
+    from page_languages import PageLanguages
     from site_header_assets import install_shared_header_assets
     from photo_asset_urls import migrated_photo_paths, rollback_photo_files, write_browser_url_map
 
@@ -461,7 +461,7 @@ def main() -> None:
     static_site_index = StaticSiteIndex()
     monthly_ratings = MonthlyRatings(ROOT)
     nearby_fallback = NearbyFallback(ROOT)
-    page_translations = PageTranslations()
+    page_languages = PageLanguages(ROOT)
     for relative in paths:
         destination = output / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -471,21 +471,20 @@ def main() -> None:
             markup = install_analytics(install_social_meta(markup))
             if relative.parts[0] == "dive-sites":
                 markup = nearby_fallback.install(monthly_ratings.install(markup))
-                markup = install_hreflang(relative, markup)
-                page_translations.add_page(relative, markup)
+                markup = page_languages.install(relative, markup)
             static_site_index.add_page(relative, markup)
             destination.write_text(markup, encoding="utf-8")
         total_bytes += destination.stat().st_size
     # The share-preview Worker reads these shards to land detail shares on indexed pages.
     share_index_count = static_site_index.write(output)
     # The site-i18n Worker reads these to serve /<lang>/dive-sites/<slug>/ (tools/page_languages.py).
-    translation_summary = page_translations.write(output)
+    translation_summary = page_languages.write(output)
     if (ROOT / "sitemap.xml").is_file():
         sitemap_summary = write_sitemaps(ROOT, output)
         print(f"Sitemaps: {sitemap_summary}; share index: {share_index_count:,} dive-site pages")
     print(f"Dive-site pages: monthly ratings on {monthly_ratings.installed:,}, "
           f"nearby fallback on {nearby_fallback.installed:,}, "
-          f"language versions of {translation_summary['sites']:,} in {translation_summary['languages']} languages")
+          "language versions " + ", ".join(f"{language} {count:,}" for language, count in translation_summary["versions"].items()))
 
     render_app_version(output / "index.html", app_version)
     # Static detail/permalink menus and the JS-created browse header must show
