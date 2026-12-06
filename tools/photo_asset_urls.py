@@ -1,5 +1,6 @@
 """Resolve only verified R2 migrations; assignment identity/credits stay local."""
 import json,re,hashlib
+from pathlib import Path
 from functools import lru_cache
 
 @lru_cache(maxsize=8)
@@ -68,8 +69,25 @@ def write_storage_ignores(root):
  existing=[src for src in keys if (root/src.lstrip('/')).is_file()]
  path.write_text('# Generated from datasets/dive-site-photo-r2.json.\n# Verified R2 payloads are optional ignored local backups, not Git source.\n'+''.join(src.removeprefix('/assets/dive-sites')+'\n' for src in existing),'utf8')
 
+BROWSER_MAP=Path('js/dive-site-photo-asset-urls.js')
+
+def write_browser_url_map(root):
+ """Write the ignored browser resolver; the Pages build and test server call this."""
+ mapping=_mapping(root)
+ text=('// Generated from datasets/dive-site-photo-r2.json by tools/photo_asset_urls.py; not tracked in Git.\n'
+       'const urls = '+json.dumps(mapping,ensure_ascii=False,separators=(',',':'))+';\n'
+       'export function photoAssetUrl(src) {\n'
+       '  const key = typeof src === "string" && !/^https?:\\/\\//i.test(src) ? "/" + src.replace(/^\\/+/, "") : src;\n'
+       '  return urls[key] || src;\n'
+       '}\n')
+ path=root/BROWSER_MAP;path.parent.mkdir(parents=True,exist_ok=True)
+ # Leave an up-to-date file untouched so servers and caches see no change.
+ if not path.is_file() or path.read_text('utf8')!=text:path.write_text(text,'utf8')
+ return BROWSER_MAP
+
 def write_browser_photo_map(root):
  write_storage_ignores(root)
- mapping=_mapping(root)
- path=root/'js/dive-site-photo-asset-urls.js';path.parent.mkdir(parents=True,exist_ok=True)
- path.write_text('// Generated from verified R2 mappings; local originals remain for rollback.\nconst urls = '+json.dumps(mapping,ensure_ascii=False,indent=2)+';\nexport function photoAssetUrl(src) {\n  const key = typeof src === "string" && !/^https?:\\/\\//i.test(src) ? "/" + src.replace(/^\\/+/, "") : src;\n  return urls[key] || src;\n}\n','utf8')
+ return write_browser_url_map(root)
+
+if __name__=='__main__':
+ print(write_browser_url_map(Path(__file__).resolve().parents[1]).as_posix())

@@ -21,11 +21,16 @@ if (pageSiteId) {
 export function photoForLink(href) {
   return registry.photoForLink(href, location.origin);
 }
+// The index holds exactly the sites with an assigned reviewed hero.
+export function reviewedPhoto(siteId) {
+  return registry.get(siteId);
+}
 
 // Keep context imagery separate from the personal/owned exact-site registry.
 // A stable UUID or the existing published permalink is required; names and
 // proximity must never propagate an assignment to a different site.
 window.DiveAtlasReviewedPhotos = {
+  // The map shell resolves personal hero paths through this resolver.
   assetUrl: photoAssetUrl,
   additionalForSite: registry.additionalForSite,
   get: registry.get,

@@ -1,9 +1,10 @@
-import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Reviewed previews unavailable:', error));
+const reviewedPhotos = import('/js/dive-site-reviewed-thumbnails.js');
+reviewedPhotos.catch(error => console.warn('Reviewed previews unavailable:', error));
 // Both generated and shared detail pages load these controls. Keep reviewed
 // context photos in one component so static exports cannot diverge from the shell.
-import('/js/dive-site-reviewed-image-sites.js').then(({reviewedSiteIds}) => {
-  if (reviewedSiteIds.includes(document.querySelector('main.detail-page')?.dataset.siteId)) {
-    return import('/js/dive-site-reviewed-images.js?v=6');
+reviewedPhotos.then(({reviewedPhoto}) => {
+  if (reviewedPhoto(document.querySelector('main.detail-page')?.dataset.siteId)) {
+    return import('/js/dive-site-reviewed-images.js?v=7');
   }
 }).catch(error => console.error('Reviewed image component unavailable:', error));
 

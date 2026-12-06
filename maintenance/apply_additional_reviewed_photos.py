@@ -104,7 +104,6 @@ def main():
         # cannot reference the ignored research tree; retain public source/rights evidence.
         public=[public_assignment(e) for e in combined]
         dump(combined_path,public)
-        (ROOT/'js/dive-site-reviewed-image-sites.js').write_text('// Generated from combined-assignments.json; context photos stay outside the exact-site registry.\nexport const reviewedSiteIds = '+json.dumps([e['site_id'] for e in combined],indent=2)+';\n',encoding='utf-8')
         # Applying a batch must update first-render records/pages as well as the
         # delayed browser enhancement. Staging remains free of public writes.
         from build_reviewed_site_photo_catalog import build
