@@ -99,12 +99,16 @@ Slugs are lowercase ASCII produced from Unicode NFKD normalization and punctuati
 - `dive-sites/share-index/<xx>.json` (256 shards keyed by the UUID's first two hex digits) maps each dive-site UUID, including identity members, to its indexed `/dive-sites/<slug>/` page. The share-preview Worker reads it to land detail shares on the static page.
 - The artifact's `sitemap.xml` is a sitemap index pointing to `sitemap-pages.xml`, `sitemap-regions.xml` and `sitemap-dive-sites.xml` (split into 10,000-URL files if needed). `<lastmod>` comes from `datasets/sitemap-lastmod.json`, which records, per URL path, a hash of the page with cache-busting `?v=` values and release labels removed, plus the date that content was first recorded. A URL gets `<lastmod>` only when its current hash matches the record; otherwise the date is omitted rather than guessed.
 - The page also loads `/js/analytics.js` (see `docs/analytics.md`).
+- Static dive-site pages (`tools/detail_page_extras.py`) get a crawlable **DiveAtlas Rating by month** section before Sources: twelve monthly scores, labels, and the best and lowest months, styled by `/assets/site-season.css`. Scores come from `datasets/dive-site-monthly-ratings.json.gz`, which `npm run ratings:monthly` (`tools/build_site_monthly_ratings.js`) precomputes from the local outlook release with the rating card's own sampling code, because the outlook grids are served from R2 and are not available to the Pages build. A page is skipped when its site has no ratings or its coordinates no longer match the recorded ones. The separate client-side "When to dive" chart plots raw conditions and is unchanged.
+- Pages whose "Nearby" recommendations are empty (the generator groups nearby sites by recorded region, so sites with no region, or alone in theirs, had none) get the three closest published canonical sites within 50 km, rendered with the generator's card markup.
 
 After regenerating or editing public pages, record content changes before committing:
 
 ```powershell
 npm run sitemap:lastmod
 ```
+
+After the outlook data release or the published site list changes, refresh the monthly ratings too: `npm run ratings:monthly` (needs the outlook release under `data/dive-experience-outlook/v3/`; the dataset records the outlook `dataVersion` it was built from).
 
 `python tools/seo_build_extras.py update-lastmod --seed-from-git` seeds pages that have no record from their last commit date (or today, if modified and uncommitted).
 

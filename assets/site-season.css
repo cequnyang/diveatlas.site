@@ -1,0 +1,19 @@
+/* "DiveAtlas Rating by month" on static dive-site pages (tools/detail_page_extras.py). */
+.season-section { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); }
+.season-summary { max-width: 78ch; margin: 8px 0 12px; color: var(--text); }
+.season-months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.season-month { display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 7px 2px 6px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--panel); text-align: center; }
+.season-month__name { color: var(--muted); font-size: 11px; font-weight: 600; }
+.season-month__name abbr { text-decoration: none; }
+.season-month__score { color: var(--text); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.season-month__label { max-width: 100%; overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+/* Same scale as the map legend: Challenging < 55, Fair 55–69, Good 70–84, Excellent 85+. */
+.season-month--excellent { border-color: rgba(55, 104, 213, .55); background: rgba(55, 104, 213, .14); }
+.season-month--good { border-color: rgba(55, 104, 213, .3); background: rgba(55, 104, 213, .07); }
+.season-month--challenging .season-month__score, .season-month--none .season-month__score { color: var(--muted); }
+:root[data-theme="dark"] .season-month--excellent { border-color: rgba(112, 183, 255, .55); background: rgba(112, 183, 255, .16); }
+:root[data-theme="dark"] .season-month--good { border-color: rgba(112, 183, 255, .3); background: rgba(112, 183, 255, .08); }
+.season-note { max-width: 78ch; margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+@media (max-width: 720px) {
+  .season-months { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}

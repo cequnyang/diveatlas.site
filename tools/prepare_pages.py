@@ -16,10 +16,12 @@ from urllib.parse import urlsplit, urlunsplit
 
 if __package__:
     from .seo_build_extras import StaticSiteIndex, install_analytics, install_social_meta, write_sitemaps
+    from .detail_page_extras import MonthlyRatings, NearbyFallback
     from .site_header_assets import install_shared_header_assets
     from .photo_asset_urls import migrated_photo_paths, rollback_photo_files, write_browser_url_map
 else:
     from seo_build_extras import StaticSiteIndex, install_analytics, install_social_meta, write_sitemaps
+    from detail_page_extras import MonthlyRatings, NearbyFallback
     from site_header_assets import install_shared_header_assets
     from photo_asset_urls import migrated_photo_paths, rollback_photo_files, write_browser_url_map
 
@@ -52,6 +54,8 @@ EXCLUDED_FILES = {
     "playwright.config.js",
     # Build input for sitemap <lastmod>; the artifact gets the derived sitemaps.
     "sitemap-lastmod.json",
+    # Build input for the static pages' monthly ratings (tools/detail_page_extras.py).
+    "dive-site-monthly-ratings.json.gz",
     "coral-heat-stress-view.js",
     "coral-heat-history-view.js",
     "coral-heat-stress-style.js",
@@ -453,6 +457,8 @@ def main() -> None:
     copy_started = time.perf_counter()
     total_bytes = 0
     static_site_index = StaticSiteIndex()
+    monthly_ratings = MonthlyRatings(ROOT)
+    nearby_fallback = NearbyFallback(ROOT)
     for relative in paths:
         destination = output / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -460,6 +466,8 @@ def main() -> None:
         if relative.suffix == ".html":
             markup = install_shared_header_assets(destination.read_text(encoding="utf-8"), app_version)
             markup = install_analytics(install_social_meta(markup))
+            if relative.parts[0] == "dive-sites":
+                markup = nearby_fallback.install(monthly_ratings.install(markup))
             static_site_index.add_page(relative, markup)
             destination.write_text(markup, encoding="utf-8")
         total_bytes += destination.stat().st_size
@@ -468,6 +476,8 @@ def main() -> None:
     if (ROOT / "sitemap.xml").is_file():
         sitemap_summary = write_sitemaps(ROOT, output)
         print(f"Sitemaps: {sitemap_summary}; share index: {share_index_count:,} dive-site pages")
+    print(f"Dive-site pages: monthly ratings on {monthly_ratings.installed:,}, "
+          f"nearby fallback on {nearby_fallback.installed:,}")
 
     render_app_version(output / "index.html", app_version)
     # Static detail/permalink menus and the JS-created browse header must show
