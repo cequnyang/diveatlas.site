@@ -35,7 +35,9 @@
     delete status.dataset.authState;
     const name = typeof user.name === 'string' ? user.name.trim() : '';
     const email = typeof user.email === 'string' ? user.email.trim() : '';
-    window.DiveAtlasCurrentUser = { name, email };
+    // The account id lets saved trips tell which account they were synced with.
+    const id = typeof user.id === 'string' ? user.id : '';
+    window.DiveAtlasCurrentUser = { id, name, email };
     const contactName = document.getElementById('contactName');
     const contactEmail = document.getElementById('contactEmail');
     if (contactName && !contactName.value.trim()) contactName.value = name;
