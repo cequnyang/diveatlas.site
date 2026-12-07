@@ -12,17 +12,13 @@
         ? savedTheme
         : null;
 
+      // Without a saved toggle choice, follow the system setting, the same rule as
+      // every other page (tools/site_header_assets.py THEME_BOOT_SCRIPT).
       if (!initialTheme) {
         try {
-          const hour = new Date().getHours();
-          if (!Number.isFinite(hour) || hour < 0 || hour > 23) throw new Error('Local time unavailable');
-          initialTheme = hour >= 8 && hour < 20 ? 'light' : 'dark';
+          initialTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         } catch (_) {
-          let prefersDark = false;
-          try {
-            prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches === true;
-          } catch (_) {}
-          initialTheme = prefersDark ? 'dark' : 'light';
+          initialTheme = 'light';
         }
       }
 
@@ -31129,10 +31125,8 @@ function closeShareDialog() {
       // Shared-link visibility is temporary until the visitor changes a layer;
       // persist explicit layer changes at their control handlers instead.
       if (!sharedMapState.hasValidState) persistLayerVisibility();
-      localStorage.setItem(
-        'global-coral-map-theme',
-        appEl.dataset.theme === 'dark' ? 'dark' : 'light'
-      );
+      // The theme is saved only when the visitor toggles it, so visitors who
+      // never chose keep following their system setting on every page.
       localStorage.removeItem(SEARCH_QUERY_STORAGE_KEY);
       localStorage.setItem(
         LEGEND_COLLAPSED_STORAGE_KEY,
@@ -33264,7 +33258,7 @@ function closeShareDialog() {
       ? normalizeLanguageChoice(sharedMapState.language)
       : savedLang ? normalizeLanguageChoice(savedLang) : 'en';
 
-  // The head boot script selects the saved/time-based theme before first paint;
+  // The head boot script selects the saved or system theme before first paint;
   // this call synchronizes controls and local overlays without animating.
   applyTheme(window.__DIVEATLAS_BOOT_THEME__ || 'light', {
     transition: false,
