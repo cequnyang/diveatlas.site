@@ -2299,6 +2299,28 @@
     .dive-experience-month-comparison[hidden] { display:none; }
     .dive-experience-month-comparison { margin-top:5px; }
     .dive-experience-month-comparison-status, .dive-experience-month-comparison-caption { margin:4px 0 0; color:var(--layers-legend-meta,var(--text-muted)); font-size:10px; line-height:1.35; }
+    .month-chart { touch-action:none; user-select:none; cursor:crosshair; }
+    .month-chart:focus:not(:focus-visible) { outline:none; }
+    .month-chart-axis.is-selected { fill:var(--layers-temperature-title,var(--text-primary)); font-weight:700; }
+    .month-chart-value.is-hidden { visibility:hidden; }
+    .month-chart-tooltip-host { position:relative; }
+    .month-chart-tooltip { position:absolute; left:0; top:0; z-index:2; box-sizing:border-box; display:grid; gap:1px; min-width:148px; max-width:196px; padding:7px 10px 8px; border:1px solid var(--glass-border, var(--line-soft)); border-radius:9px; background:var(--popup-glass-tint, var(--panel-solid)); color:var(--layers-temperature-title,var(--text-primary)); -webkit-backdrop-filter:blur(16px) saturate(145%); backdrop-filter:blur(16px) saturate(145%); box-shadow:var(--glass-shadow, 0 6px 18px rgb(15 23 42 / 16%)); font-size:10.5px; line-height:1.4; pointer-events:none; visibility:hidden; opacity:0; transition:opacity 140ms ease-out, visibility 140ms ease-out; }
+    .month-chart-tooltip.is-visible { visibility:visible; opacity:1; }
+    .month-chart-tooltip strong { font-size:12px; line-height:1.35; }
+    .month-chart-tooltip-lead { margin-bottom:2px; font-weight:700; }
+    .month-chart-tooltip-row { color:var(--layers-legend-meta,var(--text-muted)); }
+    @media (prefers-reduced-transparency: reduce) { .month-chart-tooltip { background:var(--panel-solid); -webkit-backdrop-filter:none; backdrop-filter:none; } }
+    .month-chart-selected-column { fill:var(--month-pill-tint); fill-opacity:.13; }
+    .month-chart-selected-value .month-pill-base { fill:color-mix(in srgb, var(--month-pill-tint) 20%, var(--panel-solid)); }
+    .month-chart-selected-value .month-pill-text { fill:color-mix(in srgb, var(--month-pill-tint) 70%, #000); }
+    .month-chart-selected-value .month-pill-edge-low { stop-color:var(--month-pill-tint); stop-opacity:.4; }
+    .month-chart-selected-value .month-pill-drop { flood-opacity:.16; }
+    [data-theme="dark"] .month-chart-selected-column { fill-opacity:.2; }
+    [data-theme="dark"] .month-chart-selected-value .month-pill-base { fill:color-mix(in srgb, var(--month-pill-tint) 42%, var(--panel-solid)); }
+    [data-theme="dark"] .month-chart-selected-value .month-pill-sheen { opacity:.4; }
+    [data-theme="dark"] .month-chart-selected-value .month-pill-text { fill:color-mix(in srgb, var(--month-pill-tint) 30%, #fff); }
+    [data-theme="dark"] .month-chart-selected-value .month-pill-edge-low { stop-opacity:.7; }
+    [data-theme="dark"] .month-chart-selected-value .month-pill-drop { flood-opacity:.45; }
     .dive-experience-month-chart { display:block; width:100%; height:auto; margin-top:4px; overflow:visible; cursor:crosshair; touch-action:none; user-select:none; }
     .dive-experience-month-chart text { font-family:inherit; font-variant-numeric:tabular-nums; }
     html[data-theme="dark"] .regional-currents-month-chart .regional-current-chart-axis-label { fill:#fff; }
@@ -2967,7 +2989,6 @@
     .temperature-detail .dive-popup-property__value { font-variant-numeric: tabular-nums; }
     .temperature-detail-source { margin-top: 5px; }
     .temperature-profile-chart, .temperature-year-chart { display: block; width: 100%; height: auto; overflow: visible; }
-    .temperature-year-values { display: flex; justify-content: space-between; gap: 2px; margin-top: 2px; color: var(--text-muted); font-size: 9px; }
     html[data-theme="light"] .bathymetry-tiles { filter: saturate(.78); }
     html[data-theme="dark"] .bathymetry-tiles {
       filter: saturate(.68);
@@ -7157,7 +7178,7 @@
   </style>
   <link rel="stylesheet" href="/assets/share-dialog.css?v=3">
   <link rel="stylesheet" href="/assets/site-contributions.css?v=1">
-  <link rel="stylesheet" href="/assets/saved-trips.css?v=14">
+  <link rel="stylesheet" href="/assets/saved-trips.css?v=15">
 <link rel="stylesheet" href="assets/liquid-glass.css?v=52">
 <link rel="stylesheet" href="/assets/site-header.css?v=13">
 <link rel="stylesheet" href="assets/map-welcome.css?v=5">
@@ -8135,8 +8156,8 @@ ZSD·2016–2025</span></span>
     <script src="js/mobile-sheet-motion.js?v=2"></script>
     <script src="js/search-results-menu.js?v=19"></script>
     <script src="js/map-welcome.js?v=7"></script>
-    <script src="js/saved-trips-i18n.js?v=1"></script>
-    <script src="js/saved-trips.js?v=13"></script>
+    <script src="js/saved-trips-i18n.js?v=2"></script>
+    <script src="js/saved-trips.js?v=14"></script>
     <script src="js/data-assets-config.js"></script>
     <script src="js/data-assets.js"></script>
     <script src="js/dive-site-name-localization.js"></script>
@@ -15799,173 +15820,205 @@ ZSD·2016–2025</span></span>
       [60, [184, 211, 139]], [80, [246, 191, 91]], [100, [197, 91, 75]]
     ]);
   }
-  function makeDiveExperienceMonthComparisonSvg(points, selectedMonth) {
-    const width = 380;
-    const height = 144;
-    const left = 28;
-    const right = 4;
-    const top = 20;
-    const bottom = 27;
-    const plotHeight = height - top - bottom;
-    const barWidth = 25;
-    const gap = (width - left - right - points.length * barWidth) / Math.max(1, points.length - 1);
-    const grid = [100, 50, 0].map(value => {
-      const y = top + plotHeight - (value / 100) * plotHeight;
-      return `<line x1="${left}" y1="${y.toFixed(1)}" x2="${width - right}" y2="${y.toFixed(1)}" stroke="var(--line-soft)" stroke-width="1"/><text x="${left - 4}" y="${(y + 3).toFixed(1)}" text-anchor="end" fill="var(--layers-legend-meta,var(--text-muted))" font-size="8">${value}</text>`;
-    }).join('');
-    const bars = points.map((point, index) => {
-      const x = left + index * (barWidth + gap);
-      const monthLabel = localizedTemperatureMonth(point.month, 'short').slice(0, 3);
-      const selected = point.month === selectedMonth;
-      const label = point.score == null ? t('diveExperienceNoScore') : `${point.score}/100 · ${localizedDiveExperienceLevel(point.label || '')}`;
-      const confidence = point.confidence ? ` · ${localizedConfidenceLevel(point.confidence)} ${t('diveExperienceConfidenceSuffix')} · ${point.availableDimensions}/${point.totalDimensions} ${t('diveExperienceDimensionsSuffix')}` : '';
-      const title = `${localizedTemperatureMonth(point.month)}: ${label}${confidence}`;
-      const color = point.score == null ? null : diveExperienceScoreGradientColor(point.score);
-      const barHeight = point.score == null ? 0 : Math.max(1, (point.score / 100) * plotHeight);
-      const y = top + plotHeight - barHeight;
-      const bar = point.score == null
-        ? `<line x1="${x}" y1="${top + plotHeight - 1}" x2="${x + barWidth}" y2="${top + plotHeight - 1}" stroke="var(--layers-legend-meta,var(--text-muted))" stroke-width="2"/>`
-        : `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barWidth}" height="${barHeight.toFixed(1)}" rx="2.5" fill="${color}"${selected ? ' stroke="var(--layers-temperature-title,var(--text-primary))" stroke-width="1.5"' : ''}/><text x="${(x + barWidth / 2).toFixed(1)}" y="${Math.max(12, y - 4).toFixed(1)}" text-anchor="middle" fill="var(--layers-temperature-title,var(--text-primary))" font-size="10" font-weight="700">${point.score}</text>`;
-      const monthColor = selected ? 'var(--layers-temperature-title,var(--text-primary))' : 'var(--layers-legend-meta,var(--text-muted))';
-      const diveConditions = point.diveConditionsScore == null
-        ? t('diveConditionsUnavailable')
-        : `${point.diveConditionsScore} · ${localizedPhysicalLevel(point.diveConditionsLabel || '')}`;
-      return `<g><title>${escapeHtml(`${title} · ${t('diveExperienceDiveConditions')}: ${diveConditions}`)}</title>${bar}<text x="${(x + barWidth / 2).toFixed(1)}" y="${height - 5}" text-anchor="middle" fill="${monthColor}" font-size="10">${escapeHtml(monthLabel)}</text></g>`;
-    }).join('');
-    const plotWidth = width - left - right;
-    const selectedIndex = Math.max(0, points.findIndex(point => point.month === selectedMonth));
-    const tooltipWidth = 164;
-    const tooltipHeight = 0;
-    const tooltipRows = ['temperature','clarity','current','waves'].map((key, index) =>
-      `<text class="dive-experience-month-inspection-metric" data-metric="${key}" x="6" y="0" fill="var(--layers-legend-meta,var(--text-muted))" font-size="9.75"></text>`
-    ).join('');
-    const tooltip = `<g class="dive-experience-month-inspection" visibility="hidden" aria-hidden="true"><line class="dive-experience-month-inspection-guide" y1="${top}" y2="${height - bottom}" stroke="var(--layers-temperature-title,var(--text-primary))" stroke-width="1" stroke-dasharray="2 2"/><circle class="dive-experience-month-inspection-point" r="3.5" fill="var(--surface-elevated)" stroke="var(--layers-temperature-title,var(--text-primary))" stroke-width="2"/><g class="dive-experience-month-inspection-tooltip"><rect class="dive-experience-month-inspection-background" width="${tooltipWidth}" height="${tooltipHeight}" rx="5" fill="var(--surface-elevated)" stroke="var(--line-soft)"/><text class="dive-experience-month-inspection-month" x="6" y="15" fill="var(--layers-temperature-title,var(--text-primary))" font-size="12" font-weight="700"></text><text class="dive-experience-month-inspection-condition" x="6" y="30" fill="var(--layers-temperature-title,var(--text-primary))" font-size="10.5" font-weight="700"></text>${tooltipRows}</g></g>`;
-    return `<svg class="dive-experience-month-chart" viewBox="0 0 ${width} ${height}" role="img" tabindex="0" data-selected-index="${selectedIndex}" data-plot-left="${left}" data-plot-width="${plotWidth}" data-plot-top="${top}" data-plot-height="${plotHeight}" data-bar-width="${barWidth}" data-bar-step="${(barWidth + gap).toFixed(2)}" data-tooltip-width="${tooltipWidth}" aria-label="${t('diveExperienceChartAria')}"><rect x="${left}" y="${top}" width="${plotWidth}" height="${height - top}" fill="transparent"/>${grid}${bars}${tooltip}</svg>`;
+  // Month charts color their marks by value, so the month being looked at is never shown by
+  // recoloring or outlining a mark. Instead a column tinted with that month's color sits behind it,
+  // its label turns bold and its value moves into a liquid-glass pill of the same tint. At rest the
+  // mark sits on the map's selected month; hovering, dragging or the arrow keys move it to the
+  // inspected month (bindMonthChart), the same as the detail-page chart. Blue stays reserved for
+  // recommended months (see the detail-page best-window pill).
+  const MONTH_CHART_NEUTRAL_TINT = 'var(--layers-temperature-title,var(--text-primary))';
+  const MONTH_PILL_HEIGHT = 17;
+  let monthValuePillSequence = 0;
+  function monthValuePillGeometry(centerX, text, chartWidth) {
+    const label = String(text);
+    const width = Math.max(26, label.length * 6.1 + 14);
+    const center = Math.min(Math.max(centerX, width / 2 + 1), chartWidth - width / 2 - 1);
+    return { label, width, center, x:center - width / 2 };
   }
-  function bindDiveExperienceMonthComparisonChart(container, points) {
-    const chart = container?.querySelector('.dive-experience-month-chart');
-    const inspection = chart?.querySelector('.dive-experience-month-inspection');
-    if (!chart || !inspection || !points?.length) return;
-    const guide = inspection.querySelector('.dive-experience-month-inspection-guide');
-    const marker = inspection.querySelector('.dive-experience-month-inspection-point');
-    const tooltip = inspection.querySelector('.dive-experience-month-inspection-tooltip');
-    const tooltipBackground = inspection.querySelector('.dive-experience-month-inspection-background');
-    const monthText = inspection.querySelector('.dive-experience-month-inspection-month');
-    const conditionText = inspection.querySelector('.dive-experience-month-inspection-condition');
-    const metricTexts = [...inspection.querySelectorAll('.dive-experience-month-inspection-metric')];
-    const left = Number(chart.dataset.plotLeft);
-    const plotWidth = Number(chart.dataset.plotWidth);
-    const top = Number(chart.dataset.plotTop);
-    const plotHeight = Number(chart.dataset.plotHeight);
-    const barWidth = Number(chart.dataset.barWidth);
-    const barStep = Number(chart.dataset.barStep);
-    const tooltipWidth = Number(chart.dataset.tooltipWidth);
-    const wrapText = (node, value, maxWidth, lineHeight, firstBaseline) => {
-      const lines = [];
-      let line = '';
-      const measure = text => {
-        node.textContent = text;
-        const measured = node.getComputedTextLength?.() || 0;
-        return measured || text.length * Number(node.getAttribute('font-size')) * 0.6;
-      };
-      for (const character of Array.from(value)) {
-        const candidate = line + character;
-        if (line && measure(candidate) > maxWidth) {
-          const breakAt = line.lastIndexOf(' ');
-          if (breakAt >= 0) {
-            lines.push(line.slice(0, breakAt));
-            line = line.slice(breakAt + 1) + character;
-          } else {
-            lines.push(line);
-            line = character === ' ' ? '' : character;
-          }
-        } else {
-          line = candidate;
-        }
-      }
-      if (line || !lines.length) lines.push(line.trimEnd());
-      node.replaceChildren(...lines.map((text, index) => {
-        const span = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
-        span.setAttribute('x', '6');
-        span.setAttribute('y', (firstBaseline + index * lineHeight).toFixed(1));
-        span.textContent = text;
-        return span;
-      }));
-      return lines.length;
-    };
-    const indexAtPointer = event => {
-      const cursor = chart.createSVGPoint();
-      cursor.x = event.clientX;
-      cursor.y = event.clientY;
-      const local = cursor.matrixTransform(chart.getScreenCTM().inverse());
-      const firstCenter = left + barWidth / 2;
-      const lastCenter = left + (points.length - 1) * barStep + barWidth / 2;
-      return Math.max(0, Math.min(points.length - 1,
-        Math.round((local.x - firstCenter) / Math.max(1, lastCenter - firstCenter) * (points.length - 1))));
-    };
-    const showInspection = index => {
-      const point = points[Math.max(0, Math.min(points.length - 1, index))];
-      if (!point) return;
-      const x = left + index * barStep + barWidth / 2;
-      const score = point.score == null ? 0 : Number(point.score);
-      const y = top + plotHeight - (score / 100) * plotHeight;
-      guide.setAttribute('x1', x.toFixed(1));
-      guide.setAttribute('x2', x.toFixed(1));
-      marker.setAttribute('cx', x.toFixed(1));
-      marker.setAttribute('cy', y.toFixed(1));
-      const contentWidth = tooltipWidth - 12;
-      wrapText(monthText, localizedTemperatureMonth(point.month), contentWidth, 15, 15);
-      const conditionSummary = `${t('diveExperienceDiveConditions')}: ${point.diveConditionsScore == null
-        ? t('diveConditionsUnavailable')
-        : `${point.diveConditionsScore} · ${localizedPhysicalLevel(point.diveConditionsLabel || '')}`}`;
-      const monthLines = monthText.querySelectorAll('tspan').length || 1;
-      const conditionStart = 15 + monthLines * 15;
-      const conditionLines = wrapText(conditionText, conditionSummary, contentWidth, 13, conditionStart);
-      const metricLabels = {
-        temperature:currentLang === 'en' ? 'Water temp.' : t('diveConditionsTemperature'),
-        clarity:t('diveConditionsClarity'),
-        current:t('diveConditionsCurrent'),
-        waves:t('diveConditionsWaves')
-      };
-      let nextBaseline = conditionStart + conditionLines * 13 + 2;
-      metricTexts.forEach(node => {
-        const key = node.dataset.metric;
-        const metric = point.metrics?.[key];
-        const lines = wrapText(node, `${metricLabels[key]}: ${diveExperiencePhysicalMetricText(key, metric)}`, contentWidth, 12, nextBaseline);
-        nextBaseline += lines * 12;
-      });
-      const tooltipHeight = nextBaseline + 5;
-      tooltipBackground.setAttribute('height', tooltipHeight.toFixed(1));
-      const tooltipX = x + tooltipWidth + 8 > 380 - 4 ? x - tooltipWidth - 8 : x + 8;
-      const tooltipY = Math.max(1, Math.min(144 - tooltipHeight - 1, y - tooltipHeight / 2));
-      tooltip.setAttribute('transform', `translate(${Math.max(1, tooltipX).toFixed(1)} ${tooltipY.toFixed(1)})`);
-      inspection.setAttribute('visibility', 'visible');
-      inspection.setAttribute('aria-hidden', 'false');
-      chart.dataset.selectedIndex = String(index);
-      const metricSummary = metricTexts.map(node => node.textContent).join('. ');
-      chart.setAttribute('aria-label', `${localizedTemperatureMonth(point.month)}. ${conditionSummary}. ${metricSummary}`);
-    };
-    const hideInspection = () => {
-      inspection.setAttribute('visibility', 'hidden');
-      inspection.setAttribute('aria-hidden', 'true');
-      chart.setAttribute('aria-label', t('diveExperienceChartAria'));
-    };
-    if (!document.documentElement.dataset.diveExperienceChartDismissalBound) {
-      document.documentElement.dataset.diveExperienceChartDismissalBound = 'true';
-      // The chart SVG is rebuilt as comparison data or the selected month changes.
-      // Delegate once so outside taps dismiss the tooltip without accumulating listeners.
-      document.addEventListener('pointerdown', event => {
-        const activeChart = document.querySelector('.dive-experience-month-chart');
-        const activeInspection = activeChart?.querySelector('.dive-experience-month-inspection');
-        if (!activeChart || !activeInspection || activeInspection.getAttribute('visibility') !== 'visible' || activeChart.contains(event.target)) return;
-        activeInspection.setAttribute('visibility', 'hidden');
-        activeInspection.setAttribute('aria-hidden', 'true');
-        activeChart.setAttribute('aria-label', t('diveExperienceChartAria'));
-      }, true);
+  // month: { cx, pillTop, value, tint, label }; value is '' for a month without a reading.
+  function monthChartMonthAttrs(index, month) {
+    return ` class="month-chart-month" data-index="${index}" data-cx="${month.cx.toFixed(1)}" data-pill-top="${(month.pillTop || 0).toFixed(1)}" data-value="${escapeHtml(month.value || '')}" data-tint="${escapeHtml(month.tint || MONTH_CHART_NEUTRAL_TINT)}" data-label="${escapeHtml(month.label || '')}"`;
+  }
+  function monthChartColumnSvg(month, columnWidth, chartHeight) {
+    return `<rect class="month-chart-selected-column" x="${month ? (month.cx - columnWidth / 2).toFixed(1) : 0}" y="0" width="${columnWidth.toFixed(1)}" height="${chartHeight}" rx="5" style="--month-pill-tint:${escapeHtml(month?.tint || MONTH_CHART_NEUTRAL_TINT)}"${month ? '' : ' visibility="hidden"'}/>`;
+  }
+  function monthChartPillSvg(month, chartWidth) {
+    const shown = Boolean(month?.value);
+    const geometry = monthValuePillGeometry(shown ? month.cx : 0, shown ? month.value : '', chartWidth);
+    const x = geometry.x, y = shown ? month.pillTop : 0, h = MONTH_PILL_HEIGHT;
+    // Each chart is its own SVG, so gradient and filter ids must be unique per pill.
+    const id = `month-value-pill-${++monthValuePillSequence}`;
+    return `<g class="month-chart-selected-value" data-chart-width="${chartWidth}" style="--month-pill-tint:${escapeHtml(month?.tint || MONTH_CHART_NEUTRAL_TINT)}" aria-hidden="true"${shown ? '' : ' visibility="hidden"'}><defs>` +
+      `<filter id="${id}-shadow" x="-30%" y="-50%" width="160%" height="220%"><feDropShadow class="month-pill-drop" dx="0" dy="2" stdDeviation="2" flood-color="#0f172a"/></filter>` +
+      `<linearGradient id="${id}-sheen" x1="0" y1="0" x2=".45" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>` +
+      `<linearGradient id="${id}-edge" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".55" stop-color="#fff" stop-opacity=".2"/><stop class="month-pill-edge-low" offset="1"/></linearGradient></defs>` +
+      `<rect class="month-pill-base" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${geometry.width.toFixed(1)}" height="${h}" rx="${h / 2}" filter="url(#${id}-shadow)"/>` +
+      `<rect class="month-pill-sheen" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${geometry.width.toFixed(1)}" height="${h}" rx="${h / 2}" fill="url(#${id}-sheen)"/>` +
+      `<rect class="month-pill-rim" x="${(x + .5).toFixed(1)}" y="${(y + .5).toFixed(1)}" width="${(geometry.width - 1).toFixed(1)}" height="${h - 1}" rx="${(h - 1) / 2}" fill="none" stroke="url(#${id}-edge)" stroke-width="1"/>` +
+      `<text class="month-pill-text" x="${geometry.center.toFixed(1)}" y="${(y + 12.2).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800">${escapeHtml(geometry.label)}</text></g>`;
+  }
+  function placeMonthValuePill(pill, centerX, pillTop, text) {
+    const geometry = monthValuePillGeometry(centerX, text, Number(pill.dataset.chartWidth));
+    const [base, sheen, rim] = pill.querySelectorAll('rect');
+    for (const rect of [base, sheen]) {
+      rect.setAttribute('x', geometry.x.toFixed(1));
+      rect.setAttribute('y', pillTop.toFixed(1));
+      rect.setAttribute('width', geometry.width.toFixed(1));
     }
+    rim.setAttribute('x', (geometry.x + .5).toFixed(1));
+    rim.setAttribute('y', (pillTop + .5).toFixed(1));
+    rim.setAttribute('width', (geometry.width - 1).toFixed(1));
+    const label = pill.querySelector('text');
+    label.setAttribute('x', geometry.center.toFixed(1));
+    label.setAttribute('y', (pillTop + 12.2).toFixed(1));
+    label.textContent = geometry.label;
+  }
+  function monthAxisLabelSvg(centerX, chartHeight, label, selected, className = '', fontSize = 10) {
+    const classes = ['month-chart-axis', className, selected ? 'is-selected' : ''].filter(Boolean).join(' ');
+    return `<text class="${classes}" x="${centerX.toFixed(1)}" y="${chartHeight - 6}" text-anchor="middle" fill="var(--layers-legend-meta,var(--text-muted))" font-size="${fontSize}">${escapeHtml(label)}</text>`;
+  }
+  // entries: one per month in order, { month, x, barTop (null without a reading), color, valueLabel,
+  // monthLabel, title, dashed }. Shared by every popup month bar chart so they mark and inspect alike.
+  function monthBarChartSvg({ className, ariaLabel, width, height, plotBottom, barWidth, grid, entries, selectedMonth, axisClass = '', svgAttrs = '' }) {
+    const months = entries.map(entry => ({
+      cx:entry.x + barWidth / 2,
+      pillTop:entry.barTop == null ? 0 : Math.max(1, entry.barTop - 20),
+      value:entry.barTop == null ? '' : String(entry.valueLabel),
+      tint:entry.color || MONTH_CHART_NEUTRAL_TINT,
+      label:entry.title
+    }));
+    const restingIndex = entries.findIndex(entry => entry.month === selectedMonth);
+    const marks = entries.map((entry, index) => {
+      const month = months[index];
+      const selected = index === restingIndex;
+      const mark = entry.barTop == null
+        ? `<line x1="${entry.x.toFixed(1)}" y1="${plotBottom - 1}" x2="${(entry.x + barWidth).toFixed(1)}" y2="${plotBottom - 1}" stroke="var(--layers-legend-meta,var(--text-muted))" stroke-width="2"${entry.dashed === false ? '' : ' stroke-dasharray="3 2"'}/>`
+        : `<rect x="${entry.x.toFixed(1)}" y="${entry.barTop.toFixed(1)}" width="${barWidth}" height="${(plotBottom - entry.barTop).toFixed(1)}" rx="2.5" fill="${escapeHtml(entry.color)}"/><text class="month-chart-value${selected ? ' is-hidden' : ''}" x="${month.cx.toFixed(1)}" y="${Math.max(12, entry.barTop - 4).toFixed(1)}" text-anchor="middle" fill="var(--layers-temperature-title,var(--text-primary))" font-size="10" font-weight="700">${escapeHtml(month.value)}</text>`;
+      return `<g${monthChartMonthAttrs(index, month)}><title>${escapeHtml(entry.title)}</title>${mark}${monthAxisLabelSvg(month.cx, height, entry.monthLabel, selected, axisClass)}</g>`;
+    }).join('');
+    const resting = months[restingIndex];
+    return `<svg class="month-chart ${className}" viewBox="0 0 ${width} ${height}" role="img" tabindex="0" data-resting-index="${restingIndex}" data-selected-index="${restingIndex}"${svgAttrs} aria-label="${escapeHtml(ariaLabel)}">${grid}${monthChartColumnSvg(resting, barWidth + 4, height)}${marks}${monthChartPillSvg(resting, width)}</svg>`;
+  }
+  function monthChartMonthNodes(chart) {
+    return [...chart.querySelectorAll('.month-chart-month')];
+  }
+  function setMonthChartMark(chart, index) {
+    const months = monthChartMonthNodes(chart);
+    const month = months[index];
+    months.forEach((node, nodeIndex) => {
+      const selected = nodeIndex === index;
+      node.querySelector('.month-chart-axis')?.classList.toggle('is-selected', selected);
+      node.querySelector('.month-chart-value')?.classList.toggle('is-hidden', selected);
+      const point = node.querySelector('.month-chart-point');
+      if (point) point.setAttribute('r', selected ? point.dataset.rSelected : point.dataset.r);
+    });
+    const column = chart.querySelector('.month-chart-selected-column');
+    const pill = chart.querySelector('.month-chart-selected-value');
+    chart.dataset.selectedIndex = String(index);
+    if (!month) {
+      column?.setAttribute('visibility', 'hidden');
+      pill?.setAttribute('visibility', 'hidden');
+      return;
+    }
+    const centerX = Number(month.dataset.cx);
+    if (column) {
+      column.setAttribute('x', (centerX - Number(column.getAttribute('width')) / 2).toFixed(1));
+      column.style.setProperty('--month-pill-tint', month.dataset.tint);
+      column.removeAttribute('visibility');
+    }
+    if (!pill) return;
+    if (!month.dataset.value) {
+      pill.setAttribute('visibility', 'hidden');
+      return;
+    }
+    placeMonthValuePill(pill, centerX, Number(month.dataset.pillTop), month.dataset.value);
+    pill.style.setProperty('--month-pill-tint', month.dataset.tint);
+    pill.removeAttribute('visibility');
+  }
+  // Charts that offer more than one reading per month (chart.monthChartDetails) show it in a glass
+  // tooltip beside the inspected month, the same treatment as the detail-page chart's tooltip.
+  function showMonthChartTooltip(chart, index, details, pointerEvent) {
+    const host = chart.parentElement;
+    if (!host) return;
+    host.classList.add('month-chart-tooltip-host');
+    let tooltip = host.querySelector(':scope > .month-chart-tooltip');
+    if (!tooltip) {
+      tooltip = document.createElement('div');
+      tooltip.className = 'month-chart-tooltip';
+      tooltip.setAttribute('aria-hidden', 'true');
+      host.append(tooltip);
+    }
+    const title = document.createElement('strong');
+    title.textContent = details.title;
+    const lead = document.createElement('span');
+    lead.className = 'month-chart-tooltip-lead';
+    lead.textContent = details.lead;
+    tooltip.replaceChildren(title, lead, ...details.rows.map(text => {
+      const row = document.createElement('span');
+      row.className = 'month-chart-tooltip-row';
+      row.textContent = text;
+      return row;
+    }));
+    tooltip.classList.add('is-visible');
+    const month = monthChartMonthNodes(chart)[index];
+    const hostBox = host.getBoundingClientRect();
+    const chartBox = chart.getBoundingClientRect();
+    const scale = chartBox.width / (chart.viewBox.baseVal.width || chartBox.width || 1);
+    const column = chart.querySelector('.month-chart-selected-column');
+    const gap = ((Number(column?.getAttribute('width')) || 20) / 2 + 6) * scale;
+    const anchorX = chartBox.left - hostBox.left + Number(month.dataset.cx) * scale;
+    const width = tooltip.offsetWidth, height = tooltip.offsetHeight;
+    // A pointer centers the tooltip on the cursor's height; the keyboard anchors it at the value pill.
+    const anchorY = pointerEvent
+      ? pointerEvent.clientY - hostBox.top - height / 2
+      : chartBox.top - hostBox.top + Number(month.dataset.pillTop) * scale;
+    let x = anchorX + gap;
+    if (x + width > hostBox.width) x = anchorX - gap - width;
+    x = Math.max(0, Math.min(x, hostBox.width - width));
+    const y = Math.max(0, Math.min(anchorY, chartBox.bottom - hostBox.top - height));
+    tooltip.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+  }
+  function inspectMonthChart(chart, index, pointerEvent) {
+    const months = monthChartMonthNodes(chart);
+    if (!months.length) return;
+    const clamped = Math.max(0, Math.min(months.length - 1, index));
+    chart.dataset.inspecting = 'true';
+    setMonthChartMark(chart, clamped);
+    const details = chart.monthChartDetails?.(clamped);
+    if (details) {
+      showMonthChartTooltip(chart, clamped, details, pointerEvent);
+      chart.setAttribute('aria-label', [details.title, details.lead, ...details.rows].join('. '));
+    } else {
+      chart.setAttribute('aria-label', months[clamped].dataset.label);
+    }
+  }
+  function endMonthChartInspection(chart) {
+    if (chart.dataset.inspecting !== 'true') return;
+    chart.dataset.inspecting = 'false';
+    setMonthChartMark(chart, Number(chart.dataset.restingIndex));
+    chart.parentElement?.querySelector(':scope > .month-chart-tooltip')?.classList.remove('is-visible');
+    chart.setAttribute('aria-label', chart.dataset.restingLabel || '');
+  }
+  function monthChartIndexAtPointer(chart, event) {
+    const matrix = chart.getScreenCTM();
+    const months = monthChartMonthNodes(chart);
+    if (!matrix || !months.length) return 0;
+    const cursor = chart.createSVGPoint();
+    cursor.x = event.clientX;
+    cursor.y = event.clientY;
+    const localX = cursor.matrixTransform(matrix.inverse()).x;
+    let nearest = 0;
+    months.forEach((node, index) => {
+      if (Math.abs(Number(node.dataset.cx) - localX) < Math.abs(Number(months[nearest].dataset.cx) - localX)) nearest = index;
+    });
+    return nearest;
+  }
+  function bindMonthChart(chart) {
+    if (!chart || chart.dataset.monthChartBound === 'true') return;
+    chart.dataset.monthChartBound = 'true';
+    chart.dataset.restingLabel = chart.getAttribute('aria-label') || '';
     const inspectPointer = event => {
-      const index = indexAtPointer(event);
-      showInspection(index);
+      inspectMonthChart(chart, monthChartIndexAtPointer(chart, event), event);
       if (event.pointerType === 'touch') event.stopPropagation();
     };
     chart.addEventListener('pointermove', inspectPointer, { passive:true });
@@ -15980,16 +16033,87 @@ ZSD·2016–2025</span></span>
       event.stopPropagation();
       inspectPointer(event);
     });
-    chart.addEventListener('pointerleave', event => { if (event.pointerType !== 'touch') hideInspection(); });
-    chart.addEventListener('focus', () => showInspection(Number(chart.dataset.selectedIndex) || 0));
-    chart.addEventListener('blur', hideInspection);
+    // A touch inspection stays until the next tap outside the chart (see the delegated listener below).
+    chart.addEventListener('pointerleave', event => { if (event.pointerType !== 'touch') endMonthChartInspection(chart); });
+    chart.addEventListener('focus', () => {
+      const current = Number(chart.dataset.selectedIndex);
+      inspectMonthChart(chart, current >= 0 ? current : 0);
+    });
+    chart.addEventListener('blur', () => endMonthChartInspection(chart));
     chart.addEventListener('keydown', event => {
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault();
-      const current = Number(chart.dataset.selectedIndex) || 0;
-      const next = event.key === 'Home' ? 0 : event.key === 'End' ? points.length - 1 : current + (event.key === 'ArrowRight' ? 1 : -1);
-      showInspection(Math.max(0, Math.min(points.length - 1, next)));
+      const last = monthChartMonthNodes(chart).length - 1;
+      const current = Math.max(0, Number(chart.dataset.selectedIndex));
+      inspectMonthChart(chart, event.key === 'Home' ? 0 : event.key === 'End' ? last : current + (event.key === 'ArrowRight' ? 1 : -1));
     });
+  }
+  // Month charts are rebuilt as innerHTML whenever data or the month changes, so they are bound
+  // lazily on first contact and dismissed through one delegated listener instead of per render.
+  const monthChartFromEvent = event => event.target instanceof Element ? event.target.closest('svg.month-chart') : null;
+  document.addEventListener('pointerover', event => bindMonthChart(monthChartFromEvent(event)), true);
+  document.addEventListener('focusin', event => bindMonthChart(monthChartFromEvent(event)), true);
+  document.addEventListener('pointerdown', event => {
+    bindMonthChart(monthChartFromEvent(event));
+    for (const chart of document.querySelectorAll('svg.month-chart[data-inspecting="true"]')) {
+      if (!chart.contains(event.target)) endMonthChartInspection(chart);
+    }
+  }, true);
+  function makeDiveExperienceMonthComparisonSvg(points, selectedMonth) {
+    const width = 380, height = 144, left = 28, right = 4, top = 20, bottom = 27;
+    const plotHeight = height - top - bottom;
+    const barWidth = 25;
+    const gap = (width - left - right - points.length * barWidth) / Math.max(1, points.length - 1);
+    const grid = [100, 50, 0].map(value => {
+      const y = top + plotHeight - (value / 100) * plotHeight;
+      return `<line x1="${left}" y1="${y.toFixed(1)}" x2="${width - right}" y2="${y.toFixed(1)}" stroke="var(--line-soft)" stroke-width="1"/><text x="${left - 4}" y="${(y + 3).toFixed(1)}" text-anchor="end" fill="var(--layers-legend-meta,var(--text-muted))" font-size="8">${value}</text>`;
+    }).join('');
+    const entries = points.map((point, index) => {
+      const label = point.score == null ? t('diveExperienceNoScore') : `${point.score}/100 · ${localizedDiveExperienceLevel(point.label || '')}`;
+      const confidence = point.confidence ? ` · ${localizedConfidenceLevel(point.confidence)} ${t('diveExperienceConfidenceSuffix')} · ${point.availableDimensions}/${point.totalDimensions} ${t('diveExperienceDimensionsSuffix')}` : '';
+      const diveConditions = point.diveConditionsScore == null
+        ? t('diveConditionsUnavailable')
+        : `${point.diveConditionsScore} · ${localizedPhysicalLevel(point.diveConditionsLabel || '')}`;
+      const barHeight = point.score == null ? 0 : Math.max(1, (point.score / 100) * plotHeight);
+      return {
+        month:point.month,
+        x:left + index * (barWidth + gap),
+        barTop:point.score == null ? null : top + plotHeight - barHeight,
+        color:point.score == null ? null : diveExperienceScoreGradientColor(point.score),
+        valueLabel:point.score,
+        monthLabel:localizedTemperatureMonth(point.month, 'short').slice(0, 3),
+        title:`${localizedTemperatureMonth(point.month)}: ${label}${confidence} · ${t('diveExperienceDiveConditions')}: ${diveConditions}`,
+        dashed:false
+      };
+    });
+    return monthBarChartSvg({
+      className:'dive-experience-month-chart', ariaLabel:t('diveExperienceChartAria'), width, height,
+      plotBottom:top + plotHeight, barWidth, grid, entries, selectedMonth,
+      svgAttrs:` data-plot-left="${left}" data-plot-width="${width - left - right}" data-plot-top="${top}" data-plot-height="${plotHeight}" data-bar-width="${barWidth}" data-bar-step="${(barWidth + gap).toFixed(2)}"`
+    });
+  }
+  function bindDiveExperienceMonthComparisonChart(container, points) {
+    const chart = container?.querySelector('.dive-experience-month-chart');
+    if (!chart || !points?.length) return;
+    chart.monthChartDetails = index => {
+      const point = points[index];
+      if (!point) return null;
+      const metricLabels = {
+        temperature:currentLang === 'en' ? 'Water temp.' : t('diveConditionsTemperature'),
+        clarity:t('diveConditionsClarity'),
+        current:t('diveConditionsCurrent'),
+        waves:t('diveConditionsWaves')
+      };
+      const conditions = point.diveConditionsScore == null
+        ? t('diveConditionsUnavailable')
+        : `${point.diveConditionsScore} · ${localizedPhysicalLevel(point.diveConditionsLabel || '')}`;
+      return {
+        title:localizedTemperatureMonth(point.month),
+        lead:`${t('diveExperienceDiveConditions')}: ${conditions}`,
+        rows:Object.keys(metricLabels).map(key => `${metricLabels[key]}: ${diveExperiencePhysicalMetricText(key, point.metrics?.[key])}`)
+      };
+    };
+    bindMonthChart(chart);
   }
   function scheduleDiveExperiencePopupPlacement() {
     const popup = diveConditionsPopup;
@@ -19009,24 +19133,23 @@ ZSD·2016–2025</span></span>
       const y = top + plotHeight - (value / maximum) * plotHeight;
       return `<line x1="${left}" y1="${y.toFixed(1)}" x2="${width - right}" y2="${y.toFixed(1)}" stroke="var(--line-soft)" stroke-width="1"/><text class="regional-current-chart-axis-label" x="${left - 4}" y="${(y + 3).toFixed(1)}" text-anchor="end" fill="var(--layers-legend-meta,var(--text-muted))" font-size="8">${escapeHtml(formatRegionalCurrentSpeed(value))}</text>`;
     }).join('');
-    const bars = points.map((point, index) => {
-      const x = left + index * (barWidth + gap);
+    const entries = points.map((point, index) => {
       const month = localizedTemperatureMonth(point.month);
-      const monthLabel = localizedTemperatureMonth(point.month, 'short').slice(0, 3);
-      const selected = point.month === selectedMonth;
-      const monthColor = selected ? 'var(--layers-temperature-title,var(--text-primary))' : 'var(--layers-legend-meta,var(--text-muted))';
-      if (!Number.isFinite(point.speed)) {
-        return `<g><title>${escapeHtml(month)}: ${escapeHtml(t('wavesNoData'))}</title><line x1="${x.toFixed(1)}" y1="${top + plotHeight - 1}" x2="${(x + barWidth).toFixed(1)}" y2="${top + plotHeight - 1}" stroke="var(--layers-legend-meta,var(--text-muted))" stroke-width="2" stroke-dasharray="3 2"/><text class="regional-current-chart-axis-label" x="${(x + barWidth / 2).toFixed(1)}" y="${height - 5}" text-anchor="middle" fill="${monthColor}" font-size="10">${escapeHtml(monthLabel)}</text></g>`;
-      }
-      const barHeight = Math.max(1, point.speed / maximum * plotHeight);
-      const y = top + plotHeight - barHeight;
-      // Use the same three color stops and speed thresholds as the panel's gradient legend.
-      const color = regionalCurrentSpeedBarColor(point.speed, currentColors);
-      const title = `${month}: ${formatRegionalCurrentSpeed(point.speed)}`;
-      const valueLabel = formatTemperatureNumber(point.speed * (lengthUnit === 'ft' ? 3.280839895 : 1), 2);
-      return `<g><title>${escapeHtml(title)}</title><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barWidth}" height="${barHeight.toFixed(1)}" rx="2.5" fill="${escapeHtml(color)}"${selected ? ' stroke="var(--layers-temperature-title,var(--text-primary))" stroke-width="1.5"' : ''}/><text x="${(x + barWidth / 2).toFixed(1)}" y="${Math.max(12, y - 4).toFixed(1)}" text-anchor="middle" fill="var(--layers-temperature-title,var(--text-primary))" font-size="10" font-weight="700">${escapeHtml(valueLabel)}</text><text class="regional-current-chart-axis-label" x="${(x + barWidth / 2).toFixed(1)}" y="${height - 5}" text-anchor="middle" fill="${monthColor}" font-size="10">${escapeHtml(monthLabel)}</text></g>`;
-    }).join('');
-    return `<svg class="dive-experience-month-chart regional-currents-month-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Monthly regional current speed comparison">${grid}${bars}</svg>`;
+      const entry = { month:point.month, x:left + index * (barWidth + gap), monthLabel:localizedTemperatureMonth(point.month, 'short').slice(0, 3) };
+      if (!Number.isFinite(point.speed)) return { ...entry, barTop:null, title:`${month}: ${t('wavesNoData')}` };
+      return {
+        ...entry,
+        barTop:top + plotHeight - Math.max(1, point.speed / maximum * plotHeight),
+        // Use the same three color stops and speed thresholds as the panel's gradient legend.
+        color:regionalCurrentSpeedBarColor(point.speed, currentColors),
+        valueLabel:formatTemperatureNumber(point.speed * (lengthUnit === 'ft' ? 3.280839895 : 1), 2),
+        title:`${month}: ${formatRegionalCurrentSpeed(point.speed)}`
+      };
+    });
+    return monthBarChartSvg({
+      className:'dive-experience-month-chart regional-currents-month-chart', ariaLabel:'Monthly regional current speed comparison',
+      width, height, plotBottom:top + plotHeight, barWidth, grid, entries, selectedMonth, axisClass:'regional-current-chart-axis-label'
+    });
   }
 
   async function loadRegionalCurrentsMonthlyComparison(latlng, depth, selectedMonth) {
@@ -19226,7 +19349,8 @@ ZSD·2016–2025</span></span>
 
   function makeTemperatureYearSvg(points, selectedMonth) {
     if (points.length !== 12) return `<p class="temperature-detail-caption">${t('temperaturePopupYearUnavailable')}</p>`;
-    const width = 252, height = 102, left = 8, right = 8, top = 8, bottom = 18;
+    // The bottom 14 units hold the month axis inside the SVG so the selected column spans its label.
+    const width = 252, height = 116, left = 8, right = 8, top = 8, bottom = 32;
     const values = points.map(point => point.value_c);
     let minTemp = Math.floor(Math.min(...values));
     let maxTemp = Math.ceil(Math.max(...values));
@@ -19234,9 +19358,18 @@ ZSD·2016–2025</span></span>
     const x = index => left + index * (width - left - right) / 11;
     const y = value => top + (maxTemp - value) / (maxTemp - minTemp) * (height - top - bottom);
     const path = points.map((point, index) => `${index ? 'L' : 'M'}${x(index).toFixed(1)},${y(point.value_c).toFixed(1)}`).join(' ');
-    const circles = points.map((point, index) => `<circle cx="${x(index).toFixed(1)}" cy="${y(point.value_c).toFixed(1)}" r="${point.month === selectedMonth ? 4.2 : 2.5}" fill="${point.month === selectedMonth ? 'var(--accent)' : 'var(--text-primary)'}"/>`).join('');
-    const months = Array.from({ length: 12 }, (_, index) => localizedTemperatureMonth(index + 1, 'narrow'));
-    return `<svg class="temperature-year-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${t('temperaturePopupYearAria')}"><path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2"/>${circles}<text x="0" y="${top + 4}" fill="var(--text-muted)" font-size="9">${formatTemperatureValue(maxTemp)}</text><text x="0" y="${height - bottom + 3}" fill="var(--text-muted)" font-size="9">${formatTemperatureValue(minTemp)}</text></svg><div class="temperature-year-values">${months.map((label, index) => `<span${index + 1 === selectedMonth ? ' style="color:var(--accent);font-weight:700"' : ''}>${label}</span>`).join('')}</div>`;
+    // The pill sits above each point, or below it when the point hugs the top of the chart.
+    const months = points.map((point, index) => {
+      const pointY = y(point.value_c);
+      const value = formatTemperatureValue(point.value_c, 1);
+      return { cx:x(index), pillTop:pointY - 24 >= 0 ? pointY - 24 : pointY + 7, value, tint:'var(--accent)', label:`${localizedTemperatureMonth(index + 1)}: ${value}` };
+    });
+    const restingIndex = points.findIndex(point => point.month === selectedMonth);
+    const marks = points.map((point, index) => {
+      const selected = index === restingIndex;
+      return `<g${monthChartMonthAttrs(index, months[index])}><circle class="month-chart-point" cx="${x(index).toFixed(1)}" cy="${y(point.value_c).toFixed(1)}" r="${selected ? 4.2 : 2.5}" data-r="2.5" data-r-selected="4.2" fill="var(--text-primary)"/>${monthAxisLabelSvg(x(index), height, localizedTemperatureMonth(index + 1, 'narrow'), selected, '', 9)}</g>`;
+    }).join('');
+    return `<svg class="month-chart temperature-year-chart" viewBox="0 0 ${width} ${height}" role="img" tabindex="0" data-resting-index="${restingIndex}" data-selected-index="${restingIndex}" aria-label="${t('temperaturePopupYearAria')}">${monthChartColumnSvg(months[restingIndex], 14, height)}<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2"/>${marks}<text x="0" y="${top + 4}" fill="var(--text-muted)" font-size="9">${formatTemperatureValue(maxTemp)}</text><text x="0" y="${height - bottom + 3}" fill="var(--text-muted)" font-size="9">${formatTemperatureValue(minTemp)}</text>${monthChartPillSvg(months[restingIndex], width)}</svg>`;
   }
 
   function bindTemperatureDetailPopupControls() {
@@ -19392,28 +19525,32 @@ ZSD·2016–2025</span></span>
     const maximum = Math.max(5, Math.ceil(Math.max(0, ...values) / 5) * 5);
     const barWidth = 25;
     const gap = (width - left - right - points.length * barWidth) / Math.max(1, points.length - 1);
-    const grid = [maximum, maximum / 2, 0].map(value => {
+    const grid = seasonalMetersGridSvg(maximum, { width, left, right, top, plotHeight });
+    const entries = seasonalMetersEntries(points, { left, barWidth, gap, top, plotHeight, maximum, colorFor:waterClarityGradientColor, unavailableText:t('waterClarityUnavailable') });
+    return monthBarChartSvg({
+      className:'waves-seasonal-chart water-clarity-seasonal-chart', ariaLabel:`${t('waterClarityTitle')} · ${t('waterClarityTypical')}`,
+      width, height, plotBottom:top + plotHeight, barWidth, grid, entries, selectedMonth
+    });
+  }
+  function seasonalMetersGridSvg(maximum, { width, left, right, top, plotHeight }) {
+    return [maximum, maximum / 2, 0].map(value => {
       const y = top + plotHeight - (value / maximum) * plotHeight;
       return `<line x1="${left}" y1="${y.toFixed(1)}" x2="${width - right}" y2="${y.toFixed(1)}" stroke="var(--line-soft)" stroke-width="1"/><text x="${left - 4}" y="${(y + 3).toFixed(1)}" text-anchor="end" fill="var(--layers-legend-meta,var(--text-muted))" font-size="8">${escapeHtml(formatLengthMeters(value))}</text>`;
     }).join('');
-    const bars = points.map((point, index) => {
-      const x = left + index * (barWidth + gap);
+  }
+  function seasonalMetersEntries(points, { left, barWidth, gap, top, plotHeight, maximum, colorFor, unavailableText }) {
+    return points.map((point, index) => {
       const month = localizedTemperatureMonth(point.month);
-      if (!Number.isFinite(point.value_m)) {
-        return `<line x1="${x.toFixed(1)}" y1="${top + plotHeight - 1}" x2="${(x + barWidth).toFixed(1)}" y2="${top + plotHeight - 1}" stroke="var(--layers-legend-meta,var(--text-muted))" stroke-width="2" stroke-dasharray="3 2"><title>${escapeHtml(month)}: ${escapeHtml(t('waterClarityUnavailable'))}</title></line>`;
-      }
-      const barHeight = Math.max(1, point.value_m / maximum * plotHeight);
-      const y = top + plotHeight - barHeight;
-      const selected = point.month === selectedMonth;
-      const color = waterClarityGradientColor(point.value_m);
-      const valueLabel = formatDiveExperienceMonthlyMetricValue(point.value_m);
-      const title = `${month}: ${formatLengthMeters(point.value_m)}`;
-      const monthLabel = localizedTemperatureMonth(point.month, 'short').slice(0, 3);
-      const monthColor = selected ? 'var(--layers-temperature-title,var(--text-primary))' : 'var(--layers-legend-meta,var(--text-muted))';
-      return `<g><title>${escapeHtml(title)}</title><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barWidth}" height="${barHeight.toFixed(1)}" rx="2.5" fill="${color}"${selected ? ' stroke="var(--layers-temperature-title,var(--text-primary))" stroke-width="1.5"' : ''}/><text x="${(x + barWidth / 2).toFixed(1)}" y="${Math.max(12, y - 4).toFixed(1)}" text-anchor="middle" fill="var(--layers-temperature-title,var(--text-primary))" font-size="10" font-weight="700">${escapeHtml(valueLabel)}</text><text x="${(x + barWidth / 2).toFixed(1)}" y="${height - 5}" text-anchor="middle" fill="${monthColor}" font-size="10">${escapeHtml(monthLabel)}</text></g>`;
-    }).join('');
-    const aria = `${t('waterClarityTitle')} · ${t('waterClarityTypical')}`;
-    return `<svg class="waves-seasonal-chart water-clarity-seasonal-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(aria)}">${grid}${bars}</svg>`;
+      const entry = { month:point.month, x:left + index * (barWidth + gap), monthLabel:localizedTemperatureMonth(point.month, 'short').slice(0, 3) };
+      if (!Number.isFinite(point.value_m)) return { ...entry, barTop:null, title:`${month}: ${unavailableText}` };
+      return {
+        ...entry,
+        barTop:top + plotHeight - Math.max(1, point.value_m / maximum * plotHeight),
+        color:colorFor(point.value_m),
+        valueLabel:formatDiveExperienceMonthlyMetricValue(point.value_m),
+        title:`${month}: ${formatLengthMeters(point.value_m)}`
+      };
+    });
   }
 
   function renderWaterClarityDetail(result) {
@@ -19560,38 +19697,18 @@ ZSD·2016–2025</span></span>
   }
 
   function makeWavesSeasonalSvg(points, selectedMonth) {
-    const width = 380;
-    const height = 144;
-    const top = 20;
-    const bottom = 27;
+    const width = 380, height = 144, left = 28, right = 4, top = 20, bottom = 27;
     const plotHeight = height - top - bottom;
-    const left = 28;
-    const right = 4;
     const values = points.map(point => point.value_m).filter(Number.isFinite);
     const maximum = Math.max(1, ...values);
     const barWidth = 25;
     const gap = (width - left - right - points.length * barWidth) / Math.max(1, points.length - 1);
-    const grid = [maximum, maximum / 2, 0].map(value => {
-      const y = top + plotHeight - (value / maximum) * plotHeight;
-      return `<line x1="${left}" y1="${y.toFixed(1)}" x2="${width - right}" y2="${y.toFixed(1)}" stroke="var(--line-soft)" stroke-width="1"/><text x="${left - 4}" y="${(y + 3).toFixed(1)}" text-anchor="end" fill="var(--layers-legend-meta,var(--text-muted))" font-size="8">${escapeHtml(formatLengthMeters(value))}</text>`;
-    }).join('');
-    const bars = points.map((point, index) => {
-      const x = left + index * (barWidth + gap);
-      const month = localizedTemperatureMonth(point.month);
-      if (!Number.isFinite(point.value_m)) {
-        return `<line x1="${x.toFixed(1)}" y1="${top + plotHeight - 1}" x2="${(x + barWidth).toFixed(1)}" y2="${top + plotHeight - 1}" stroke="var(--layers-legend-meta,var(--text-muted))" stroke-width="2" stroke-dasharray="3 2"><title>${escapeHtml(month)}: ${escapeHtml(t('wavesNoData'))}</title></line>`;
-      }
-      const barHeight = Math.max(1, point.value_m / maximum * plotHeight);
-      const y = top + plotHeight - barHeight;
-      const selected = point.month === selectedMonth;
-      const color = wavesGradientColor(point.value_m);
-      const valueLabel = formatDiveExperienceMonthlyMetricValue(point.value_m);
-      const title = `${month}: ${formatLengthMeters(point.value_m)}`;
-      const monthLabel = localizedTemperatureMonth(point.month, 'short').slice(0, 3);
-      const monthColor = selected ? 'var(--layers-temperature-title,var(--text-primary))' : 'var(--layers-legend-meta,var(--text-muted))';
-      return `<g><title>${escapeHtml(title)}</title><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barWidth}" height="${barHeight.toFixed(1)}" rx="2.5" fill="${color}"${selected ? ' stroke="var(--layers-temperature-title,var(--text-primary))" stroke-width="1.5"' : ''}/><text x="${(x + barWidth / 2).toFixed(1)}" y="${Math.max(12, y - 4).toFixed(1)}" text-anchor="middle" fill="var(--layers-temperature-title,var(--text-primary))" font-size="10" font-weight="700">${escapeHtml(valueLabel)}</text><text x="${(x + barWidth / 2).toFixed(1)}" y="${height - 5}" text-anchor="middle" fill="${monthColor}" font-size="10">${escapeHtml(monthLabel)}</text></g>`;
-    }).join('');
-    return `<svg class="waves-seasonal-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(t('wavesSeasonalAria'))}">${grid}${bars}</svg>`;
+    const grid = seasonalMetersGridSvg(maximum, { width, left, right, top, plotHeight });
+    const entries = seasonalMetersEntries(points, { left, barWidth, gap, top, plotHeight, maximum, colorFor:wavesGradientColor, unavailableText:t('wavesNoData') });
+    return monthBarChartSvg({
+      className:'waves-seasonal-chart', ariaLabel:t('wavesSeasonalAria'),
+      width, height, plotBottom:top + plotHeight, barWidth, grid, entries, selectedMonth
+    });
   }
 
   function renderWavesPopup(result, latlng) {
