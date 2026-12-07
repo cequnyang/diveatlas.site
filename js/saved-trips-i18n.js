@@ -48,6 +48,8 @@
     "countOther": "{count} saved dive sites",
     "shortOne": "{count} saved site",
     "shortOther": "{count} saved sites",
+    "tripsOne": "{count} trip",
+    "tripsOther": "{count} trips",
     "requiredName": "Enter a trip name."
   },
   "zh": {
@@ -96,6 +98,8 @@
     "countOther": "{count} 个已收藏潜点",
     "shortOne": "{count} 个已收藏潜点",
     "shortOther": "{count} 个已收藏潜点",
+    "tripsOne": "{count} 个行程",
+    "tripsOther": "{count} 个行程",
     "requiredName": "请输入行程名称。"
   },
   "zh-TW": {
@@ -144,6 +148,8 @@
     "countOther": "{count} 個已收藏潛點",
     "shortOne": "{count} 個已收藏潛點",
     "shortOther": "{count} 個已收藏潛點",
+    "tripsOne": "{count} 個行程",
+    "tripsOther": "{count} 個行程",
     "requiredName": "請輸入行程名稱。"
   },
   "ja": {
@@ -192,6 +198,8 @@
     "countOther": "保存済みダイブサイト {count} 件",
     "shortOne": "保存済みスポット {count} 件",
     "shortOther": "保存済みスポット {count} 件",
+    "tripsOne": "トリップ {count} 件",
+    "tripsOther": "トリップ {count} 件",
     "requiredName": "旅行名を入力してください。"
   },
   "fr": {
@@ -240,6 +248,8 @@
     "countOther": "{count} sites de plongée enregistrés",
     "shortOne": "{count} site enregistré",
     "shortOther": "{count} sites enregistrés",
+    "tripsOne": "{count} voyage",
+    "tripsOther": "{count} voyages",
     "requiredName": "Saisissez un nom de voyage."
   },
   "de": {
@@ -288,6 +298,8 @@
     "countOther": "{count} gespeicherte Tauchplätze",
     "shortOne": "{count} gespeicherter Platz",
     "shortOther": "{count} gespeicherte Plätze",
+    "tripsOne": "{count} Reise",
+    "tripsOther": "{count} Reisen",
     "requiredName": "Gib einen Reisenamen ein."
   },
   "nl": {
@@ -336,6 +348,8 @@
     "countOther": "{count} opgeslagen duikplekken",
     "shortOne": "{count} opgeslagen plek",
     "shortOther": "{count} opgeslagen plekken",
+    "tripsOne": "{count} reis",
+    "tripsOther": "{count} reizen",
     "requiredName": "Voer een reisnaam in."
   },
   "it": {
@@ -384,6 +398,8 @@
     "countOther": "{count} siti di immersione salvati",
     "shortOne": "{count} sito salvato",
     "shortOther": "{count} siti salvati",
+    "tripsOne": "{count} viaggio",
+    "tripsOther": "{count} viaggi",
     "requiredName": "Inserisci un nome per il viaggio."
   },
   "ru": {
@@ -432,6 +448,9 @@
     "countOther": "{count} сохранённых дайв-сайтов",
     "shortOne": "{count} сохранённое место",
     "shortOther": "{count} сохранённых мест",
+    "tripsOne": "{count} поездка",
+    "tripsOther": "{count} поездок",
+    "tripsFew": "{count} поездки",
     "countFew": "{count} сохранённых дайв-сайта",
     "shortFew": "{count} сохранённых места",
     "requiredName": "Введите название поездки."
@@ -482,6 +501,8 @@
     "countOther": "{count} pontos de mergulho guardados",
     "shortOne": "{count} ponto guardado",
     "shortOther": "{count} pontos guardados",
+    "tripsOne": "{count} viagem",
+    "tripsOther": "{count} viagens",
     "requiredName": "Introduza o nome da viagem."
   },
   "sv": {
@@ -530,6 +551,8 @@
     "countOther": "{count} sparade dykplatser",
     "shortOne": "{count} sparad plats",
     "shortOther": "{count} sparade platser",
+    "tripsOne": "{count} resa",
+    "tripsOther": "{count} resor",
     "requiredName": "Ange ett namn på resan."
   },
   "no": {
@@ -578,6 +601,8 @@
     "countOther": "{count} lagrede dykkesteder",
     "shortOne": "{count} lagret sted",
     "shortOther": "{count} lagrede steder",
+    "tripsOne": "{count} reise",
+    "tripsOther": "{count} reiser",
     "requiredName": "Skriv inn et reisenavn."
   },
   "es": {
@@ -626,6 +651,8 @@
     "countOther": "{count} puntos de buceo guardados",
     "shortOne": "{count} punto guardado",
     "shortOther": "{count} puntos guardados",
+    "tripsOne": "{count} viaje",
+    "tripsOther": "{count} viajes",
     "requiredName": "Introduce un nombre para el viaje."
   },
   "ko": {
@@ -674,6 +701,8 @@
     "countOther": "저장한 다이빙 포인트 {count}개",
     "shortOne": "저장한 포인트 {count}개",
     "shortOther": "저장한 포인트 {count}개",
+    "tripsOne": "여행 {count}개",
+    "tripsOther": "여행 {count}개",
     "requiredName": "여행 이름을 입력하세요."
   },
   "id": {
@@ -722,6 +751,8 @@
     "countOther": "{count} lokasi selam tersimpan",
     "shortOne": "{count} lokasi tersimpan",
     "shortOther": "{count} lokasi tersimpan",
+    "tripsOne": "{count} perjalanan",
+    "tripsOther": "{count} perjalanan",
     "requiredName": "Masukkan nama perjalanan."
   }
 };
@@ -967,5 +998,10 @@
     const suffix = category === 'one' ? 'One' : category === 'few' && language(lang) === 'ru' ? 'Few' : 'Other';
     return text(lang, (short ? 'short' : 'count') + suffix, {count:new Intl.NumberFormat(language(lang)).format(total)});
   };
-  window.DiveAtlasTripCopy = {text, count, languages:Object.keys(copy)};
+  const trips = (lang, total) => {
+    const category = new Intl.PluralRules(language(lang)).select(total);
+    const suffix = category === 'one' ? 'One' : category === 'few' && language(lang) === 'ru' ? 'Few' : 'Other';
+    return text(lang, 'trips' + suffix, {count:new Intl.NumberFormat(language(lang)).format(total)});
+  };
+  window.DiveAtlasTripCopy = {text, count, trips, languages:Object.keys(copy)};
 })();

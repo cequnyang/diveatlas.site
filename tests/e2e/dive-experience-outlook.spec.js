@@ -425,8 +425,10 @@ test('expanded Dive Experience month chart stays inside safe area and previews o
     } else {
       await page.mouse.click(firstMonthPoint.x, firstMonthPoint.y);
     }
-    const inspection = chart.locator('.dive-experience-month-inspection');
-    await expect(inspection).toHaveAttribute('visibility', 'visible');
+    const tooltip = popup.locator('.month-chart-tooltip');
+    await expect(chart).toHaveAttribute('data-inspecting', 'true');
+    await expect(tooltip).toHaveClass(/is-visible/);
+    await expect(tooltip).toContainText('January');
     await expect(chart).toHaveAttribute('data-selected-index', '0');
     await expect(chart).toHaveAttribute('aria-label', /January.*Dive Conditions/);
 
@@ -445,7 +447,10 @@ test('expanded Dive Experience month chart stays inside safe area and previews o
     } else {
       await page.mouse.click(outsidePoint.x + outsidePoint.width / 2, outsidePoint.y + outsidePoint.height / 2);
     }
-    await expect(inspection).toHaveAttribute('visibility', 'hidden');
+    await expect(chart).toHaveAttribute('data-inspecting', 'false');
+    await expect(tooltip).not.toHaveClass(/is-visible/);
+    // Ending the inspection returns the column and pill to the map's selected month.
+    await expect(chart).toHaveAttribute('data-selected-index', await chart.getAttribute('data-resting-index'));
     await expect(page.locator('#diveExperienceMonth')).toHaveValue(sheetMonthBeforeInspection);
 
     await popup.locator('.dive-experience-compare-button').click();
