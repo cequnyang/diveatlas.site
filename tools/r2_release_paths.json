@@ -1,21 +1,21 @@
 {
   "comment": "Versioned R2 keys for refreshed catalogs. Browser files repeat these paths; tests/unit/test_r2_release_paths.py keeps them in step. Bump a version (never overwrite) when its source changes.",
   "datasets": {
-    "dive-sites.js": "data/dive-sites-v6.js",
-    "dive-site-search-locations.json.gz": "data/dive-site-search-locations-v5.json.gz",
-    "dive-site-summaries.json.gz": "data/dive-site-summaries-v6.json.gz"
+    "dive-sites.js": "data/dive-sites-v7.js",
+    "dive-site-search-locations.json.gz": "data/dive-site-search-locations-v6.json.gz",
+    "dive-site-summaries.json.gz": "data/dive-site-summaries-v7.json.gz"
   },
   "detailRecords": {
     "local": "data/dive-site-details/v1",
-    "release": "data/dive-site-details/v6"
+    "release": "data/dive-site-details/v7"
   },
   "detailRecommendations": {
     "local": "data/dive-site-details/v2",
-    "release": "data/dive-site-details/v6"
+    "release": "data/dive-site-details/v7"
   },
   "searchRecommendations": {
     "local": "data/dive-site-details/v2",
-    "release": "data/dive-site-details/v6"
+    "release": "data/dive-site-details/v7"
   },
   "sourceInputs": {
     "datasets/country-boundaries-50m.geojson": {

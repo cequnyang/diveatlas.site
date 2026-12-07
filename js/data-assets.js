@@ -30,8 +30,8 @@
   // development keeps serving the authored v1/v2 paths from data/.
   function releaseDataPath(assetPath) {
     return assetPath
-      .replace(/^data\/dive-site-details\/v1\/([0-9a-f-]{36}\.json)$/i, 'data/dive-site-details/v6/$1')
-      .replace(/^data\/dive-site-details\/v2\/(recommendations(?:-\d{4})?\.json)$/, 'data/dive-site-details/v6/$1');
+      .replace(/^data\/dive-site-details\/v1\/([0-9a-f-]{36}\.json)$/i, 'data/dive-site-details/v7/$1')
+      .replace(/^data\/dive-site-details\/v2\/(recommendations(?:-\d{4})?\.json)$/, 'data/dive-site-details/v7/$1');
   }
 
   function shouldRewriteDataPath(pathname, appPath) {
