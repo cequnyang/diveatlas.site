@@ -53,6 +53,10 @@ RELATED_SITE_LIMIT = 100
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$", re.I)
 
 
+def dive_site_count(count: int) -> str:
+    return f"{count} dive site{'' if count == 1 else 's'}"
+
+
 def slug_base(value: str) -> str:
     normalized = unicodedata.normalize("NFKD", value)
     ascii_text = normalized.encode("ascii", "ignore").decode("ascii").lower()
@@ -670,7 +674,7 @@ def destination_photo_card(group: dict[str, object], photo: dict[str, str]) -> s
   </div>
   <div class="destination-photo-card__caption">
     <h3><a href="{html_text(path)}">{html_text(region)}</a></h3>
-    <p class="destination-photo-card__place">{html_text(country)} · {site_count} dive sites</p>
+    <p class="destination-photo-card__place">{html_text(country)} · {dive_site_count(site_count)}</p>
   </div>
 </article>'''
 
@@ -726,7 +730,7 @@ def region_browser_page(groups: list[dict[str, object]], photos_by_path: dict[st
   </details>
 </main>
 {site_footer_markup()}
-<script src="/js/region-browse.js?v=33" defer></script>'''
+<script src="/js/region-browse.js?v=34" defer></script>'''
     page_title = "Dive Site Regions | DiveAtlas" if is_region_index else f"Dive Sites by Destination - Page {page} | DiveAtlas"
     page_url = f"{BASE_URL}/regions/" if page == 1 else f"{BASE_URL}/regions/page/{page}/"
     page_start = (page - 1) * LIST_PAGE_SIZE + 1
@@ -1176,7 +1180,7 @@ def generate_region_page(
   <h1>Dive Sites in {html_text(region)}</h1>
   {breadcrumbs}
   {destination_photo_figure(photo)}
-  <p class="destination-description">This page lists {len(sites)} dive sites with recorded country and region fields matching this destination. The coordinate range is {html_text(bounds)}.</p>
+  <p class="destination-description">This page lists {dive_site_count(len(sites))} with recorded country and region fields matching this destination. The coordinate range is {html_text(bounds)}.</p>
   <p><a href="{html_text(BASE_URL)}/?lat={sum(latitudes)/len(latitudes):.5f}&amp;lng={sum(longitudes)/len(longitudes):.5f}&amp;z=7&amp;layers=dive">View this area on the interactive map</a></p>
   <section aria-labelledby="sites-heading"><h2 id="sites-heading">Dive sites ({len(sites)})</h2><ul class="site-list destination-site-list">{site_items}</ul>{site_navigation}</section>
   {related_markup}
