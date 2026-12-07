@@ -14,19 +14,7 @@
     { key:'current', label:'Current speed · 10 m', tooltipLabel:'Current', unit:'m/s', kind:'line', color:'rgb(53, 88, 166)' },
     { key:'waves', label:'Wave height', tooltipLabel:'Waves', unit:'m', kind:'line', color:'rgb(0, 158, 115)' }
   ]);
-  const OVERALL_SCORE = Object.freeze({ key:'overallScore', label:'Overall condition score', tooltipLabel:'Score', unit:'0–100', kind:'bar', color:'var(--muted)',
-    swatch:'linear-gradient(90deg, rgb(253, 231, 37), rgb(94, 201, 98) 25%, rgb(33, 145, 140) 50%, rgb(59, 82, 139) 75%, rgb(68, 1, 84))' });
-  // Score bars use the map's Dive experience ramp (0 = yellow, 100 = deep violet) so a month's
-  // color reads the same here as on the map; keep these stops in step with that legend.
-  const SCORE_RAMP = Object.freeze([[0, [253, 231, 37]], [25, [94, 201, 98]], [50, [33, 145, 140]], [75, [59, 82, 139]], [100, [68, 1, 84]]]);
-  function scoreRampColor(score) {
-    const value = Math.max(0, Math.min(100, Number(score)));
-    const upper = SCORE_RAMP.findIndex(([at]) => at >= value);
-    const [rightAt, right] = SCORE_RAMP[upper];
-    const [leftAt, left] = SCORE_RAMP[Math.max(0, upper - 1)];
-    const position = rightAt === leftAt ? 0 : (value - leftAt) / (rightAt - leftAt);
-    return `rgb(${left.map((channel, index) => Math.round(channel + (right[index] - channel) * position)).join(', ')})`;
-  }
+  const OVERALL_SCORE = Object.freeze({ key:'overallScore', label:'Overall condition score', tooltipLabel:'Score', unit:'0–100', kind:'bar', color:'rgb(126, 87, 194)' });
   const AXES = Object.freeze([
     { key:'clarity-temperature', series:[SERIES[0], SERIES[1]], side:'left', column:0 },
     { key:'current-waves', series:[SERIES[2], SERIES[3]], side:'right', column:0 },
@@ -105,14 +93,6 @@
     return `${formatted} ${unit}`;
   }
 
-  let bestWindowGlassSequence = 0;
-  // The chart is rebuilt on resize and legend changes; one listener dismisses whichever render is live.
-  let dismissInspection = null;
-  let lastInspectedMonth = null;
-  document.addEventListener('pointerdown', event => {
-    if (dismissInspection && !plot.contains(event.target)) dismissInspection();
-  }, true);
-
   function appendSvg(parent, name, attributes = {}) {
     const element = document.createElementNS('http://www.w3.org/2000/svg', name);
     for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, String(value));
@@ -179,15 +159,15 @@
         const value = series === OVERALL_SCORE ? result.overallScore : result.metrics[series.key].value;
         return value != null && Number.isFinite(Number(value));
       });
-      return `<button type="button" class="monthly-conditions-legend-item" data-series="${series.key}" aria-pressed="${!hiddenSeries.has(series.key)}" data-kind="${series.kind}" ${hasData ? '' : `disabled title="${translate('No data')}" style="color:var(--muted);cursor:default"`}><i style="--series-color:${series.swatch || series.color}" aria-hidden="true"></i>${translate(series.label)} (${series.unit})</button>`;
+      return `<button type="button" class="monthly-conditions-legend-item" data-series="${series.key}" aria-pressed="${!hiddenSeries.has(series.key)}" data-kind="${series.kind}" ${hasData ? '' : `disabled title="${translate('No data')}" style="color:var(--muted);cursor:default"`}><i style="--series-color:${series.color}" aria-hidden="true"></i>${translate(series.label)} (${series.unit})</button>`;
     }).join('');
 
     // Keep the outside tick columns close to the canvas edge so the plot can use more width.
     const mobile = window.matchMedia('(max-width: 720px)').matches;
     // Match mobile SVG units to screen pixels so text does not shrink with the desktop canvas.
     const width = mobile ? Math.max(280, plot.getBoundingClientRect().width || 320) : 840;
-    const height = mobile ? 229 : 237.5;
-    const left = mobile ? 58 : 82, right = mobile ? 36 : 40, top = 11, bottom = mobile ? 26 : 29;
+    const height = mobile ? 221 : 237.5;
+    const left = mobile ? 58 : 82, right = mobile ? 36 : 40, top = 11, bottom = mobile ? 18 : 29;
     const innerWidth = width - left - right, innerHeight = height - top - bottom;
     const axisLabelGap = mobile ? 8 : 12;
     const barWidth = Math.min(42, innerWidth / 14);
@@ -204,10 +184,7 @@
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
     svg.setAttribute('role', 'group');
-    const chartAriaLabel = 'Monthly water clarity and water temperature share a vertical scale; current speed and wave height share another. Overall dive-condition score is shown as bars on its own scale. Hover the chart or focus it and use the arrow keys to read each month.';
-    svg.setAttribute('aria-label', chartAriaLabel);
-    // Like the map popup's month charts, the whole chart is one Tab stop and the arrow keys move between months.
-    svg.setAttribute('tabindex', '0');
+    svg.setAttribute('aria-label', 'Monthly water clarity and water temperature share a vertical scale; current speed and wave height share another. Overall dive-condition score is shown as bars on its own scale. Hover or focus a mark for all values in that month.');
     const defs = appendSvg(svg, 'defs');
     for (const axis of AXES.filter(item => item.series.length === 2)) {
       const gradient = appendSvg(defs, 'linearGradient', {
@@ -255,58 +232,25 @@
       });
     }
 
-    // The month being inspected gets the same mark as the map popup's selected month: a column
-    // tinted with that month's score color behind the bars, plus a bold month label.
-    const activeColumnWidth = Math.min(barWidth + 18, dataWidth / 11 - 2);
-    const activeColumn = appendSvg(svg, 'rect', { x:0, y:top - 6, width:activeColumnWidth, height:height - top + 6,
-      rx:6, class:'monthly-conditions-active-column', 'aria-hidden':'true' });
-
-    // Bars carry the score color, so the best window is drawn as a liquid-glass pill around the
-    // month labels (matching the summary swatch) rather than as a stroke that would recolor the bars.
-    const bestMonths = new Set(best ? results.filter(result => result.overallScore != null
-      && Number.isFinite(Number(result.overallScore)) && result.overallScore >= best.threshold).map(result => result.month) : []);
-    if (bestMonths.size) {
-      // The chart re-renders in place, so gradient and filter ids must not repeat between renders.
-      const id = `monthly-best-window-glass-${++bestWindowGlassSequence}`;
-      const shadow = appendSvg(defs, 'filter', { id:`${id}-shadow`, x:'-10%', y:'-50%', width:'120%', height:'220%' });
-      appendSvg(shadow, 'feDropShadow', { dx:0, dy:2, stdDeviation:2.5, 'flood-color':'#0f172a', class:'monthly-best-window-pill-drop' });
-      const sheen = appendSvg(defs, 'linearGradient', { id:`${id}-sheen`, x1:0, y1:0, x2:0, y2:1 });
-      appendSvg(sheen, 'stop', { offset:0, 'stop-color':'#fff', 'stop-opacity':.6 });
-      appendSvg(sheen, 'stop', { offset:.52, 'stop-color':'#fff', 'stop-opacity':0 });
-      appendSvg(sheen, 'stop', { offset:1, 'stop-color':'#fff', 'stop-opacity':.1 });
-      const edge = appendSvg(defs, 'linearGradient', { id:`${id}-edge`, x1:0, y1:0, x2:0, y2:1 });
-      appendSvg(edge, 'stop', { offset:0, 'stop-color':'#fff', 'stop-opacity':.95 });
-      appendSvg(edge, 'stop', { offset:.55, 'stop-color':'#fff', 'stop-opacity':.2 });
-      appendSvg(edge, 'stop', { offset:1, class:'monthly-best-window-pill-edge-low' });
-      const pillHeight = mobile ? 18 : 20;
-      const pillY = height - 9 - (mobile ? 13 : 14);
-      const pad = Math.min(barWidth / 2 + 4, dataWidth / 22 - 1);
-      for (let month = 1; month <= 12; month += 1) {
-        if (!bestMonths.has(month) || bestMonths.has(month - 1)) continue;
-        let end = month;
-        while (bestMonths.has(end + 1)) end += 1;
-        const x = xAt(month) - pad, w = xAt(end) - xAt(month) + pad * 2;
-        const group = appendSvg(svg, 'g', { class:'monthly-best-window-pill', 'aria-hidden':'true' });
-        appendSvg(group, 'rect', { x, y:pillY, width:w, height:pillHeight, rx:pillHeight / 2,
-          class:'monthly-best-window-pill-base', filter:`url(#${id}-shadow)` });
-        appendSvg(group, 'rect', { x, y:pillY, width:w, height:pillHeight, rx:pillHeight / 2,
-          class:'monthly-best-window-pill-sheen', fill:`url(#${id}-sheen)` });
-        appendSvg(group, 'rect', { x:x + .5, y:pillY + .5, width:w - 1, height:pillHeight - 1, rx:(pillHeight - 1) / 2,
-          fill:'none', stroke:`url(#${id}-edge)`, 'stroke-width':1 });
-      }
-    }
-
     const markTargets = [];
     for (const result of results) {
       const score = result.overallScore;
       if (hiddenSeries.has(OVERALL_SCORE.key)) continue;
       if (score == null || !Number.isFinite(Number(score))) continue;
       const x = xAt(result.month), y = yAt(OVERALL_SCORE, score);
-      const color = scoreRampColor(score);
       const rect = appendSvg(svg, 'rect', { x:x - barWidth / 2, y, width:barWidth, height:top + innerHeight - y,
-        rx:4, fill:color, stroke:color, class:`monthly-conditions-bar${bestMonths.has(result.month) ? ' is-best-window' : ''}` });
+        rx:4, fill:OVERALL_SCORE.color, class:`monthly-conditions-bar${best && score >= best.threshold ? ' is-best-window' : ''}` });
+      if (best && score >= best.threshold) {
+        // SVG strokes straddle the edge; clip the outer half to preserve bar geometry.
+        const clipId = `monthly-best-bar-${result.month}`;
+        const clip = appendSvg(defs, 'clipPath', { id:clipId, clipPathUnits:'userSpaceOnUse' });
+        appendSvg(clip, 'rect', { x:x - barWidth / 2, y, width:barWidth,
+          height:top + innerHeight - y, rx:4 });
+        rect.setAttribute('clip-path', `url(#${clipId})`);
+      }
       rect.dataset.month = String(result.month);
       rect.setAttribute('aria-label', `${MONTHS[result.month - 1]}. ${monthReadings(result)}`);
+      rect.setAttribute('tabindex', '0');
       markTargets.push({ element:rect, result, x, y });
     }
 
@@ -333,17 +277,15 @@
             stroke:'var(--panel-solid)', 'stroke-width':2, class:'monthly-conditions-point' });
           circle.dataset.month = String(point.result.month);
           circle.setAttribute('aria-label', `${MONTHS[point.result.month - 1]}. ${monthReadings(point.result)}`);
+          circle.setAttribute('tabindex', '0');
           markTargets.push({ element:circle, result:point.result, x:point.x, y:point.y });
         }
       }
     }
 
-    const monthLabels = new Map();
     for (let month = 1; month <= 12; month += 1) {
-      const label = appendSvg(svg, 'text', { x:xAt(month), y:height - 9, 'text-anchor':'middle',
-        class:`monthly-conditions-month${bestMonths.has(month) ? ' is-best-window' : ''}` });
+      const label = appendSvg(svg, 'text', { x:xAt(month), y:height - 9, 'text-anchor':'middle', class:'monthly-conditions-month' });
       label.textContent = MONTHS[month - 1];
-      monthLabels.set(month, label);
       if (mobile && dataWidth / 11 < 24) {
         label.textContent = new Intl.DateTimeFormat(document.documentElement.lang || 'en', {
           month:'narrow', timeZone:'UTC'
@@ -352,37 +294,15 @@
       }
     }
 
-    // The inspected month's score sits above its bar in a liquid-glass pill tinted with the bar
-    // color, the same mark as the map popup's selected month. It is drawn last so lines pass under it.
-    const pillId = `monthly-active-pill-${++bestWindowGlassSequence}`;
-    const pillShadow = appendSvg(defs, 'filter', { id:`${pillId}-shadow`, x:'-30%', y:'-50%', width:'160%', height:'220%' });
-    appendSvg(pillShadow, 'feDropShadow', { dx:0, dy:2, stdDeviation:2.5, 'flood-color':'#0f172a', class:'monthly-active-pill-drop' });
-    const pillSheen = appendSvg(defs, 'linearGradient', { id:`${pillId}-sheen`, x1:0, y1:0, x2:.45, y2:1 });
-    appendSvg(pillSheen, 'stop', { offset:0, 'stop-color':'#fff', 'stop-opacity':.62 });
-    appendSvg(pillSheen, 'stop', { offset:.5, 'stop-color':'#fff', 'stop-opacity':0 });
-    appendSvg(pillSheen, 'stop', { offset:1, 'stop-color':'#fff', 'stop-opacity':.1 });
-    const pillEdge = appendSvg(defs, 'linearGradient', { id:`${pillId}-edge`, x1:0, y1:0, x2:.35, y2:1 });
-    appendSvg(pillEdge, 'stop', { offset:0, 'stop-color':'#fff', 'stop-opacity':.95 });
-    appendSvg(pillEdge, 'stop', { offset:.55, 'stop-color':'#fff', 'stop-opacity':.2 });
-    appendSvg(pillEdge, 'stop', { offset:1, class:'monthly-active-pill-edge-low' });
-    const pillWidth = mobile ? 32 : 38, pillHeight = mobile ? 18 : 20;
-    const activePill = appendSvg(svg, 'g', { class:'monthly-active-pill', 'aria-hidden':'true' });
-    const pillBase = appendSvg(activePill, 'rect', { width:pillWidth, height:pillHeight, rx:pillHeight / 2,
-      class:'monthly-active-pill-base', filter:`url(#${pillId}-shadow)` });
-    const pillShine = appendSvg(activePill, 'rect', { width:pillWidth, height:pillHeight, rx:pillHeight / 2,
-      class:'monthly-active-pill-sheen', fill:`url(#${pillId}-sheen)` });
-    const pillRim = appendSvg(activePill, 'rect', { width:pillWidth - 1, height:pillHeight - 1, rx:(pillHeight - 1) / 2,
-      fill:'none', stroke:`url(#${pillId}-edge)`, 'stroke-width':1 });
-    const pillText = appendSvg(activePill, 'text', { 'text-anchor':'middle', class:'monthly-active-pill-text' });
-
     // An HTML sibling samples the rendered chart behind it. A foreignObject
     // inside SVG can report backdrop-filter while leaving SVG marks unblurred.
     const tooltip = document.createElement('div');
     tooltip.className = 'monthly-conditions-tooltip monthly-conditions-tooltip-html';
     tooltip.setAttribute('aria-hidden', 'true');
     const visibleSeries = [...SERIES, OVERALL_SCORE].filter(series => !hiddenSeries.has(series.key));
-    // The tooltip sizes to its rows (CSS width: max-content); it is measured each time it is filled.
-    let tooltipWidth = 0, tooltipHeight = 0;
+    const tooltipWidth = Math.min(286, width - 16), tooltipHeight = 42 + visibleSeries.length * 20;
+    tooltip.style.width = `${tooltipWidth}px`;
+    tooltip.style.height = `${tooltipHeight}px`;
     const tooltipTitle = document.createElement('strong');
     tooltipTitle.className = 'monthly-conditions-tooltip-html-title';
     tooltip.append(tooltipTitle);
@@ -390,11 +310,11 @@
       const row = document.createElement('div');
       row.className = 'monthly-conditions-tooltip-html-row';
       const swatch = document.createElement('i');
-      swatch.style.background = series.swatch || series.color;
+      swatch.style.background = series.color;
       const text = document.createElement('span');
       row.append(swatch, text);
       tooltip.append(row);
-      return { text, swatch };
+      return text;
     });
 
     function hideTooltip() {
@@ -408,19 +328,12 @@
         const value = series === OVERALL_SCORE
           ? (result.overallScore == null ? translate('No data') : `${result.overallScore}/100`)
           : formatValue(result.metrics[series.key].value, series.unit);
-        tooltipRows[index].text.textContent = `${translate(series.tooltipLabel)}: ${value}`;
-        if (series === OVERALL_SCORE && result.overallScore != null) tooltipRows[index].swatch.style.background = scoreRampColor(result.overallScore);
+        tooltipRows[index].textContent = `${translate(series.tooltipLabel)}: ${value}`;
       });
-      tooltipWidth = tooltip.offsetWidth;
-      tooltipHeight = tooltip.offsetHeight;
-      // Beside the inspected month's column, flipping to its left near the right edge (as in the map
-      // popup). A pointer centers it on the cursor's height; the keyboard anchors it at the bar top.
-      const columnClearance = activeColumnWidth / 2 + 6;
-      let x = targetX + columnClearance;
-      if (x + tooltipWidth > width - 8) x = targetX - columnClearance - tooltipWidth;
-      x = Math.max(8, Math.min(x, width - tooltipWidth - 8));
-      const preferredY = pointerEvent ? targetY - tooltipHeight / 2 : targetY;
-      let y = Math.max(top, Math.min(preferredY, height - bottom - tooltipHeight));
+      let x = mobile
+        ? Math.max(8, Math.min(targetX + 14, width - tooltipWidth - 8))
+        : Math.min(Math.max(left, targetX + 14), width - right - tooltipWidth);
+      let y = Math.max(top, Math.min(targetY - 14, height - bottom - tooltipHeight));
       if (mobile && pointerEvent?.pointerType === 'touch') {
         const matrix = svg.getScreenCTM();
         if (matrix) {
@@ -456,78 +369,49 @@
     function setActiveMonth(month) {
       if (activeMonth === month) return;
       activeMonth = month;
-      if (month != null) lastInspectedMonth = month;
       for (const target of markTargets) {
         target.element.classList.toggle('is-active', month != null && target.result.month === month);
       }
-      for (const [labelMonth, label] of monthLabels) label.classList.toggle('is-active', labelMonth === month);
-      activeColumn.classList.toggle('is-visible', month != null);
-      if (month == null) {
-        activePill.classList.remove('is-visible');
-        return;
-      }
-      const score = resultByMonth.get(month)?.overallScore;
-      const scored = score != null && Number.isFinite(Number(score)) && !hiddenSeries.has(OVERALL_SCORE.key);
-      const tint = scored ? scoreRampColor(score) : 'var(--text)';
-      activeColumn.setAttribute('x', xAt(month) - activeColumnWidth / 2);
-      activeColumn.style.setProperty('--active-month-tint', tint);
-      activePill.classList.toggle('is-visible', scored);
-      if (!scored) return;
-      // Near the top of the scale the pill overlaps the bar's top edge rather than leaving the chart.
-      const pillX = Math.min(Math.max(xAt(month) - pillWidth / 2, 1), width - pillWidth - 1);
-      const pillY = Math.max(0, yAt(OVERALL_SCORE, score) - pillHeight - 4);
-      for (const rect of [pillBase, pillShine]) { rect.setAttribute('x', pillX); rect.setAttribute('y', pillY); }
-      pillRim.setAttribute('x', pillX + .5);
-      pillRim.setAttribute('y', pillY + .5);
-      pillText.setAttribute('x', pillX + pillWidth / 2);
-      pillText.setAttribute('y', pillY + pillHeight / 2 + (mobile ? 4.2 : 4.6));
-      pillText.textContent = String(Math.round(Number(score)));
-      activePill.style.setProperty('--active-month-tint', tint);
     }
     const resultByMonth = new Map(results.map(result => [result.month, result]));
-    function inspectMonth(month, pointerEvent, pointerY) {
-      const result = resultByMonth.get(month);
-      if (!result) return;
-      setActiveMonth(month);
-      const score = Number(result.overallScore);
-      const barAnchorY = result.overallScore != null && Number.isFinite(score) && !hiddenSeries.has(OVERALL_SCORE.key)
-        ? yAt(OVERALL_SCORE, score) - pillHeight - 4 : top;
-      showTooltip(result, xAt(month), pointerEvent ? pointerY : barAnchorY, pointerEvent);
-      svg.setAttribute('aria-label', `${MONTHS[month - 1]}. ${monthReadings(result)}`);
-    }
-    function endInspection() {
-      if (activeMonth == null) return;
-      hideTooltip();
-      setActiveMonth(null);
-      svg.setAttribute('aria-label', chartAriaLabel);
-    }
     function trackPointer(event) {
       const point = svg.createSVGPoint();
       point.x = event.clientX;
       point.y = event.clientY;
       const chartPoint = point.matrixTransform(svg.getScreenCTM().inverse());
+      if (chartPoint.x < left || chartPoint.x > width - right || chartPoint.y < top || chartPoint.y > top + innerHeight) {
+        hideTooltip();
+        return;
+      }
       const month = Math.max(1, Math.min(12, Math.round(1 + ((chartPoint.x - dataLeft) / dataWidth) * 11)));
-      inspectMonth(month, event, chartPoint.y);
+      const result = resultByMonth.get(month);
+      if (result) {
+        setActiveMonth(month);
+        showTooltip(result, chartPoint.x, chartPoint.y, event);
+      }
     }
     svg.addEventListener('pointerdown', trackPointer);
     svg.addEventListener('pointermove', trackPointer);
-    // A tap keeps its month until the next tap outside the chart; a scroll gesture cancels it.
-    svg.addEventListener('pointercancel', endInspection);
-    svg.addEventListener('pointerleave', event => { if (event.pointerType !== 'touch') endInspection(); });
-    svg.addEventListener('focus', () => {
-      inspectMonth(activeMonth ?? lastInspectedMonth ?? results[0]?.month);
+    svg.addEventListener('pointercancel', () => { hideTooltip(); setActiveMonth(null); });
+    svg.addEventListener('pointerleave', () => {
+      hideTooltip();
+      setActiveMonth(null);
     });
-    svg.addEventListener('blur', endInspection);
-    svg.addEventListener('keydown', event => {
-      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-      event.preventDefault();
-      const months = results.map(result => result.month);
-      const current = Math.max(0, months.indexOf(activeMonth ?? lastInspectedMonth));
-      const next = event.key === 'Home' ? 0 : event.key === 'End' ? months.length - 1
-        : Math.max(0, Math.min(months.length - 1, current + (event.key === 'ArrowRight' ? 1 : -1)));
-      inspectMonth(months[next]);
-    });
-    dismissInspection = endInspection;
+    for (const target of markTargets) {
+      target.element.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'touch') return;
+        setActiveMonth(target.result.month);
+        showTooltip(target.result, target.x, target.y);
+      });
+      target.element.addEventListener('focus', () => {
+        setActiveMonth(target.result.month);
+        showTooltip(target.result, target.x, target.y);
+      });
+      target.element.addEventListener('blur', () => {
+        hideTooltip();
+        setActiveMonth(null);
+      });
+    }
 
     plot.replaceChildren(svg, tooltip);
     plot.hidden = false;

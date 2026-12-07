@@ -121,36 +121,6 @@
     if (!button.querySelector('svg')) button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4Z" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg>';
     button.setAttribute('aria-controls','savedTripsPanel'); button.setAttribute('aria-expanded','false');
     if (!button.isConnected) document.querySelector('.top-menu-controls').prepend(button);
-    // Count badge: "trips | sites" once there is more than one trip, otherwise
-    // just the unique saved-site count. The accessible name carries both
-    // numbers, so the visual badge is hidden from assistive tech.
-    const badge = button.querySelector('.saved-trips-count') || document.createElement('span');
-    badge.className = 'saved-trips-count'; badge.setAttribute('aria-hidden','true');
-    if (!badge.querySelector('.saved-trips-count-sites')) badge.innerHTML = '<span class="saved-trips-count-trips"></span><span class="saved-trips-count-sites"></span>';
-    if (!badge.isConnected) button.append(badge);
-    const badgeTrips = badge.querySelector('.saved-trips-count-trips'), badgeSites = badge.querySelector('.saved-trips-count-sites');
-    const cap = n => n > 99 ? '99+' : String(n);
-    // updateButtons runs from a body MutationObserver; only write on change so
-    // updating the badge cannot retrigger that observer indefinitely.
-    const put = (node, key, value) => { if (node[key] !== value) node[key] = value; };
-    function updateCount() {
-      const trips = data.trips.length;
-      const sites = new Set(data.trips.flatMap(t => t.sites.map(s => s.id))).size;
-      const split = trips > 1;
-      put(badge, 'hidden', !(split || sites));
-      put(badgeTrips, 'hidden', !split);
-      put(badgeTrips, 'textContent', cap(trips));
-      put(badgeSites, 'textContent', cap(sites));
-      // The two-part badge is wider than the 40px button; widen the button so
-      // the badge stays inside it instead of covering the next header control.
-      if (button.classList.contains('has-trip-split') !== split) button.classList.toggle('has-trip-split', split);
-      // The tooltip stays the plain name; the accessible name adds the counts.
-      const parts = [tr('myTrips')];
-      if (split) parts.push(window.DiveAtlasTripCopy.trips(locale(), trips));
-      if (split || sites) parts.push(count(sites));
-      const label = parts.join(' · ');
-      if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label',label);
-    }
     const panel = document.createElement('aside'); panel.id = 'savedTripsPanel'; panel.className = 'saved-trips-panel tutorial-dialog'; panel.hidden = true; panel.setAttribute('aria-label',tr('savedSites'));
     const dialog = document.createElement('dialog'); dialog.className = 'saved-trips-dialog site-suggestion-dialog share-dialog'; dialog.setAttribute('aria-labelledby','savedTripsDialogTitle');
     const feedback = document.createElement('div'); feedback.className = 'saved-trips-feedback'; feedback.hidden = true;
@@ -246,7 +216,6 @@
       panel.querySelectorAll('[data-remove]').forEach(node => { node.onclick = () => { trip.sites.splice(Number(node.dataset.remove),1); persist(); render(); panel.querySelector(window.matchMedia('(max-width:720px)').matches ? '.diveatlas-mobile-sheet-handle' : '[data-close]').focus(); updateButtons(); }; });
     }
     function updateButtons() {
-      updateCount();
       document.querySelectorAll('[data-save-trip-site]').forEach(node => {
         const saved = data.trips.some(t => t.sites.some(s => s.id === node.dataset.saveTripSite));
         const label = saved ? tr('chooseTrip') : tr('saveTitle');
