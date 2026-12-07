@@ -198,8 +198,12 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
     });
   }
 
+  function diveSiteCount(count) {
+    return `${count.toLocaleString()} dive site${count === 1 ? '' : 's'}`;
+  }
+
   function indexedSiteCount(count) {
-    return `${count.toLocaleString()} indexed dive sites`;
+    return `${count.toLocaleString()} indexed dive site${count === 1 ? '' : 's'}`;
   }
 
   function appendPhotoAttributionPart(container, className, value, href = '') {
@@ -316,7 +320,7 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
     const count = Array.isArray(area.site_indices) ? area.site_indices.length : 0;
     const locations = areaLocations(area);
     const bounds = coordinateRange(locations);
-    areaHeroDescription.textContent = `This page lists ${count.toLocaleString()} dive sites with recorded country and region fields matching this destination.`
+    areaHeroDescription.textContent = `This page lists ${diveSiteCount(count)} with recorded country and region fields matching this destination.`
       + (bounds ? ` The coordinate range is ${bounds}.` : '');
     if (locations.length > 0) {
       const latitude = locations.reduce((sum, site) => sum + site.lat, 0) / locations.length;

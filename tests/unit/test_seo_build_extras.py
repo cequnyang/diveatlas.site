@@ -122,6 +122,17 @@ class SitemapTest(unittest.TestCase):
         self.assertEqual(state["/dive-sites/1000-rocks/"][1], "2026-11-01")
         self.assertEqual(state["/regions/maldives/"][1], "2026-12-05")
 
+    def test_renamed_recommendations_file_is_not_a_content_change(self):
+        linked = lambda name: page(body=f'<aside data-recommendation-rating-candidates-src="/dive-sites/{name}"></aside>')
+        (self.root / "dive-sites/1000-rocks/index.html").write_text(
+            linked("recommendation-candidates-cbf5dd6733ef.json"), encoding="utf-8")
+        extras.update_lastmod(self.root, today="2026-11-01")
+        (self.root / "dive-sites/1000-rocks/index.html").write_text(
+            linked("recommendation-candidates-565bba9ffe2e.json"), encoding="utf-8")
+        counts = extras.update_lastmod(self.root, today="2026-12-05")
+        self.assertEqual(counts["changed"], 0)
+        self.assertEqual(extras.load_lastmod_state(self.root)["/dive-sites/1000-rocks/"][1], "2026-11-01")
+
     def test_writes_index_and_omits_lastmod_for_unrecorded_content(self):
         extras.update_lastmod(self.root, today="2026-11-01")
         (self.root / "regions/maldives/index.html").write_text(page(title="Edited after recording"), encoding="utf-8")
