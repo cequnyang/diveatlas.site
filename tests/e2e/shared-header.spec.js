@@ -792,12 +792,14 @@ test('automatic translation results keep one compact selectable row', async ({ p
   for (const action of ['badge click','keyboard']) {
     if (!(await input.isVisible())) await page.locator('#diveSearchToggle').click();
     await input.fill('');
-    await input.fill('百福湾');
+    // Names are localized only from the site-name catalog; in English that is
+    // the drafted "Tifore Island" for Pulau Tifore.
+    await input.fill('Tifore');
     const row = page.locator('#diveSearchResults .dive-search-result').filter({has:page.locator('.dive-search-name-auto')}).first();
     await expect(row).toBeVisible({timeout:15000});
     const badge = row.locator('.dive-search-name-auto');
     await expect(row.locator('button')).toHaveCount(0);
-    await expect(row.locator('.dive-search-result-original')).toHaveText('百福湾');
+    await expect(row.locator('.dive-search-result-original')).toHaveText('Pulau Tifore');
     await expect(row).toHaveAttribute('aria-description',/automatic translation draft/);
     await expect(badge).toHaveAttribute('title',/automatic translation draft/);
     const titleBox = await row.locator('.dive-search-result-title').boundingBox();
