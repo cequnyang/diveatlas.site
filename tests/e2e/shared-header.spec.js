@@ -1,4 +1,10 @@
 const { test, expect } = require('@playwright/test');
+// Leaflet can recompute an unchanged view with float noise (-5.7 vs -5.700000000000002).
+// 1e-9 degrees is far below a pixel at any zoom, so a real pan still fails.
+function expectSameCenter(after, before, message) {
+  expect(after.lat, message).toBeCloseTo(before.lat, 9);
+  expect(after.lng, message).toBeCloseTo(before.lng, 9);
+}
 test('map icon button backgrounds remain square', async ({ page }) => {
   const { openMap } = require('./support');
   const { openFallbackPhotoPopup } = require('./photo-ui-support');
@@ -81,7 +87,7 @@ test('glass popup interactions do not reach the map underneath', async ({ page, 
   await page.mouse.wheel(0, 300);
   await waitForClickResolution(page);
   const after = await mapState(page);
-  expect(after.center).toEqual(before.center);
+  expectSameCenter(after.center, before.center);
   expect(after.zoom).toBe(before.zoom);
   expect(after.actionCount).toBe(0);
   expect(after.popup?.owner).toBe(before.popup?.owner);
@@ -1366,7 +1372,7 @@ for (const theme of ['light', 'dark']) {
       await page.mouse.wheel(0, 100);
       await waitForClickResolution(page);
       const after = await mapState(page);
-      expect(after.center, className).toEqual(before.center);
+      expectSameCenter(after.center, before.center, className);
       expect(after.zoom, className).toBe(before.zoom);
       expect(after.actionCount, className).toBe(0);
       await panel.evaluate(el => el.remove());
