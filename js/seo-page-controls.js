@@ -128,9 +128,9 @@ reviewedPhotos.then(({reviewedPhoto}) => {
     }
   }
 
-  let savedTheme = 'light';
-  try { savedTheme = localStorage.getItem('global-coral-map-theme') === 'dark' ? 'dark' : 'light'; } catch (_) {}
-  setTheme(savedTheme);
+  // The head boot script already chose the saved theme or the system setting;
+  // only an explicit toggle is saved.
+  setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
   themeButton?.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true));
 
   const languageShort = { en: 'EN', zh: '中文', 'zh-TW': '繁中', es: 'ES', de: 'DE', fr: 'FR', ja: '日本語', pt: 'PT', it: 'IT', ru: 'RU', ko: '한국어', nl: 'NL', id: 'ID', sv: 'SV', no: 'NO' };
