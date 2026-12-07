@@ -114,7 +114,8 @@ class TranslationFilesTest(unittest.TestCase):
             ui = json.loads((root / "ui" / "zh.json").read_text(encoding="utf-8"))
             self.assertEqual(ui["Dive Site"], "潜水点")
             shard = json.loads((root / "sites" / "zh" / f"{SITE_ID[:2]}.json").read_text(encoding="utf-8"))
-            self.assertEqual(shard[SITE_ID], ["1000 礁石", installer.summaries["zh"][summary]])
+            # The localized name from datasets/dive-site-name-translations.js, by stable ID.
+            self.assertEqual(shard[SITE_ID], ["1000岩", installer.summaries["zh"][summary]])
             german = json.loads((root / "sites" / "de" / f"{SITE_ID[:2]}.json").read_text(encoding="utf-8"))
             self.assertEqual(german, {})
 

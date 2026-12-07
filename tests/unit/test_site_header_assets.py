@@ -100,3 +100,9 @@ class SearchNameAssetVersionTests(unittest.TestCase):
         self.assertNotIn('/datasets/dive-site-name-translations.js?v=1', result)
         self.assertIn('/js/seo-search-catalog-loader.js?v=2', result)
         self.assertNotIn('/js/seo-search-catalog-loader.js?v=1', result)
+
+    def test_cached_pages_upgrade_site_name_localization(self):
+        old = '<html><head><script src="/js/dive-site-name-localization.js?v=1"></script></head><body></body></html>'
+        result = install_shared_header_assets(old, 'test')
+        self.assertIn('/js/dive-site-name-localization.js?v=2', result)
+        self.assertNotIn('/js/dive-site-name-localization.js?v=1', result)
