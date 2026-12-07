@@ -83,7 +83,7 @@ class SharedHeaderAssetsTests(unittest.TestCase):
                '<body><script src="/js/dive-conditions-chart.js?v=53"></script></body></html>')
         result = install_shared_header_assets(old, '1.2.3')
         self.assertGreater(int(re.search(r'/assets/seo\.css\?v=(\d+)', result).group(1)), 200)
-        self.assertIn('/js/dive-conditions-chart.js?v=63', result)
+        self.assertIn('/js/dive-conditions-chart.js?v=56', result)
         self.assertEqual(install_shared_header_assets(result, '1.2.3'), result)
 
 

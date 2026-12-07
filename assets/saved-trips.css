@@ -1,21 +1,6 @@
 /* Reuse map palette, font inheritance, header buttons and share-dialog actions. */
 .saved-trips-trigger { width:auto; padding:0 8px; white-space:nowrap; font:inherit; font-size:12px; }
-#savedTripsButton { position:relative; width:40px; flex-basis:40px; display:inline-flex; justify-content:center; padding:0; }
-/* Trip and saved-site counts. Square-cornered per DESIGN.md (small control
-   radius); the ring takes the header surface colour so it reads as cut out of
-   the icon. It starts at the icon's centre line and grows rightwards, so a
-   wider "trips | sites" badge never covers more of the bookmark. */
-.saved-trips-count { position:absolute; top:2px; left:21px; display:inline-flex; height:16px; border-radius:4px; overflow:hidden; box-shadow:0 0 0 2px var(--panel-solid); font-size:10px; font-weight:600; line-height:16px; font-variant-numeric:tabular-nums; white-space:nowrap; pointer-events:none; }
-.saved-trips-count > span { min-width:16px; padding:0 4px; box-sizing:border-box; text-align:center; }
-/* Trips segment: an opaque tint of the primary colour, so it sits above the
-   icon stroke; sites segment: the solid primary used by selected controls. */
-.saved-trips-count-trips { background:color-mix(in srgb, var(--primary) 18%, var(--panel-solid)); color:color-mix(in srgb, var(--primary) 60%, var(--text)); }
-.saved-trips-count-sites { background:var(--primary); color:#fff; }
-.saved-trips-count[hidden], .saved-trips-count > span[hidden] { display:none; }
-/* Keep the bookmark where it was (10px inset) and give the badge room to the
-   right; up to "99+ | 99+" still fits inside the button. */
-#savedTripsButton.has-trip-split { width:auto; min-width:54px; flex-basis:auto; justify-content:flex-start; padding:0 2px 0 10px; }
-#savedTripsButton.has-trip-split .saved-trips-count { position:relative; top:-7px; left:auto; margin-left:-9px; align-self:center; }
+#savedTripsButton { width:40px; flex-basis:40px; display:inline-flex; justify-content:center; padding:0; }
 .saved-trips-trigger svg { width:20px; height:20px; }
 .saved-trips-panel[hidden], .saved-trips-feedback[hidden] { display:none; }
 .saved-trips-panel { position:fixed; z-index:1400; top:54px; right:58px; bottom:auto; width:340px; max-height:calc(100dvh - 80px); max-width:calc(100vw - 24px); display:flex; flex-direction:column; padding:20px; box-sizing:border-box; border:1px solid var(--line); border-radius:8px; background:var(--panel-solid); color:var(--text); box-shadow:0 4px 20px rgb(0 0 0 / .12); overflow:auto; font:inherit; font-size:13px; }
@@ -55,7 +40,7 @@
  .saved-trips-feedback { bottom:calc(12px + env(safe-area-inset-bottom, 0px)); width:max-content; max-width:calc(100vw - 24px); }
  .saved-trips-trigger { font-size:11px; padding:0 6px; }
  #savedTripsButton { width:40px; flex-basis:40px; padding:0; justify-content:center; }
- .saved-trips-trigger > span:not(.saved-trips-count) { display:none; }
+ .saved-trips-trigger span { display:none; }
 }
 
 /* Content-sized empty state leaves the map available instead of reserving an empty rail. */
