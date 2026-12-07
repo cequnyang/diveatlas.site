@@ -1,7 +1,10 @@
 /*
- * Builds readable first-pass localized names from common dive-site descriptors.
- * Full site-specific translations take precedence through the stable-ID catalog.
- * Unknown words remain untouched so local names and proper nouns stay recognizable.
+ * Localized dive-site names. Site names are proper nouns, so a name is shown as it is
+ * unless datasets/dive-site-name-translations.js has a name for that site (verified,
+ * site-specific or localized search name, by stable ID), or the whole name is one common
+ * descriptor (for example "Coral Garden" or "Lighthouse"). Names are never
+ * translated word by word: that mixed scripts and broke word order ("The 大 洞窟",
+ * "Negro Roca") for thousands of sites.
  */
 (function installDiveSiteNameLocalization(global) {
   const WORDS = {
@@ -18,14 +21,6 @@
     es: { wreck:'pecio', shipwreck:'naufragio', reef:'arrecife', island:'isla', islands:'islas', point:'punta', bay:'bahía', rock:'roca', rocks:'rocas', cave:'cueva', caves:'cuevas', wall:'pared', beach:'playa', garden:'jardín', coral:'coral', lagoon:'laguna', pinnacle:'pináculo', channel:'canal', shoal:'bajo', canyon:'cañón', cove:'cala', corner:'esquina', ledge:'repisa', passage:'paso', bridge:'puente', harbor:'puerto', harbour:'puerto', pier:'muelle', lake:'lago', river:'río', spring:'manantial', springs:'manantiales', quarry:'cantera', north:'norte', south:'sur', east:'este', west:'oeste', blue:'azul', white:'blanco', black:'negro', red:'rojo', green:'verde', yellow:'amarillo', shark:'tiburón', turtle:'tortuga', manta:'manta', deep:'profundo', big:'grande', little:'pequeño', small:'pequeño', great:'gran' },
     ko: { wreck:'난파선', shipwreck:'난파선', reef:'산호초', island:'섬', islands:'제도', point:'포인트', bay:'만', rock:'바위', rocks:'바위', cave:'동굴', caves:'동굴', wall:'월', beach:'해변', garden:'정원', coral:'산호', lagoon:'라군', pinnacle:'수중 봉우리', channel:'수로', shoal:'여울', canyon:'해저 협곡', cove:'작은 만', corner:'코너', ledge:'암붕', passage:'해협', bridge:'다리', harbor:'항구', harbour:'항구', pier:'부두', lake:'호수', river:'강', spring:'샘', springs:'샘', quarry:'채석장', north:'북쪽', south:'남쪽', east:'동쪽', west:'서쪽', blue:'블루', white:'화이트', black:'블랙', red:'레드', green:'그린', yellow:'옐로', shark:'상어', turtle:'거북이', manta:'쥐가오리', deep:'딥', big:'큰', little:'작은', small:'작은', great:'그레이트' },
     id: { wreck:'bangkai kapal', shipwreck:'bangkai kapal', reef:'terumbu', island:'pulau', islands:'kepulauan', point:'tanjung', bay:'teluk', rock:'karang', rocks:'karang', cave:'gua', caves:'gua', wall:'dinding', beach:'pantai', garden:'taman', coral:'karang', lagoon:'laguna', pinnacle:'puncak', channel:'selat', shoal:'gosong', canyon:'ngarai', cove:'teluk kecil', corner:'sudut', ledge:'tebing', passage:'jalur', bridge:'jembatan', harbor:'pelabuhan', harbour:'pelabuhan', pier:'dermaga', lake:'danau', river:'sungai', spring:'mata air', springs:'mata air', quarry:'kuari', north:'utara', south:'selatan', east:'timur', west:'barat', blue:'biru', white:'putih', black:'hitam', red:'merah', green:'hijau', yellow:'kuning', shark:'hiu', turtle:'penyu', manta:'pari manta', deep:'dalam', big:'besar', little:'kecil', small:'kecil', great:'besar' }
-  };
-
-  const PULAU_NAMES = {
-    zh: suffix => `${suffix}岛`, en: suffix => `${suffix} Island`, ja: suffix => `${suffix}島`,
-    fr: suffix => `Île de ${suffix}`, de: suffix => `Insel ${suffix}`, nl: suffix => `Eiland ${suffix}`,
-    it: suffix => `Isola di ${suffix}`, ru: suffix => `Остров ${suffix}`, pt: suffix => `Ilha de ${suffix}`,
-    sv: suffix => `${suffix}ön`, no: suffix => `${suffix}øya`, es: suffix => `Isla de ${suffix}`,
-    ko: suffix => `${suffix}섬`
   };
 
   const PHRASES = {
@@ -60,83 +55,28 @@
     id: { hole:'lubang', paradise:'surga', city:'kota', temple:'kuil', statue:'patung', lighthouse:'mercusuar', dropoff:'tebing curam' }
   };
 
-  const SOURCE_ALIASES = [
-    ['terumbu karang', 'reef'], ['barriera corallina', 'reef'], ['затонувший корабль', 'shipwreck'],
-    ['épaves', 'wreck'], ['épave', 'wreck'], ['récifs', 'reef'], ['récif', 'reef'],
-    ['îles', 'island'], ['île', 'island'], ['pointes', 'point'], ['pointe', 'point'],
-    ['baies', 'bay'], ['baie', 'bay'], ['rochers', 'rock'], ['rocher', 'rock'],
-    ['grottes', 'cave'], ['grotte', 'cave'], ['plages', 'beach'], ['plage', 'beach'],
-    ['jardins', 'garden'], ['jardin', 'garden'], ['coraux', 'coral'], ['corail', 'coral'],
-    ['lagons', 'lagoon'], ['lagon', 'lagoon'], ['chenal', 'channel'],
-    ['wracks', 'wreck'], ['wrack', 'wreck'], ['riffe', 'reef'], ['riff', 'reef'],
-    ['inseln', 'island'], ['insel', 'island'], ['spitzen', 'point'], ['spitze', 'point'],
-    ['buchten', 'bay'], ['bucht', 'bay'], ['felsen', 'rock'], ['fels', 'rock'],
-    ['höhlen', 'cave'], ['höhle', 'cave'], ['strände', 'beach'], ['strand', 'beach'],
-    ['gärten', 'garden'], ['garten', 'garden'], ['korallen', 'coral'], ['koralle', 'coral'],
-    ['lagunen', 'lagoon'], ['lagune', 'lagoon'],
-    ['bangkai kapal', 'shipwreck'], ['kepulauan', 'island'], ['pulau-pulau', 'island'],
-    ['pulau', 'island'], ['tanjung', 'point'], ['teluk', 'bay'], ['karang', 'reef'],
-    ['pantai', 'beach'], ['gua', 'cave'], ['dinding', 'wall'], ['taman', 'garden'],
-    ['selat', 'channel'], ['batu', 'rock'], ['kepala', 'head'],
-    ['pecios', 'wreck'], ['pecio', 'wreck'], ['naufragio', 'shipwreck'],
-    ['arrecifes', 'reef'], ['arrecife', 'reef'], ['islas', 'island'], ['isla', 'island'],
-    ['puntas', 'point'], ['punta', 'point'], ['bahías', 'bay'], ['bahía', 'bay'],
-    ['rocas', 'rock'], ['roca', 'rock'], ['cuevas', 'cave'], ['cueva', 'cave'],
-    ['playas', 'beach'], ['playa', 'beach'], ['jardines', 'garden'], ['jardín', 'garden'],
-    ['lagunas', 'lagoon'], ['laguna', 'lagoon'], ['ilhas', 'island'], ['ilha', 'island'],
-    ['isole', 'island'], ['isola', 'island']
-  ].sort(([left], [right]) => right.length - left.length);
+  // Descriptive words that are not a name on their own ("North", "Blue", "Big").
+  const NOT_A_NAME = new Set(['north', 'south', 'east', 'west', 'blue', 'white', 'black', 'red', 'green',
+    'yellow', 'deep', 'big', 'little', 'small', 'great']);
 
-  const CJK_SOURCE_ALIASES = [
-    ['沉船', 'shipwreck'], ['珊瑚礁', 'reef'], ['岛礁', 'island reef'], ['海岛', 'island'],
-    ['岛', 'island'], ['島', 'island'], ['灣', 'bay'], ['湾', 'bay'], ['岩礁', 'rock'], ['礁', 'reef'],
-    ['洞穴', 'cave'], ['海滩', 'beach'], ['花园', 'garden'], ['珊瑚', 'coral'],
-    ['泻湖', 'lagoon'], ['潟湖', 'lagoon']
-  ].sort(([left], [right]) => right.length - left.length);
-
-  const REPLACEMENTS = {};
+  const WHOLE_NAMES = {};
   for (const [lang, words] of Object.entries(WORDS)) {
-    REPLACEMENTS[lang] = Object.entries({ ...words, ...ADDITIONAL_WORDS[lang] })
-      .sort(([left], [right]) => right.length - left.length);
+    const entries = { ...words, ...ADDITIONAL_WORDS[lang] };
+    for (const word of NOT_A_NAME) delete entries[word];
+    WHOLE_NAMES[lang] = { ...entries, ...PHRASES[lang] };
   }
 
-  function translateWords(name, lang) {
-    let result = name;
-    for (const [source, canonical] of SOURCE_ALIASES) {
-      const escaped = source.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const expression = new RegExp(`(^|[^\\p{L}\\p{N}])(${escaped})(?=$|[^\\p{L}\\p{N}])`, 'giu');
-      result = result.replace(expression, (match, leading) => `${leading}${canonical}`);
-    }
-    for (const [source, canonical] of CJK_SOURCE_ALIASES) {
-      result = result.split(source).join(canonical);
-    }
-    const phrases = Object.entries(PHRASES[lang] || {}).sort(([left], [right]) => right.length - left.length);
-    for (const [source, translated] of phrases) {
-      const escaped = source.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const expression = new RegExp(`(^|[^\\p{L}\\p{N}])(${escaped})(?=$|[^\\p{L}\\p{N}])`, 'giu');
-      result = result.replace(expression, (match, leading, phrase) => {
-        const replacement = phrase[0] === phrase[0].toLocaleUpperCase()
-          ? translated[0].toLocaleUpperCase() + translated.slice(1)
-          : translated;
-        return `${leading}${replacement}`;
-      });
-    }
-    for (const [source, translated] of REPLACEMENTS[lang] || []) {
-      const escaped = source.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const expression = new RegExp(`(^|[^\\p{L}\\p{N}])(${escaped})(?=$|[^\\p{L}\\p{N}])`, 'giu');
-      result = result.replace(expression, (match, leading, word) => {
-        const replacement = word[0] === word[0].toLocaleUpperCase()
-          ? translated[0].toLocaleUpperCase() + translated.slice(1)
-          : translated;
-        return `${leading}${replacement}`;
-      });
-    }
-    return result;
+  function wholeNameTranslation(name, lang) {
+    const key = name.toLocaleLowerCase().replace(/^the\s+/, '').replace(/\s+/g, ' ').trim();
+    const translated = WHOLE_NAMES[lang]?.[key];
+    if (!translated) return '';
+    return translated[0].toLocaleUpperCase() + translated.slice(1);
   }
 
   function localize(name, lang, siteId) {
     const original = String(name || '').trim();
-    const language = String(lang || 'en').split(/[-_]/)[0].toLowerCase();
+    const locale = String(lang || 'en').toLowerCase().replace(/_/g, '-');
+    const language = locale.split('-')[0];
     if (!original) return original;
 
     const translationCatalog = global.DIVE_SITE_NAME_TRANSLATIONS;
@@ -147,11 +87,13 @@
     const siteTranslation = translationCatalog?.bySiteId?.[String(siteId || '')]?.[language];
     if (typeof siteTranslation === 'string' && siteTranslation.trim()) return siteTranslation.trim();
 
-    const pulauTemplate = PULAU_NAMES[language];
-    const pulauMatch = pulauTemplate && original.match(/^Pulau\s+(.+)$/i);
-    if (pulauMatch) return pulauTemplate(pulauMatch[1].trim());
+    // Localized names researched for search (area-search.js shows them in results).
+    const searchNames = translationCatalog?.searchNamesBySiteId?.[String(siteId || '')];
+    const traditional = /^zh-(?:hant|tw|hk|mo)(?:-|$)/.test(locale) ? searchNames?.['zh-TW'] : '';
+    const searchName = traditional || searchNames?.[language];
+    if (typeof searchName === 'string' && searchName.trim()) return searchName.trim();
 
-    return translateWords(original, language);
+    return wholeNameTranslation(original, language) || original;
   }
 
   global.DIVE_SITE_NAME_LOCALIZATION = Object.freeze({ localize });
