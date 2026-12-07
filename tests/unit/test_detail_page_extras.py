@@ -67,6 +67,15 @@ class SeasonSummaryTest(unittest.TestCase):
         self.assertIn("season-month--none", section)
         self.assertIn("season-month--excellent", section)
 
+    def test_section_carries_summary_facts_for_translation(self):
+        section = extras.season_section([72, 72, 75, 76, 78, 79, 77, 74, 79, 76, 78, 73], THRESHOLDS)
+        for attribute in ('data-season-peak="79"', 'data-season-low="72"', 'data-season-peak-label="good"',
+                          'data-season-low-label="good"', 'data-season-best="5,6,7,9,11"',
+                          'data-season-worst="1,2"', 'data-season-flat="0"'):
+            self.assertIn(attribute, section)
+        flat = extras.season_section([88, 89, 88, 88, 89, 90, 89, 88, 88, 89, 90, 90], THRESHOLDS)
+        self.assertIn('data-season-flat="1"', flat)
+
 
 class MonthlyRatingsTest(unittest.TestCase):
     def ratings(self, root: Path, entry):
