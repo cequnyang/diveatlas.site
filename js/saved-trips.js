@@ -579,6 +579,10 @@
         const link = {id:result.id, url:result.url, tripId:trip.id, mode:result.mode === 'live' ? 'live' : 'snapshot', createdAt:Date.now(), owner:signedIn() ? user.id : null, ...(typeof result.deleteToken === 'string' ? {deleteToken:result.deleteToken} : {})};
         data.shares = [link, ...data.shares].slice(0, 200); write();
         state.link = link; state.status = {key:'linkReady'};
+        // The preview card is a best-effort extra: the link already works.
+        const cardTrip = {name:trip.name, month:trip.month, sites:trip.sites.map(shareSite)};
+        const cardLabels = {count:count(trip.sites.length), ...(trip.month ? {month:new Intl.DateTimeFormat(locale(),{month:'long'}).format(new Date(2020, trip.month - 1, 1))} : {}), ...(trip.sites.length > 5 ? {more:`+${trip.sites.length - 5}`} : {})};
+        window.DiveAtlasTripCard?.upload(link, cardTrip, cardLabels).catch(error => console.debug('Trip share card was not stored.', String(error).slice(0, 180)));
       } catch (error) {
         state.status = {key:error.status === 429 ? 'shareLimited' : 'shareFailed', error:true};
       } finally {
