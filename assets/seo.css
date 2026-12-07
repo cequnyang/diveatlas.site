@@ -257,7 +257,7 @@ figure { margin: 0; }
 .monthly-conditions-chart { position: relative; }
 body .monthly-conditions-tooltip.monthly-conditions-tooltip-html {
   position: absolute; z-index: 2; pointer-events: none;
-  box-sizing: border-box; padding: 10px 14px; border-radius: 9px;
+  box-sizing: border-box; width: max-content; padding: 10px 14px; border-radius: 9px;
   transform-origin: top left;
   background: var(--popup-glass-tint, var(--panel-solid));
   border: 1px solid var(--glass-border); color: var(--text);

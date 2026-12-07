@@ -15941,7 +15941,7 @@ ZSD·2016–2025</span></span>
   }
   // Charts that offer more than one reading per month (chart.monthChartDetails) show it in a glass
   // tooltip beside the inspected month, the same treatment as the detail-page chart's tooltip.
-  function showMonthChartTooltip(chart, index, details) {
+  function showMonthChartTooltip(chart, index, details, pointerEvent) {
     const host = chart.parentElement;
     if (!host) return;
     host.classList.add('month-chart-tooltip-host');
@@ -15971,15 +15971,18 @@ ZSD·2016–2025</span></span>
     const column = chart.querySelector('.month-chart-selected-column');
     const gap = ((Number(column?.getAttribute('width')) || 20) / 2 + 6) * scale;
     const anchorX = chartBox.left - hostBox.left + Number(month.dataset.cx) * scale;
-    const anchorY = chartBox.top - hostBox.top + Number(month.dataset.pillTop) * scale;
     const width = tooltip.offsetWidth, height = tooltip.offsetHeight;
+    // A pointer centers the tooltip on the cursor's height; the keyboard anchors it at the value pill.
+    const anchorY = pointerEvent
+      ? pointerEvent.clientY - hostBox.top - height / 2
+      : chartBox.top - hostBox.top + Number(month.dataset.pillTop) * scale;
     let x = anchorX + gap;
     if (x + width > hostBox.width) x = anchorX - gap - width;
     x = Math.max(0, Math.min(x, hostBox.width - width));
     const y = Math.max(0, Math.min(anchorY, chartBox.bottom - hostBox.top - height));
     tooltip.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
   }
-  function inspectMonthChart(chart, index) {
+  function inspectMonthChart(chart, index, pointerEvent) {
     const months = monthChartMonthNodes(chart);
     if (!months.length) return;
     const clamped = Math.max(0, Math.min(months.length - 1, index));
@@ -15987,7 +15990,7 @@ ZSD·2016–2025</span></span>
     setMonthChartMark(chart, clamped);
     const details = chart.monthChartDetails?.(clamped);
     if (details) {
-      showMonthChartTooltip(chart, clamped, details);
+      showMonthChartTooltip(chart, clamped, details, pointerEvent);
       chart.setAttribute('aria-label', [details.title, details.lead, ...details.rows].join('. '));
     } else {
       chart.setAttribute('aria-label', months[clamped].dataset.label);
@@ -16019,7 +16022,7 @@ ZSD·2016–2025</span></span>
     chart.dataset.monthChartBound = 'true';
     chart.dataset.restingLabel = chart.getAttribute('aria-label') || '';
     const inspectPointer = event => {
-      inspectMonthChart(chart, monthChartIndexAtPointer(chart, event));
+      inspectMonthChart(chart, monthChartIndexAtPointer(chart, event), event);
       if (event.pointerType === 'touch') event.stopPropagation();
     };
     chart.addEventListener('pointermove', inspectPointer, { passive:true });

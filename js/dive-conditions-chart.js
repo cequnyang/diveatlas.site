@@ -381,9 +381,8 @@
     tooltip.className = 'monthly-conditions-tooltip monthly-conditions-tooltip-html';
     tooltip.setAttribute('aria-hidden', 'true');
     const visibleSeries = [...SERIES, OVERALL_SCORE].filter(series => !hiddenSeries.has(series.key));
-    const tooltipWidth = Math.min(286, width - 16), tooltipHeight = 42 + visibleSeries.length * 20;
-    tooltip.style.width = `${tooltipWidth}px`;
-    tooltip.style.height = `${tooltipHeight}px`;
+    // The tooltip sizes to its rows (CSS width: max-content); it is measured each time it is filled.
+    let tooltipWidth = 0, tooltipHeight = 0;
     const tooltipTitle = document.createElement('strong');
     tooltipTitle.className = 'monthly-conditions-tooltip-html-title';
     tooltip.append(tooltipTitle);
@@ -412,12 +411,16 @@
         tooltipRows[index].text.textContent = `${translate(series.tooltipLabel)}: ${value}`;
         if (series === OVERALL_SCORE && result.overallScore != null) tooltipRows[index].swatch.style.background = scoreRampColor(result.overallScore);
       });
-      // Beside the inspected month's column, flipping to its left near the right edge (as in the map popup).
+      tooltipWidth = tooltip.offsetWidth;
+      tooltipHeight = tooltip.offsetHeight;
+      // Beside the inspected month's column, flipping to its left near the right edge (as in the map
+      // popup). A pointer centers it on the cursor's height; the keyboard anchors it at the bar top.
       const columnClearance = activeColumnWidth / 2 + 6;
       let x = targetX + columnClearance;
       if (x + tooltipWidth > width - 8) x = targetX - columnClearance - tooltipWidth;
       x = Math.max(8, Math.min(x, width - tooltipWidth - 8));
-      let y = Math.max(top, Math.min(targetY, height - bottom - tooltipHeight));
+      const preferredY = pointerEvent ? targetY - tooltipHeight / 2 : targetY;
+      let y = Math.max(top, Math.min(preferredY, height - bottom - tooltipHeight));
       if (mobile && pointerEvent?.pointerType === 'touch') {
         const matrix = svg.getScreenCTM();
         if (matrix) {
@@ -482,14 +485,14 @@
       activePill.style.setProperty('--active-month-tint', tint);
     }
     const resultByMonth = new Map(results.map(result => [result.month, result]));
-    function inspectMonth(month, pointerEvent) {
+    function inspectMonth(month, pointerEvent, pointerY) {
       const result = resultByMonth.get(month);
       if (!result) return;
       setActiveMonth(month);
       const score = Number(result.overallScore);
-      const anchorY = result.overallScore != null && Number.isFinite(score) && !hiddenSeries.has(OVERALL_SCORE.key)
+      const barAnchorY = result.overallScore != null && Number.isFinite(score) && !hiddenSeries.has(OVERALL_SCORE.key)
         ? yAt(OVERALL_SCORE, score) - pillHeight - 4 : top;
-      showTooltip(result, xAt(month), anchorY, pointerEvent);
+      showTooltip(result, xAt(month), pointerEvent ? pointerY : barAnchorY, pointerEvent);
       svg.setAttribute('aria-label', `${MONTHS[month - 1]}. ${monthReadings(result)}`);
     }
     function endInspection() {
@@ -498,14 +501,14 @@
       setActiveMonth(null);
       svg.setAttribute('aria-label', chartAriaLabel);
     }
-    function monthAtPointer(event) {
+    function trackPointer(event) {
       const point = svg.createSVGPoint();
       point.x = event.clientX;
       point.y = event.clientY;
       const chartPoint = point.matrixTransform(svg.getScreenCTM().inverse());
-      return Math.max(1, Math.min(12, Math.round(1 + ((chartPoint.x - dataLeft) / dataWidth) * 11)));
+      const month = Math.max(1, Math.min(12, Math.round(1 + ((chartPoint.x - dataLeft) / dataWidth) * 11)));
+      inspectMonth(month, event, chartPoint.y);
     }
-    const trackPointer = event => inspectMonth(monthAtPointer(event), event);
     svg.addEventListener('pointerdown', trackPointer);
     svg.addEventListener('pointermove', trackPointer);
     // A tap keeps its month until the next tap outside the chart; a scroll gesture cancels it.
