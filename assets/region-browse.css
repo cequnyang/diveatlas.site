@@ -349,6 +349,8 @@ html.region-area-detail-page .region-index-page .region-area-browser__content { 
   padding: 5px 7px;
   border-radius: 3px;
   background: rgb(10 16 24 / 82%);
+  -webkit-backdrop-filter: blur(8px) saturate(145%);
+  backdrop-filter: blur(8px) saturate(145%);
   color: #fff;
   font-size: 10px;
   line-height: 1.35;

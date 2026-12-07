@@ -222,6 +222,8 @@
       border: 1px solid var(--line);
       border-radius: 50%;
       background: rgba(255, 255, 255, .5);
+      -webkit-backdrop-filter: blur(8px) saturate(145%);
+      backdrop-filter: blur(8px) saturate(145%);
       color: #343a40;
       box-shadow: 0 2px 8px rgba(31, 35, 40, .2);
       cursor: pointer;

@@ -148,7 +148,7 @@
 .destination-map-inset { position:absolute; top:58px; right:20px; z-index:4; width:275px; padding:0; border:0; border-radius:9px; background:transparent; box-shadow:0 2px 6px rgb(8 22 34 / 10%), 0 6px 16px rgb(8 22 34 / 12%); }
 .destination-map-inset__link { display:block; border-radius:9px; overflow:hidden; color:var(--text-primary); text-decoration:none; }
 .destination-map-inset__link img { display:block; width:100%; height:auto; aspect-ratio:1; }
-.destination-map-inset__credits { position:absolute; right:5px; bottom:5px; max-width:none; padding:3px 5px; border-radius:3px 0 8px 0; background:rgb(255 255 255 / 90%); color:#334155; text-align:right; white-space:nowrap; font-size:6.5px; line-height:1.25; transform:scale(.27); transform-origin:bottom right; }
+.destination-map-inset__credits { position:absolute; right:5px; bottom:5px; max-width:none; padding:3px 5px; border-radius:3px 0 8px 0; background:rgb(255 255 255 / 90%); -webkit-backdrop-filter:blur(8px) saturate(145%); backdrop-filter:blur(8px) saturate(145%); color:#334155; text-align:right; white-space:nowrap; font-size:6.5px; line-height:1.25; transform:scale(.27); transform-origin:bottom right; }
 .destination-map-inset__credits a { color:inherit; }
 @media(max-width:720px) {
   .destination-map-inset { top:54px; right:12px; width:150px; padding:0; border-radius:6px; }
