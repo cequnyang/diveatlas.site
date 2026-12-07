@@ -71,7 +71,7 @@ class SharedHeaderAssetsTests(unittest.TestCase):
                '<script src="/js/seo-site-search.js?v=11" defer></script></body></html>')
         result = install_shared_header_assets(old, '1.2.3')
         self.assertNotIn('seo-browse-header.js', result)
-        self.assertIn('seo-page-controls.js?v=41', result)
+        self.assertIn('seo-page-controls.js?v=42', result)
         self.assertIn('seo-site-search.js?v=51', result)
         self.assertIn('seo-site-search.css?v=13', result)
         self.assertEqual(result.count('/assets/search-results-menu.css?v=33'), 1)
@@ -100,3 +100,9 @@ class SearchNameAssetVersionTests(unittest.TestCase):
         self.assertNotIn('/datasets/dive-site-name-translations.js?v=1', result)
         self.assertIn('/js/seo-search-catalog-loader.js?v=2', result)
         self.assertNotIn('/js/seo-search-catalog-loader.js?v=1', result)
+
+    def test_cached_pages_upgrade_site_name_localization(self):
+        old = '<html><head><script src="/js/dive-site-name-localization.js?v=1"></script></head><body></body></html>'
+        result = install_shared_header_assets(old, 'test')
+        self.assertIn('/js/dive-site-name-localization.js?v=2', result)
+        self.assertNotIn('/js/dive-site-name-localization.js?v=1', result)

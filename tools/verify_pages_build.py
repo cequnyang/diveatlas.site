@@ -13,6 +13,11 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import urlsplit
 
+try:
+    from .page_languages import HREFLANG, LANGUAGES, LAUNCHED_LANGUAGES, TRANSLATIONS_DIR
+except ImportError:
+    from page_languages import HREFLANG, LANGUAGES, LAUNCHED_LANGUAGES, TRANSLATIONS_DIR
+
 
 ROOT = Path(__file__).resolve().parents[1]
 THERMAL_ROOT = Path("data/reef-condition/thermal-stress-history")
@@ -112,8 +117,10 @@ def verify(output: Path) -> dict:
     dive_experience = ({"mode": "external"} if data_assets["mode"] == "external"
                        else verify_dive_experience_assets(output))
     seo_extras = verify_seo_extras(output)
+    page_languages = verify_page_languages(output)
     return {
         "seoExtras": seo_extras,
+        "pageLanguages": page_languages,
         "output": str(output),
         "period": metadata.get("periods"),
         "thermalHistory": thermal,
@@ -130,6 +137,8 @@ def verify_seo_extras(output: Path) -> dict:
     """Social cards, the share-preview Worker's static-page index and the sitemap index."""
     if (output / "datasets" / "sitemap-lastmod.json").exists():
         raise ValueError("Sitemap lastmod state is a build input and must not be published")
+    if (output / "datasets" / "dive-site-monthly-ratings.json.gz").exists():
+        raise ValueError("Monthly dive-site ratings are a build input and must not be published")
     if 'property="og:image"' not in (output / "index.html").read_text(encoding="utf-8").split("</head>", 1)[0]:
         raise ValueError("Pages index is missing its Open Graph image")
     shards = sorted((output / "dive-sites" / "share-index").glob("*.json"))
@@ -142,12 +151,22 @@ def verify_seo_extras(output: Path) -> dict:
             if not site_id.startswith(shard.stem) or not re.fullmatch(r"/dive-sites/[a-z0-9-]+/", path):
                 raise ValueError(f"Invalid share-index entry in {shard.name}: {site_id} -> {path}")
         entries.update(payload)
-    for site_id, path in list(entries.items())[:: max(1, len(entries) // 25)]:
+    rated_samples = 0
+    sampled = list(entries.items())[:: max(1, len(entries) // 25)]
+    for site_id, path in sampled:
         page = output / path.strip("/") / "index.html"
         if not page.is_file():
             raise ValueError(f"Share-index entry {site_id} points at a missing page: {path}")
-        if 'property="og:title"' not in page.read_text(encoding="utf-8"):
+        markup = page.read_text(encoding="utf-8")
+        if 'property="og:title"' not in markup:
             raise ValueError(f"Static dive-site page lacks social card tags: {path}")
+        if 'class="detail-section season-section"' in markup:
+            rated_samples += 1
+            if "/assets/site-season.css" not in markup or not (output / "assets" / "site-season.css").is_file():
+                raise ValueError(f"Monthly rating section is unstyled on {path}")
+    # About 92% of published sites have ratings; a sample with none means the step did not run.
+    if (ROOT / "datasets" / "dive-site-monthly-ratings.json.gz").is_file() and len(sampled) >= 10 and rated_samples == 0:
+        raise ValueError("No sampled dive-site page has its monthly DiveAtlas ratings")
     namespace = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
     import xml.etree.ElementTree as ET
     index = ET.parse(output / "sitemap.xml").getroot()
@@ -159,7 +178,51 @@ def verify_seo_extras(output: Path) -> dict:
         if not child.is_file():
             raise ValueError(f"Sitemap index references a missing child sitemap: {loc.text}")
         url_count += sum(1 for _ in ET.parse(child).getroot().iter(f"{namespace}url"))
-    return {"shareIndexEntries": len(entries), "sitemapUrls": url_count}
+    return {"shareIndexEntries": len(entries), "sitemapUrls": url_count, "monthlyRatingSamples": f"{rated_samples}/{len(sampled)}"}
+
+
+def verify_page_languages(output: Path) -> dict:
+    """hreflang links and the site-i18n Worker's translation files (tools/page_languages.py)."""
+    root = output / TRANSLATIONS_DIR
+    for language in LANGUAGES:
+        if language not in LAUNCHED_LANGUAGES:
+            if (root / "ui" / f"{language}.json").exists():
+                raise ValueError(f"{language} is not a launched page language but has translation files")
+            continue
+        ui = root / "ui" / f"{language}.json"
+        if not ui.is_file() or not json.loads(ui.read_text(encoding="utf-8")).get("Dive Site"):
+            raise ValueError(f"Missing UI translations for {language}: {ui}")
+        shards = list((root / "sites" / language).glob("*.json"))
+        if len(shards) != 256:
+            raise ValueError(f"Expected 256 {language} page-translation shards, found {len(shards)}")
+    shard_cache: dict[tuple[str, str], dict] = {}
+    share_index: dict[str, str] = {}
+    for shard in (output / "dive-sites" / "share-index").glob("*.json"):
+        share_index.update(json.loads(shard.read_text(encoding="utf-8")))
+    sampled = 0
+    for site_id, path in list(share_index.items())[:: max(1, len(share_index) // 25)]:
+        head = (output / path.strip("/") / "index.html").read_text(encoding="utf-8").split("</head>", 1)[0]
+        if 'hreflang="x-default"' not in head:
+            continue
+        sampled += 1
+        for language in LANGUAGES:
+            declared = f'hreflang="{HREFLANG.get(language, language)}" href="https://diveatlas.site/{language}{path}"' in head
+            if language not in LAUNCHED_LANGUAGES:
+                if declared:
+                    raise ValueError(f"{path} declares {language}, which is not a launched page language")
+                continue
+            if not declared:
+                continue
+            key = (language, site_id[:2])
+            if key not in shard_cache:
+                shard_cache[key] = json.loads((root / "sites" / language / f"{site_id[:2]}.json").read_text(encoding="utf-8"))
+            entry = shard_cache[key].get(site_id)
+            if not isinstance(entry, list) or len(entry) != 2 or not all(isinstance(value, str) and value for value in entry):
+                raise ValueError(f"{path} declares {language} but has no {language} translation entry")
+    # Nearly every share-indexed page is its own canonical; none with hreflang means the step did not run.
+    if len(share_index) >= 25 and sampled == 0:
+        raise ValueError("No sampled dive-site page has hreflang links")
+    return {"languages": list(LAUNCHED_LANGUAGES), "hreflangSamples": sampled}
 
 
 def verify_data_assets(output: Path) -> dict:

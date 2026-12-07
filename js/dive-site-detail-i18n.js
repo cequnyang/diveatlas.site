@@ -1587,6 +1587,9 @@
     const saved = localStorage.getItem('global-coral-map-lang');
     if (saved === 'zh-TW' || languages.includes(saved)) currentLanguage = saved;
   } catch (_) {}
+  // /<lang>/dive-sites/ pages are served in their language; a saved preference must not undo that.
+  const pageLanguage = document.documentElement.dataset.pageLanguage;
+  if (languages.includes(pageLanguage) && !(pageLanguage === 'zh' && currentLanguage === 'zh-TW')) currentLanguage = pageLanguage;
   document.documentElement.lang = currentLanguage;
 
   function languageKey(language) {
