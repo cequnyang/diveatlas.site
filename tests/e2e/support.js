@@ -11,6 +11,25 @@ const dataAssetConfig = fs.existsSync(dataAssetConfigPath)
 const dataAssetBaseUrl = dataAssetConfig && dataAssetConfig !== 'null' ? JSON.parse(dataAssetConfig) : null;
 const dataAssetBase = dataAssetBaseUrl ? new URL(dataAssetBaseUrl) : null;
 
+// The map loads Leaflet and MapLibre from unpkg.com. A CDN error response has
+// no CORS header, so the crossorigin script fails, `L` is undefined and the
+// map never starts. Serve those pinned files from the locked devDependencies.
+function localUnpkgFile(pathname) {
+  const match = decodeURIComponent(pathname).match(/^\/((?:@[^/]+\/)?[^/@]+)@([^/]+)\/(.+)$/);
+  if (!match) return null;
+  const [, name, version, file] = match;
+  const packageRoot = path.join(sourceRoot, 'node_modules', ...name.split('/'));
+  const packageJson = path.join(packageRoot, 'package.json');
+  if (!fs.existsSync(packageJson) || JSON.parse(fs.readFileSync(packageJson, 'utf8')).version !== version) return null;
+  const filePath = path.resolve(packageRoot, file);
+  return filePath.startsWith(`${packageRoot}${path.sep}`) && fs.existsSync(filePath) && fs.statSync(filePath).isFile() ? filePath : null;
+}
+for (const [cdnUrl] of fs.readFileSync(path.join(sourceRoot, 'index.html'), 'utf8').matchAll(/https:\/\/unpkg\.com\/[^"'\s]+/g)) {
+  if (!localUnpkgFile(new URL(cdnUrl).pathname)) {
+    throw new Error(`${cdnUrl} has no local copy: pin the same version in package.json devDependencies and run npm ci.`);
+  }
+}
+
 async function openMap(page, { url = MAP_URL, localStorage = {}, externalAssets = false, disableLegendAutoCollapse = true, theme = 'light' } = {}) {
   // Most interaction tests need stable panel geometry; the dedicated mobile
   // panel test covers the real idle-collapse timer and its 48px affordance.
@@ -84,6 +103,14 @@ async function openMap(page, { url = MAP_URL, localStorage = {}, externalAssets 
       // Let test-specific routes run before the local server serves a checked-in
       // asset or proxies an absent data file from the configured R2 release.
       return route.fallback();
+    }
+    const unpkgFile = url.hostname === 'unpkg.com' ? localUnpkgFile(url.pathname) : null;
+    if (unpkgFile) {
+      return route.fulfill({
+        path: unpkgFile,
+        contentType: unpkgFile.endsWith('.css') ? 'text/css; charset=utf-8' : 'application/javascript; charset=utf-8',
+        headers: { 'access-control-allow-origin': '*' }
+      });
     }
     if (url.hostname === '127.0.0.1' || url.hostname === 'localhost' || url.hostname === 'unpkg.com') {
       return route.fallback();
