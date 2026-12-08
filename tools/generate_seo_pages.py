@@ -197,7 +197,7 @@ def load_photos() -> dict[str, dict[str, str]]:
     return photos
 
 
-def load_destination_photos(groups: list[dict[str, object]]) -> dict[str, dict[str, str]]:
+def load_destination_photos(groups: list[dict[str, object]], strict: bool = True) -> dict[str, dict[str, str]]:
     """Resolve explicit destination assignments to their credited R2 WebP copies."""
     assignments_payload = json.loads(DESTINATION_PHOTO_ASSIGNMENTS.read_text(encoding="utf-8"))
     if assignments_payload.get("schema") != "diveatlas-destination-photo-assignments-v1":
@@ -274,6 +274,8 @@ def load_destination_photos(groups: list[dict[str, object]]) -> dict[str, dict[s
     assigned_paths = set(assignments)
     missing = sorted(expected_paths - assigned_paths)
     stale = sorted(assigned_paths - expected_paths)
+    if not strict:  # standalone page builders: keep only destinations that are already published
+        return {path: photo for path, photo in assignments.items() if path in expected_paths}
     if missing or stale:
         details = []
         if missing:
@@ -1412,6 +1414,11 @@ def build(args: argparse.Namespace) -> dict[str, object]:
     except ImportError:
         from best_diving_pages import build_pages as build_best_diving_pages
     sitemap_urls.extend(build_best_diving_pages(regions, destination_photos_by_path))
+    try:
+        from .species_pages import build_pages as build_species_pages
+    except ImportError:
+        from species_pages import build_pages as build_species_pages
+    sitemap_urls.extend(build_species_pages(regions, destination_photos_by_path))
 
     if len(sitemap_urls) != len(set(sitemap_urls)):
         raise ValueError("Duplicate URL in generated sitemap")

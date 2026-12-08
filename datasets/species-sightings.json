@@ -1,0 +1,4048 @@
+{
+ "schema": "species-sightings-v1",
+ "source": {
+  "name": "GBIF.org occurrence search",
+  "filters": {
+   "hasCoordinate": "true",
+   "hasGeospatialIssue": "false",
+   "occurrenceStatus": "PRESENT",
+   "year": "2005,2026"
+  },
+  "fetched": "2026-12-08",
+  "radius_km": 25,
+  "max_uncertainty_m": 35000
+ },
+ "species": [
+  {
+   "slug": "whale-shark",
+   "name": "Whale shark",
+   "plural": "whale sharks",
+   "scientific": "Rhincodon typus",
+   "gbif_key": 2417522,
+   "days": 752,
+   "destinations": [
+    {
+     "path": "/regions/mexico/la-paz-sea-of-cortez/",
+     "days": 150,
+     "months": [
+      30,
+      15,
+      20,
+      12,
+      1,
+      3,
+      1,
+      2,
+      3,
+      7,
+      23,
+      33
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/philippines/cebu/",
+     "days": 112,
+     "months": [
+      12,
+      9,
+      10,
+      13,
+      10,
+      6,
+      18,
+      7,
+      5,
+      8,
+      10,
+      4
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/australia/ningaloo-reef/",
+     "days": 110,
+     "months": [
+      1,
+      1,
+      8,
+      20,
+      18,
+      21,
+      19,
+      12,
+      5,
+      5,
+      0,
+      0
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/maldives/maldives/",
+     "days": 99,
+     "months": [
+      6,
+      12,
+      11,
+      11,
+      3,
+      1,
+      5,
+      9,
+      7,
+      10,
+      16,
+      8
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/egypt/red-sea/",
+     "days": 55,
+     "months": [
+      1,
+      1,
+      3,
+      3,
+      5,
+      2,
+      18,
+      8,
+      4,
+      3,
+      4,
+      3
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/ecuador/galapagos-islands/",
+     "days": 43,
+     "months": [
+      1,
+      0,
+      1,
+      2,
+      2,
+      5,
+      6,
+      4,
+      14,
+      8,
+      0,
+      0
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/thailand/koh-tao/",
+     "days": 28,
+     "months": [
+      6,
+      0,
+      3,
+      3,
+      4,
+      1,
+      0,
+      5,
+      2,
+      4,
+      0,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/madagascar/madagascar/",
+     "days": 23,
+     "months": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      12,
+      6,
+      3
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/honduras/utila/",
+     "days": 20,
+     "months": [
+      1,
+      0,
+      2,
+      9,
+      1,
+      2,
+      1,
+      2,
+      1,
+      0,
+      1,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/mozambique/mozambique/",
+     "days": 20,
+     "months": [
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      6,
+      3,
+      2,
+      3,
+      2,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/philippines/philippines-donsol/",
+     "days": 19,
+     "months": [
+      1,
+      6,
+      4,
+      4,
+      3,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/seychelles/seychelles/",
+     "days": 15,
+     "months": [
+      0,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      4,
+      3,
+      4,
+      1,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/panama/coiba-national-park/",
+     "days": 13,
+     "months": [
+      1,
+      3,
+      4,
+      1,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      1,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/philippines/negros-oriental/",
+     "days": 13,
+     "months": [
+      4,
+      1,
+      0,
+      2,
+      0,
+      0,
+      3,
+      1,
+      1,
+      0,
+      0,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/indonesia/sumbawa/",
+     "days": 12,
+     "months": [
+      0,
+      0,
+      0,
+      1,
+      3,
+      2,
+      1,
+      0,
+      1,
+      2,
+      2,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/philippines/southern-leyte/",
+     "days": 10,
+     "months": [
+      3,
+      2,
+      2,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/south-africa/south-africa/",
+     "days": 10,
+     "months": [
+      1,
+      1,
+      3,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      1
+     ],
+     "show_months": false
+    }
+   ],
+   "datasets": [
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 711
+    },
+    {
+     "key": "66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2",
+     "title": "Diveboard - Scuba diving citizen science observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 68
+    },
+    {
+     "key": "6c8d87be-829d-4364-b2bc-578258761cc2",
+     "title": "INPA - Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 40
+    },
+    {
+     "key": "8a863029-f435-446a-821e-275f4f641165",
+     "title": "Observation.org, Nature data from around the World",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 24
+    },
+    {
+     "key": "8d042ca8-bccc-40dd-a222-e31df71098f0",
+     "title": "Diving into the vertical dimension of elasmobranch movement ecology (2000-2019)",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 21
+    }
+   ],
+   "dataset_count": 14
+  },
+  {
+   "slug": "oceanic-manta-ray",
+   "name": "Oceanic manta ray",
+   "plural": "oceanic manta rays",
+   "scientific": "Mobula birostris",
+   "gbif_key": 9548142,
+   "days": 394,
+   "destinations": [
+    {
+     "path": "/regions/mexico/socorro-islands/",
+     "days": 57,
+     "months": [
+      5,
+      12,
+      4,
+      8,
+      9,
+      4,
+      1,
+      0,
+      0,
+      0,
+      9,
+      5
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/north-carolina/",
+     "days": 40,
+     "months": [
+      2,
+      7,
+      6,
+      2,
+      5,
+      4,
+      0,
+      2,
+      3,
+      3,
+      3,
+      3
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/ecuador/galapagos-islands/",
+     "days": 39,
+     "months": [
+      2,
+      0,
+      9,
+      4,
+      1,
+      4,
+      3,
+      3,
+      3,
+      5,
+      4,
+      1
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/raja-ampat/",
+     "days": 38,
+     "months": [
+      9,
+      3,
+      11,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      3,
+      5
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/egypt/red-sea/",
+     "days": 36,
+     "months": [
+      1,
+      0,
+      5,
+      3,
+      5,
+      4,
+      4,
+      2,
+      4,
+      4,
+      3,
+      1
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/bali/",
+     "days": 34,
+     "months": [
+      2,
+      0,
+      2,
+      0,
+      5,
+      2,
+      3,
+      5,
+      7,
+      6,
+      1,
+      1
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states/hawaii/",
+     "days": 24,
+     "months": [
+      3,
+      0,
+      2,
+      1,
+      0,
+      0,
+      1,
+      5,
+      7,
+      1,
+      2,
+      2
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/maldives/maldives/",
+     "days": 23,
+     "months": [
+      0,
+      1,
+      3,
+      6,
+      2,
+      1,
+      3,
+      0,
+      2,
+      0,
+      2,
+      3
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/indonesia/komodo-national-park/",
+     "days": 19,
+     "months": [
+      1,
+      1,
+      0,
+      2,
+      0,
+      1,
+      0,
+      4,
+      0,
+      1,
+      5,
+      4
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/thailand/thailand-similan-islands/",
+     "days": 19,
+     "months": [
+      2,
+      5,
+      9,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/mexico/la-paz-sea-of-cortez/",
+     "days": 16,
+     "months": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      1,
+      2,
+      5,
+      5,
+      1,
+      0,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/mozambique/mozambique/",
+     "days": 16,
+     "months": [
+      3,
+      0,
+      0,
+      4,
+      1,
+      1,
+      3,
+      0,
+      1,
+      1,
+      2,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/mexico/puerto-vallarta/",
+     "days": 12,
+     "months": [
+      0,
+      3,
+      3,
+      0,
+      0,
+      0,
+      1,
+      3,
+      0,
+      0,
+      1,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/new-zealand/poor-knights-islands/",
+     "days": 11,
+     "months": [
+      2,
+      4,
+      2,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/new-zealand/waikato/",
+     "days": 10,
+     "months": [
+      6,
+      3,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "show_months": false
+    }
+   ],
+   "datasets": [
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 248
+    },
+    {
+     "key": "66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2",
+     "title": "Diveboard - Scuba diving citizen science observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 131
+    },
+    {
+     "key": "b9884b38-e184-4b4f-a786-2b1b021b2125",
+     "title": "UNCW Right Whale Aerial Surveys 2008",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 19
+    },
+    {
+     "key": "8e9974a4-12e2-475f-9aec-5abdf24a1f50",
+     "title": "Programme CROMIS: carnet de plongée en ligne de la FFESSM-Observations d'espèces subaquatiques collectées par les utilisateurs de CROMIS",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 11
+    },
+    {
+     "key": "a0c41c55-4f00-43a1-adaf-9f6a07d4fff6",
+     "title": "UNCW Marine Mammal Aerial Surveys 2006-2007",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 10
+    }
+   ],
+   "dataset_count": 28
+  },
+  {
+   "slug": "reef-manta-ray",
+   "name": "Reef manta ray",
+   "plural": "reef manta rays",
+   "scientific": "Mobula alfredi",
+   "gbif_key": 9241141,
+   "days": 1344,
+   "destinations": [
+    {
+     "path": "/regions/united-states-of-america/hawaii-big-island/",
+     "days": 310,
+     "months": [
+      15,
+      15,
+      27,
+      32,
+      40,
+      24,
+      27,
+      19,
+      24,
+      24,
+      32,
+      31
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/bali/",
+     "days": 200,
+     "months": [
+      12,
+      12,
+      8,
+      15,
+      13,
+      16,
+      30,
+      27,
+      31,
+      23,
+      7,
+      6
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/komodo-national-park/",
+     "days": 185,
+     "months": [
+      5,
+      3,
+      10,
+      23,
+      23,
+      14,
+      20,
+      18,
+      26,
+      17,
+      11,
+      15
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/maldives/maldives/",
+     "days": 181,
+     "months": [
+      24,
+      20,
+      26,
+      13,
+      8,
+      5,
+      7,
+      7,
+      21,
+      8,
+      19,
+      23
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/raja-ampat/",
+     "days": 95,
+     "months": [
+      14,
+      9,
+      18,
+      8,
+      4,
+      1,
+      3,
+      1,
+      3,
+      8,
+      13,
+      13
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/australia/western-australia/",
+     "days": 66,
+     "months": [
+      1,
+      2,
+      3,
+      6,
+      9,
+      15,
+      14,
+      7,
+      3,
+      3,
+      1,
+      2
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/australia/queensland/",
+     "days": 53,
+     "months": [
+      4,
+      2,
+      11,
+      1,
+      2,
+      1,
+      1,
+      3,
+      7,
+      8,
+      10,
+      3
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/palau/palau/",
+     "days": 41,
+     "months": [
+      5,
+      10,
+      5,
+      3,
+      1,
+      1,
+      3,
+      0,
+      5,
+      3,
+      3,
+      2
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/france/french-polynesia/",
+     "days": 37,
+     "months": [
+      2,
+      4,
+      3,
+      4,
+      0,
+      2,
+      5,
+      5,
+      3,
+      1,
+      6,
+      2
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/hawaii-oahu/",
+     "days": 35,
+     "months": [
+      5,
+      2,
+      3,
+      1,
+      1,
+      2,
+      6,
+      1,
+      5,
+      1,
+      5,
+      3
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/france/new-caledonia/",
+     "days": 33,
+     "months": [
+      4,
+      5,
+      5,
+      2,
+      2,
+      2,
+      2,
+      3,
+      1,
+      1,
+      2,
+      4
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/australia/ningaloo-reef/",
+     "days": 22,
+     "months": [
+      0,
+      1,
+      1,
+      5,
+      2,
+      5,
+      3,
+      0,
+      1,
+      4,
+      0,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/australia/great-barrier-reef/",
+     "days": 20,
+     "months": [
+      6,
+      4,
+      0,
+      0,
+      1,
+      1,
+      2,
+      1,
+      2,
+      0,
+      1,
+      2
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/australia/new-south-wales/",
+     "days": 20,
+     "months": [
+      1,
+      7,
+      4,
+      5,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/south-africa/south-africa/",
+     "days": 18,
+     "months": [
+      0,
+      2,
+      2,
+      2,
+      0,
+      5,
+      2,
+      1,
+      2,
+      2,
+      0,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/japan/okinawa-prefecture/",
+     "days": 15,
+     "months": [
+      0,
+      1,
+      3,
+      0,
+      2,
+      3,
+      1,
+      1,
+      3,
+      1,
+      0,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/egypt/red-sea/",
+     "days": 13,
+     "months": [
+      2,
+      0,
+      0,
+      0,
+      4,
+      2,
+      0,
+      1,
+      1,
+      2,
+      1,
+      0
+     ],
+     "show_months": false
+    }
+   ],
+   "datasets": [
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 1644
+    },
+    {
+     "key": "66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2",
+     "title": "Diveboard - Scuba diving citizen science observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 52
+    },
+    {
+     "key": "8d042ca8-bccc-40dd-a222-e31df71098f0",
+     "title": "Diving into the vertical dimension of elasmobranch movement ecology (2000-2019)",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 29
+    },
+    {
+     "key": "8e9974a4-12e2-475f-9aec-5abdf24a1f50",
+     "title": "Programme CROMIS: carnet de plongée en ligne de la FFESSM-Observations d'espèces subaquatiques collectées par les utilisateurs de CROMIS",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 22
+    },
+    {
+     "key": "25e3e8f1-86ee-440c-adfc-8e63759a6505",
+     "title": "Programme BioObs: observations naturalistes en milieux aquatiques-Observations de BioObs.",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 6
+    }
+   ],
+   "dataset_count": 16
+  },
+  {
+   "slug": "scalloped-hammerhead",
+   "name": "Scalloped hammerhead",
+   "plural": "scalloped hammerheads",
+   "scientific": "Sphyrna lewini",
+   "gbif_key": 2418789,
+   "days": 423,
+   "destinations": [
+    {
+     "path": "/regions/ecuador/galapagos-islands/",
+     "days": 235,
+     "months": [
+      15,
+      20,
+      38,
+      15,
+      23,
+      24,
+      29,
+      20,
+      9,
+      23,
+      13,
+      6
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/egypt/red-sea/",
+     "days": 52,
+     "months": [
+      0,
+      1,
+      1,
+      1,
+      9,
+      1,
+      7,
+      3,
+      3,
+      12,
+      10,
+      4
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/hawaii-oahu/",
+     "days": 38,
+     "months": [
+      1,
+      0,
+      6,
+      1,
+      7,
+      8,
+      8,
+      3,
+      1,
+      0,
+      3,
+      0
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/mexico/socorro-islands/",
+     "days": 28,
+     "months": [
+      4,
+      8,
+      2,
+      4,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      2
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/costa-rica/cocos-island/",
+     "days": 22,
+     "months": [
+      9,
+      2,
+      0,
+      1,
+      0,
+      2,
+      0,
+      2,
+      3,
+      1,
+      1,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/australia/queensland/",
+     "days": 18,
+     "months": [
+      0,
+      1,
+      1,
+      5,
+      0,
+      0,
+      0,
+      1,
+      1,
+      2,
+      0,
+      7
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/mozambique/mozambique/",
+     "days": 15,
+     "months": [
+      2,
+      1,
+      1,
+      4,
+      1,
+      0,
+      0,
+      1,
+      1,
+      3,
+      1,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/united-states-of-america/north-carolina/",
+     "days": 15,
+     "months": [
+      1,
+      1,
+      0,
+      0,
+      2,
+      2,
+      0,
+      0,
+      5,
+      1,
+      1,
+      2
+     ],
+     "show_months": false
+    }
+   ],
+   "datasets": [
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 390
+    },
+    {
+     "key": "84cb2584-dcae-4fb6-b9d9-1e9aad5d0204",
+     "title": "Galapagos Subtidal Biodiversity",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 124
+    },
+    {
+     "key": "66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2",
+     "title": "Diveboard - Scuba diving citizen science observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 42
+    },
+    {
+     "key": "8e9974a4-12e2-475f-9aec-5abdf24a1f50",
+     "title": "Programme CROMIS: carnet de plongée en ligne de la FFESSM-Observations d'espèces subaquatiques collectées par les utilisateurs de CROMIS",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 21
+    },
+    {
+     "key": "ac9ccbe6-263f-41a8-a865-7979712bb2b4",
+     "title": "Central Great Barrier Reef shark nursery area survey (NERP TE 6.2, JCU), Australia (2011-2014)",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 16
+    }
+   ],
+   "dataset_count": 15
+  },
+  {
+   "slug": "great-hammerhead",
+   "name": "Great hammerhead",
+   "plural": "great hammerheads",
+   "scientific": "Sphyrna mokarran",
+   "gbif_key": 2418792,
+   "days": 65,
+   "destinations": [
+    {
+     "path": "/regions/the-bahamas/bahamas/",
+     "days": 16,
+     "months": [
+      4,
+      6,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      2
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/united-states-of-america/south-florida/",
+     "days": 14,
+     "months": [
+      1,
+      1,
+      4,
+      1,
+      1,
+      2,
+      0,
+      0,
+      2,
+      0,
+      1,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/united-states-of-america/florida-keys/",
+     "days": 13,
+     "months": [
+      0,
+      2,
+      1,
+      0,
+      2,
+      1,
+      4,
+      1,
+      1,
+      0,
+      1,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/united-kingdom/cayman-islands/",
+     "days": 11,
+     "months": [
+      0,
+      1,
+      1,
+      3,
+      1,
+      1,
+      0,
+      3,
+      1,
+      0,
+      0,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/united-states/florida/",
+     "days": 11,
+     "months": [
+      1,
+      2,
+      1,
+      0,
+      0,
+      3,
+      2,
+      0,
+      1,
+      0,
+      1,
+      0
+     ],
+     "show_months": false
+    }
+   ],
+   "datasets": [
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 65
+    },
+    {
+     "key": "60b463ce-d58e-4982-b772-ae8fc9a6f1ef",
+     "title": "National Coral Reef Monitoring Program: Assessment of fish communities in the Florida Keys during 2018",
+     "license": "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+     "records": 2
+    },
+    {
+     "key": "1ea1cb01-e168-4236-be23-8c86ec51fc3f",
+     "title": "Florida Keys Reef Visual Census 2009",
+     "license": "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+     "records": 2
+    },
+    {
+     "key": "66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2",
+     "title": "Diveboard - Scuba diving citizen science observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 1
+    }
+   ],
+   "dataset_count": 4
+  },
+  {
+   "slug": "whitetip-reef-shark",
+   "name": "Whitetip reef shark",
+   "plural": "whitetip reef sharks",
+   "scientific": "Triaenodon obesus",
+   "gbif_key": 2418054,
+   "days": 2315,
+   "destinations": [
+    {
+     "path": "/regions/australia/great-barrier-reef/",
+     "days": 284,
+     "months": [
+      19,
+      16,
+      14,
+      21,
+      24,
+      22,
+      43,
+      16,
+      27,
+      28,
+      34,
+      20
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/ecuador/galapagos-islands/",
+     "days": 257,
+     "months": [
+      27,
+      21,
+      28,
+      23,
+      21,
+      29,
+      20,
+      24,
+      11,
+      18,
+      21,
+      14
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/maldives/maldives/",
+     "days": 238,
+     "months": [
+      16,
+      23,
+      34,
+      26,
+      15,
+      9,
+      7,
+      12,
+      26,
+      19,
+      18,
+      33
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/hawaii-oahu/",
+     "days": 217,
+     "months": [
+      22,
+      14,
+      24,
+      19,
+      17,
+      21,
+      13,
+      15,
+      15,
+      23,
+      14,
+      20
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/france/new-caledonia/",
+     "days": 158,
+     "months": [
+      14,
+      12,
+      14,
+      15,
+      15,
+      12,
+      14,
+      11,
+      6,
+      9,
+      15,
+      21
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/panama/coiba-national-park/",
+     "days": 155,
+     "months": [
+      30,
+      22,
+      23,
+      12,
+      8,
+      3,
+      18,
+      24,
+      2,
+      2,
+      5,
+      6
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/fiji/fiji/",
+     "days": 108,
+     "months": [
+      3,
+      5,
+      14,
+      2,
+      8,
+      8,
+      9,
+      12,
+      15,
+      11,
+      13,
+      8
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/komodo-national-park/",
+     "days": 92,
+     "months": [
+      1,
+      2,
+      1,
+      5,
+      9,
+      14,
+      12,
+      14,
+      13,
+      5,
+      6,
+      10
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/australia/ningaloo-reef/",
+     "days": 90,
+     "months": [
+      1,
+      3,
+      4,
+      9,
+      14,
+      11,
+      13,
+      4,
+      9,
+      13,
+      7,
+      2
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/mexico/socorro-islands/",
+     "days": 89,
+     "months": [
+      4,
+      11,
+      8,
+      10,
+      12,
+      12,
+      3,
+      0,
+      4,
+      6,
+      13,
+      6
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/hawaii/",
+     "days": 81,
+     "months": [
+      5,
+      5,
+      8,
+      7,
+      7,
+      6,
+      17,
+      9,
+      4,
+      3,
+      2,
+      8
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/egypt/red-sea/",
+     "days": 78,
+     "months": [
+      1,
+      2,
+      4,
+      11,
+      11,
+      4,
+      5,
+      6,
+      8,
+      10,
+      12,
+      4
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/malaysia/sipadan/",
+     "days": 71,
+     "months": [
+      9,
+      5,
+      4,
+      3,
+      7,
+      2,
+      6,
+      7,
+      8,
+      7,
+      3,
+      10
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/palau/palau/",
+     "days": 70,
+     "months": [
+      6,
+      11,
+      11,
+      13,
+      6,
+      2,
+      11,
+      0,
+      6,
+      2,
+      2,
+      0
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/philippines/philippines-malapascua/",
+     "days": 70,
+     "months": [
+      4,
+      5,
+      7,
+      9,
+      8,
+      4,
+      3,
+      5,
+      3,
+      4,
+      13,
+      5
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/bali/",
+     "days": 60,
+     "months": [
+      9,
+      3,
+      1,
+      0,
+      1,
+      4,
+      5,
+      6,
+      10,
+      7,
+      4,
+      10
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/hawaii-big-island/",
+     "days": 54,
+     "months": [
+      3,
+      4,
+      6,
+      4,
+      5,
+      4,
+      10,
+      4,
+      2,
+      2,
+      2,
+      8
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/seychelles/seychelles/",
+     "days": 50,
+     "months": [
+      1,
+      9,
+      4,
+      5,
+      4,
+      0,
+      1,
+      3,
+      4,
+      11,
+      6,
+      2
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/costa-rica/cocos-island/",
+     "days": 47,
+     "months": [
+      11,
+      2,
+      2,
+      0,
+      1,
+      10,
+      7,
+      2,
+      1,
+      0,
+      6,
+      5
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/gili-islands-lombok/",
+     "days": 46,
+     "months": [
+      5,
+      1,
+      2,
+      4,
+      6,
+      2,
+      5,
+      4,
+      7,
+      4,
+      4,
+      2
+     ],
+     "show_months": true
+    }
+   ],
+   "datasets": [
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 2557
+    },
+    {
+     "key": "66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2",
+     "title": "Diveboard - Scuba diving citizen science observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 277
+    },
+    {
+     "key": "8e9974a4-12e2-475f-9aec-5abdf24a1f50",
+     "title": "Programme CROMIS: carnet de plongée en ligne de la FFESSM-Observations d'espèces subaquatiques collectées par les utilisateurs de CROMIS",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 74
+    },
+    {
+     "key": "84cb2584-dcae-4fb6-b9d9-1e9aad5d0204",
+     "title": "Galapagos Subtidal Biodiversity",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 61
+    },
+    {
+     "key": "38f06820-08c5-42b2-94f6-47cc3e83a54a",
+     "title": "Reef Life Survey: Global reef fish dataset",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 36
+    }
+   ],
+   "dataset_count": 24
+  },
+  {
+   "slug": "green-sea-turtle",
+   "name": "Green sea turtle",
+   "plural": "green sea turtles",
+   "scientific": "Chelonia mydas",
+   "gbif_key": 2442225,
+   "days": 12722,
+   "destinations": [
+    {
+     "path": "/regions/united-states-of-america/hawaii/",
+     "days": 1529,
+     "months": [
+      143,
+      113,
+      163,
+      156,
+      114,
+      140,
+      134,
+      145,
+      78,
+      93,
+      114,
+      136
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/australia/new-south-wales/",
+     "days": 1476,
+     "months": [
+      160,
+      124,
+      145,
+      117,
+      98,
+      92,
+      93,
+      88,
+      130,
+      132,
+      136,
+      161
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/hawaii-oahu/",
+     "days": 1469,
+     "months": [
+      102,
+      101,
+      133,
+      119,
+      137,
+      136,
+      154,
+      124,
+      138,
+      111,
+      109,
+      105
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/hawaii-big-island/",
+     "days": 1128,
+     "months": [
+      112,
+      86,
+      131,
+      115,
+      92,
+      101,
+      92,
+      76,
+      69,
+      67,
+      86,
+      101
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/hawaii-kauai/",
+     "days": 822,
+     "months": [
+      78,
+      69,
+      78,
+      55,
+      81,
+      78,
+      53,
+      74,
+      61,
+      55,
+      59,
+      81
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/ecuador/galapagos-islands/",
+     "days": 769,
+     "months": [
+      69,
+      84,
+      106,
+      70,
+      68,
+      62,
+      66,
+      61,
+      36,
+      47,
+      57,
+      43
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/mexico/quintana-roo/",
+     "days": 749,
+     "months": [
+      57,
+      60,
+      52,
+      53,
+      68,
+      58,
+      83,
+      109,
+      67,
+      39,
+      45,
+      58
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/egypt/red-sea/",
+     "days": 549,
+     "months": [
+      24,
+      35,
+      33,
+      47,
+      34,
+      25,
+      72,
+      56,
+      64,
+      56,
+      64,
+      39
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/israel/israel/",
+     "days": 491,
+     "months": [
+      11,
+      13,
+      7,
+      18,
+      41,
+      59,
+      50,
+      61,
+      58,
+      88,
+      62,
+      23
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/france/reunion/",
+     "days": 471,
+     "months": [
+      35,
+      30,
+      26,
+      35,
+      34,
+      24,
+      31,
+      59,
+      58,
+      49,
+      52,
+      38
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/australia/great-barrier-reef/",
+     "days": 442,
+     "months": [
+      34,
+      19,
+      36,
+      27,
+      31,
+      45,
+      63,
+      42,
+      37,
+      45,
+      38,
+      25
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/australia/queensland/",
+     "days": 383,
+     "months": [
+      27,
+      26,
+      24,
+      25,
+      24,
+      34,
+      40,
+      38,
+      35,
+      38,
+      39,
+      33
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states/puerto-rico-u-s-virgin-islands/",
+     "days": 350,
+     "months": [
+      37,
+      25,
+      48,
+      29,
+      28,
+      32,
+      37,
+      27,
+      18,
+      17,
+      21,
+      31
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/brazil/rio-de-janeiro/",
+     "days": 344,
+     "months": [
+      34,
+      18,
+      20,
+      32,
+      31,
+      29,
+      39,
+      30,
+      28,
+      33,
+      22,
+      28
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states/florida/",
+     "days": 333,
+     "months": [
+      21,
+      20,
+      26,
+      31,
+      30,
+      44,
+      44,
+      30,
+      25,
+      15,
+      22,
+      25
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/france/new-caledonia/",
+     "days": 332,
+     "months": [
+      40,
+      27,
+      24,
+      26,
+      21,
+      25,
+      21,
+      17,
+      19,
+      26,
+      45,
+      41
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/bonaire-sint-eustatius-and-saba/bonaire/",
+     "days": 315,
+     "months": [
+      32,
+      23,
+      34,
+      31,
+      28,
+      22,
+      17,
+      23,
+      32,
+      13,
+      38,
+      22
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/south-florida/",
+     "days": 275,
+     "months": [
+      17,
+      9,
+      22,
+      28,
+      30,
+      41,
+      38,
+      23,
+      22,
+      11,
+      14,
+      20
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/curacao/curacao/",
+     "days": 262,
+     "months": [
+      28,
+      22,
+      32,
+      30,
+      24,
+      18,
+      13,
+      16,
+      10,
+      19,
+      25,
+      25
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states/california/",
+     "days": 233,
+     "months": [
+      15,
+      12,
+      12,
+      14,
+      9,
+      18,
+      31,
+      39,
+      27,
+      24,
+      17,
+      15
+     ],
+     "show_months": true
+    }
+   ],
+   "datasets": [
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 14136
+    },
+    {
+     "key": "0645ccdb-e001-4ab0-9729-51f1755e007e",
+     "title": "NSW BioNet Atlas",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 1871
+    },
+    {
+     "key": "6c8d87be-829d-4364-b2bc-578258761cc2",
+     "title": "INPA - Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 896
+    },
+    {
+     "key": "9664f2b1-6b39-4905-9b40-302eb50348c1",
+     "title": "Monitoreo de anidación de la tortuga verde (Chelonia mydas) en las Islas Galápagos",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 537
+    },
+    {
+     "key": "8a863029-f435-446a-821e-275f4f641165",
+     "title": "Observation.org, Nature data from around the World",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 480
+    }
+   ],
+   "dataset_count": 47
+  },
+  {
+   "slug": "hawksbill-sea-turtle",
+   "name": "Hawksbill sea turtle",
+   "plural": "hawksbill sea turtles",
+   "scientific": "Eretmochelys imbricata",
+   "gbif_key": 8841716,
+   "days": 3663,
+   "destinations": [
+    {
+     "path": "/regions/egypt/red-sea/",
+     "days": 481,
+     "months": [
+      19,
+      25,
+      22,
+      33,
+      43,
+      30,
+      60,
+      44,
+      55,
+      60,
+      61,
+      29
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/mexico/quintana-roo/",
+     "days": 365,
+     "months": [
+      32,
+      39,
+      31,
+      40,
+      37,
+      21,
+      34,
+      39,
+      10,
+      27,
+      35,
+      20
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/australia/new-south-wales/",
+     "days": 324,
+     "months": [
+      40,
+      21,
+      23,
+      18,
+      9,
+      10,
+      11,
+      18,
+      21,
+      47,
+      52,
+      54
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/bali/",
+     "days": 314,
+     "months": [
+      20,
+      14,
+      17,
+      19,
+      19,
+      32,
+      32,
+      41,
+      35,
+      29,
+      25,
+      31
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/maldives/maldives/",
+     "days": 298,
+     "months": [
+      25,
+      31,
+      40,
+      27,
+      27,
+      15,
+      15,
+      24,
+      29,
+      20,
+      23,
+      22
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/france/reunion/",
+     "days": 194,
+     "months": [
+      20,
+      29,
+      17,
+      10,
+      19,
+      7,
+      8,
+      9,
+      13,
+      19,
+      21,
+      22
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/komodo-national-park/",
+     "days": 167,
+     "months": [
+      4,
+      2,
+      3,
+      12,
+      14,
+      17,
+      31,
+      25,
+      23,
+      8,
+      12,
+      16
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-kingdom/cayman-islands/",
+     "days": 162,
+     "months": [
+      16,
+      11,
+      17,
+      13,
+      3,
+      11,
+      12,
+      20,
+      17,
+      16,
+      11,
+      15
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/raja-ampat/",
+     "days": 161,
+     "months": [
+      23,
+      8,
+      23,
+      14,
+      12,
+      2,
+      8,
+      5,
+      12,
+      15,
+      19,
+      20
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/seychelles/seychelles/",
+     "days": 155,
+     "months": [
+      10,
+      17,
+      14,
+      12,
+      12,
+      6,
+      8,
+      9,
+      15,
+      19,
+      15,
+      18
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/panama/coiba-national-park/",
+     "days": 148,
+     "months": [
+      36,
+      19,
+      17,
+      10,
+      4,
+      0,
+      14,
+      19,
+      3,
+      2,
+      8,
+      16
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/france/guadeloupe/",
+     "days": 145,
+     "months": [
+      19,
+      19,
+      21,
+      14,
+      19,
+      11,
+      8,
+      9,
+      6,
+      8,
+      7,
+      4
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/philippines/philippines-puerto-galera/",
+     "days": 113,
+     "months": [
+      12,
+      9,
+      11,
+      15,
+      10,
+      9,
+      5,
+      4,
+      8,
+      6,
+      10,
+      14
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/gili-islands-lombok/",
+     "days": 112,
+     "months": [
+      3,
+      3,
+      7,
+      6,
+      6,
+      14,
+      15,
+      15,
+      13,
+      19,
+      4,
+      7
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/honduras/roatan/",
+     "days": 99,
+     "months": [
+      5,
+      5,
+      9,
+      7,
+      7,
+      11,
+      11,
+      9,
+      12,
+      6,
+      6,
+      11
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/france/new-caledonia/",
+     "days": 97,
+     "months": [
+      15,
+      12,
+      18,
+      11,
+      7,
+      5,
+      5,
+      3,
+      3,
+      7,
+      7,
+      4
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/bonaire-sint-eustatius-and-saba/bonaire/",
+     "days": 87,
+     "months": [
+      2,
+      5,
+      12,
+      6,
+      12,
+      8,
+      5,
+      7,
+      15,
+      3,
+      7,
+      5
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/france/martinique/",
+     "days": 85,
+     "months": [
+      5,
+      17,
+      16,
+      8,
+      11,
+      1,
+      5,
+      2,
+      6,
+      4,
+      4,
+      6
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/palau/palau/",
+     "days": 80,
+     "months": [
+      4,
+      12,
+      11,
+      14,
+      6,
+      7,
+      11,
+      1,
+      4,
+      2,
+      3,
+      5
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/australia/great-barrier-reef/",
+     "days": 76,
+     "months": [
+      4,
+      6,
+      8,
+      11,
+      8,
+      4,
+      11,
+      4,
+      5,
+      5,
+      5,
+      5
+     ],
+     "show_months": true
+    }
+   ],
+   "datasets": [
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 2887
+    },
+    {
+     "key": "0645ccdb-e001-4ab0-9729-51f1755e007e",
+     "title": "NSW BioNet Atlas",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 393
+    },
+    {
+     "key": "25f59fda-40bb-4393-94c4-278407e2585e",
+     "title": "Photo identification des tortues marines à La Réunion - Photo identification des tortues marines (Kélonia – CEDTM, export juillet 2020)",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 226
+    },
+    {
+     "key": "8e9974a4-12e2-475f-9aec-5abdf24a1f50",
+     "title": "Programme CROMIS: carnet de plongée en ligne de la FFESSM-Observations d'espèces subaquatiques collectées par les utilisateurs de CROMIS",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 209
+    },
+    {
+     "key": "14a3f146-3a3a-42ee-8d70-2cb65cbeae0d",
+     "title": "GVI Mexico Coral Reef Monitoring",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 203
+    }
+   ],
+   "dataset_count": 22
+  },
+  {
+   "slug": "dugong",
+   "name": "Dugong",
+   "plural": "dugongs",
+   "scientific": "Dugong dugon",
+   "gbif_key": 9729967,
+   "days": 483,
+   "destinations": [
+    {
+     "path": "/regions/australia/queensland/",
+     "days": 180,
+     "months": [
+      23,
+      13,
+      19,
+      12,
+      16,
+      7,
+      12,
+      13,
+      16,
+      9,
+      25,
+      15
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/egypt/red-sea/",
+     "days": 121,
+     "months": [
+      4,
+      11,
+      7,
+      15,
+      3,
+      6,
+      15,
+      13,
+      13,
+      15,
+      12,
+      7
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/france/new-caledonia/",
+     "days": 97,
+     "months": [
+      12,
+      5,
+      3,
+      6,
+      3,
+      14,
+      8,
+      6,
+      4,
+      15,
+      19,
+      2
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/vanuatu/vanuatu/",
+     "days": 39,
+     "months": [
+      3,
+      4,
+      1,
+      5,
+      2,
+      4,
+      4,
+      5,
+      2,
+      2,
+      4,
+      3
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/australia/ningaloo-reef/",
+     "days": 22,
+     "months": [
+      0,
+      0,
+      0,
+      1,
+      4,
+      5,
+      6,
+      2,
+      1,
+      0,
+      2,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/australia/western-australia/",
+     "days": 12,
+     "months": [
+      0,
+      0,
+      1,
+      1,
+      3,
+      1,
+      2,
+      1,
+      0,
+      1,
+      1,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/indonesia/raja-ampat/",
+     "days": 12,
+     "months": [
+      0,
+      3,
+      2,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      4,
+      0
+     ],
+     "show_months": false
+    }
+   ],
+   "datasets": [
+    {
+     "key": "a488d6f1-4653-4853-bf33-d9954fc82f44",
+     "title": "James Cook University - Dugong Aerial Survey",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 394
+    },
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 197
+    },
+    {
+     "key": "e4473544-f4cd-4429-b791-39d6e1fdb0a4",
+     "title": "WildNet - Queensland Wildlife Data",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 165
+    },
+    {
+     "key": "37867d84-1143-4378-ac6f-95e5e19650e9",
+     "title": "Vanuatu dugong sightings recorded during CMS dugong catch / by-catch standardised questionnaire 2015-2017",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 149
+    },
+    {
+     "key": "26b81418-1a24-417a-9ec1-9e1f5a160cf7",
+     "title": "Distribution des Cétacés et Siréniens dans les eaux de Nouvelle-Calédonie",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 48
+    }
+   ],
+   "dataset_count": 25
+  },
+  {
+   "slug": "ocean-sunfish",
+   "name": "Ocean sunfish",
+   "plural": "ocean sunfish",
+   "scientific": "Mola mola",
+   "gbif_key": 5213725,
+   "days": 3032,
+   "destinations": [
+    {
+     "path": "/regions/united-states-of-america/monterey-bay/",
+     "days": 761,
+     "months": [
+      19,
+      10,
+      9,
+      8,
+      15,
+      49,
+      120,
+      169,
+      166,
+      105,
+      51,
+      40
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states/california/",
+     "days": 619,
+     "months": [
+      2,
+      5,
+      12,
+      11,
+      21,
+      27,
+      42,
+      127,
+      169,
+      114,
+      57,
+      32
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/california-channel-islands/",
+     "days": 503,
+     "months": [
+      1,
+      0,
+      1,
+      4,
+      9,
+      11,
+      17,
+      121,
+      152,
+      113,
+      53,
+      21
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states/massachusetts/",
+     "days": 247,
+     "months": [
+      3,
+      2,
+      0,
+      1,
+      3,
+      10,
+      29,
+      69,
+      60,
+      38,
+      18,
+      14
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/france/bouches-du-rhone/",
+     "days": 94,
+     "months": [
+      0,
+      0,
+      3,
+      4,
+      26,
+      26,
+      18,
+      12,
+      4,
+      0,
+      0,
+      1
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/spain/girona/",
+     "days": 91,
+     "months": [
+      5,
+      1,
+      1,
+      8,
+      26,
+      23,
+      14,
+      4,
+      3,
+      4,
+      0,
+      2
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/san-diego-la-jolla/",
+     "days": 79,
+     "months": [
+      4,
+      6,
+      6,
+      6,
+      15,
+      6,
+      8,
+      8,
+      5,
+      5,
+      5,
+      5
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/north-carolina/",
+     "days": 76,
+     "months": [
+      3,
+      6,
+      9,
+      18,
+      7,
+      6,
+      2,
+      3,
+      2,
+      4,
+      8,
+      8
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/bali/",
+     "days": 70,
+     "months": [
+      0,
+      0,
+      0,
+      4,
+      4,
+      3,
+      8,
+      16,
+      23,
+      7,
+      3,
+      2
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/california/",
+     "days": 66,
+     "months": [
+      2,
+      4,
+      3,
+      3,
+      9,
+      13,
+      12,
+      6,
+      6,
+      4,
+      2,
+      2
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/new-jersey/",
+     "days": 57,
+     "months": [
+      0,
+      1,
+      0,
+      2,
+      4,
+      4,
+      4,
+      17,
+      5,
+      8,
+      10,
+      2
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/france/port-cros/",
+     "days": 55,
+     "months": [
+      3,
+      1,
+      0,
+      0,
+      10,
+      9,
+      21,
+      8,
+      0,
+      2,
+      0,
+      1
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/spain/alicante/",
+     "days": 55,
+     "months": [
+      0,
+      2,
+      0,
+      6,
+      16,
+      16,
+      10,
+      1,
+      2,
+      0,
+      2,
+      0
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/south-africa/cape-town/",
+     "days": 48,
+     "months": [
+      8,
+      5,
+      6,
+      6,
+      2,
+      1,
+      0,
+      2,
+      1,
+      3,
+      3,
+      11
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/ecuador/galapagos-islands/",
+     "days": 45,
+     "months": [
+      1,
+      1,
+      6,
+      5,
+      2,
+      2,
+      5,
+      7,
+      2,
+      3,
+      6,
+      5
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/spain/murcia/",
+     "days": 38,
+     "months": [
+      0,
+      0,
+      0,
+      1,
+      10,
+      7,
+      10,
+      6,
+      1,
+      0,
+      2,
+      1
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/netherlands/north-holland/",
+     "days": 34,
+     "months": [
+      14,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      3,
+      0,
+      1,
+      0,
+      14
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/france/alpes-maritimes/",
+     "days": 33,
+     "months": [
+      3,
+      1,
+      0,
+      1,
+      10,
+      4,
+      4,
+      9,
+      0,
+      0,
+      0,
+      1
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/canada/british-columbia/",
+     "days": 31,
+     "months": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      5,
+      12,
+      12,
+      1,
+      0,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/france/corse-du-sud/",
+     "days": 30,
+     "months": [
+      1,
+      2,
+      0,
+      0,
+      5,
+      4,
+      6,
+      4,
+      3,
+      3,
+      1,
+      1
+     ],
+     "show_months": true
+    }
+   ],
+   "datasets": [
+    {
+     "key": "f84538b9-5488-48af-a668-a45cdd0fc558",
+     "title": "PISCO Kelp Forest Community Surveys",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 62438
+    },
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 1466
+    },
+    {
+     "key": "96bb53c5-01ae-48fc-b5c2-26c549a50089",
+     "title": "Observatoire Pelagis aerial surveys 2002-2021",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 293
+    },
+    {
+     "key": "27414668-00c5-4479-88ab-2462a3f30cfd",
+     "title": "Campagnes de Suivi Aérien de la Mégafaune Marine (SAMM) de France métropolitaine - Observations issues des campagnes de Suivi Aérien de la Mégafaune Marine (SAMM) en 2011 et 2012",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 261
+    },
+    {
+     "key": "874ff2f9-f515-435b-afb1-bc282ef3fa67",
+     "title": "Ecological Baseline Studies of the U.S. Outer Continental Shelf Option Year 1",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 124
+    }
+   ],
+   "dataset_count": 94
+  },
+  {
+   "slug": "humphead-wrasse",
+   "name": "Humphead wrasse",
+   "plural": "humphead wrasse",
+   "scientific": "Cheilinus undulatus",
+   "gbif_key": 2383313,
+   "days": 1736,
+   "destinations": [
+    {
+     "path": "/regions/egypt/red-sea/",
+     "days": 407,
+     "months": [
+      21,
+      13,
+      16,
+      42,
+      40,
+      18,
+      32,
+      36,
+      30,
+      74,
+      59,
+      26
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/australia/great-barrier-reef/",
+     "days": 302,
+     "months": [
+      33,
+      19,
+      12,
+      13,
+      19,
+      21,
+      35,
+      29,
+      26,
+      33,
+      32,
+      30
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/raja-ampat/",
+     "days": 166,
+     "months": [
+      25,
+      12,
+      20,
+      20,
+      14,
+      1,
+      7,
+      2,
+      9,
+      20,
+      19,
+      17
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/maldives/maldives/",
+     "days": 149,
+     "months": [
+      16,
+      11,
+      17,
+      16,
+      10,
+      4,
+      4,
+      13,
+      14,
+      10,
+      13,
+      21
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/france/new-caledonia/",
+     "days": 146,
+     "months": [
+      14,
+      14,
+      18,
+      15,
+      7,
+      8,
+      6,
+      4,
+      6,
+      15,
+      17,
+      22
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/palau/palau/",
+     "days": 101,
+     "months": [
+      7,
+      9,
+      16,
+      23,
+      9,
+      6,
+      12,
+      1,
+      6,
+      2,
+      4,
+      6
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/komodo-national-park/",
+     "days": 71,
+     "months": [
+      0,
+      1,
+      0,
+      6,
+      6,
+      10,
+      10,
+      4,
+      13,
+      8,
+      6,
+      7
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/australia/queensland/",
+     "days": 64,
+     "months": [
+      0,
+      4,
+      6,
+      7,
+      4,
+      3,
+      10,
+      8,
+      9,
+      2,
+      4,
+      7
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/france/french-polynesia/",
+     "days": 63,
+     "months": [
+      8,
+      7,
+      1,
+      1,
+      5,
+      6,
+      6,
+      8,
+      5,
+      4,
+      9,
+      3
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/manado-bunaken/",
+     "days": 49,
+     "months": [
+      2,
+      2,
+      11,
+      5,
+      8,
+      0,
+      3,
+      3,
+      5,
+      3,
+      6,
+      1
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/malaysia/sipadan/",
+     "days": 34,
+     "months": [
+      2,
+      0,
+      3,
+      3,
+      3,
+      1,
+      1,
+      6,
+      4,
+      1,
+      1,
+      9
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/bali/",
+     "days": 32,
+     "months": [
+      1,
+      1,
+      2,
+      3,
+      0,
+      5,
+      4,
+      4,
+      6,
+      2,
+      4,
+      0
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/fiji/fiji/",
+     "days": 27,
+     "months": [
+      3,
+      0,
+      2,
+      1,
+      2,
+      3,
+      1,
+      0,
+      1,
+      4,
+      4,
+      6
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/united-states-of-america/guam/",
+     "days": 25,
+     "months": [
+      3,
+      2,
+      3,
+      7,
+      1,
+      1,
+      3,
+      0,
+      4,
+      0,
+      1,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/seychelles/seychelles/",
+     "days": 24,
+     "months": [
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      2,
+      9,
+      7
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/solomon-islands/solomon-islands/",
+     "days": 23,
+     "months": [
+      1,
+      0,
+      4,
+      3,
+      0,
+      5,
+      1,
+      5,
+      0,
+      1,
+      3,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/marshall-islands/marshall-islands/",
+     "days": 17,
+     "months": [
+      2,
+      0,
+      0,
+      0,
+      1,
+      3,
+      0,
+      1,
+      4,
+      3,
+      2,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/philippines/philippines-tubbataha-reefs/",
+     "days": 15,
+     "months": [
+      0,
+      0,
+      2,
+      5,
+      2,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/papua-new-guinea/papua-new-guinea/",
+     "days": 11,
+     "months": [
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      3,
+      1,
+      3,
+      1,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/federated-states-of-micronesia/micronesia-yap/",
+     "days": 10,
+     "months": [
+      0,
+      1,
+      0,
+      4,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "show_months": false
+    }
+   ],
+   "datasets": [
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 1539
+    },
+    {
+     "key": "66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2",
+     "title": "Diveboard - Scuba diving citizen science observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 197
+    },
+    {
+     "key": "8e9974a4-12e2-475f-9aec-5abdf24a1f50",
+     "title": "Programme CROMIS: carnet de plongée en ligne de la FFESSM-Observations d'espèces subaquatiques collectées par les utilisateurs de CROMIS",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 124
+    },
+    {
+     "key": "25e3e8f1-86ee-440c-adfc-8e63759a6505",
+     "title": "Programme BioObs: observations naturalistes en milieux aquatiques-Observations de BioObs.",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 67
+    },
+    {
+     "key": "73e4ef3f-804d-4f5f-9592-a9fb6f31df7b",
+     "title": "Australian Institute of Marine Science (AIMS) Long-term Monitoring Program: Visual Census Fish Data (Great Barrier Reef), Australia (1992 to present)",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 67
+    }
+   ],
+   "dataset_count": 28
+  },
+  {
+   "slug": "pygmy-seahorse",
+   "name": "Pygmy seahorse",
+   "plural": "pygmy seahorses",
+   "scientific": "Hippocampus bargibanti",
+   "gbif_key": 5201130,
+   "days": 576,
+   "destinations": [
+    {
+     "path": "/regions/indonesia/lembeh-strait/",
+     "days": 163,
+     "months": [
+      8,
+      11,
+      4,
+      12,
+      15,
+      9,
+      16,
+      15,
+      18,
+      27,
+      10,
+      18
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/bali/",
+     "days": 110,
+     "months": [
+      10,
+      1,
+      5,
+      8,
+      7,
+      9,
+      11,
+      14,
+      15,
+      16,
+      6,
+      8
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/raja-ampat/",
+     "days": 94,
+     "months": [
+      9,
+      2,
+      14,
+      8,
+      10,
+      1,
+      4,
+      3,
+      4,
+      10,
+      10,
+      19
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/philippines/philippines-puerto-galera/",
+     "days": 87,
+     "months": [
+      10,
+      3,
+      8,
+      15,
+      15,
+      6,
+      3,
+      6,
+      1,
+      6,
+      7,
+      7
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/philippines/philippines-malapascua/",
+     "days": 39,
+     "months": [
+      4,
+      3,
+      6,
+      2,
+      4,
+      6,
+      4,
+      4,
+      2,
+      1,
+      1,
+      2
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/komodo-national-park/",
+     "days": 26,
+     "months": [
+      0,
+      0,
+      2,
+      2,
+      2,
+      4,
+      5,
+      4,
+      4,
+      0,
+      3,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/philippines/bohol/",
+     "days": 17,
+     "months": [
+      4,
+      0,
+      3,
+      1,
+      2,
+      0,
+      2,
+      1,
+      0,
+      0,
+      1,
+      3
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/indonesia/sumbawa/",
+     "days": 15,
+     "months": [
+      0,
+      0,
+      1,
+      0,
+      2,
+      1,
+      1,
+      4,
+      4,
+      1,
+      1,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/indonesia/manado-bunaken/",
+     "days": 13,
+     "months": [
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      2,
+      3,
+      2,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/new-caledonia/new-caledonia/",
+     "days": 12,
+     "months": [
+      3,
+      1,
+      0,
+      0,
+      0,
+      3,
+      0,
+      1,
+      0,
+      1,
+      3,
+      0
+     ],
+     "show_months": false
+    }
+   ],
+   "datasets": [
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 681
+    },
+    {
+     "key": "66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2",
+     "title": "Diveboard - Scuba diving citizen science observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 16
+    },
+    {
+     "key": "8e9974a4-12e2-475f-9aec-5abdf24a1f50",
+     "title": "Programme CROMIS: carnet de plongée en ligne de la FFESSM-Observations d'espèces subaquatiques collectées par les utilisateurs de CROMIS",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 6
+    },
+    {
+     "key": "25e3e8f1-86ee-440c-adfc-8e63759a6505",
+     "title": "Programme BioObs: observations naturalistes en milieux aquatiques-Observations de BioObs.",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 1
+    }
+   ],
+   "dataset_count": 4
+  },
+  {
+   "slug": "mandarinfish",
+   "name": "Mandarinfish",
+   "plural": "mandarinfish",
+   "scientific": "Synchiropus splendidus",
+   "gbif_key": 2386640,
+   "days": 191,
+   "destinations": [
+    {
+     "path": "/regions/indonesia/lembeh-strait/",
+     "days": 80,
+     "months": [
+      6,
+      8,
+      5,
+      9,
+      3,
+      8,
+      6,
+      5,
+      7,
+      9,
+      9,
+      5
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/philippines/philippines-malapascua/",
+     "days": 47,
+     "months": [
+      4,
+      0,
+      3,
+      6,
+      5,
+      3,
+      4,
+      5,
+      2,
+      2,
+      5,
+      8
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/palau/palau/",
+     "days": 37,
+     "months": [
+      4,
+      7,
+      4,
+      4,
+      2,
+      3,
+      3,
+      3,
+      3,
+      0,
+      3,
+      1
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/raja-ampat/",
+     "days": 14,
+     "months": [
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      2,
+      0,
+      2,
+      1,
+      2,
+      4
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/philippines/philippines-puerto-galera/",
+     "days": 13,
+     "months": [
+      1,
+      2,
+      2,
+      3,
+      2,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "show_months": false
+    }
+   ],
+   "datasets": [
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 228
+    },
+    {
+     "key": "66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2",
+     "title": "Diveboard - Scuba diving citizen science observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 6
+    },
+    {
+     "key": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+     "title": "NABU|naturgucker",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 1
+    }
+   ],
+   "dataset_count": 3
+  }
+ ]
+}
