@@ -306,7 +306,10 @@ test(`welcome area selection cancels pending site details through ${areaInput} a
     if (!(await header.isVisible())) await page.locator('#diveSearchToggle').click();
     await header.fill('Raja Ampat');
   }
-  await page.locator('#diveSearchResults [data-area-key]').first().click();
+  // Reopening the header search renders the selected site's name at once, and
+  // those rows can include an area. Until the 70ms debounce renders Raja Ampat,
+  // first() is that stale row; the menu ignores taps on an outdated query.
+  await page.locator('#diveSearchResults [data-area-key]', {hasText:'Raja Ampat'}).first().click();
   const selectedView = await page.evaluate(() => {
     const map = window.__DIVEATLAS_TEST__.map;return {lat:map.getCenter().lat,lng:map.getCenter().lng,zoom:map.getZoom()};
   });
