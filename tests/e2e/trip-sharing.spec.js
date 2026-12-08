@@ -2,6 +2,7 @@ const {test,expect}=require('@playwright/test');
 const {openMap}=require('./support');
 const KEY='diveatlas-saved-trips-v1';
 const SHARE_ID='AbCdEfGhIjK';
+const SHARE_URL=`https://share.diveatlas.site/trip/${SHARE_ID}/`;
 const site=(id,extra={})=>({id,name:`Site ${id}`,lat:-5.7,lng:131,location:'Banda Sea',depthMin:5,depthMax:18,recordedDepth:null,...extra});
 const stored=(trips,extra={})=>JSON.stringify({version:1,active:trips[0]?.id||null,trips,...extra});
 
@@ -25,7 +26,7 @@ async function mockApi(page,{user=null,serverTrips=[],shared=null}={}){
     }
     if(url.pathname==='/api/shared-trips'&&request.method()==='GET')return json(200,{shares:api.shares.filter(item=>item.owner)});
     if(url.pathname==='/api/shared-trips'){
-      const share={id:SHARE_ID,mode:body.mode,url:`http://127.0.0.1/?trip=${SHARE_ID}`,tripId:body.tripId,createdAt:Date.now(),owner:!!user};
+      const share={id:SHARE_ID,mode:body.mode,url:SHARE_URL,tripId:body.tripId,createdAt:Date.now(),owner:!!user};
       api.shares.push(share);
       return json(201,{id:share.id,mode:share.mode,url:share.url,...(user?{}:{deleteToken:'delete-token-1'})});
     }
@@ -36,10 +37,35 @@ async function mockApi(page,{user=null,serverTrips=[],shared=null}={}){
   return api;
 }
 
+// The share-preview Worker: records card uploads. openMap aborts other
+// hosts, so this route is added after it and takes precedence.
+async function mockCardUploads(page,{deviceStatus=201}={}){
+  const uploads=[];
+  await page.route('https://share.diveatlas.site/**',async route=>{
+    const request=route.request(),url=new URL(request.url());
+    const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Content-Type','Access-Control-Allow-Methods':'GET, POST, OPTIONS'};
+    if(request.method()==='OPTIONS')return route.fulfill({status:204,headers});
+    const body=request.postDataBuffer();
+    uploads.push({method:request.method(),path:url.pathname,render:url.searchParams.get('render'),labels:url.searchParams.get('labels'),contentType:request.headers()['content-type'],body});
+    return route.fulfill({status:request.method()==='POST'?deviceStatus:201,headers});
+  });
+  return uploads;
+}
+const jpegSize=bytes=>{
+  for(let offset=2;offset<bytes.length-9;){
+    if(bytes[offset]!==0xff)return null;
+    const marker=bytes[offset+1],length=bytes.readUInt16BE(offset+2);
+    if(marker>=0xc0&&marker<=0xc3)return {height:bytes.readUInt16BE(offset+5),width:bytes.readUInt16BE(offset+7)};
+    offset+=2+length;
+  }
+  return null;
+};
+
 test('signed-out visitors share a snapshot link, are told live links need sign-in, and can revoke it',async({page,context})=>{
   await context.grantPermissions(['clipboard-read','clipboard-write']);
   const api=await mockApi(page);
   await openMap(page,{localStorage:{[KEY]:stored([{id:'trip-1',name:'Banda in May',month:5,sites:[site('a'),site('b')],context:'lat=1'}])}});
+  const uploads=await mockCardUploads(page);
   await page.locator('#savedTripsButton').click();
   const panel=page.locator('#savedTripsPanel');
   await panel.getByRole('button',{name:'Share trip',exact:true}).click();
@@ -48,15 +74,19 @@ test('signed-out visitors share a snapshot link, are told live links need sign-i
   await expect(dialog.locator('input[name="shareMode"]')).toHaveCount(0);
   await expect(dialog.getByRole('link',{name:/Sign in to share a live link/})).toHaveAttribute('href','/api/auth/google');
   await dialog.getByRole('button',{name:'Create link',exact:true}).click();
-  await expect(dialog.locator('[data-share-url]')).toHaveValue(`http://127.0.0.1/?trip=${SHARE_ID}`);
+  await expect(dialog.locator('[data-share-url]')).toHaveValue(SHARE_URL);
   const create=api.requests.find(item=>item.method==='POST'&&item.path==='/api/shared-trips');
   // Public snapshots carry only what the read-only view renders.
   expect(create.body).toEqual({mode:'snapshot',tripId:'trip-1',trip:{name:'Banda in May',month:5,sites:[
     {id:'a',name:'Site a',lat:-5.7,lng:131,location:'Banda Sea'},{id:'b',name:'Site b',lat:-5.7,lng:131,location:'Banda Sea'}]}});
   expect(api.requests.some(item=>item.path==='/api/trips/sync')).toBe(false);
+  // The creator's browser draws the 1200×630 card and uploads it for the link.
+  await expect.poll(()=>uploads.length,{timeout:20000}).toBe(1);
+  expect(uploads[0]).toMatchObject({method:'POST',path:`/trip-preview-upload/${SHARE_ID}`,contentType:'image/jpeg'});
+  expect(jpegSize(uploads[0].body)).toEqual({width:1200,height:630});
   await dialog.getByRole('button',{name:'Copy link',exact:true}).first().click();
   await expect(dialog.getByRole('status')).toContainText('Link copied.');
-  expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(`http://127.0.0.1/?trip=${SHARE_ID}`);
+  expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(SHARE_URL);
   const local=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),KEY);
   expect(local.shares).toEqual([expect.objectContaining({id:SHARE_ID,tripId:'trip-1',mode:'snapshot',deleteToken:'delete-token-1'})]);
   await dialog.getByRole('button',{name:'Revoke',exact:true}).click();
@@ -68,6 +98,18 @@ test('signed-out visitors share a snapshot link, are told live links need sign-i
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(panel.getByRole('button',{name:'Share trip',exact:true})).toBeFocused();
+});
+
+test('a failed device card upload asks the Worker to draw the card with the creator labels',async({page})=>{
+  await mockApi(page);
+  await openMap(page,{localStorage:{[KEY]:stored([{id:'trip-1',name:'Banda in May',month:5,sites:['a','b','c','d','e','f','g'].map(id=>site(id)),context:null}])}});
+  const uploads=await mockCardUploads(page,{deviceStatus:503});
+  await page.locator('#savedTripsButton').click();
+  await page.locator('#savedTripsPanel').getByRole('button',{name:'Share trip',exact:true}).click();
+  await page.locator('.saved-trips-dialog').getByRole('button',{name:'Create link',exact:true}).click();
+  await expect.poll(()=>uploads.length,{timeout:20000}).toBe(2);
+  expect(uploads[1]).toMatchObject({method:'GET',path:`/trip-preview-upload/${SHARE_ID}`,render:'1'});
+  expect(JSON.parse(uploads[1].labels)).toEqual({count:'7 saved dive sites',month:'May',more:'+2'});
 });
 
 test('signed-in users merge local and account trips, sync edits and deletions, and choose snapshot or live links',async({page})=>{
