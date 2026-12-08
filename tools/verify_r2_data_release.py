@@ -23,11 +23,11 @@ REQUIRED_STARTUP_DATA = (
     "data/temperature/metadata.json",
 )
 DETAIL_RECORD_PATH_RE = re.compile(
-    r"data/dive-site-details/v7/[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json",
+    r"data/dive-site-details/v8/[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json",
     re.IGNORECASE,
 )
-RECOMMENDATIONS_MANIFEST_PATH = "data/dive-site-details/v7/recommendations.json"
-SEARCH_RECOMMENDATIONS_MANIFEST_PATH = "data/dive-site-details/v7/recommendations.json"
+RECOMMENDATIONS_MANIFEST_PATH = "data/dive-site-details/v8/recommendations.json"
+SEARCH_RECOMMENDATIONS_MANIFEST_PATH = "data/dive-site-details/v8/recommendations.json"
 MAP_SEARCH_CATALOG_PATH = "data/dive-sites-v7.js"
 RECOMMENDATION_SHARD_RE = re.compile(r"recommendations-\d{4}\.json")
 # Must match the exporter so oversized shards cannot pass release verification.

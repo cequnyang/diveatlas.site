@@ -2,7 +2,7 @@
   'use strict';
 
   const assets = window.DiveAtlasDataAssets;
-  const directory = assets?.external ? 'data/dive-site-details/v7' : 'data/dive-site-details/v2';
+  const directory = assets?.external ? 'data/dive-site-details/v8' : 'data/dive-site-details/v2';
   const urlFor = value => assets?.external ? assets.url(value) : `/${value}`;
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
