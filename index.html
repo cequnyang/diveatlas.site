@@ -8164,8 +8164,8 @@ ZSD·2016–2025</span></span>
     <script src="js/map-welcome.js?v=7"></script>
     <script src="js/saved-trips-i18n.js?v=3"></script>
     <script src="js/trip-cloud.js?v=1"></script>
-    <script src="js/trip-card.js?v=1"></script>
-    <script src="js/saved-trips.js?v=16"></script>
+    <script src="js/trip-card.js?v=2"></script>
+    <script src="js/saved-trips.js?v=17"></script>
     <script src="js/data-assets-config.js"></script>
     <script src="js/data-assets.js"></script>
     <script src="js/dive-site-name-localization.js"></script>
@@ -8183,7 +8183,7 @@ ZSD·2016–2025</span></span>
 <script src="js/map-wheel-zoom.js"></script>
 <script src="js/map-interaction-contract.js"></script>
 <script src="js/environmental-view-controller.js"></script>
-<script src="/js/share-dialog.js?v=1"></script>
+<script src="/js/share-dialog.js?v=2"></script>
 <script src="js/site-photo-metadata.js"></script>
 <script src="js/site-photo-submission.js?v=1"></script>
 <script src="js/site-contribution-texts.js?v=1"></script>
@@ -22753,12 +22753,28 @@ ZSD·2016–2025</span></span>
     }
   }
 
+  // The vertical poster is offered for a selected dive site, not a map view.
+  function getSharePosterSpec() {
+    const siteIndex = SHARE_SITE_BY_ID.get(String(shareSnapshot?.selectedSiteId || '').toLowerCase());
+    const site = Number.isInteger(siteIndex) ? DIVE_SITES?.[siteIndex] : null;
+    if (!Array.isArray(site) || !Number.isFinite(site[1]) || !Number.isFinite(site[2])) return null;
+    const depths = [site[3], site[4]].filter(Number.isFinite);
+    const depth = depths.length === 2 && depths[0] !== depths[1] ? `${depths[0]}–${depths[1]} m`
+      : depths.length || Number.isFinite(site[5]) ? `${depths[0] ?? site[5]} m` : '';
+    return {
+      title: getShareContextTitle(shareSnapshot),
+      subtitle: [site[10], site[9]].filter(Boolean).join(', '),
+      sites: [{ name: String(site[0] || ''), lat: site[1], lng: site[2] }],
+      facts: [depth], url: shareUrl
+    };
+  }
+
   let sharedShareDestinations;
   function getSharedShareDestinations() {
     return sharedShareDestinations ||= window.DiveAtlasShare.createDestinations({
       els, getLanguage: () => currentLang,
       getTitle: () => getShareContextTitle(shareSnapshot), getUrl: () => shareUrl,
-      t, copyShareLink, storeSharePreviewImage
+      t, copyShareLink, storeSharePreviewImage, getPoster: getSharePosterSpec
     });
   }
   function updateSharePlatformVisibility() { getSharedShareDestinations().visibility(); }

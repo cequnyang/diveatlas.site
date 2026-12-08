@@ -18,19 +18,19 @@
   // Draw the trip area with the site's own basemap in an offscreen MapLibre
   // map. Any failure (no MapLibre, blocked tiles, timeout) returns null and
   // the card falls back to a plain sea background with the same pins.
-  async function renderMap(sites) {
+  async function renderMap(sites, width = MAP_WIDTH, height = HEIGHT, padding = 80) {
     const maplibre = window.maplibregl;
     if (!maplibre?.Map || !sites.length) return null;
     const container = document.createElement('div');
     container.setAttribute('aria-hidden', 'true');
-    container.style.cssText = `position:fixed;left:-${MAP_WIDTH * 3}px;top:0;width:${MAP_WIDTH}px;height:${HEIGHT}px;pointer-events:none;`;
+    container.style.cssText = `position:fixed;left:-${width * 3}px;top:0;width:${width}px;height:${height}px;pointer-events:none;`;
     document.body.append(container);
     let map;
     try {
       const lngs = sites.map(site => site.lng), lats = sites.map(site => site.lat);
       const view = sites.length === 1 || (Math.max(...lngs) - Math.min(...lngs) < 0.02 && Math.max(...lats) - Math.min(...lats) < 0.02)
         ? { center: [sites[0].lng, sites[0].lat], zoom: 8 }
-        : { bounds: [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], fitBoundsOptions: { padding: 80, maxZoom: 10 } };
+        : { bounds: [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], fitBoundsOptions: { padding, maxZoom: 10 } };
       map = new maplibre.Map({
         container, style: STYLE, interactive: false, attributionControl: false, pixelRatio: 1, fadeDuration: 0,
         canvasContextAttributes: { preserveDrawingBuffer: true }, preserveDrawingBuffer: true, ...view
@@ -42,8 +42,8 @@
         map.on('error', event => { if (!map.isStyleLoaded()) { clearTimeout(timer); reject(event?.error || new Error('Map failed')); } });
       });
       const canvas = document.createElement('canvas');
-      canvas.width = MAP_WIDTH; canvas.height = HEIGHT;
-      canvas.getContext('2d').drawImage(map.getCanvas(), 0, 0, MAP_WIDTH, HEIGHT);
+      canvas.width = width; canvas.height = height;
+      canvas.getContext('2d').drawImage(map.getCanvas(), 0, 0, width, height);
       return { canvas, points: sites.map(site => map.project([site.lng, site.lat])) };
     } finally {
       try { map?.remove(); } catch (_) { /* Removing a half-built map must not hide the card. */ }
@@ -52,7 +52,7 @@
   }
 
   // Web Mercator fit used when the basemap is unavailable.
-  function projectPlain(sites) {
+  function projectPlain(sites, width = MAP_WIDTH, height = HEIGHT) {
     const mercator = site => {
       const sin = Math.sin(site.lat * Math.PI / 180);
       return { x: (site.lng + 180) / 360, y: 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI) };
@@ -60,9 +60,9 @@
     const raw = sites.map(mercator);
     const xs = raw.map(point => point.x), ys = raw.map(point => point.y);
     const spanX = Math.max(...xs) - Math.min(...xs), spanY = Math.max(...ys) - Math.min(...ys);
-    const scale = Math.min((MAP_WIDTH - 160) / (spanX || 1e-9), (HEIGHT - 160) / (spanY || 1e-9), 1e6);
+    const scale = Math.min((width - 160) / (spanX || 1e-9), (height - 160) / (spanY || 1e-9), 1e6);
     const midX = (Math.max(...xs) + Math.min(...xs)) / 2, midY = (Math.max(...ys) + Math.min(...ys)) / 2;
-    return raw.map(point => ({ x: MAP_WIDTH / 2 + (point.x - midX) * scale, y: HEIGHT / 2 + (point.y - midY) * scale }));
+    return raw.map(point => ({ x: width / 2 + (point.x - midX) * scale, y: height / 2 + (point.y - midY) * scale }));
   }
 
   function fitText(ctx, text, maxWidth) {
@@ -192,5 +192,7 @@
     throw new Error(`Worker card returned ${rendered.status}`);
   }
 
-  window.DiveAtlasTripCard = { draw, toJpeg, upload, size: { width: WIDTH, height: HEIGHT } };
+  // The vertical share poster (share-poster.js) reuses the map and text helpers.
+  const parts = { renderMap, projectPlain, drawPin, fitText, wrapText, validSites, FONT, ACCENT, INK, MUTED, LINE, ATTRIBUTION };
+  window.DiveAtlasTripCard = { draw, toJpeg, upload, parts, size: { width: WIDTH, height: HEIGHT } };
 })();

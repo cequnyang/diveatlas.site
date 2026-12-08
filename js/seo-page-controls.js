@@ -423,13 +423,34 @@ reviewedPhotos.then(({reviewedPhoto}) => {
     if (feature) url.searchParams.set('shareFeature', feature);
     return url.href;
   }
+  // Vertical share image: the page's coordinates, facts and monthly ratings.
+  const sitePosterSpec = () => {
+    let place = null;
+    for (const node of document.querySelectorAll('script[type="application/ld+json"]')) {
+      try { const data = JSON.parse(node.textContent); if (data?.['@type'] === 'Place') place = data; } catch (_) {}
+    }
+    const lat = Number(place?.geo?.latitude), lng = Number(place?.geo?.longitude);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+    const title = document.querySelector('[data-seo-site-name]')?.textContent || shareTitle;
+    const facts = [...document.querySelectorAll('.facts-section .fact:not(.fact-coordinates)')].slice(0, 2)
+      .map(fact => `${fact.querySelector('dt')?.textContent || ''}: ${fact.querySelector('dd')?.textContent || ''}`.trim());
+    const cells = [...document.querySelectorAll('.season-months .season-month')];
+    const ratings = cells.length === 12
+      ? cells.map(cell => Number.parseFloat(cell.style.getPropertyValue('--season-score'))) : null;
+    return {
+      title, subtitle: document.querySelector('.hero-copy .lead')?.textContent?.trim() || '',
+      sites: [{ name: title, lat, lng }], facts, ratings,
+      labels: { ratings: document.getElementById('season-heading')?.textContent || '' },
+      url: siteShareUrl()
+    };
+  };
   const openShareDialog = async () => {
     previousFocus = document.activeElement === byId('seoMenuShareButton') ? menuButton : document.activeElement;
     setMenu(false);
     if (!shareModal) return;
     try {
       siteShareLoading ||= Promise.all([
-        import('/js/share-dialog.js?v=1'),
+        import('/js/share-dialog.js?v=2'),
         new Promise((resolve, reject) => {
           const css = document.createElement('link');
           css.rel = 'stylesheet'; css.href = '/assets/share-dialog.css?v=1';
@@ -440,7 +461,7 @@ reviewedPhotos.then(({reviewedPhoto}) => {
       siteShareDialog ||= window.DiveAtlasShare.createSiteDialog({
         modal: shareModal,
         getTitle: () => document.querySelector('[data-seo-site-name]')?.textContent || shareTitle,
-        getUrl: siteShareUrl, copyText
+        getUrl: siteShareUrl, copyText, getPoster: sitePosterSpec
       });
       siteShareDialog.open();
     } catch (error) {
