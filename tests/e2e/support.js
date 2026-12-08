@@ -11,11 +11,14 @@ const dataAssetConfig = fs.existsSync(dataAssetConfigPath)
 const dataAssetBaseUrl = dataAssetConfig && dataAssetConfig !== 'null' ? JSON.parse(dataAssetConfig) : null;
 const dataAssetBase = dataAssetBaseUrl ? new URL(dataAssetBaseUrl) : null;
 
-// The map loads Leaflet and MapLibre from unpkg.com. A CDN error response has
-// no CORS header, so the crossorigin script fails, `L` is undefined and the
-// map never starts. Serve those pinned files from the locked devDependencies.
-function localUnpkgFile(pathname) {
-  const match = decodeURIComponent(pathname).match(/^\/((?:@[^/]+\/)?[^/@]+)@([^/]+)\/(.+)$/);
+// The map loads Leaflet and MapLibre from unpkg.com, with jsDelivr as its
+// fallback. A CDN error response has no CORS header, so the crossorigin script
+// fails, `L` is undefined and the map never starts. Serve those pinned files
+// from the locked devDependencies.
+function localCdnFile(url) {
+  const pathname = url.hostname === 'unpkg.com' ? url.pathname
+    : url.hostname === 'cdn.jsdelivr.net' && url.pathname.startsWith('/npm/') ? url.pathname.slice('/npm'.length) : null;
+  const match = pathname && decodeURIComponent(pathname).match(/^\/((?:@[^/]+\/)?[^/@]+)@([^/]+)\/(.+)$/);
   if (!match) return null;
   const [, name, version, file] = match;
   const packageRoot = path.join(sourceRoot, 'node_modules', ...name.split('/'));
@@ -24,8 +27,8 @@ function localUnpkgFile(pathname) {
   const filePath = path.resolve(packageRoot, file);
   return filePath.startsWith(`${packageRoot}${path.sep}`) && fs.existsSync(filePath) && fs.statSync(filePath).isFile() ? filePath : null;
 }
-for (const [cdnUrl] of fs.readFileSync(path.join(sourceRoot, 'index.html'), 'utf8').matchAll(/https:\/\/unpkg\.com\/[^"'\s]+/g)) {
-  if (!localUnpkgFile(new URL(cdnUrl).pathname)) {
+for (const [cdnUrl] of fs.readFileSync(path.join(sourceRoot, 'index.html'), 'utf8').matchAll(/https:\/\/(?:unpkg\.com|cdn\.jsdelivr\.net\/npm)\/[^"'\s]+/g)) {
+  if (!localCdnFile(new URL(cdnUrl))) {
     throw new Error(`${cdnUrl} has no local copy: pin the same version in package.json devDependencies and run npm ci.`);
   }
 }
@@ -104,11 +107,11 @@ async function openMap(page, { url = MAP_URL, localStorage = {}, externalAssets 
       // asset or proxies an absent data file from the configured R2 release.
       return route.fallback();
     }
-    const unpkgFile = url.hostname === 'unpkg.com' ? localUnpkgFile(url.pathname) : null;
-    if (unpkgFile) {
+    const cdnFile = localCdnFile(url);
+    if (cdnFile) {
       return route.fulfill({
-        path: unpkgFile,
-        contentType: unpkgFile.endsWith('.css') ? 'text/css; charset=utf-8' : 'application/javascript; charset=utf-8',
+        path: cdnFile,
+        contentType: cdnFile.endsWith('.css') ? 'text/css; charset=utf-8' : 'application/javascript; charset=utf-8',
         headers: { 'access-control-allow-origin': '*' }
       });
     }
