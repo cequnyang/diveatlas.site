@@ -1,0 +1,10 @@
+/* /species/ pages (tools/species_pages.py); entry and card layout comes from best-diving.css. */
+.species-breadcrumb { margin: 0 0 6px; font-size: 13px; }
+.species-months { margin: 10px 0 0; }
+.species-months ol { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; gap: 3px; max-width: 360px; height: 56px; margin: 0; padding: 0; list-style: none; }
+.species-months li { position: relative; height: 100%; }
+.species-months li::before { content: ""; position: absolute; right: 0; bottom: 14px; left: 0; height: max(2px, calc((100% - 14px) * var(--level) / 100)); border-radius: 3px 3px 0 0; background: var(--primary); opacity: .75; }
+.species-months span { position: absolute; right: 0; bottom: 0; left: 0; color: var(--muted); font-size: 10px; line-height: 12px; text-align: center; }
+.species-months figcaption, .species-months-note { margin-top: 4px !important; color: var(--muted); font-size: 12px; }
+.species-card p { margin: 0 0 6px; color: var(--muted); font-size: 13px; }
+.species-others { margin-top: 18px; font-size: 14px; line-height: 1.7; }

@@ -101,6 +101,18 @@ Slugs are lowercase ASCII produced from Unicode NFKD normalization and punctuati
 - The data records some places under several region spellings (for example "Aqaba" and "Jordan Aqaba"). A destination whose sites centre within 40 km of a larger one is left out.
 - Styles live in `/assets/best-diving.css`. Pages are English only for now.
 
+## Where to see marine life (`tools/species_pages.py`)
+
+`/species/` and `/species/<slug>/` (e.g. `/species/whale-shark/`) list, for each species, the destination pages where it has been recorded on the most days. `generate_seo_pages.py` rebuilds the `species/` tree and adds its URLs to the sitemap; `python tools/species_pages.py` refreshes only these pages and their `sitemap.xml` entries.
+
+The pages read `datasets/species-sightings.json`, which `npm run species:sightings` (`tools/build_species_sightings.py`) builds offline from a local, git-ignored cache of GBIF occurrence-search results in `data/gbif-species/` (one `<Genus_species>.jsonl.gz` per species, plus `manifest.json` with the query filters and `datasets.json` with dataset titles and licences).
+
+- A record counts for a destination when it lies within 25 km of one of its dive sites. Records with a coordinate uncertainty above 35 km are skipped; the limit keeps iNaturalist records of protected species, whose positions are blurred to a ~0.2° cell.
+- Only human or unspecified observations count. Telemetry (`MACHINE_OBSERVATION`), specimens and eDNA samples are skipped, as are datasets whose titles mark them as tracking or telemetry studies.
+- Destinations are ranked by days with at least one sighting, not by records, so a survey that logs many rows a day does not dominate. A destination needs 10 sighting days; its month chart needs 30 days across at least 6 months. A species needs 3 listed destinations for a page.
+- As on the best-diving pages, a destination centred within 40 km of a larger one is left out; so is one that shares 80% of its sighting days with a busier listed destination (e.g. a state and one of its islands).
+- Each page credits GBIF.org and its largest contributing datasets with their licences. Pages are English only for now.
+
 ## Build-time extras (`tools/seo_build_extras.py`)
 
 `tools/prepare_pages.py` post-processes the Pages artifact; the repository pages are not rewritten.

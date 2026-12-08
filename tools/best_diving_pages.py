@@ -259,13 +259,13 @@ def build_pages(groups: list[dict], photos_by_path: dict[str, dict]) -> list[str
     return urls
 
 
-def replace_sitemap_urls(urls: list[str]) -> None:
-    """Swap this generator's URLs in the root sitemap without rebuilding the rest."""
+def replace_sitemap_urls(urls: list[str], prefix_path: str = "/best-diving/") -> None:
+    """Swap a generator's URLs (those under prefix_path) in the root sitemap without rebuilding the rest."""
     namespace = "http://www.sitemaps.org/schemas/sitemap/0.9"
     ET.register_namespace("", namespace)
     tree = ET.parse(seo.SITEMAP)
     urlset = tree.getroot()
-    prefix = f"{seo.BASE_URL}/best-diving/"
+    prefix = f"{seo.BASE_URL}{prefix_path}"
     existing = [item for item in urlset if (item.findtext(f"{{{namespace}}}loc") or "").startswith(prefix)]
     for item in existing:
         urlset.remove(item)
@@ -287,7 +287,9 @@ def main() -> None:
     groups = [group for group in seo.destination_groups(candidates) if published(str(group["path"]))]
     for group in groups:
         group["sites"] = [site for site in group["sites"] if published(f'dive-sites/{site["slug"]}')]
-    urls = build_pages(groups, seo.load_destination_photos(groups))
+    photos = seo.load_destination_photos(groups, strict=False)
+    groups = [group for group in groups if str(group["path"]) in photos]
+    urls = build_pages(groups, photos)
     replace_sitemap_urls(urls)
     print(json.dumps({"pages": len(urls)}))
 
