@@ -523,27 +523,27 @@ def page_shell(title: str, description: str, canonical: str, body: str, body_cla
         body_classes.append("seo-browse-layout")
     body_class_attr = f' class="{html_text(" ".join(body_classes))}"' if body_classes else ""
     if has_site_directory:
-        region_browse_styles_version = "29"
+        region_browse_styles_version = "30"
     elif "region-area-browser-page" in body_classes:
-        region_browse_styles_version = "28"
+        region_browse_styles_version = "29"
     elif "destination-directory-page" in body_classes:
-        region_browse_styles_version = "33"
+        region_browse_styles_version = "34"
     elif {"region-browser-page", "region-destination-page"} & set(body_classes):
-        region_browse_styles_version = "27"
+        region_browse_styles_version = "28"
     else:
-        region_browse_styles_version = "9"
-    seo_styles_version = "216"
+        region_browse_styles_version = "10"
+    seo_styles_version = "217"
     document_head_assets = '''  <link rel="stylesheet" href="/assets/seo-site-search.css?v=13">
     <link rel="stylesheet" href="/assets/seo-browse-header.css?v=5">
 ''' if has_document_header else ""
     detail_search_head_assets = '  <link rel="stylesheet" href="/assets/seo-site-search.css?v=13">\n' if has_site_detail else ""
     destination_head_assets = '''<link rel="stylesheet" href="/assets/dive-site-cinematic-pilot.css?v=119">
 <link rel="stylesheet" href="/assets/scroll-wheel.css?v=1">
-<link rel="stylesheet" href="/assets/destination-overview.css?v=38">
+<link rel="stylesheet" href="/assets/destination-overview.css?v=39">
 ''' if "destination-overview-page" in body_classes else ""
     document_body_scripts = "\n" + '''<script src="/js/data-assets-config.js"></script>
 <script src="/js/data-assets.js"></script>
-<script src="/js/seo-page-controls.js?v=41" defer></script>
+<script src="/js/seo-page-controls.js?v=43" defer></script>
 <script src="/js/seo-site-search.js?v=51" defer></script>
 <script src="/js/seo-search-catalog-loader.js?v=2" defer></script>'''.strip() if has_document_header else ""
     directory_rating_script = '\n<script src="/js/seo-list-card-ratings.js?v=1" defer></script>' if has_site_directory else ""
@@ -559,8 +559,8 @@ def page_shell(title: str, description: str, canonical: str, body: str, body_cla
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@17..18,400..700&amp;display=swap">
-  <link rel="stylesheet" href="/assets/dive-photo-preview.css?v=1">
-  <script>try {{ if (localStorage.getItem('global-coral-map-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; }} catch (_) {{}}</script>
+  <link rel="stylesheet" href="/assets/dive-photo-preview.css?v=2">
+  <script>(() => {{ let theme = null; try {{ theme = localStorage.getItem('global-coral-map-theme'); }} catch (_) {{}} if (theme !== 'dark' && theme !== 'light') {{ try {{ theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }} catch (_) {{ theme = 'light'; }} }} document.documentElement.dataset.theme = theme; }})();</script>
   <link rel="stylesheet" href="/assets/seo.css?v={seo_styles_version}">
   <link rel="stylesheet" href="/assets/region-browse.css?v={region_browse_styles_version}">
 {detail_search_head_assets}{document_head_assets}{destination_head_assets}{shared_header_assets()}</head>
@@ -1102,7 +1102,7 @@ def generate_site_page(
 <div class="seo-share-modal" id="seoShareModal" hidden><div class="seo-modal-backdrop" data-seo-share-close></div><section class="seo-dialog seo-share-dialog" role="dialog" aria-modal="true" aria-labelledby="seoShareTitle"><div class="seo-dialog-header"><h2 id="seoShareTitle">Share this dive site</h2><button class="seo-dialog-close" type="button" aria-label="Close" data-seo-share-close>×</button></div><p class="seo-share-url" id="seoShareUrl"></p><div class="seo-share-actions"><button type="button" class="seo-primary-button" id="seoCopyLinkButton">Copy link</button><button type="button" class="seo-secondary-button" id="seoNativeShareButton">More options</button><a id="seoShareFacebook" target="_blank" rel="noopener noreferrer">Facebook</a><a id="seoShareWhatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a><a id="seoShareX" target="_blank" rel="noopener noreferrer">X</a><a id="seoShareReddit" target="_blank" rel="noopener noreferrer">Reddit</a><a id="seoShareTelegram" target="_blank" rel="noopener noreferrer">Telegram</a><a id="seoShareLine" target="_blank" rel="noopener noreferrer">LINE</a><a id="seoShareEmail">Email</a></div><p class="seo-dialog-status" id="seoShareStatus" role="status" aria-live="polite"></p></section></div>
 <div class="seo-contact-modal" id="seoContactModal" hidden><div class="seo-modal-backdrop" data-seo-contact-close></div><section class="seo-dialog" role="dialog" aria-modal="true" aria-labelledby="seoContactTitle"><div class="seo-dialog-header"><div><h2 id="seoContactTitle">Contact DiveAtlas</h2><p>Send a message to the DiveAtlas maintainer.</p></div><button class="seo-dialog-close" type="button" aria-label="Close" data-seo-contact-close>×</button></div><form id="seoContactForm" class="seo-contact-form" novalidate><label>Name <small>(optional)</small><input name="name" id="seoContactName" maxlength="100" autocomplete="name"></label><label>Email<input name="email" id="seoContactEmail" type="email" maxlength="254" autocomplete="email" required></label><label>Subject <small>(optional)</small><input name="subject" id="seoContactSubject" maxlength="150"></label><label>Message<textarea name="message" id="seoContactMessage" maxlength="5000" required></textarea></label><label class="seo-honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><div id="seoContactTurnstile"></div><p class="seo-dialog-status" id="seoContactStatus" role="status" aria-live="polite"></p><div class="seo-dialog-actions"><button class="seo-secondary-button" type="button" data-seo-contact-close>Cancel</button><button class="seo-primary-button" type="submit">Send message</button></div></form></section></div>
 <script type="application/ld+json">{json_ld}</script>
-<script src="/datasets/dive-site-name-translations.js?v=4" defer></script><script src="/js/dive-site-name-localization.js?v=2" defer></script><script src="/js/dive-site-summary-translations.js?v=1" defer></script><script src="/js/dive-photo-preview.js?v=1" defer></script><script src="/js/seo-page-controls.js?v=41" defer></script><script src="/js/dive-conditions-chart.js?v=63" defer></script><script src="/js/site-recommendations.js?v=21" defer></script><script src="/js/data-assets-config.js" defer></script><script src="/js/data-assets.js" defer></script><script src="/js/seo-site-search.js?v=51" defer></script><script src="/js/seo-search-catalog-loader.js?v=2" defer></script><script src="/js/dive-site-rating-card.js?v=29" defer></script>'''
+<script src="/datasets/dive-site-name-translations.js?v=4" defer></script><script src="/js/dive-site-name-localization.js?v=2" defer></script><script src="/js/dive-site-summary-translations.js?v=1" defer></script><script src="/js/dive-photo-preview.js?v=1" defer></script><script src="/js/seo-page-controls.js?v=43" defer></script><script src="/js/dive-conditions-chart.js?v=63" defer></script><script src="/js/site-recommendations.js?v=21" defer></script><script src="/js/data-assets-config.js" defer></script><script src="/js/data-assets.js" defer></script><script src="/js/seo-site-search.js?v=51" defer></script><script src="/js/seo-search-catalog-loader.js?v=2" defer></script><script src="/js/dive-site-rating-card.js?v=29" defer></script>'''
     html = page_shell(title_base, description, canonical_url, body, "seo-site-detail-layout")
     return title_base, install_initial_detail_appearance(html)
 
@@ -1405,6 +1405,13 @@ def build(args: argparse.Namespace) -> dict[str, object]:
             titles.add(page_title)
             write_page(region_output / "related" / "page" / str(page) / "index.html", page_content)
             sitemap_urls.append(f"{BASE_URL}{str(group['path']).rstrip('/')}/related/page/{page}/")
+
+    # Month pages rank these destinations; imported here because they reuse this module's helpers.
+    try:
+        from .best_diving_pages import build_pages as build_best_diving_pages
+    except ImportError:
+        from best_diving_pages import build_pages as build_best_diving_pages
+    sitemap_urls.extend(build_best_diving_pages(regions, destination_photos_by_path))
 
     if len(sitemap_urls) != len(set(sitemap_urls)):
         raise ValueError("Duplicate URL in generated sitemap")

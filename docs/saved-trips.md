@@ -8,7 +8,17 @@ Open the local map, select a dive site and choose **Save to trip**. Create a tri
 
 Travel month and Continue planning are intentionally hidden, with their controls, handlers and saved data retained. Travel month belongs to the trip's plan. It does not assert current conditions or automatically change the map's historical environmental month. The saved context separately restores the selected environmental view/month and map overlays using the existing share-state codec. The codec stores integer zoom and quantized coordinates, so restored positions have its existing precision limits.
 
-Trips are saved in `localStorage` under `diveatlas-saved-trips-v1`. They stay in this browser and origin; another port or browser has a separate list. Clearing browser data removes them. When storage is unavailable, the interface says changes last only for the open page. No account is required or connected, and saves are not uploaded.
+Trips are saved in `localStorage` under `diveatlas-saved-trips-v1`. Without an account they stay in this browser and origin; another port or browser has a separate list, and clearing browser data removes them. When storage is unavailable, the interface says changes last only for the open page. No account is required.
+
+## Account sync
+
+Signed-in users' trips also sync to the auth Worker (`POST /api/trips/sync`, D1 table `user_trips`). The first sync in a browser uploads every local trip, so trips made before signing in join the account. After that, `persist()` compares each trip with its last known content and queues only changed trips (`dirty`) and deleted ones (`tombstones`); a debounced sync sends them, and returning to the tab pulls edits from other devices. Each trip carries `updatedAt` and the newer version wins per trip; deletions stay on the server as tombstones so an older device cannot bring a trip back. A browser last synced with a different account (`owner`) takes the new account's trips instead of uploading the previous account's. Sync failures keep the queue for the next attempt.
+
+## Share links
+
+**Share trip** in the trip panel creates a read-only link `/?trip=<id>` (`POST /api/shared-trips`, D1 table `shared_trips`). Signed-out visitors can create snapshot links only and are told that signing in allows live links; the server returns a delete token kept in this browser so the creator can revoke the link. Signed-in users choose a snapshot (default) or a live link that reads their current synced trip, and can list and revoke their links from any device. Snapshot links contain only each site's id, name, coordinates and location, at most 100 sites. Anonymous creation is limited to 20 links per IP per day (the IP is stored only as a salted daily hash), and anonymous links unopened for a year are removed.
+
+Opening a share link shows the trip read-only in the trip panel, with sites that can be located on the map and **Save a copy to my trips**, which adds a renamed copy if the name is taken. Missing, revoked and deleted trips show an explanation. New links have the form `https://share.diveatlas.site/trip/<id>/` (the auth Worker's `TRIP_SHARE_ORIGIN`). The share-preview Worker sends people straight to `/?trip=<id>` and gives social crawlers the trip name, its first sites and a preview card. `js/trip-card.js` draws the 1200×630 card in the creator's browser right after the link is created: the trip area on the site's Positron basemap (offscreen MapLibre, plain sea background if the basemap cannot load), numbered pins, and the trip name, month, site count and first five sites in the creator's language. It uploads the JPEG to `POST /trip-preview-upload/<id>`; if drawing or uploading fails, `GET /trip-preview-upload/<id>?render=1` makes the Worker draw the same card from the same script in Browser Run. A card can be stored once, only within 15 minutes of the link's creation, and is removed when a crawler finds the link revoked or the trip deleted. Live links keep the card drawn at creation; their title and description follow the current trip. Links created before this change keep the `/?trip=<id>` form and the site's generic preview.
 
 ## Implementation and boundaries
 
@@ -20,7 +30,7 @@ Site IDs and stored coordinates allow offline fallback location when the current
 
 Run `npx playwright test saved-trips`. The focused desktop and mobile tests cover first save, named trips, reload persistence, travel month, empty lists, removal, resume position, unchanged map position on close, and unavailable browser storage. The filter runs `saved-trips.spec.js` on the desktop and mobile projects and `saved-trips-mobile.spec.js` on the mobile ones, using the standard test server.
 
-AI assistance contributed to this implementation and its checks. It does not add server storage, synchronization, booking, or deployment configuration.
+AI assistance contributed to this implementation and its checks. The trip API lives in the auth Worker under `workers/`, which is deployed separately from this site. `tests/e2e/trip-sharing.spec.js` covers sync, sharing and the shared view against a mocked API.
 
 The local preview used for this change is `node tools/serve_test_site.js --port=9876`. The generated-name month comes from the active monthly layer; with no monthly layer it falls back to the current local month. Saved-site rows include available depth formatted using the current unit setting.
 

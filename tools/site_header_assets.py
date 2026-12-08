@@ -18,6 +18,20 @@ def shared_header_assets(version: str | None = None) -> str:
             f'<script src="/js/site-header.js?v=14"{release} defer></script>\n')
 
 
+# Every page picks its first-paint theme the same way: the visitor's own toggle
+# choice when saved, otherwise the system light/dark setting. Keep in step with
+# the boot script at the top of index.html.
+THEME_BOOT_SCRIPT = (
+    "<script>(() => { let theme = null; try { theme = localStorage.getItem('global-coral-map-theme'); } catch (_) {} if (theme !== 'dark' && theme !== 'light') { try { theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (_) { theme = 'light'; } } document.documentElement.dataset.theme = theme; })();</script>"
+)
+# Earlier generated pages applied only a saved "dark" (or defaulted to light).
+LEGACY_THEME_BOOT = re.compile(r"<script>try \{[^<]*global-coral-map-theme[^<]*\}</script>")
+
+
+def install_theme_boot(markup: str) -> str:
+    return LEGACY_THEME_BOOT.sub(lambda _: THEME_BOOT_SCRIPT, markup)
+
+
 def install_initial_detail_appearance(markup: str) -> str:
     """Give recorded permalinks their final geometry before any script runs.
 
@@ -65,8 +79,9 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     # Cached generated trees must use the current renderer/controller contract
     # too; retaining the old renderer could replace newly bound header nodes.
     markup = re.sub(r'<script\b[^>]*src=["\']/js/seo-browse-header\.js[^"\']*["\'][^>]*>\s*</script>\s*', '', markup)
-    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=42', markup)
-    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=216', markup)
+    markup = install_theme_boot(markup)
+    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=43', markup)
+    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=217', markup)
     markup = re.sub(r'(/js/dive-conditions-chart\.js)\?v=\d+', r'\1?v=63', markup)
     markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=51', markup)
     markup = re.sub(r'(/js/seo-search-catalog-loader\.js)\?v=\d+', r'\1?v=2', markup)

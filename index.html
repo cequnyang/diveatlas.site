@@ -12,17 +12,13 @@
         ? savedTheme
         : null;
 
+      // Without a saved toggle choice, follow the system setting, the same rule as
+      // every other page (tools/site_header_assets.py THEME_BOOT_SCRIPT).
       if (!initialTheme) {
         try {
-          const hour = new Date().getHours();
-          if (!Number.isFinite(hour) || hour < 0 || hour > 23) throw new Error('Local time unavailable');
-          initialTheme = hour >= 8 && hour < 20 ? 'light' : 'dark';
+          initialTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         } catch (_) {
-          let prefersDark = false;
-          try {
-            prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches === true;
-          } catch (_) {}
-          initialTheme = prefersDark ? 'dark' : 'light';
+          initialTheme = 'light';
         }
       }
 
@@ -41,7 +37,7 @@
   <link rel="icon" type="image/x-icon" href="assets/favicon-brand.ico?v=9" />
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-brand.png?v=9" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon-brand.png?v=6" />
-  <link rel="stylesheet" href="assets/dive-photo-preview.css?v=7" />
+  <link rel="stylesheet" href="assets/dive-photo-preview.css?v=8" />
 
   <link
     rel="stylesheet"
@@ -1880,6 +1876,9 @@
       border: 1px solid rgba(255, 255, 255, .2);
       border-radius: 999px;
       background: rgba(8, 15, 25, .78);
+      /* The caption floats over the photo, so it frosts what it covers. */
+      -webkit-backdrop-filter: blur(8px) saturate(145%);
+      backdrop-filter: blur(8px) saturate(145%);
       color: #fff;
       font-size: 11px;
       font-weight: 600;
@@ -1899,6 +1898,9 @@
     .dive-site-popup--with-photo .dive-popup-photo-label--upload {
       display: none;
       pointer-events: auto;
+      /* A solid call-to-action, not a glass caption. */
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
       appearance: none;
       -webkit-appearance: none;
       font-family: inherit;
@@ -2308,7 +2310,7 @@
     .month-chart-axis.is-selected { fill:var(--layers-temperature-title,var(--text-primary)); font-weight:700; }
     .month-chart-value.is-hidden { visibility:hidden; }
     .month-chart-tooltip-host { position:relative; }
-    .month-chart-tooltip { position:absolute; left:0; top:0; z-index:2; box-sizing:border-box; display:grid; gap:1px; min-width:148px; max-width:196px; padding:7px 10px 8px; border:1px solid var(--glass-border, var(--line-soft)); border-radius:9px; background:var(--popup-glass-tint, var(--panel-solid)); color:var(--layers-temperature-title,var(--text-primary)); -webkit-backdrop-filter:blur(16px) saturate(145%); backdrop-filter:blur(16px) saturate(145%); box-shadow:var(--glass-shadow, 0 6px 18px rgb(15 23 42 / 16%)); font-size:10.5px; line-height:1.4; pointer-events:none; visibility:hidden; opacity:0; transition:opacity 140ms ease-out, visibility 140ms ease-out; }
+    .month-chart-tooltip { position:absolute; left:0; top:0; z-index:2; box-sizing:border-box; display:grid; gap:1px; min-width:148px; max-width:196px; padding:7px 10px 8px; border:1px solid var(--glass-border, var(--line-soft)); border-radius:9px; background:var(--popup-glass-tint, var(--panel-solid)); color:var(--layers-temperature-title,var(--text-primary)); -webkit-backdrop-filter:blur(8px) saturate(145%); backdrop-filter:blur(8px) saturate(145%); box-shadow:var(--glass-shadow, 0 6px 18px rgb(15 23 42 / 16%)); font-size:10.5px; line-height:1.4; pointer-events:none; visibility:hidden; opacity:0; transition:opacity 140ms ease-out, visibility 140ms ease-out; }
     .month-chart-tooltip.is-visible { visibility:visible; opacity:1; }
     .month-chart-tooltip strong { font-size:12px; line-height:1.35; }
     .month-chart-tooltip-lead { margin-bottom:2px; font-weight:700; }
@@ -7181,9 +7183,9 @@
     }
   </style>
   <link rel="stylesheet" href="/assets/share-dialog.css?v=3">
-  <link rel="stylesheet" href="/assets/site-contributions.css?v=1">
-  <link rel="stylesheet" href="/assets/saved-trips.css?v=15">
-<link rel="stylesheet" href="assets/liquid-glass.css?v=52">
+  <link rel="stylesheet" href="/assets/site-contributions.css?v=2">
+  <link rel="stylesheet" href="/assets/saved-trips.css?v=16">
+<link rel="stylesheet" href="assets/liquid-glass.css?v=53">
 <link rel="stylesheet" href="/assets/site-header.css?v=13">
 <link rel="stylesheet" href="assets/map-welcome.css?v=5">
 <script src="/js/site-header.js?v=14" defer></script>
@@ -8160,8 +8162,10 @@ ZSD·2016–2025</span></span>
     <script src="js/mobile-sheet-motion.js?v=2"></script>
     <script src="js/search-results-menu.js?v=19"></script>
     <script src="js/map-welcome.js?v=7"></script>
-    <script src="js/saved-trips-i18n.js?v=2"></script>
-    <script src="js/saved-trips.js?v=14"></script>
+    <script src="js/saved-trips-i18n.js?v=3"></script>
+    <script src="js/trip-cloud.js?v=1"></script>
+    <script src="js/trip-card.js?v=1"></script>
+    <script src="js/saved-trips.js?v=16"></script>
     <script src="js/data-assets-config.js"></script>
     <script src="js/data-assets.js"></script>
     <script src="js/dive-site-name-localization.js"></script>
@@ -31246,10 +31250,8 @@ function closeShareDialog() {
       // Shared-link visibility is temporary until the visitor changes a layer;
       // persist explicit layer changes at their control handlers instead.
       if (!sharedMapState.hasValidState) persistLayerVisibility();
-      localStorage.setItem(
-        'global-coral-map-theme',
-        appEl.dataset.theme === 'dark' ? 'dark' : 'light'
-      );
+      // The theme is saved only when the visitor toggles it, so visitors who
+      // never chose keep following their system setting on every page.
       localStorage.removeItem(SEARCH_QUERY_STORAGE_KEY);
       localStorage.setItem(
         LEGEND_COLLAPSED_STORAGE_KEY,
@@ -33381,7 +33383,7 @@ function closeShareDialog() {
       ? normalizeLanguageChoice(sharedMapState.language)
       : savedLang ? normalizeLanguageChoice(savedLang) : 'en';
 
-  // The head boot script selects the saved/time-based theme before first paint;
+  // The head boot script selects the saved or system theme before first paint;
   // this call synchronizes controls and local overlays without animating.
   applyTheme(window.__DIVEATLAS_BOOT_THEME__ || 'light', {
     transition: false,

@@ -2,7 +2,7 @@ import re
 import unittest
 from pathlib import Path
 
-from tools.site_header_assets import install_shared_header_assets, install_initial_detail_appearance
+from tools.site_header_assets import THEME_BOOT_SCRIPT, install_shared_header_assets, install_initial_detail_appearance
 from tools.generate_seo_pages import page_shell
 
 
@@ -61,7 +61,7 @@ class SharedHeaderAssetsTests(unittest.TestCase):
                 self.assertIn('/js/site-header.js?v=14', result)
                 self.assertIn('/assets/site-header.css?v=13', result)
                 if kind != 'seo-site-detail-layout':
-                    self.assertIn('/js/seo-page-controls.js?v=41', result)
+                    self.assertIn('/js/seo-page-controls.js?v=43', result)
 
     def test_cached_generated_pages_upgrade_controller_contract(self):
         old = ('<html><head><link rel="stylesheet" href="/assets/seo-site-search.css?v=11">'
@@ -71,7 +71,7 @@ class SharedHeaderAssetsTests(unittest.TestCase):
                '<script src="/js/seo-site-search.js?v=11" defer></script></body></html>')
         result = install_shared_header_assets(old, '1.2.3')
         self.assertNotIn('seo-browse-header.js', result)
-        self.assertIn('seo-page-controls.js?v=42', result)
+        self.assertIn('seo-page-controls.js?v=43', result)
         self.assertIn('seo-site-search.js?v=51', result)
         self.assertIn('seo-site-search.css?v=13', result)
         self.assertEqual(result.count('/assets/search-results-menu.css?v=33'), 1)
@@ -89,6 +89,36 @@ class SharedHeaderAssetsTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ThemeBootTests(unittest.TestCase):
+    LEGACY = [
+        "<script>try { if (localStorage.getItem('global-coral-map-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (_) {}</script>",
+        "<script>try { document.documentElement.dataset.theme = localStorage.getItem('global-coral-map-theme') === 'dark' ? 'dark' : 'light'; } catch (_) {}</script>",
+    ]
+
+    def test_cached_pages_follow_the_system_theme_without_a_saved_choice(self):
+        for legacy in self.LEGACY:
+            with self.subTest(legacy=legacy[:40]):
+                result = install_shared_header_assets(f'<html><head>{legacy}</head><body></body></html>', 'test')
+                self.assertNotIn(legacy, result)
+                self.assertEqual(result.count(THEME_BOOT_SCRIPT), 1)
+                self.assertIn("prefers-color-scheme: dark", result)
+                again = install_shared_header_assets(result, 'test')
+                self.assertEqual(again.count(THEME_BOOT_SCRIPT), 1)
+
+    def test_generated_and_hand_written_pages_share_one_boot_script(self):
+        for kind in ['', 'seo-site-detail-layout', 'region-browser-page']:
+            with self.subTest(kind=kind):
+                result = page_shell('Test', 'Description', 'https://diveatlas.site/test/', '<main>Body</main>', kind)
+                self.assertEqual(result.count(THEME_BOOT_SCRIPT), 1)
+        root = Path(__file__).resolve().parents[2]
+        for page in ['compare/index.html', 'destinations/index.html', 'dive-site.html']:
+            with self.subTest(page=page):
+                self.assertIn(THEME_BOOT_SCRIPT, (root / page).read_text(encoding='utf-8'))
+        index = (root / 'index.html').read_text(encoding='utf-8')
+        self.assertIn("matchMedia('(prefers-color-scheme: dark)')", index.split('</script>', 1)[0])
+        self.assertNotIn('getHours()', index.split('</script>', 1)[0])
 
 
 class SearchNameAssetVersionTests(unittest.TestCase):

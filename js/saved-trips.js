@@ -2,22 +2,34 @@
   'use strict';
   const KEY = 'diveatlas-saved-trips-v1';
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const SHARE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const validSite = site => site && typeof site.id === 'string' && site.id.length <= 150 && typeof site.name === 'string' && site.name.length <= 300 && Number.isFinite(site.lat) && Math.abs(site.lat) <= 90 && Number.isFinite(site.lng) && Math.abs(site.lng) <= 180;
   window.DiveAtlasSavedTrips = { mount(adapter) {
     if (document.getElementById('savedTripsPanel')) return;
     const locale = () => document.documentElement.lang || 'en';
     const tr = (key, values) => window.DiveAtlasTripCopy.text(locale(), key, values);
     const count = (total, short = false) => window.DiveAtlasTripCopy.count(locale(), total, short);
+    const cloud = window.DiveAtlasTripCloud;
+    // undefined until the session check answers; null when signed out.
+    let user = window.DiveAtlasCurrentUser, sharedView = null;
 
-    let data = { version:1, active:null, trips:[] }, storageOK = true, pending = null, origin = null, timer, restoring = false, monthWheel, selectionFeedback = null, pendingContext = null, lastFeedback = null, pendingExample = null, acceptedExample = null;
+    // owner: account the local trips were last synced with (null: never).
+    // dirty/tombstones: edits and deletions not yet confirmed by the server.
+    // shares: links created in this browser, with anonymous delete tokens.
+    let data = { version:1, active:null, trips:[], owner:null, dirty:[], tombstones:[], shares:[] }, storageOK = true, pending = null, origin = null, timer, restoring = false, monthWheel, selectionFeedback = null, pendingContext = null, lastFeedback = null, pendingExample = null, acceptedExample = null;
+    const cleanTrip = t => ({ id:t.id, name:t.name, month:Number.isInteger(t.month) && t.month >= 1 && t.month <= 12 ? t.month : null, sites:t.sites.filter(validSite), context:typeof t.context === 'string' && t.context.length <= 6000 ? t.context : null, updatedAt:Number.isSafeInteger(t.updatedAt) && t.updatedAt > 0 ? t.updatedAt : 1 });
+    const tripShape = t => t && typeof t.id === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(t.id) && typeof t.name === 'string' && t.name.length <= 70 && Array.isArray(t.sites);
     try {
       const stored = localStorage.getItem(KEY);
       let raw;
       try { raw = JSON.parse(stored); } catch (_) { /* Ignore damaged data without treating writable storage as unavailable. */ }
       if (raw?.version === 1 && Array.isArray(raw.trips)) {
-        data.trips = raw.trips.filter(t => typeof t.id === 'string' && typeof t.name === 'string' && t.name.length <= 70 && Array.isArray(t.sites))
-          .map(t => ({ id:t.id, name:t.name, month:Number.isInteger(t.month) && t.month >= 1 && t.month <= 12 ? t.month : null, sites:t.sites.filter(validSite), context:typeof t.context === 'string' && t.context.length <= 6000 ? t.context : null }));
+        data.trips = raw.trips.filter(tripShape).map(cleanTrip);
         data.active = data.trips.some(t => t.id === raw.active) ? raw.active : data.trips[0]?.id || null;
+        data.owner = typeof raw.owner === 'string' ? raw.owner : null;
+        data.dirty = Array.isArray(raw.dirty) ? raw.dirty.filter(id => data.trips.some(t => t.id === id)) : [];
+        data.tombstones = Array.isArray(raw.tombstones) ? raw.tombstones.filter(t => typeof t?.id === 'string' && Number.isSafeInteger(t.updatedAt)) : [];
+        data.shares = Array.isArray(raw.shares) ? raw.shares.filter(s => cloud?.isShareId(s?.id) && typeof s.url === 'string') : [];
       }
     } catch (_) { storageOK = false; }
     // Trips are stored in creation order, including records saved before this UI.
@@ -114,7 +126,103 @@
     document.addEventListener('scroll',positionTripMenu,true);
     const nameKey = name => name.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
     const active = () => data.trips.find(t => t.id === data.active);
-    const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); storageOK = true; } catch (_) { storageOK = false; } };
+    const write = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); storageOK = true; } catch (_) { storageOK = false; } };
+    // persist() is called after every edit. Comparing each trip with its last
+    // known content finds what changed without tracking every edit site.
+    const fingerprint = t => JSON.stringify([t.name, t.month, t.sites, t.context]);
+    let known = new Map();
+    const adopt = () => { known = new Map(data.trips.map(t => [t.id, fingerprint(t)])); };
+    adopt();
+    const persist = () => {
+      const now = Date.now(), ids = new Set();
+      let changed = false;
+      for (const trip of data.trips) {
+        ids.add(trip.id);
+        const print = fingerprint(trip);
+        if (known.get(trip.id) === print) continue;
+        known.set(trip.id, print);
+        trip.updatedAt = Math.max(now, (trip.updatedAt || 0) + 1);
+        if (!data.dirty.includes(trip.id)) data.dirty.push(trip.id);
+        changed = true;
+      }
+      for (const id of [...known.keys()]) {
+        if (ids.has(id)) continue;
+        known.delete(id);
+        data.dirty = data.dirty.filter(item => item !== id);
+        // Only an account that has seen the trip needs to hear it is gone.
+        if (data.owner) data.tombstones.push({id, updatedAt:now});
+        changed = true;
+      }
+      write();
+      if (changed) scheduleSync(1500);
+    };
+    let syncing = null, syncAgain = false, syncTimer = null, lastSync = 0;
+    const signedIn = () => typeof user?.id === 'string' && user.id.length > 0;
+    function scheduleSync(delay) {
+      clearTimeout(syncTimer);
+      if (signedIn() && cloud) syncTimer = setTimeout(() => { void sync(); }, delay);
+    }
+    function uploadBody(replace) {
+      // A browser last synced with another account must not upload that
+      // account's trips; it takes this account's trips instead.
+      if (replace) return [];
+      const all = !data.owner;
+      return [
+        ...data.trips.filter(t => all || data.dirty.includes(t.id)).map(cloud.forUpload),
+        ...data.tombstones.map(t => ({id:t.id, updatedAt:t.updatedAt, deleted:true}))
+      ];
+    }
+    async function sync() {
+      if (!signedIn() || !cloud) return;
+      if (syncing) { syncAgain = true; return syncing; }
+      const account = user.id, replace = !!data.owner && data.owner !== account;
+      const trips = uploadBody(replace);
+      const sentVersions = new Map(trips.map(t => [t.id, t.updatedAt]));
+      syncing = (async () => {
+        try {
+          const result = await cloud.sync(trips);
+          if (user?.id !== account) return;
+          const serverTrips = (Array.isArray(result?.trips) ? result.trips : []).filter(t => t.deleted === true ? typeof t.id === 'string' && Number.isSafeInteger(t.updatedAt) : tripShape(t) && Number.isSafeInteger(t.updatedAt));
+          const merged = cloud.merge(replace ? [] : data.trips, serverTrips.map(t => t.deleted ? t : {...cleanTrip(t), updatedAt:t.updatedAt}));
+          const before = fingerprintAll();
+          data.trips = merged;
+          data.dirty = data.dirty.filter(id => { const trip = data.trips.find(t => t.id === id); return trip && sentVersions.get(id) !== trip.updatedAt; });
+          data.tombstones = data.tombstones.filter(t => sentVersions.get(t.id) !== t.updatedAt);
+          if (replace) data.shares = [];
+          data.owner = account;
+          if (!data.trips.some(t => t.id === data.active)) data.active = newestTrips()[0]?.id || null;
+          adopt(); write(); lastSync = Date.now();
+          if (before !== fingerprintAll()) refreshAfterSync();
+        } catch (_) {
+          // Offline, signed out elsewhere or over a limit: edits stay queued
+          // locally and the next change, focus or sign-in tries again.
+        } finally {
+          syncing = null;
+          if (syncAgain) { syncAgain = false; scheduleSync(0); }
+        }
+      })();
+      return syncing;
+    }
+    const fingerprintAll = () => JSON.stringify(data.trips.map(t => [t.id, fingerprint(t)]));
+    function refreshAfterSync() {
+      updateButtons();
+      // Do not rebuild under an open picker, month wheel or dialog.
+      if (!panel.hidden && !sharedView && !dialog.open && !tripSurface.classList.contains('visible') && (!monthWheel || monthWheel.panel.hidden)) render();
+    }
+    window.addEventListener('diveatlas:auth-change', event => {
+      user = event.detail?.user || null;
+      if (signedIn()) void sync();
+      if (!panel.hidden && !sharedView) render();
+    });
+    document.addEventListener('visibilitychange', () => {
+      // Pick up edits made on another device when the user comes back.
+      if (document.visibilityState === 'visible' && Date.now() - lastSync > 30000) void sync();
+      else if (document.visibilityState === 'hidden' && signedIn() && data.owner === user.id && (data.dirty.length || data.tombstones.length)) {
+        // Keepalive lets a pending edit reach the server as the tab closes.
+        const trips = uploadBody(false);
+        if (JSON.stringify(trips).length < 60000) cloud.sync(trips, {keepalive:true}).catch(() => {});
+      }
+    });
     const button = document.getElementById('savedTripsButton') || document.createElement('button');
     button.id = 'savedTripsButton'; button.type = 'button'; button.className = 'top-menu-share saved-trips-trigger';
     button.setAttribute('aria-label',tr('myTrips')); button.title = tr('myTrips');
@@ -155,7 +263,7 @@
     const dialog = document.createElement('dialog'); dialog.className = 'saved-trips-dialog site-suggestion-dialog share-dialog'; dialog.setAttribute('aria-labelledby','savedTripsDialogTitle');
     const feedback = document.createElement('div'); feedback.className = 'saved-trips-feedback'; feedback.hidden = true;
     document.body.append(panel, dialog, feedback);
-    const localCopy = () => tr(storageOK ? 'local' : 'unavailable');
+    const localCopy = () => tr(!storageOK ? 'unavailable' : signedIn() ? 'synced' : 'local');
     function announce(message, action) {
       lastFeedback = {message, action};
       const text = typeof message === 'string' ? message : tr(message.key, message.values) + (!storageOK ? ' ' + tr('unavailable') : '');
@@ -176,11 +284,12 @@
       feedback.hidden = false; timer = setTimeout(() => { feedback.hidden = true; }, 7000);
     }
     function remember() { if (!restoring && !panel.hidden && active()) { active().context = adapter.capture(); persist(); } }
-    function close(restoreFocus = true) {
+    function close(restoreFocus = true, keepShared = false) {
       if (panel.hidden) return;
       dismissTripMenu(); monthWheel?.close(); remember();
       const finish = () => {
         adapter.resetSheet(panel); panel.hidden = true;
+        if (sharedView && !keepShared) leaveSharedView();
         button.setAttribute('aria-expanded','false');
         if (restoreFocus) button.focus();
       };
@@ -200,31 +309,36 @@
     function siteCopy(site, meta = siteMeta(site)) {
       return `<span class="dive-search-result-copy"><span class="dive-search-result-name"><span class="dive-search-result-title">${escape(site.name)}</span></span>${meta ? `<span class="dive-search-result-meta">${escape(meta)}</span>` : ''}</span>`;
     }
+    function fitSiteList() {
+      siteListObserver?.disconnect();
+      const siteList = panel.querySelector('.saved-trips-site-list');
+      if (!siteList) return;
+      // Measure actual shared row geometry so font/unit changes preserve the
+      // five-item limit without introducing a second row-size definition.
+      const rows = [...siteList.children].slice(0, 5);
+      const limitHeight = () => { siteList.style.maxHeight = `${rows.reduce((height,row) => height + row.getBoundingClientRect().height, 0)}px`; };
+      siteListObserver = new ResizeObserver(limitHeight);
+      rows.forEach(row => siteListObserver.observe(row));
+      limitHeight();
+    }
     function render() {
       dismissTripMenu();
       monthWheel?.destroy();
       monthWheel = null;
+      if (sharedView) { renderShared(); return; }
       const trip = active();
       const content = trip ? `<label>${escape(tr('trip'))}<span class="temperature-select-hit-area"><button class="map-welcome-language saved-trips-picker" type="button" aria-label="${escape(tr('chooseTrip'))}" aria-haspopup="listbox" aria-expanded="false" aria-controls="savedTripsMenu">${escape(trip.name)}</button></span></label>
         <label hidden>${escape(tr('month'))}<span class="temperature-select-hit-area saved-trips-month-picker"><select id="savedTripMonth" aria-label="${escape(tr('month'))}"><option value="">${escape(tr('undecided'))}</option>${Array.from({length:12},(_,i) => `<option value="${i+1}"${trip.month === i+1 ? ' selected' : ''}>${new Intl.DateTimeFormat(locale(),{month:'long'}).format(new Date(2020,i,1))}</option>`).join('')}</select></span></label>
         <div class="map-welcome-navigation" hidden><button class="tutorial-button primary tutorial-cta saved-trips-resume" data-resume type="button">${escape(tr('resume'))}</button></div><h3>${escape(count(trip.sites.length))}</h3>
         ${trip.sites.length ? `<div class="saved-trips-site-list" role="region" aria-label="${escape(tr('savedSites'))}" tabindex="0">${trip.sites.map((site,index) => `<div class="dive-search-result saved-trips-row"><button type="button" class="saved-trips-site" data-site="${index}" title="${escape(tr('showMap'))}">${siteCopy(site)}</button><button class="tutorial-close" type="button" data-remove="${index}" aria-label="${escape(tr('remove',{name:site.name}))}" title="${escape(tr('remove',{name:site.name}))}"></button></div>`).join('')}</div>` : `<p class="saved-trips-empty">${escape(tr('noSites'))}</p>`}` :
         `<div class="saved-trips-empty saved-trips-first"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><h3>${escape(tr('noTrips'))}</h3><p>${escape(tr('startTrip'))}</p><div class="map-welcome-navigation"><button class="tutorial-button primary tutorial-cta" type="button" data-explore>${escape(tr('explore'))}</button></div></div>`;
-      panel.innerHTML = `<button class="diveatlas-mobile-sheet-handle" type="button" aria-label="${escape(tr('hideSheet'))}" title="${escape(tr('swipeDown'))}"></button><div class="saved-trips-heading"><h2 class="tutorial-title">${escape(tr('myTrips'))}</h2><button class="tutorial-close" type="button" data-close aria-label="${escape(tr('closeSites'))}" title="${escape(tr('closeSites'))}"></button></div>${content}<p class="saved-trips-local">${escape(localCopy())}</p>`;
-      siteListObserver?.disconnect();
-      const siteList = panel.querySelector('.saved-trips-site-list');
-      if (siteList) {
-        // Measure actual shared row geometry so font/unit changes preserve the
-        // five-item limit without introducing a second row-size definition.
-        const rows = [...siteList.children].slice(0, 5);
-        const limitHeight = () => { siteList.style.maxHeight = `${rows.reduce((height,row) => height + row.getBoundingClientRect().height, 0)}px`; };
-        siteListObserver = new ResizeObserver(limitHeight);
-        rows.forEach(row => siteListObserver.observe(row));
-        limitHeight();
-      }
+      panel.innerHTML = `<button class="diveatlas-mobile-sheet-handle" type="button" aria-label="${escape(tr('hideSheet'))}" title="${escape(tr('swipeDown'))}"></button><div class="saved-trips-heading"><h2 class="tutorial-title">${escape(tr('myTrips'))}</h2>${trip && cloud ? `<button class="saved-trips-share-button" type="button" data-share aria-label="${escape(tr('share'))}" title="${escape(tr(trip.sites.length ? 'share' : 'shareEmpty'))}"${trip.sites.length ? '' : ' disabled'}>${SHARE_ICON}</button>` : ''}<button class="tutorial-close" type="button" data-close aria-label="${escape(tr('closeSites'))}" title="${escape(tr('closeSites'))}"></button></div>${content}<p class="saved-trips-local">${escape(localCopy())}</p>`;
+      fitSiteList();
       panel.querySelector('[data-close]').onclick = () => close();
       adapter.bindSheetDrag(panel.querySelector('.diveatlas-mobile-sheet-handle'), panel, close);
       if (!trip) { panel.querySelector('[data-explore]').onclick = () => close(); return; }
+      const shareButton = panel.querySelector('[data-share]');
+      if (shareButton) shareButton.onclick = () => openShare(trip, shareButton);
       tripTrigger = panel.querySelector('.saved-trips-picker');
       tripTrigger.value = '';
       tripTrigger.onclick = () => tripSurface.classList.contains('visible') ? dismissTripMenu() : openTripMenu();
@@ -280,7 +394,7 @@
     }
     function choose(site, retainOrigin = false) {
       if (!validSite(site)) return;
-      pending = site;
+      pending = site; shareState = null;
       if (!retainOrigin) {
         origin = document.activeElement; acceptedExample = null;
         // Keep the source site context while its sheet remains beneath this modal.
@@ -381,7 +495,8 @@
           if (index >= 0) confirmDeleteTrip(trips[index],index);
         }
       }
-      if (dialog.open && pending) {
+      if (dialog.open && shareState) renderShare();
+      else if (dialog.open && pending) {
         const input = dialog.querySelector('input[name="name"]');
         if (input.value === pendingExample?.name) acceptedExample = pendingExample;
         const draft = {value:input.value, open:dialog.querySelector('details')?.open,
@@ -406,5 +521,159 @@
     // Popup content is rebuilt by localization, viewport changes and marker refreshes.
     new MutationObserver(updateButtons).observe(document.body,{childList:true,subtree:true});
     updateButtons();
+    // Share links: one dialog for creating, copying and revoking a trip's
+    // links. Signed-out visitors can only share a snapshot.
+    let shareState = null;
+    const linkDate = time => new Intl.DateTimeFormat(locale(),{dateStyle:'medium'}).format(new Date(time));
+    const shareSite = ({id,name,lat,lng,location}) => ({id,name,lat,lng,...(typeof location === 'string' && location ? {location} : {})});
+    function tripLinks(tripId) {
+      const links = new Map();
+      for (const link of [...data.shares, ...(shareState?.remote || [])]) if (link.tripId === tripId && !links.has(link.id)) links.set(link.id, link);
+      return [...links.values()].sort((a,b) => b.createdAt - a.createdAt);
+    }
+    const canRevoke = link => !!link.deleteToken || (signedIn() && (link.owner === user.id || shareState?.remote?.some(item => item.id === link.id)));
+    function openShare(trip, trigger) {
+      pending = null; selectionFeedback = null; origin = trigger;
+      shareState = {tripId:trip.id, mode:'snapshot', link:null, status:null, busy:false, remote:[]};
+      feedback.hidden = true;
+      renderShare();
+      if (!dialog.open) dialog.showModal();
+      dialog.querySelector('[data-share-action]')?.focus();
+      if (signedIn()) {
+        cloud.listShares().then(result => {
+          if (!shareState || shareState.tripId !== trip.id) return;
+          shareState.remote = (Array.isArray(result?.shares) ? result.shares : []).filter(link => cloud.isShareId(link.id) && typeof link.url === 'string');
+          renderShare();
+        }).catch(() => {});
+      }
+    }
+    function renderShare() {
+      const trip = data.trips.find(t => t.id === shareState?.tripId);
+      if (!trip) { if (dialog.open) dialog.close(); return; }
+      const focusedAction = document.activeElement?.closest?.('.saved-trips-dialog [data-share-action]');
+      const modes = signedIn() ? `<fieldset class="saved-trips-share-modes"><legend>${escape(tr('shareContent'))}</legend>${['snapshot','live'].map(mode => `<label class="saved-trips-share-mode"><input type="radio" name="shareMode" value="${mode}"${shareState.mode === mode ? ' checked' : ''}${shareState.busy ? ' disabled' : ''}><span><strong>${escape(tr(mode === 'live' ? 'shareLive' : 'shareSnapshot'))}</strong><span>${escape(tr(mode === 'live' ? 'shareLiveHint' : 'shareSnapshotHint'))}</span></span></label>`).join('')}</fieldset>` :
+        `<p class="site-suggestion-copy">${escape(tr('shareSnapshotHint'))}${user === null ? ` <a href="/api/auth/google">${escape(tr('shareSignIn'))}</a>` : ''}</p>`;
+      const links = tripLinks(trip.id);
+      const list = links.length ? `<div class="saved-trips-share-links"><p>${escape(tr('existingLinks'))}</p>${links.map(link => `<div class="saved-trips-share-link"><span>${escape(tr(link.mode === 'live' ? 'shareLive' : 'shareSnapshot'))} · ${escape(linkDate(link.createdAt))}</span><button class="contact-button contact-button-secondary" type="button" data-copy-link="${escape(link.id)}">${escape(tr('copyLink'))}</button>${canRevoke(link) ? `<button class="contact-button contact-button-secondary" type="button" data-revoke="${escape(link.id)}">${escape(tr('revoke'))}</button>` : ''}</div>`).join('')}</div>` : '';
+      const status = shareState.status ? `<span data-share-status>${escape(tr(shareState.status.key))}</span>` : '';
+      dialog.innerHTML = `<div class="site-suggestion-header"><h2 class="site-suggestion-title" id="savedTripsDialogTitle">${escape(tr('share'))}</h2><button class="contact-dialog-close" type="button" data-cancel aria-label="${escape(tr('closeShare'))}" title="${escape(tr('closeShare'))}">${document.getElementById('shareCloseButton').innerHTML}</button><p class="site-suggestion-copy saved-trips-share-trip"><strong>${escape(trip.name)}</strong> · ${escape(count(trip.sites.length,true))}</p></div><div class="site-suggestion-form saved-trips-share">${modes}${shareState.link ? `<label class="site-suggestion-field"><span>${escape(tr('shareLink'))}</span><input class="site-suggestion-input" readonly value="${escape(shareState.link.url)}" data-share-url></label>` : ''}${list}<div class="site-suggestion-actions saved-trips-footer"><p class="site-suggestion-status${shareState.status?.error ? ' is-error' : ''}" role="status" aria-live="polite">${status}</p><button class="contact-button contact-button-primary" type="button" data-share-action${shareState.busy ? ' disabled' : ''}>${escape(tr(shareState.link ? 'copyLink' : 'createLink'))}</button></div></div>`;
+      dialog.querySelector('[data-cancel]').onclick = () => dialog.close();
+      dialog.querySelectorAll('input[name="shareMode"]').forEach(input => { input.onchange = () => { shareState.mode = input.value; shareState.link = null; shareState.status = null; renderShare(); }; });
+      dialog.querySelector('[data-share-action]').onclick = () => shareState.link ? copyLink(shareState.link) : createShare(trip);
+      dialog.querySelectorAll('[data-copy-link]').forEach(node => { node.onclick = () => { const link = tripLinks(trip.id).find(item => item.id === node.dataset.copyLink); if (link) copyLink(link); }; });
+      dialog.querySelectorAll('[data-revoke]').forEach(node => { node.onclick = () => revokeLink(trip, node.dataset.revoke); });
+      if (focusedAction) dialog.querySelector('[data-share-action]').focus();
+    }
+    async function createShare(trip) {
+      const mode = signedIn() ? shareState.mode : 'snapshot';
+      if (mode === 'snapshot' && trip.sites.length > 100) { shareState.status = {key:'shareTooLarge', error:true}; renderShare(); return; }
+      shareState.busy = true; shareState.status = null; renderShare();
+      const state = shareState;
+      try {
+        if (mode === 'live') {
+          // A live link reads the account copy, so this trip must reach it first.
+          for (let attempt = 0; attempt < 3 && (data.owner !== user.id || data.dirty.includes(trip.id)); attempt += 1) await sync();
+        }
+        const result = await cloud.createShare(mode === 'live' ? {mode, tripId:trip.id} : {mode, tripId:trip.id, trip:{name:trip.name, month:trip.month, sites:trip.sites.map(shareSite)}});
+        if (!cloud.isShareId(result?.id) || typeof result.url !== 'string') throw new Error('invalid response');
+        const link = {id:result.id, url:result.url, tripId:trip.id, mode:result.mode === 'live' ? 'live' : 'snapshot', createdAt:Date.now(), owner:signedIn() ? user.id : null, ...(typeof result.deleteToken === 'string' ? {deleteToken:result.deleteToken} : {})};
+        data.shares = [link, ...data.shares].slice(0, 200); write();
+        state.link = link; state.status = {key:'linkReady'};
+        // The preview card is a best-effort extra: the link already works.
+        const cardTrip = {name:trip.name, month:trip.month, sites:trip.sites.map(shareSite)};
+        const cardLabels = {count:count(trip.sites.length), ...(trip.month ? {month:new Intl.DateTimeFormat(locale(),{month:'long'}).format(new Date(2020, trip.month - 1, 1))} : {}), ...(trip.sites.length > 5 ? {more:`+${trip.sites.length - 5}`} : {})};
+        window.DiveAtlasTripCard?.upload(link, cardTrip, cardLabels).catch(error => console.debug('Trip share card was not stored.', String(error).slice(0, 180)));
+      } catch (error) {
+        state.status = {key:error.status === 429 ? 'shareLimited' : 'shareFailed', error:true};
+      } finally {
+        state.busy = false;
+        if (shareState === state && dialog.open) renderShare();
+      }
+    }
+    async function copyLink(link) {
+      try { await navigator.clipboard.writeText(link.url); shareState.status = {key:'copied'}; }
+      catch (_) { shareState.link = link; shareState.status = {key:'copyManually'}; }
+      renderShare();
+      if (shareState.status.key === 'copyManually') dialog.querySelector('[data-share-url]')?.select();
+    }
+    async function revokeLink(trip, id) {
+      const link = tripLinks(trip.id).find(item => item.id === id);
+      if (!link) return;
+      const state = shareState;
+      try {
+        await cloud.deleteShare(id, link.deleteToken);
+        data.shares = data.shares.filter(item => item.id !== id); write();
+        state.remote = state.remote.filter(item => item.id !== id);
+        if (state.link?.id === id) state.link = null;
+        state.status = {key:'revoked'};
+      } catch (_) { state.status = {key:'revokeFailed', error:true}; }
+      if (shareState === state && dialog.open) { renderShare(); dialog.querySelector('[data-share-action]').focus(); }
+    }
+    dialog.addEventListener('close', () => { shareState = null; });
+
+    // Read-only view of a shared link (?trip=<id>). It never touches the
+    // visitor's own trips until they choose to save a copy.
+    function leaveSharedView() {
+      sharedView = null;
+      const url = new URL(location.href);
+      if (!url.searchParams.has('trip')) return;
+      url.searchParams.delete('trip');
+      history.replaceState(history.state, '', `${url.pathname}${url.search}${url.hash}`);
+    }
+    async function openSharedTrip(id) {
+      sharedView = {id, status:'loading'};
+      open(false);
+      let next;
+      try {
+        const result = await cloud.readShare(id);
+        const trip = result?.trip;
+        if (!trip || typeof trip.name !== 'string' || !Array.isArray(trip.sites)) throw Object.assign(new Error('invalid'), {status:404});
+        next = {id, status:'ready', mode:result.mode === 'live' ? 'live' : 'snapshot', updatedAt:Number(result.updatedAt) || Date.now(),
+          trip:{name:trip.name.slice(0, 70), month:Number.isInteger(trip.month) && trip.month >= 1 && trip.month <= 12 ? trip.month : null, sites:trip.sites.filter(validSite).map(shareSite)}};
+      } catch (error) {
+        next = {id, status:error.status === 404 ? 'missing' : error.status === 410 ? 'removed' : 'failed'};
+      }
+      if (sharedView?.id !== id) return;
+      sharedView = next;
+      if (!panel.hidden) { render(); panel.querySelector('[data-copy-shared], [data-my-trips]')?.focus({preventScroll:true}); }
+    }
+    function renderShared() {
+      const view = sharedView;
+      let content;
+      if (view.status === 'loading') content = `<p class="saved-trips-empty" role="status">${escape(tr('sharedLoading'))}</p>`;
+      else if (view.status !== 'ready') content = `<p class="saved-trips-empty" role="alert">${escape(tr({missing:'sharedMissing', removed:'sharedRemoved'}[view.status] || 'sharedFailed'))}</p><div class="map-welcome-navigation"><button class="tutorial-button primary tutorial-cta" type="button" data-my-trips>${escape(tr('myTrips'))}</button></div>`;
+      else {
+        const trip = view.trip;
+        const month = trip.month ? new Intl.DateTimeFormat(locale(),{month:'long'}).format(new Date(2020, trip.month - 1, 1)) : '';
+        const note = view.mode === 'live' ? tr('sharedLiveNote') : tr('sharedSnapshotNote', {date:linkDate(view.updatedAt)});
+        content = `<p class="saved-trips-shared-name"><strong>${escape(trip.name)}</strong>${month ? ` · ${escape(month)}` : ''}</p><p class="saved-trips-local">${escape(note)}</p><h3>${escape(count(trip.sites.length))}</h3>${trip.sites.length ? `<div class="saved-trips-site-list" role="region" aria-label="${escape(tr('savedSites'))}" tabindex="0">${trip.sites.map((site,index) => `<div class="dive-search-result saved-trips-row"><button type="button" class="saved-trips-site" data-shared-site="${index}" title="${escape(tr('showMap'))}">${siteCopy(site)}</button></div>`).join('')}</div>` : ''}<div class="map-welcome-navigation saved-trips-shared-actions"><button class="tutorial-button" type="button" data-my-trips>${escape(tr('myTrips'))}</button><button class="tutorial-button primary tutorial-cta" type="button" data-copy-shared>${escape(tr('saveCopy'))}</button></div>`;
+      }
+      panel.innerHTML = `<button class="diveatlas-mobile-sheet-handle" type="button" aria-label="${escape(tr('hideSheet'))}" title="${escape(tr('swipeDown'))}"></button><div class="saved-trips-heading"><h2 class="tutorial-title">${escape(tr('sharedTrip'))}</h2><button class="tutorial-close" type="button" data-close aria-label="${escape(tr('closeSites'))}" title="${escape(tr('closeSites'))}"></button></div>${content}`;
+      fitSiteList();
+      panel.querySelector('[data-close]').onclick = () => close();
+      adapter.bindSheetDrag(panel.querySelector('.diveatlas-mobile-sheet-handle'), panel, close);
+      panel.querySelector('[data-my-trips]')?.addEventListener('click', () => { leaveSharedView(); render(); panel.querySelector('[data-close]').focus(); });
+      panel.querySelector('[data-copy-shared]')?.addEventListener('click', copySharedTrip);
+      panel.querySelectorAll('[data-shared-site]').forEach(node => { node.onclick = () => {
+        const site = view.trip.sites[Number(node.dataset.sharedSite)];
+        // Keep the shared view so the trips button returns to it.
+        close(true, true); void adapter.focus(site);
+      }; });
+    }
+    function copySharedTrip() {
+      const trip = sharedView?.trip;
+      if (!trip) return;
+      let name = trip.name, suffix = 2;
+      while (data.trips.some(t => nameKey(t.name) === nameKey(name))) { const tag = ` (${suffix++})`; name = trip.name.slice(0, 70 - tag.length) + tag; }
+      const id = crypto.randomUUID();
+      data.trips.push({id, name, month:trip.month, sites:trip.sites.map(site => ({...site})), context:null, updatedAt:1});
+      data.active = id; persist();
+      leaveSharedView(); render(); updateButtons();
+      panel.querySelector('[data-close]').focus();
+      announce({key:'copiedTrip', values:{name}}, false);
+    }
+    const sharedId = new URLSearchParams(location.search).get('trip');
+    if (cloud?.isShareId(sharedId)) void openSharedTrip(sharedId);
+    if (signedIn()) void sync();
   } };
 })();
