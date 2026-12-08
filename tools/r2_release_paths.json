@@ -7,15 +7,15 @@
   },
   "detailRecords": {
     "local": "data/dive-site-details/v1",
-    "release": "data/dive-site-details/v7"
+    "release": "data/dive-site-details/v8"
   },
   "detailRecommendations": {
     "local": "data/dive-site-details/v2",
-    "release": "data/dive-site-details/v7"
+    "release": "data/dive-site-details/v8"
   },
   "searchRecommendations": {
     "local": "data/dive-site-details/v2",
-    "release": "data/dive-site-details/v7"
+    "release": "data/dive-site-details/v8"
   },
   "sourceInputs": {
     "datasets/country-boundaries-50m.geojson": {
