@@ -474,7 +474,8 @@
       if (dialog.open && event.detail.owner === 'map-detail') { event.preventDefault(); return; }
       // A new task must receive focus; closing trips here must not steal it back.
       if (!panel.hidden || dialog.open) feedback.hidden = true;
-      if (!panel.hidden) close(false);
+      // Keep a shared trip open in the background so the trips button returns to it.
+      if (!panel.hidden) close(false, true);
       if (dialog.open) { origin = null; selectionFeedback = null; dialog.close(); }
     });
     let previousLocale = locale();
