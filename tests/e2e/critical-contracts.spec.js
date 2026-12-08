@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const {
+  MAP_URL,
   addDiveSiteAtScreenPoint,
   addFixture,
   clickFixture,
@@ -1271,4 +1272,27 @@ test('packed coordinates retain zero and geographic boundary values within quant
     const normalizedLongitude = ((expected.lng + 180) % 360 + 360) % 360 - 180;
     expect(actual.lng).toBeCloseTo(normalizedLongitude, 4);
   }
+});
+
+test('the map starts from jsDelivr when unpkg answers with an error', async ({ page }) => {
+  // An unpkg error carries no CORS header, as when leaflet.js failed in CI.
+  // This later route wins over openMap's; jsDelivr still reaches openMap's.
+  await page.route('https://unpkg.com/**', route => route.fulfill({ status:503, contentType:'text/plain', body:'unavailable' }));
+  const fallbackFiles = [];
+  page.on('response', response => {
+    const url = new URL(response.url());
+    if (url.hostname === 'cdn.jsdelivr.net' && response.ok()) fallbackFiles.push(url.pathname);
+  });
+  // Not reload(): the app has since rewritten the URL without the test flag.
+  await page.goto(MAP_URL);
+  await expect.poll(() => page.evaluate(() => Boolean(window.__DIVEATLAS_TEST__?.map))).toBe(true);
+  expect(await page.evaluate(() => [window.L.version, typeof window.maplibregl?.Map, typeof window.L.maplibreGL]))
+    .toEqual(['1.9.4', 'function', 'function']);
+  await expect.poll(() => fallbackFiles.sort()).toEqual([
+    '/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js',
+    '/npm/leaflet@1.9.4/dist/leaflet.css',
+    '/npm/leaflet@1.9.4/dist/leaflet.js',
+    '/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css',
+    '/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js'
+  ]);
 });
