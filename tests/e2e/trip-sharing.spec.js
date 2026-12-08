@@ -74,7 +74,9 @@ test('signed-out visitors share a snapshot link, are told live links need sign-i
   await expect(dialog.locator('input[name="shareMode"]')).toHaveCount(0);
   await expect(dialog.getByRole('link',{name:/Sign in to share a live link/})).toHaveAttribute('href','/api/auth/google');
   await dialog.getByRole('button',{name:'Create link',exact:true}).click();
-  await expect(dialog.locator('[data-share-url]')).toHaveValue(SHARE_URL);
+  await expect(dialog.locator('#tripshareCopyButton')).toBeVisible();
+  // Like the other share dialogs, the raw URL stays hidden behind Copy link.
+  await expect(dialog.locator('[data-share-url]')).toHaveCount(0);
   const create=api.requests.find(item=>item.method==='POST'&&item.path==='/api/shared-trips');
   // Public snapshots carry only what the read-only view renders.
   expect(create.body).toEqual({mode:'snapshot',tripId:'trip-1',trip:{name:'Banda in May',month:5,sites:[
@@ -84,17 +86,22 @@ test('signed-out visitors share a snapshot link, are told live links need sign-i
   await expect.poll(()=>uploads.length,{timeout:20000}).toBe(1);
   expect(uploads[0]).toMatchObject({method:'POST',path:`/trip-preview-upload/${SHARE_ID}`,contentType:'image/jpeg'});
   expect(jpegSize(uploads[0].body)).toEqual({width:1200,height:630});
-  await dialog.getByRole('button',{name:'Copy link',exact:true}).first().click();
+  // The link gets the same preview and destination row as the other share dialogs.
+  await expect(dialog.locator('.share-preview-frame canvas')).toHaveCount(1);
+  await expect(dialog.locator('#tripshareImageButton')).toBeVisible();
+  await dialog.locator('#tripshareCopyButton').click();
   await expect(dialog.getByRole('status')).toContainText('Link copied.');
   expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(SHARE_URL);
   const local=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),KEY);
   expect(local.shares).toEqual([expect.objectContaining({id:SHARE_ID,tripId:'trip-1',mode:'snapshot',deleteToken:'delete-token-1'})]);
+  await dialog.locator('.saved-trips-share-links summary').click();
   await dialog.getByRole('button',{name:'Revoke',exact:true}).click();
   await expect(dialog.getByRole('status')).toContainText('Link revoked');
   const revoke=api.requests.find(item=>item.method==='DELETE');
   expect(revoke.path).toBe(`/api/shared-trips/${SHARE_ID}`);
   expect(revoke.headers['x-share-delete-token']).toBe('delete-token-1');
   await expect(dialog.locator('.saved-trips-share-link')).toHaveCount(0);
+  await expect(dialog.getByRole('button',{name:'Create link',exact:true})).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(panel.getByRole('button',{name:'Share trip',exact:true})).toBeFocused();
@@ -123,7 +130,7 @@ test('a trip link can be saved as a vertical share image with a QR code',async({
   await page.locator('#savedTripsPanel').getByRole('button',{name:'Share trip',exact:true}).click();
   const dialog=page.locator('.saved-trips-dialog');
   await dialog.getByRole('button',{name:'Create link',exact:true}).click();
-  await expect(dialog.locator('[data-share-url]')).toHaveValue(SHARE_URL);
+  await expect(dialog.locator('#tripshareImageButton')).toBeVisible();
   // Nothing extra loads until the image is asked for; desktops download it.
   expect(scripts).toEqual([]);
   const download=page.waitForEvent('download',{timeout:60000});
@@ -164,7 +171,7 @@ test('signed-in users merge local and account trips, sync edits and deletions, a
   await expect(dialog.getByRole('link',{name:/Sign in/})).toHaveCount(0);
   await dialog.getByRole('radio',{name:/Live/}).check();
   await dialog.getByRole('button',{name:'Create link',exact:true}).click();
-  await expect(dialog.locator('[data-share-url]')).toBeVisible();
+  await expect(dialog.locator('#tripshareCopyButton')).toBeVisible();
   const create=api.requests.find(item=>item.method==='POST'&&item.path==='/api/shared-trips');
   expect(create.body).toEqual({mode:'live',tripId:'cloud-trip'});
   await expect(dialog.locator('.saved-trips-share-link')).toContainText('Live');

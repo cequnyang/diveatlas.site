@@ -533,38 +533,85 @@
       return [...links.values()].sort((a,b) => b.createdAt - a.createdAt);
     }
     const canRevoke = link => !!link.deleteToken || (signedIn() && (link.owner === user.id || shareState?.remote?.some(item => item.id === link.id)));
+    // A link can be reused while it still shows the trip: live links always,
+    // snapshots only while the name, month and sites match what they captured.
+    const snapshotContent = trip => JSON.stringify([trip.name, trip.month, trip.sites.map(site => site.id)]);
+    const reusableLink = (trip, mode) => tripLinks(trip.id).find(link => link.mode === mode && (mode === 'live' || link.content === snapshotContent(trip))) || null;
+    const monthName = trip => trip.month ? new Intl.DateTimeFormat(locale(), {month:'long'}).format(new Date(2020, trip.month - 1, 1)) : '';
+    const cardTrip = trip => ({name:trip.name, month:trip.month, sites:trip.sites.map(shareSite)});
+    const cardLabels = trip => ({count:count(trip.sites.length), ...(trip.month ? {month:monthName(trip)} : {}), ...(trip.sites.length > 5 ? {more:`+${trip.sites.length - 5}`} : {})});
     function openShare(trip, trigger) {
       pending = null; selectionFeedback = null; origin = trigger;
-      shareState = {tripId:trip.id, mode:'snapshot', link:null, status:null, busy:false, remote:[]};
+      shareState = {tripId:trip.id, mode:'snapshot', link:reusableLink(trip, 'snapshot'), status:null, busy:false, remote:[], preview:null};
       feedback.hidden = true;
       renderShare();
       if (!dialog.open) dialog.showModal();
-      dialog.querySelector('[data-share-action]')?.focus();
+      focusShare();
+      // The same 1200×630 card that link previews show, drawn on this device.
+      const state = shareState;
+      window.DiveAtlasTripCard?.draw(cardTrip(trip), cardLabels(trip)).then(canvas => {
+        if (shareState !== state) return;
+        canvas.className = 'saved-trips-share-card'; canvas.setAttribute('aria-hidden', 'true');
+        state.preview = canvas;
+        dialog.querySelector('[data-share-preview]')?.prepend(canvas);
+      }).catch(error => console.debug('Trip share preview was not drawn.', String(error).slice(0, 180)));
       if (signedIn()) {
         cloud.listShares().then(result => {
           if (!shareState || shareState.tripId !== trip.id) return;
           shareState.remote = (Array.isArray(result?.shares) ? result.shares : []).filter(link => cloud.isShareId(link.id) && typeof link.url === 'string');
+          shareState.link ||= reusableLink(trip, shareState.mode);
           renderShare();
         }).catch(() => {});
       }
     }
+    const focusShare = () => (dialog.querySelector('#tripshareCopyButton') || dialog.querySelector('[data-share-action]'))?.focus();
+    function shareStatusText() {
+      return shareState.status ? `<span data-share-status>${escape(tr(shareState.status.key))}</span>` : '';
+    }
     function renderShare() {
       const trip = data.trips.find(t => t.id === shareState?.tripId);
       if (!trip) { if (dialog.open) dialog.close(); return; }
-      const focusedAction = document.activeElement?.closest?.('.saved-trips-dialog [data-share-action]');
-      const modes = signedIn() ? `<fieldset class="saved-trips-share-modes"><legend>${escape(tr('shareContent'))}</legend>${['snapshot','live'].map(mode => `<label class="saved-trips-share-mode"><input type="radio" name="shareMode" value="${mode}"${shareState.mode === mode ? ' checked' : ''}${shareState.busy ? ' disabled' : ''}><span><strong>${escape(tr(mode === 'live' ? 'shareLive' : 'shareSnapshot'))}</strong><span>${escape(tr(mode === 'live' ? 'shareLiveHint' : 'shareSnapshotHint'))}</span></span></label>`).join('')}</fieldset>` :
-        `<p class="site-suggestion-copy">${escape(tr('shareSnapshotHint'))}${user === null ? ` <a href="/api/auth/google">${escape(tr('shareSignIn'))}</a>` : ''}</p>`;
+      const state = shareState, link = state.link;
+      const focusedAction = document.activeElement?.closest?.('.saved-trips-dialog :is([data-share-action], #tripshareCopyButton)');
+      const modes = signedIn() ? `<fieldset class="saved-trips-share-modes"><legend>${escape(tr('shareContent'))}</legend>${['snapshot','live'].map(mode => `<label class="saved-trips-share-mode"><input type="radio" name="shareMode" value="${mode}"${state.mode === mode ? ' checked' : ''}${state.busy ? ' disabled' : ''}><span><strong>${escape(tr(mode === 'live' ? 'shareLive' : 'shareSnapshot'))}</strong><span>${escape(tr(mode === 'live' ? 'shareLiveHint' : 'shareSnapshotHint'))}</span></span></label>`).join('')}</fieldset>` :
+        `<p class="saved-trips-share-hint">${escape(tr('shareSnapshotHint'))}${user === null ? ` <a href="/api/auth/google">${escape(tr('shareSignIn'))}</a>` : ''}</p>`;
       const links = tripLinks(trip.id);
-      const list = links.length ? `<div class="saved-trips-share-links"><p>${escape(tr('existingLinks'))}</p>${links.map(link => `<div class="saved-trips-share-link"><span>${escape(tr(link.mode === 'live' ? 'shareLive' : 'shareSnapshot'))} · ${escape(linkDate(link.createdAt))}</span><button class="contact-button contact-button-secondary" type="button" data-copy-link="${escape(link.id)}">${escape(tr('copyLink'))}</button>${window.DiveAtlasShare?.savePoster ? `<button class="contact-button contact-button-secondary" type="button" data-poster-link="${escape(link.id)}">${escape(window.DiveAtlasShare.saveImageLabel(locale()))}</button>` : ''}${canRevoke(link) ? `<button class="contact-button contact-button-secondary" type="button" data-revoke="${escape(link.id)}">${escape(tr('revoke'))}</button>` : ''}</div>`).join('')}</div>` : '';
-      const status = shareState.status ? `<span data-share-status>${escape(tr(shareState.status.key))}</span>` : '';
-      dialog.innerHTML = `<div class="site-suggestion-header"><h2 class="site-suggestion-title" id="savedTripsDialogTitle">${escape(tr('share'))}</h2><button class="contact-dialog-close" type="button" data-cancel aria-label="${escape(tr('closeShare'))}" title="${escape(tr('closeShare'))}">${document.getElementById('shareCloseButton').innerHTML}</button><p class="site-suggestion-copy saved-trips-share-trip"><strong>${escape(trip.name)}</strong> · ${escape(count(trip.sites.length,true))}</p></div><div class="site-suggestion-form saved-trips-share">${modes}${shareState.link ? `<label class="site-suggestion-field"><span>${escape(tr('shareLink'))}</span><input class="site-suggestion-input" readonly value="${escape(shareState.link.url)}" data-share-url></label>` : ''}${list}<div class="site-suggestion-actions saved-trips-footer"><p class="site-suggestion-status${shareState.status?.error ? ' is-error' : ''}" role="status" aria-live="polite">${status}</p><button class="contact-button contact-button-primary" type="button" data-share-action${shareState.busy ? ' disabled' : ''}>${escape(tr(shareState.link ? 'copyLink' : 'createLink'))}</button></div></div>`;
+      const list = links.length ? `<details class="saved-trips-share-links"${state.linksOpen ? ' open' : ''}><summary>${escape(tr('existingLinks'))} (${links.length})</summary>${links.map(item => `<div class="saved-trips-share-link"><span>${escape(tr(item.mode === 'live' ? 'shareLive' : 'shareSnapshot'))} · ${escape(linkDate(item.createdAt))}</span><button class="contact-button contact-button-secondary" type="button" data-copy-link="${escape(item.id)}">${escape(tr('copyLink'))}</button>${canRevoke(item) ? `<button class="contact-button contact-button-secondary" type="button" data-revoke="${escape(item.id)}">${escape(tr('revoke'))}</button>` : ''}</div>`).join('')}</details>` : '';
+      // Once a link exists the dialog offers the same destinations as every other share.
+      // Like those dialogs it hides the raw URL, unless copying failed and it must be copied by hand.
+      const row = link && window.DiveAtlasShare?.actionsMarkup;
+      const url = link && (!row || state.status?.key === 'copyManually') ? `<input class="site-suggestion-input saved-trips-share-url" readonly value="${escape(link.url)}" aria-label="${escape(tr('shareLink'))}" data-share-url>` : '';
+      const actions = link ? `${url}${row ? window.DiveAtlasShare.actionsMarkup('trip') : ''}`
+        : `<button class="contact-button contact-button-primary saved-trips-share-create" type="button" data-share-action${state.busy ? ' disabled' : ''}>${escape(tr('createLink'))}</button>`;
+      dialog.innerHTML = `<div class="share-dialog-header"><h2 class="share-dialog-title" id="savedTripsDialogTitle">${escape(tr('share'))}</h2><button class="contact-dialog-close" id="savedTripsCloseButton" type="button" data-cancel aria-label="${escape(tr('closeShare'))}" title="${escape(tr('closeShare'))}">${document.getElementById('shareCloseButton').innerHTML}</button></div><div class="share-dialog-body saved-trips-share"><div class="share-preview-frame saved-trips-share-preview" data-share-preview>${link ? `<button class="share-preview-copy" type="button" data-preview-copy><span class="share-preview-copy-content">${escape(tr('copyLink'))}</span></button>` : ''}</div><p class="saved-trips-share-trip"><strong>${escape(trip.name)}</strong> · ${escape(count(trip.sites.length,true))}</p>${modes}${actions}<p class="site-suggestion-status saved-trips-share-status${state.status?.error ? ' is-error' : ''}" role="status" aria-live="polite">${shareStatusText()}</p>${list}</div>`;
+      if (state.preview) dialog.querySelector('[data-share-preview]').prepend(state.preview);
       dialog.querySelector('[data-cancel]').onclick = () => dialog.close();
-      dialog.querySelectorAll('input[name="shareMode"]').forEach(input => { input.onchange = () => { shareState.mode = input.value; shareState.link = null; shareState.status = null; renderShare(); }; });
-      dialog.querySelector('[data-share-action]').onclick = () => shareState.link ? copyLink(shareState.link) : createShare(trip);
-      dialog.querySelectorAll('[data-copy-link]').forEach(node => { node.onclick = () => { const link = tripLinks(trip.id).find(item => item.id === node.dataset.copyLink); if (link) copyLink(link); }; });
+      dialog.querySelectorAll('input[name="shareMode"]').forEach(input => { input.onchange = () => { state.mode = input.value; state.link = reusableLink(trip, input.value); state.status = null; renderShare(); }; });
+      dialog.querySelector('[data-share-action]')?.addEventListener('click', () => createShare(trip));
+      dialog.querySelector('[data-preview-copy]')?.addEventListener('click', () => copyLink(link));
+      dialog.querySelector('details')?.addEventListener('toggle', event => { state.linksOpen = event.currentTarget.open; });
+      dialog.querySelectorAll('[data-copy-link]').forEach(node => { node.onclick = () => { const item = tripLinks(trip.id).find(entry => entry.id === node.dataset.copyLink); if (item) copyLink(item); }; });
       dialog.querySelectorAll('[data-revoke]').forEach(node => { node.onclick = () => revokeLink(trip, node.dataset.revoke); });
-      dialog.querySelectorAll('[data-poster-link]').forEach(node => { node.onclick = () => savePoster(trip, node); });
-      if (focusedAction) dialog.querySelector('[data-share-action]').focus();
+      if (link && window.DiveAtlasShare?.createDestinations) bindDestinations(trip, link);
+      if (focusedAction) focusShare();
+    }
+    // The platform row from share-dialog.js, with this dialog's own ids.
+    function bindDestinations(trip, link) {
+      const els = Object.fromEntries([...dialog.querySelectorAll('[id^="tripshare"]')].map(node => [node.id.slice(4), node]));
+      const destinations = window.DiveAtlasShare.createDestinations({
+        els, getLanguage: () => locale().slice(0, 2), getTitle: () => trip.name, getUrl: () => link.url,
+        t: key => key === 'shareCopyForInstagram' ? 'Copy link for Instagram' : key,
+        copyShareLink: () => copyLink(link),
+        getPoster: () => ({title:trip.name, subtitle:[monthName(trip), count(trip.sites.length)].filter(Boolean).join(' · '),
+          numbered:true, sites:trip.sites.map(shareSite), url:link.url})
+      });
+      els.shareCopyButtonText.textContent = tr('copyLink');
+      els.shareCopyButton.addEventListener('click', () => copyLink(link));
+      els.shareNativeButton.addEventListener('click', async () => {
+        try { await navigator.share({title:`${trip.name} | DiveAtlas`, url:link.url}); }
+        catch (error) { if (error?.name !== 'AbortError') console.debug('Native share picker could not be opened.', error); }
+      });
+      destinations.visibility(); destinations.links(); destinations.sort();
     }
     async function createShare(trip) {
       const mode = signedIn() ? shareState.mode : 'snapshot';
@@ -578,38 +625,27 @@
         }
         const result = await cloud.createShare(mode === 'live' ? {mode, tripId:trip.id} : {mode, tripId:trip.id, trip:{name:trip.name, month:trip.month, sites:trip.sites.map(shareSite)}});
         if (!cloud.isShareId(result?.id) || typeof result.url !== 'string') throw new Error('invalid response');
-        const link = {id:result.id, url:result.url, tripId:trip.id, mode:result.mode === 'live' ? 'live' : 'snapshot', createdAt:Date.now(), owner:signedIn() ? user.id : null, ...(typeof result.deleteToken === 'string' ? {deleteToken:result.deleteToken} : {})};
+        const link = {id:result.id, url:result.url, tripId:trip.id, mode:result.mode === 'live' ? 'live' : 'snapshot', createdAt:Date.now(), owner:signedIn() ? user.id : null, ...(mode === 'snapshot' ? {content:snapshotContent(trip)} : {}), ...(typeof result.deleteToken === 'string' ? {deleteToken:result.deleteToken} : {})};
         data.shares = [link, ...data.shares].slice(0, 200); write();
         state.link = link; state.status = {key:'linkReady'};
         // The preview card is a best-effort extra: the link already works.
-        const cardTrip = {name:trip.name, month:trip.month, sites:trip.sites.map(shareSite)};
-        const cardLabels = {count:count(trip.sites.length), ...(trip.month ? {month:new Intl.DateTimeFormat(locale(),{month:'long'}).format(new Date(2020, trip.month - 1, 1))} : {}), ...(trip.sites.length > 5 ? {more:`+${trip.sites.length - 5}`} : {})};
-        window.DiveAtlasTripCard?.upload(link, cardTrip, cardLabels).catch(error => console.debug('Trip share card was not stored.', String(error).slice(0, 180)));
+        window.DiveAtlasTripCard?.upload(link, cardTrip(trip), cardLabels(trip)).catch(error => console.debug('Trip share card was not stored.', String(error).slice(0, 180)));
       } catch (error) {
         state.status = {key:error.status === 429 ? 'shareLimited' : 'shareFailed', error:true};
       } finally {
         state.busy = false;
-        if (shareState === state && dialog.open) renderShare();
+        if (shareState === state && dialog.open) { renderShare(); focusShare(); }
       }
     }
-    // Vertical share image with a QR code for the chosen link (share-dialog.js).
-    async function savePoster(trip, button) {
-      const link = tripLinks(trip.id).find(item => item.id === button.dataset.posterLink);
-      if (!link || button.getAttribute('aria-busy') === 'true') return;
-      const month = trip.month ? new Intl.DateTimeFormat(locale(), {month:'long'}).format(new Date(2020, trip.month - 1, 1)) : '';
-      button.setAttribute('aria-busy', 'true');
-      try {
-        await window.DiveAtlasShare.savePoster({title:trip.name, subtitle:[month, count(trip.sites.length)].filter(Boolean).join(' · '),
-          numbered:true, sites:trip.sites.map(shareSite), url:link.url});
-      } catch (error) {
-        console.debug('Trip share image could not be created.', String(error).slice(0, 180));
-      } finally { button.removeAttribute('aria-busy'); }
-    }
     async function copyLink(link) {
-      try { await navigator.clipboard.writeText(link.url); shareState.status = {key:'copied'}; }
-      catch (_) { shareState.link = link; shareState.status = {key:'copyManually'}; }
-      renderShare();
-      if (shareState.status.key === 'copyManually') dialog.querySelector('[data-share-url]')?.select();
+      const state = shareState;
+      try { await navigator.clipboard.writeText(link.url); state.status = {key:'copied'}; }
+      catch (_) { state.link = link; state.status = {key:'copyManually'}; }
+      if (shareState !== state || !dialog.open) return;
+      if (state.status.key === 'copyManually') { renderShare(); dialog.querySelector('[data-share-url]')?.select(); return; }
+      // Update only the status so the clicked control keeps focus.
+      const status = dialog.querySelector('.saved-trips-share-status');
+      if (status) { status.classList.remove('is-error'); status.innerHTML = shareStatusText(); }
     }
     async function revokeLink(trip, id) {
       const link = tripLinks(trip.id).find(item => item.id === id);
@@ -619,10 +655,10 @@
         await cloud.deleteShare(id, link.deleteToken);
         data.shares = data.shares.filter(item => item.id !== id); write();
         state.remote = state.remote.filter(item => item.id !== id);
-        if (state.link?.id === id) state.link = null;
+        if (state.link?.id === id) state.link = reusableLink(trip, state.mode);
         state.status = {key:'revoked'};
       } catch (_) { state.status = {key:'revokeFailed', error:true}; }
-      if (shareState === state && dialog.open) { renderShare(); dialog.querySelector('[data-share-action]').focus(); }
+      if (shareState === state && dialog.open) { renderShare(); focusShare(); }
     }
     dialog.addEventListener('close', () => { shareState = null; });
 

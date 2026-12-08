@@ -23,7 +23,7 @@
   const shareStatus = document.getElementById('comparisonShareStatus');
   let shareTaglineIndex = 0;
   let shareCopyFeedbackTimer;
-  await import('/js/share-dialog.js?v=1');
+  await import('/js/share-dialog.js?v=3');
   const shareStyles = document.createElement('link');
   shareStyles.rel = 'stylesheet'; shareStyles.href = '/assets/share-dialog.css?v=1';
   document.head.append(shareStyles);
