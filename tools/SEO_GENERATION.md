@@ -91,6 +91,16 @@ Slugs are lowercase ASCII produced from Unicode NFKD normalization and punctuati
 - `/regions/?area=...` opens the area browser and lists all public dive sites matching a recorded continent, subregion, country, or local region. The page supports search and pagination, showing 30 areas or matching sites per page, and reads its membership lists from `/regions/area-index.json`; filtered views set `noindex,follow` while the root directory remains indexable and is not added to the SEO sitemap.
 - `sitemap.xml` contains the homepage, paginated browse pages, and only the detail URLs successfully generated in that run. It does not add resource files or unsupported `lastmod` values.
 
+## Best diving by month (`tools/best_diving_pages.py`)
+
+`/best-diving/` and `/best-diving/<month>/` (e.g. `/best-diving/january/`) rank destination pages by DiveAtlas Rating for each month. The generator owns the `best-diving/` tree; `generate_seo_pages.py` rebuilds it and adds its 13 URLs to the sitemap. To refresh only these pages, for example after `npm run ratings:monthly`, run `python tools/best_diving_pages.py`; it links only to destination and site pages that already exist and replaces just the `/best-diving/` entries in `sitemap.xml`.
+
+- A destination's score for a month is the median rating of its dive sites from `datasets/dive-site-monthly-ratings.json.gz`. It needs at least 3 rated sites in every month; ratings recorded for different coordinates are ignored, as on the site pages.
+- A month page lists up to 20 destinations for which that month scores at least "good" (70) and within 3 points of their best month, ordered by score, then site count. Each entry shows its destination photo, score, best months and its 3 top-rated sites that month.
+- Destinations that stay at least "good" and vary by less than 5 points all year are not ranked; they appear in a separate "Good in any month" list, so the twelve pages do not repeat the same places.
+- The data records some places under several region spellings (for example "Aqaba" and "Jordan Aqaba"). A destination whose sites centre within 40 km of a larger one is left out.
+- Styles live in `/assets/best-diving.css`. Pages are English only for now.
+
 ## Build-time extras (`tools/seo_build_extras.py`)
 
 `tools/prepare_pages.py` post-processes the Pages artifact; the repository pages are not rewritten.

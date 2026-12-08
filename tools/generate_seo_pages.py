@@ -1402,6 +1402,13 @@ def build(args: argparse.Namespace) -> dict[str, object]:
             write_page(region_output / "related" / "page" / str(page) / "index.html", page_content)
             sitemap_urls.append(f"{BASE_URL}{str(group['path']).rstrip('/')}/related/page/{page}/")
 
+    # Month pages rank these destinations; imported here because they reuse this module's helpers.
+    try:
+        from .best_diving_pages import build_pages as build_best_diving_pages
+    except ImportError:
+        from best_diving_pages import build_pages as build_best_diving_pages
+    sitemap_urls.extend(build_best_diving_pages(regions, destination_photos_by_path))
+
     if len(sitemap_urls) != len(set(sitemap_urls)):
         raise ValueError("Duplicate URL in generated sitemap")
 
