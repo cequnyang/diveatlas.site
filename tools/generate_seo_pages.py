@@ -519,23 +519,23 @@ def page_shell(title: str, description: str, canonical: str, body: str, body_cla
         body_classes.append("seo-browse-layout")
     body_class_attr = f' class="{html_text(" ".join(body_classes))}"' if body_classes else ""
     if has_site_directory:
-        region_browse_styles_version = "29"
+        region_browse_styles_version = "30"
     elif "region-area-browser-page" in body_classes:
-        region_browse_styles_version = "28"
+        region_browse_styles_version = "29"
     elif "destination-directory-page" in body_classes:
-        region_browse_styles_version = "33"
+        region_browse_styles_version = "34"
     elif {"region-browser-page", "region-destination-page"} & set(body_classes):
-        region_browse_styles_version = "27"
+        region_browse_styles_version = "28"
     else:
-        region_browse_styles_version = "9"
-    seo_styles_version = "216"
+        region_browse_styles_version = "10"
+    seo_styles_version = "217"
     document_head_assets = '''  <link rel="stylesheet" href="/assets/seo-site-search.css?v=13">
     <link rel="stylesheet" href="/assets/seo-browse-header.css?v=5">
 ''' if has_document_header else ""
     detail_search_head_assets = '  <link rel="stylesheet" href="/assets/seo-site-search.css?v=13">\n' if has_site_detail else ""
     destination_head_assets = '''<link rel="stylesheet" href="/assets/dive-site-cinematic-pilot.css?v=119">
 <link rel="stylesheet" href="/assets/scroll-wheel.css?v=1">
-<link rel="stylesheet" href="/assets/destination-overview.css?v=38">
+<link rel="stylesheet" href="/assets/destination-overview.css?v=39">
 ''' if "destination-overview-page" in body_classes else ""
     document_body_scripts = "\n" + '''<script src="/js/data-assets-config.js"></script>
 <script src="/js/data-assets.js"></script>
@@ -555,7 +555,7 @@ def page_shell(title: str, description: str, canonical: str, body: str, body_cla
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@17..18,400..700&amp;display=swap">
-  <link rel="stylesheet" href="/assets/dive-photo-preview.css?v=1">
+  <link rel="stylesheet" href="/assets/dive-photo-preview.css?v=2">
   <script>(() => {{ let theme = null; try {{ theme = localStorage.getItem('global-coral-map-theme'); }} catch (_) {{}} if (theme !== 'dark' && theme !== 'light') {{ try {{ theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }} catch (_) {{ theme = 'light'; }} }} document.documentElement.dataset.theme = theme; }})();</script>
   <link rel="stylesheet" href="/assets/seo.css?v={seo_styles_version}">
   <link rel="stylesheet" href="/assets/region-browse.css?v={region_browse_styles_version}">

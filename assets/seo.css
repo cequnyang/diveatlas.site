@@ -261,8 +261,8 @@ body .monthly-conditions-tooltip.monthly-conditions-tooltip-html {
   transform-origin: top left;
   background: var(--popup-glass-tint, var(--panel-solid));
   border: 1px solid var(--glass-border); color: var(--text);
-  backdrop-filter: blur(16px) saturate(145%);
-  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(8px) saturate(145%);
+  -webkit-backdrop-filter: blur(8px) saturate(145%);
   box-shadow: var(--glass-shadow);
 }
 .monthly-conditions-tooltip-html-title { display: block; font-size: 15px; line-height: 22px; margin-bottom: 3px; }
