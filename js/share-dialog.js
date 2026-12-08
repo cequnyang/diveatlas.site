@@ -35,13 +35,41 @@
           <a class="share-action-button" id="shareEmailButton" aria-label="Share by email" data-share-platform="Mail">
             <span class="share-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="share-mark--outline" x="3" y="5" width="18" height="14" rx="2"/><path class="share-mark--outline" d="m4 7 8 6 8-6"/></svg></span><span>Mail</span>
           </a>
+          <button class="share-action-button" id="shareImageButton" type="button" hidden>
+            <span class="share-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="share-mark--outline" x="3" y="3" width="18" height="18" rx="2"/><circle class="share-mark--outline" cx="9" cy="9" r="2"/><path class="share-mark--outline" d="m21 15-5-5L5 21"/></svg></span><span id="shareImageButtonText">Save image</span>
+          </button>
           <button class="share-action-button" id="shareNativeButton" type="button" hidden>
             <span class="share-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="share-mark--outline" d="M12 15V3m0 0L7 8m5-5 5 5M3 14v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/></svg></span><span>More</span>
           </button>
         </div>
 `;
+  const SAVE_IMAGE_LABELS = {
+    en: 'Save image', zh: '保存图片', ja: '画像を保存', fr: "Enregistrer l'image", de: 'Bild speichern',
+    nl: 'Afbeelding opslaan', it: 'Salva immagine', ru: 'Сохранить изображение', pt: 'Salvar imagem',
+    sv: 'Spara bild', no: 'Lagre bilde', es: 'Guardar imagen', ko: '이미지 저장', id: 'Simpan gambar'
+  };
+  const saveImageLabel = language => SAVE_IMAGE_LABELS[String(language || '').slice(0, 2)] || SAVE_IMAGE_LABELS.en;
+  const POSTER_SCRIPT = '/js/share-poster.js?v=1';
+  let posterScript;
+  // Draw the 3:4 poster (share-poster.js, loaded on first use) and hand it to
+  // the system share sheet on phones or download it on desktops.
+  async function savePoster(spec) {
+    if (!window.DiveAtlasSharePoster) {
+      posterScript ||= new Promise((resolve, reject) => {
+        const script = Object.assign(document.createElement('script'), { src: POSTER_SCRIPT, async: true });
+        script.onload = resolve;
+        script.onerror = () => { posterScript = null; reject(new Error('Share poster script did not load')); };
+        document.head.append(script);
+      });
+      await posterScript;
+    }
+    const poster = window.DiveAtlasSharePoster;
+    await poster.load();
+    return poster.save(await poster.draw(spec), spec.title);
+  }
+
   function createDestinations({ els, getLanguage, getTitle, getUrl, t = key => key,
-    copyShareLink, storeSharePreviewImage = () => Promise.resolve() }) {
+    copyShareLink, storeSharePreviewImage = () => Promise.resolve(), getPoster = () => null }) {
   function updateSharePlatformVisibility() {
     const isChineseAppearance = getLanguage() === 'zh';
     const isJapaneseOrKoreanAppearance = getLanguage() === 'ja' || getLanguage() === 'ko';
@@ -79,6 +107,8 @@
     els.shareFacebookButton.href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
     els.shareRedditButton.href = `https://www.reddit.com/submit?url=${encodeURIComponent(url)}&title=${encodeURIComponent(shareText)}`;
     els.shareNativeButton.hidden = typeof navigator.share !== 'function';
+    shareImageButton.hidden = !getPoster();
+    shareImageText.textContent = saveImageLabel(getLanguage());
   }
 
   function isMobileShareExperience() {
@@ -161,6 +191,17 @@
   }
 
   const shareDestinationRow = els.shareCopyButton.closest('.share-actions');
+  // Looked up in the row: the map's element registry predates this button.
+  const shareImageButton = shareDestinationRow.querySelector('#shareImageButton');
+  const shareImageText = shareDestinationRow.querySelector('#shareImageButtonText');
+  shareImageButton.addEventListener('click', async () => {
+    const spec = getPoster();
+    if (!spec || shareImageButton.getAttribute('aria-busy') === 'true') return;
+    shareImageButton.setAttribute('aria-busy', 'true');
+    try { await savePoster(spec); }
+    catch (error) { console.debug('Share image could not be created.', String(error).slice(0, 180)); }
+    finally { shareImageButton.removeAttribute('aria-busy'); }
+  });
   const shareDefaultDestinations = [...shareDestinationRow.querySelectorAll('.share-action-button')];
   const SHARE_INTERACTION_STORAGE_KEY = 'global-coral-map-share-interactions-v1';
   const SHARE_LAST_DESTINATION_STORAGE_KEY = 'global-coral-map-share-last-destination-v1';
@@ -182,7 +223,7 @@
 
   function sortShareDestinations() {
     shareInteractionCounts = readShareInteractionCounts();
-    const middle = shareDefaultDestinations.filter(button => button !== els.shareCopyButton && button !== els.shareNativeButton);
+    const middle = shareDefaultDestinations.filter(button => ![els.shareCopyButton, els.shareNativeButton, shareImageButton].includes(button));
     try {
       const stored = localStorage.getItem(SHARE_LAST_DESTINATION_STORAGE_KEY);
       shareLastDestination = middle.some(button => button.id === stored) ? stored : '';
@@ -190,7 +231,7 @@
     // Stable ties preserve the original order across opens and language changes.
     middle.sort((a, b) => Number(b.id === shareLastDestination) - Number(a.id === shareLastDestination)
       || (shareInteractionCounts[b.id] || 0) - (shareInteractionCounts[a.id] || 0));
-    shareDestinationRow.append(els.shareCopyButton, ...middle, els.shareNativeButton);
+    shareDestinationRow.append(els.shareCopyButton, shareImageButton, ...middle, els.shareNativeButton);
     shareDestinationRow.scrollLeft = 0;
   }
 
@@ -203,7 +244,7 @@
       localStorage.setItem(SHARE_INTERACTION_STORAGE_KEY, JSON.stringify(shareInteractionCounts));
     } catch (_) {}
     // Copy and the native picker do not replace the most recently selected platform.
-    if (button !== els.shareCopyButton && button !== els.shareNativeButton) {
+    if (![els.shareCopyButton, els.shareNativeButton, shareImageButton].includes(button)) {
       shareLastDestination = button.id;
       try {
         localStorage.setItem(SHARE_LAST_DESTINATION_STORAGE_KEY, shareLastDestination);
@@ -217,7 +258,7 @@
     return { visibility: updateSharePlatformVisibility, links: renderShareDestinationLinks, sort: sortShareDestinations };
   }
 
-  function createSiteDialog({ modal, getTitle, getUrl, copyText }) {
+  function createSiteDialog({ modal, getTitle, getUrl, copyText, getPoster }) {
     modal.className = 'share-modal';
     modal.innerHTML = `<div class="share-modal-backdrop" data-seo-share-close></div>
       <section class="share-dialog" role="dialog" aria-modal="true" aria-labelledby="seoShareTitle">
@@ -262,7 +303,7 @@
     };
     const destinations = createDestinations({
       els, getLanguage: () => document.documentElement.lang === 'zh-TW' ? 'zh' : document.documentElement.lang,
-      getTitle, getUrl, copyShareLink,
+      getTitle, getUrl, copyShareLink, getPoster,
       t: key => ({ shareCopyForInstagram: 'Copy link for Instagram' })[key] || key
     });
     els.shareCopyButton.addEventListener('click', () => { void copyShareLink(); });
@@ -304,5 +345,5 @@
   // Populate before the map initializes its element registry so both pages use the same marks.
   const mapActions = document.querySelector('#shareModal .share-actions');
   if (mapActions) mapActions.outerHTML = actionsHtml;
-  window.DiveAtlasShare = { actionsHtml, createDestinations, createSiteDialog };
+  window.DiveAtlasShare = { actionsHtml, createDestinations, createSiteDialog, savePoster, saveImageLabel };
 })();

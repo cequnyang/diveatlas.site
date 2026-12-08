@@ -112,6 +112,29 @@ test('a failed device card upload asks the Worker to draw the card with the crea
   expect(JSON.parse(uploads[1].labels)).toEqual({count:'7 saved dive sites',month:'May',more:'+2'});
 });
 
+test('a trip link can be saved as a vertical share image with a QR code',async({page})=>{
+  test.setTimeout(90000);
+  await mockApi(page);
+  await openMap(page,{localStorage:{[KEY]:stored([{id:'trip-1',name:'Banda in May',month:5,sites:['a','b','c','d','e','f'].map(id=>site(id)),context:null}])}});
+  await mockCardUploads(page);
+  const scripts=[];
+  page.on('request',request=>{if(/share-poster|qrcode-generator/.test(request.url()))scripts.push(new URL(request.url()).pathname);});
+  await page.locator('#savedTripsButton').click();
+  await page.locator('#savedTripsPanel').getByRole('button',{name:'Share trip',exact:true}).click();
+  const dialog=page.locator('.saved-trips-dialog');
+  await dialog.getByRole('button',{name:'Create link',exact:true}).click();
+  await expect(dialog.locator('[data-share-url]')).toHaveValue(SHARE_URL);
+  // Nothing extra loads until the image is asked for; desktops download it.
+  expect(scripts).toEqual([]);
+  const download=page.waitForEvent('download',{timeout:60000});
+  await dialog.getByRole('button',{name:'Save image',exact:true}).click();
+  const file=await download;
+  expect(file.suggestedFilename()).toBe('banda-in-may-diveatlas.jpg');
+  const body=require('fs').readFileSync(await file.path());
+  expect(jpegSize(body)).toEqual({width:1080,height:1440});
+  expect(scripts).toEqual(expect.arrayContaining(['/js/share-poster.js','/js/vendor/qrcode-generator-1.4.4.js']));
+});
+
 test('signed-in users merge local and account trips, sync edits and deletions, and choose snapshot or live links',async({page})=>{
   const user={id:'user-1',name:'Test Diver',email:'diver@example.test'};
   const api=await mockApi(page,{user,serverTrips:[{id:'cloud-trip',updatedAt:50,name:'Cloud trip',month:null,sites:[site('c')],context:null}]});
