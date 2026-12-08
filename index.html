@@ -8168,7 +8168,7 @@ ZSD·2016–2025</span></span>
     <script src="js/saved-trips-i18n.js?v=3"></script>
     <script src="js/trip-cloud.js?v=1"></script>
     <script src="js/trip-card.js?v=2"></script>
-    <script src="js/saved-trips.js?v=17"></script>
+    <script src="js/saved-trips.js?v=18"></script>
     <script src="js/data-assets-config.js"></script>
     <script src="js/data-assets.js"></script>
     <script src="js/dive-site-name-localization.js"></script>
@@ -13969,7 +13969,9 @@ ZSD·2016–2025</span></span>
     try { return localStorage.getItem(WELCOME_SUPPRESSED_STORAGE_KEY) === '1'; }
     catch (_) { return false; }
   }
-  if (!sharedMapState.hasValidState && !isWelcomeSuppressed()) {
+  // A shared trip link (?trip=<id>) opens the trip panel; the welcome would close it.
+  const opensSharedTrip = !!window.DiveAtlasTripCloud?.isShareId(new URLSearchParams(location.search).get('trip'));
+  if (!sharedMapState.hasValidState && !opensSharedTrip && !isWelcomeSuppressed()) {
     const openWelcome = () => {
       cancelLegendAutoCollapse();
       setLegendCollapsed(true, { persist: false });

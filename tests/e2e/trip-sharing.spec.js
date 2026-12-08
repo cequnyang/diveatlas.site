@@ -204,6 +204,23 @@ test('a shared link opens read-only and can be saved as a copy',async({page})=>{
   expect(new URL(page.url()).searchParams.has('trip')).toBe(false);
 });
 
+test('a first visit from a shared link shows the trip, not the welcome, and keeps it behind other menus',async({page})=>{
+  await mockApi(page,{shared:{body:{id:SHARE_ID,mode:'snapshot',updatedAt:Date.UTC(2026,11,1),trip:{name:'Banda in May',month:5,sites:[site('a'),site('b')]}}}});
+  // Real links carry only ?trip=, so the map has no shared view of its own and a new visitor would get the welcome.
+  await openMap(page,{url:`/?__diveatlas_test=1&trip=${SHARE_ID}`});
+  const panel=page.locator('#savedTripsPanel');
+  await expect(panel.getByRole('heading',{name:'Shared trip'})).toBeVisible();
+  await expect(panel.locator('[data-shared-site]')).toHaveCount(2);
+  await expect(page.getByRole('button',{name:'Close welcome'})).toBeHidden();
+  expect(new URL(page.url()).searchParams.get('trip')).toBe(SHARE_ID);
+  await page.getByRole('button',{name:'Menu',exact:true}).click();
+  await expect(panel).toBeHidden();
+  expect(new URL(page.url()).searchParams.get('trip')).toBe(SHARE_ID);
+  await page.keyboard.press('Escape');
+  await page.locator('#savedTripsButton').click();
+  await expect(panel.getByRole('heading',{name:'Shared trip'})).toBeVisible();
+});
+
 test('missing and deleted shared trips explain themselves and lead back to my trips',async({page})=>{
   await mockApi(page,{shared:{status:410,body:{error:'trip_removed'}}});
   await openMap(page,{url:`/?__diveatlas_test=1&lat=-5.7&lng=131&z=7&trip=${SHARE_ID}`});
