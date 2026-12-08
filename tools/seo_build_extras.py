@@ -61,6 +61,9 @@ IDENTITY_MEMBERS_RE = re.compile(r'data-identity-members="([^"]*)"')
 VERSION_QUERY_RE = re.compile(r"([?&])v=[^\"'&\s>]*")
 MENU_VERSION_RE = re.compile(r'<div class="top-menu-version"[^>]*>[^<]*</div>')
 BUILD_COMMENT_RE = re.compile(r"<!--\s*Build:[^>]*-->")
+# Every site page links the recommendations file by a content hash, so any
+# change to that file renames it on all pages at once.
+RECOMMENDATION_FILE_RE = re.compile(r"recommendation-candidates-[0-9a-f]+\.json")
 WHITESPACE_RE = re.compile(r"\s+")
 
 
@@ -207,6 +210,7 @@ def content_hash(markup: str) -> str:
     normalized = BUILD_COMMENT_RE.sub("", markup)
     normalized = MENU_VERSION_RE.sub("", normalized)
     normalized = VERSION_QUERY_RE.sub(r"\1", normalized)
+    normalized = RECOMMENDATION_FILE_RE.sub("recommendation-candidates.json", normalized)
     normalized = WHITESPACE_RE.sub(" ", normalized).strip()
     return hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:16]
 
