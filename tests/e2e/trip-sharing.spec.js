@@ -123,7 +123,7 @@ test('signing in from the share dialog comes back to the same trip share dialog'
   await page.locator('#savedTripsMenu').getByText('Banda in May').click();
   await page.locator('#savedTripsPanel').getByRole('button',{name:'Share trip',exact:true}).click();
   await page.locator('.saved-trips-dialog').getByRole('link',{name:'Sign in to share a live link'}).click();
-  await page.waitForURL(/auth_notice=signed-in/);
+  await page.waitForURL(/auth_notice=signed-in/,{waitUntil:'domcontentloaded'});
   const dialog=page.locator('.saved-trips-dialog');
   await expect(dialog.getByRole('heading',{name:'Share trip'})).toBeVisible();
   await expect(dialog.locator('.saved-trips-share-trip')).toContainText('Banda in May');
