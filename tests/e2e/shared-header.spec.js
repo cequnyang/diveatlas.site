@@ -1364,7 +1364,9 @@ for (const theme of ['light', 'dark']) {
         api.clearActionCount();
       }, className);
       const panel = page.locator('#overlay-audit-surface');
-      await expect(panel, className).toHaveCSS('backdrop-filter', 'blur(20px) saturate(1.8) brightness(1.08)');
+      await expect(panel, className).toHaveCSS('backdrop-filter', theme === 'dark'
+        ? 'blur(20px) saturate(1.7) brightness(0.78)'
+        : 'blur(20px) saturate(1.8) brightness(1.08)');
       const blurred = await panel.screenshot();
       await panel.evaluate(el => el.style.setProperty('backdrop-filter', 'none', 'important'));
       expect(blurred.equals(await panel.screenshot()), `${className} visibly blurs`).toBe(false);
