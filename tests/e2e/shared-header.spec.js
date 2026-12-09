@@ -1176,7 +1176,7 @@ test('tutorial language and photo policy popovers escape nested glass and dismis
   await page.locator('#tutorialLanguageMenuButton').click();
   const language = page.locator('#tutorialLanguageDropdown');
   await expect.poll(() => language.evaluate(el => el.matches(':popover-open'))).toBe(true);
-  await expect(language).toHaveCSS('backdrop-filter', 'blur(8px) saturate(1.45)');
+  await expect(language).toHaveCSS('backdrop-filter', 'blur(20px) saturate(1.8) brightness(1.08)');
   await page.keyboard.press('Escape');
   await expect(language).toBeHidden();
   await page.locator('#tutorialClose').click();
@@ -1188,7 +1188,7 @@ test('tutorial language and photo policy popovers escape nested glass and dismis
   await page.locator('#sitePhotoUploadPolicyTrigger').click();
   const policy = page.locator('#sitePhotoUploadPolicyPopover');
   await expect.poll(() => policy.evaluate(el => el.matches(':popover-open'))).toBe(true);
-  await expect(policy).toHaveCSS('backdrop-filter', 'blur(8px) saturate(1.45)');
+  await expect(policy).toHaveCSS('backdrop-filter', 'blur(20px) saturate(1.8) brightness(1.08)');
   await page.keyboard.press('Escape');
   await expect(policy).toBeHidden();
   await expect(page.locator('#sitePhotoUploadPolicyTrigger')).toBeFocused();
@@ -1364,7 +1364,7 @@ for (const theme of ['light', 'dark']) {
         api.clearActionCount();
       }, className);
       const panel = page.locator('#overlay-audit-surface');
-      await expect(panel, className).toHaveCSS('backdrop-filter', 'blur(8px) saturate(1.45)');
+      await expect(panel, className).toHaveCSS('backdrop-filter', 'blur(20px) saturate(1.8) brightness(1.08)');
       const blurred = await panel.screenshot();
       await panel.evaluate(el => el.style.setProperty('backdrop-filter', 'none', 'important'));
       expect(blurred.equals(await panel.screenshot()), `${className} visibly blurs`).toBe(false);

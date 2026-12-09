@@ -2,18 +2,44 @@
    https://developer.apple.com/design/human-interface-guidelines/materials
    Add .glass-surface to new surfaces; keep geometry and focus rings with the
    component. Existing controls are adapters so their DOM and events stay intact. */
+/* Liquid Glass material shared by every floating surface. A 70-74% tint
+   with a strong blur lets the map's colour show through. Saturation and
+   brightness lift (light theme) or dim (dark theme) that backdrop, so text
+   keeps its contrast without an opaque fill. The rim is lit unevenly:
+   brightest on the top edge, softer on the sides, with an inner glow, so
+   the surface reads as thick glass rather than a flat outlined panel.
+   Like the other explicitly requested glass here, it does not follow the
+   reduced-transparency fallback, which only resets --glass-tint. */
+:root {
+  --lg-tint: color-mix(in srgb, var(--panel-solid) 74%, transparent);
+  --lg-filter: blur(20px) saturate(180%) brightness(1.08);
+  --lg-sheen: linear-gradient(165deg, rgb(255 255 255 / 42%), rgb(255 255 255 / 10%) 34%, transparent 62%);
+  --lg-rim: inset 0 1px 0 rgb(255 255 255 / 90%), inset 1px 0 0 rgb(255 255 255 / 45%), inset -1px 0 0 rgb(255 255 255 / 45%), inset 0 -1px 0 rgb(255 255 255 / 30%), inset 0 0 16px rgb(255 255 255 / 28%);
+  /* Map popups attach a pointer to their lower or upper edge, so their rim
+     omits the bottom line, which would otherwise cross the pointer's base. */
+  --lg-rim-open: inset 0 1px 0 rgb(255 255 255 / 90%), inset 1px 0 0 rgb(255 255 255 / 45%), inset -1px 0 0 rgb(255 255 255 / 45%), inset 0 0 16px rgb(255 255 255 / 28%);
+  --lg-edge: rgb(255 255 255 / 40%);
+  --lg-drop: 0 12px 32px rgb(15 23 42 / 16%), 0 2px 6px rgb(15 23 42 / 8%);
+}
+:root[data-theme="dark"] {
+  --lg-tint: color-mix(in srgb, var(--panel-solid) 70%, transparent);
+  --lg-filter: blur(20px) saturate(170%) brightness(.78);
+  --lg-sheen: linear-gradient(165deg, rgb(255 255 255 / 16%), rgb(255 255 255 / 4%) 34%, transparent 62%);
+  --lg-rim: inset 0 1px 0 rgb(255 255 255 / 34%), inset 1px 0 0 rgb(255 255 255 / 14%), inset -1px 0 0 rgb(255 255 255 / 14%), inset 0 -1px 0 rgb(255 255 255 / 10%), inset 0 0 16px rgb(255 255 255 / 7%);
+  --lg-rim-open: inset 0 1px 0 rgb(255 255 255 / 34%), inset 1px 0 0 rgb(255 255 255 / 14%), inset -1px 0 0 rgb(255 255 255 / 14%), inset 0 0 16px rgb(255 255 255 / 7%);
+  --lg-edge: rgb(255 255 255 / 12%);
+  --lg-drop: 0 14px 36px rgb(0 0 0 / 36%), 0 2px 6px rgb(0 0 0 / 22%);
+}
 :root {
   --radius-sheet: 18px;
-  --popup-glass-tint: color-mix(in srgb, var(--panel-solid) 85%, transparent);
+  --popup-glass-tint: var(--lg-tint);
   --glass-tint: rgb(255 255 255 / 25%);
   --glass-active-tint: rgb(255 255 255 / 40%);
   --glass-highlight: linear-gradient(155deg, rgb(255 255 255 / 28%), transparent 46%, rgb(255 255 255 / 6%));
   --glass-border: rgb(100 116 139 / 20%);
   --glass-active-border: rgb(100 116 139 / 32%);
-  /* Directional inner reflections suggest curved glass without a uniform
-     white stroke. Keep them separate from the capped surface tint. */
-  --glass-shadow: inset 1px 1px 0 rgb(255 255 255 / 70%), inset -1px -1px 0 rgb(100 116 139 / 10%), inset 0 2px 8px rgb(255 255 255 / 12%), 0 8px 24px rgb(15 23 42 / 12%), 0 1px 3px rgb(15 23 42 / 6%);
-  --glass-filter: blur(8px) saturate(145%);
+  --glass-shadow: var(--lg-rim), var(--lg-drop);
+  --glass-filter: var(--lg-filter);
 }
 :root[data-theme="dark"] {
   --glass-tint: rgb(16 38 51 / 25%);
@@ -23,7 +49,7 @@
      highlight otherwise reads as a white outline rather than glass. */
   --glass-border: rgb(255 255 255 / 10%);
   --glass-active-border: rgb(255 255 255 / 20%);
-  --glass-shadow: inset 1px 1px 0 rgb(255 255 255 / 18%), inset -1px -1px 0 rgb(255 255 255 / 3%), inset 0 2px 8px rgb(255 255 255 / 4%), 0 10px 28px rgb(0 0 0 / 28%), 0 1px 3px rgb(0 0 0 / 18%);
+  --glass-shadow: var(--lg-rim), var(--lg-drop);
 }
 .cinematic-pilot .site-photo-gallery-rating__trend,
 body .share-dialog,
@@ -53,18 +79,17 @@ body :is(#seoSiteSearchSection, #diveSearchSection) .dive-search-box,
   /* Keep the explicitly tuned chart material independent of the root's
      reduced-transparency fallback, which otherwise hides these adjustments. */
   --glass-surface-tint: color-mix(in srgb, var(--panel-solid) 80%, transparent);
-  --glass-filter: blur(8px) saturate(145%);
+  --glass-filter: var(--lg-filter);
   --glass-highlight: linear-gradient(155deg, rgb(255 255 255 / 18%), transparent 48%, rgb(255 255 255 / 4%));
   box-shadow: var(--glass-shadow), var(--shadow);
 }
-/* Dense navigation surfaces share a 90% tint and 8px blur for legibility.
-   Disable highlight overlays so their combined opacity cannot exceed the cap. */
+/* Dense navigation surfaces use the shared overlay material. */
 body :is(#seoSiteSearchResults, #diveSearchResults),
 body.has-shared-header :is(#topMenuDropdown, #languageDropdown, #seoMenuDropdown, #seoLanguageDropdown),
 body :is(.dive-filter-options, #bioLegend, .map-zoom-buttons, .map-current-location, .map-view-legend, .map-view-legend-collapsed-button) {
-  --glass-surface-tint: color-mix(in srgb, var(--panel-solid) 90%, transparent);
-  --glass-filter: blur(8px) saturate(145%);
-  --glass-highlight: none;
+  --glass-surface-tint: var(--lg-tint);
+  --glass-filter: var(--lg-filter);
+  --glass-highlight: var(--lg-sheen);
 }
 /* Enumerate overlay shells rather than matching every class containing
    "popup": chart marks, previews and form fields must keep their own fills.
@@ -84,9 +109,9 @@ body :is(#siteSuggestionDialog, .tutorial-language-dropdown,
   .site-photo-gallery-rating__trend,
   .mobile-map-credits-button, .mobile-map-credits-panel) {
   --glass-surface-tint: var(--popup-glass-tint);
-  --glass-filter: blur(8px) saturate(145%);
-  --glass-highlight: none;
-  background: var(--glass-surface-tint);
+  --glass-filter: var(--lg-filter);
+  --glass-highlight: var(--lg-sheen);
+  background: var(--glass-highlight), var(--glass-surface-tint);
   border-color: var(--glass-border);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
@@ -105,7 +130,7 @@ body .leaflet-popup-content-wrapper > .leaflet-popup-content {
    so variables defined only on the body cannot reach the pointer. */
 body .leaflet-popup {
   --map-popup-tint: var(--popup-glass-tint);
-  --map-popup-filter: blur(8px) saturate(145%);
+  --map-popup-filter: var(--lg-filter);
 }
 body :is(#map, .leaflet-pane) .leaflet-popup > .leaflet-popup-content-wrapper {
   --glass-surface-tint: var(--map-popup-tint);
@@ -131,8 +156,8 @@ body #map :is(.leaflet-popup-content-wrapper, .leaflet-tooltip) {
 body #map .leaflet-tooltip::before {
   border: 0;
   background: var(--popup-glass-tint);
-  -webkit-backdrop-filter: blur(8px) saturate(145%);
-  backdrop-filter: blur(8px) saturate(145%);
+  -webkit-backdrop-filter: var(--lg-filter);
+  backdrop-filter: var(--lg-filter);
 }
 body #map .leaflet-tooltip-top::before {
   margin-bottom:-6px; width:12px; height:6px; clip-path:polygon(0 0, 100% 0, 50% 100%);
@@ -256,8 +281,8 @@ body #bioLegend::before {
   z-index: -1;
   border-radius: inherit;
   background: var(--glass-surface-tint);
-  -webkit-backdrop-filter: blur(8px) saturate(145%);
-  backdrop-filter: blur(8px) saturate(145%);
+  -webkit-backdrop-filter: var(--lg-filter);
+  backdrop-filter: var(--lg-filter);
   pointer-events: none;
   content: '';
 }
@@ -277,8 +302,8 @@ body .leaflet-popup .dive-experience-metric-row--no-detail:is(:hover, :active) {
   /* Blur at the viewport sheet boundary, outside Leaflet's clipped content
      wrapper, so the backdrop includes map controls beneath the whole sheet. */
   body .leaflet-popup:is(.diveatlas-mobile-sheet, .dive-conditions-rating-sheet) {
-    -webkit-backdrop-filter: blur(8px) saturate(145%);
-    backdrop-filter: blur(8px) saturate(145%);
+    -webkit-backdrop-filter: var(--lg-filter);
+    backdrop-filter: var(--lg-filter);
     border-radius: var(--radius-sheet, 18px) var(--radius-sheet, 18px) 0 0;
   }
   body :is(#map, .diveatlas-mobile-sheet, .dive-conditions-rating-sheet) > .leaflet-popup-content-wrapper {
@@ -292,8 +317,8 @@ body .share-dialog,
 body .site-photo-upload-modal .site-suggestion-dialog,
 html body.cinematic-pilot .hero-copy .site-title-share {
   --glass-surface-tint: var(--popup-glass-tint);
-  --glass-filter: blur(8px) saturate(145%);
-  --glass-highlight: none;
+  --glass-filter: var(--lg-filter);
+  --glass-highlight: var(--lg-sheen);
 }
 /* The icon sits on a theme-tinted surface, so use theme text rather than the
    hero's photo-overlay white. Keep the fill stable during hover as well. */
@@ -353,14 +378,14 @@ body :is(#seoSiteSearchFilterControls, #diveSearchFilterControls) .dive-filter-p
   background: color-mix(in srgb, var(--primary) 9%, transparent);
 }
 .cinematic-pilot .site-photo-upload-button::before {
-  --glass-filter: blur(8px) saturate(145%);
+  --glass-filter: var(--lg-filter);
 }
 /* Keep explicitly requested control glass independent of the OS fallback,
    including hover fills; otherwise the search capsule becomes fully solid. */
 .glass-surface,
 body :is(#seoSiteSearchSection, #diveSearchSection) .dive-search-box,
 .cinematic-pilot .site-footer-share .share-action-icon {
-  --glass-filter: blur(8px) saturate(145%);
+  --glass-filter: var(--lg-filter);
   --glass-tint: color-mix(in srgb, var(--panel-solid) 25%, transparent);
   --glass-active-tint: color-mix(in srgb, var(--panel-solid) 40%, transparent);
 }
@@ -463,8 +488,8 @@ body :is(.site-photo-upload-label, .site-photo-upload-label-mobile),
 body .dive-site-popup--with-photo .dive-popup-photo-label--illustrative {
   border: 1px solid rgb(255 255 255 / 45%);
   background: linear-gradient(155deg, rgb(255 255 255 / 12%), transparent 55%), rgb(8 20 32 / 65%);
-  -webkit-backdrop-filter: blur(8px) saturate(145%);
-  backdrop-filter: blur(8px) saturate(145%);
+  -webkit-backdrop-filter: var(--lg-filter);
+  backdrop-filter: var(--lg-filter);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), 0 3px 12px rgb(0 0 0 / 16%);
   color: #fff;
   text-shadow: 0 1px 2px rgb(0 0 0 / 35%);
@@ -477,8 +502,8 @@ body .site-photo-upload-label:is(:hover, :focus-visible) {
   body .dive-site-popup--with-photo .dive-popup-photo-label--upload {
     border: 1px solid rgb(255 255 255 / 45%);
     background: linear-gradient(155deg, rgb(255 255 255 / 12%), transparent 55%), rgb(8 20 32 / 65%);
-    -webkit-backdrop-filter: blur(8px) saturate(145%);
-    backdrop-filter: blur(8px) saturate(145%);
+    -webkit-backdrop-filter: var(--lg-filter);
+    backdrop-filter: var(--lg-filter);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), 0 3px 12px rgb(0 0 0 / 16%);
     color: #fff;
   }
@@ -526,7 +551,7 @@ body.has-shared-header .unit-segmented-control:not([data-unit-segmented]) > butt
   /* Match the detail-page photo action's material without changing the map
      popup's placement, touch target, or upload handler. */
   body .dive-site-popup--with-photo .dive-popup-photo-label--upload::before {
-    --glass-filter: blur(8px) saturate(145%);
+    --glass-filter: var(--lg-filter);
     --glass-surface-tint: color-mix(in srgb, var(--panel-solid) 30%, transparent);
     --glass-highlight: linear-gradient(155deg, rgb(255 255 255 / 8%), transparent 48%);
     border: 1px solid var(--glass-border);
@@ -602,33 +627,6 @@ body.has-shared-header .unit-segmented-control:not([data-unit-segmented]) > butt
   body #topMenuSearchSlot #diveSearchToggle { transition: none; }
 }
 
-/* Liquid Glass material, first applied to the Layers panel, the search
-   capsule and desktop map popups. A light tint with a strong blur lets the
-   map's colour show through. Saturation and brightness lift (light theme) or
-   dim (dark theme) that backdrop, so text keeps its contrast without an
-   opaque fill. The rim is lit unevenly: brightest on the top edge, softer
-   on the sides, with an inner glow, so the surface reads as thick glass
-   rather than a flat outlined panel. */
-:root {
-  --lg-tint: color-mix(in srgb, var(--panel-solid) 74%, transparent);
-  --lg-filter: blur(20px) saturate(180%) brightness(1.08);
-  --lg-sheen: linear-gradient(165deg, rgb(255 255 255 / 42%), rgb(255 255 255 / 10%) 34%, transparent 62%);
-  --lg-rim: inset 0 1px 0 rgb(255 255 255 / 90%), inset 1px 0 0 rgb(255 255 255 / 45%), inset -1px 0 0 rgb(255 255 255 / 45%), inset 0 -1px 0 rgb(255 255 255 / 30%), inset 0 0 16px rgb(255 255 255 / 28%);
-  /* Map popups attach a pointer to their lower or upper edge, so their rim
-     omits the bottom line, which would otherwise cross the pointer's base. */
-  --lg-rim-open: inset 0 1px 0 rgb(255 255 255 / 90%), inset 1px 0 0 rgb(255 255 255 / 45%), inset -1px 0 0 rgb(255 255 255 / 45%), inset 0 0 16px rgb(255 255 255 / 28%);
-  --lg-edge: rgb(255 255 255 / 40%);
-  --lg-drop: 0 12px 32px rgb(15 23 42 / 16%), 0 2px 6px rgb(15 23 42 / 8%);
-}
-:root[data-theme="dark"] {
-  --lg-tint: color-mix(in srgb, var(--panel-solid) 70%, transparent);
-  --lg-filter: blur(20px) saturate(170%) brightness(.78);
-  --lg-sheen: linear-gradient(165deg, rgb(255 255 255 / 16%), rgb(255 255 255 / 4%) 34%, transparent 62%);
-  --lg-rim: inset 0 1px 0 rgb(255 255 255 / 34%), inset 1px 0 0 rgb(255 255 255 / 14%), inset -1px 0 0 rgb(255 255 255 / 14%), inset 0 -1px 0 rgb(255 255 255 / 10%), inset 0 0 16px rgb(255 255 255 / 7%);
-  --lg-rim-open: inset 0 1px 0 rgb(255 255 255 / 34%), inset 1px 0 0 rgb(255 255 255 / 14%), inset -1px 0 0 rgb(255 255 255 / 14%), inset 0 0 16px rgb(255 255 255 / 7%);
-  --lg-edge: rgb(255 255 255 / 12%);
-  --lg-drop: 0 14px 36px rgb(0 0 0 / 36%), 0 2px 6px rgb(0 0 0 / 22%);
-}
 /* Layers: #bioLegend is a stacking context, so its ::before glass layer
    paints over the element's own inset shadows. Put the rim on that layer. */
 body #bioLegend {
@@ -646,8 +644,12 @@ body #bioLegend::before {
 body :is(#seoSiteSearchSection, #diveSearchSection) .dive-search-box {
   --glass-highlight: var(--lg-sheen);
   --glass-filter: var(--lg-filter);
-  --glass-shadow: var(--lg-rim), var(--lg-drop);
   border-color: var(--lg-edge);
+}
+/* The lighter glass lets map colour through, so popup footnotes use the
+   muted text colour rather than the faint one to stay readable. */
+body .leaflet-popup :is(.dive-popup-photo-credit, .dive-popup-source--compact, .dive-popup-footer .dive-popup-sources > summary) {
+  color: var(--muted);
 }
 /* Desktop map popups paint their glass on the wrapper's ::before, which the
    wrapper's isolation places beneath its own shadows. Draw the rim on
@@ -667,12 +669,5 @@ body :is(#seoSiteSearchSection, #diveSearchSection) .dive-search-box {
     border-radius: inherit;
     box-shadow: var(--lg-rim-open);
     pointer-events: none;
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  :root, :root[data-theme="dark"] {
-    --lg-tint: var(--panel-solid);
-    --lg-filter: none;
-    --lg-sheen: none;
   }
 }

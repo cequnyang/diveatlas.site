@@ -707,8 +707,8 @@ html:has(body.cinematic-pilot), body.cinematic-pilot { overflow-x: clip; }
   border: 0; border-radius: 10px;
   /* 60% base plus a 25% highlight combines to the requested 70% cap. */
   background: linear-gradient(155deg, rgb(255 255 255 / 25%), transparent 55%), rgb(255 255 255 / 60%);
-  -webkit-backdrop-filter: blur(8px) saturate(145%);
-  backdrop-filter: blur(8px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
   color: #3768d5; font-size: 26px; font-weight: 900;
   line-height: 1.1; letter-spacing: -.04em;
   text-shadow: none;

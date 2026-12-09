@@ -18,7 +18,7 @@ class SharedHeaderAssetsTests(unittest.TestCase):
         self.assertEqual(install_initial_detail_appearance(result), result)
         self.assertIn('class="seo-site-detail-layout cinematic-pilot"', result)
         self.assertIn('<main id="detailPage"', result)
-        self.assertIn('dive-site-cinematic-pilot.css?v=119', result)
+        self.assertIn('dive-site-cinematic-pilot.css?v=120', result)
         self.assertIn('src="photo.webp" loading="eager" fetchpriority="high"', result)
         self.assertIn('src="thumbnail.webp" loading="lazy"', result)
         self.assertLess(result.index('Title</div></section>'), result.index('<aside'))
