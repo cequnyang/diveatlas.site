@@ -373,6 +373,10 @@ test('sharing uses current comparison state and supports copying or manual fallb
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('.comparison-share-scene')).toHaveCount(2);
   const shareUrl = new URL(await page.locator('#comparisonShareUrl').inputValue());
+  // The link goes through the share-preview Worker, which shows chat apps a card of this comparison.
+  expect(shareUrl.origin + shareUrl.pathname).toBe('https://share.diveatlas.site/compare/');
+  expect(shareUrl.searchParams.get('lang')).toBe('en');
+  expect(shareUrl.searchParams.get('title')).toMatch(/ vs .* · November$/);
   expect(shareUrl.searchParams.get('left')).toBe('bali');
   expect(shareUrl.searchParams.get('right')).toBe('komodo');
   expect(shareUrl.searchParams.get('month')).toBe('11');
@@ -388,4 +392,15 @@ test('sharing uses current comparison state and supports copying or manual fallb
   expect(swapped.searchParams.get('left')).toBe('komodo');
   expect(swapped.searchParams.get('right')).toBe('bali');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('card mode shows only the 1200x630 share card in the requested language and signals when ready', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 630 });
+  await page.goto('/compare/?left=bali&right=komodo&month=11&card=1&cardLang=zh');
+  await expect(page.locator('html')).toHaveAttribute('data-comparison-card-ready', 'true', { timeout: 20000 });
+  const card = page.locator('#comparisonCard');
+  await expect(card.locator('.comparison-share-scene')).toHaveCount(2);
+  await expect(card.locator('#comparisonShareMonth')).toHaveText('十一月');
+  expect(await card.boundingBox()).toEqual({ x: 0, y: 0, width: 1200, height: 630 });
+  await expect(page.locator('#comparisonMetrics')).toBeHidden();
 });
