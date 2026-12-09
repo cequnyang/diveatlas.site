@@ -450,7 +450,7 @@ reviewedPhotos.then(({reviewedPhoto}) => {
     if (!shareModal) return;
     try {
       siteShareLoading ||= Promise.all([
-        import('/js/share-dialog.js?v=2'),
+        import('/js/share-dialog.js?v=3'),
         new Promise((resolve, reject) => {
           const css = document.createElement('link');
           css.rel = 'stylesheet'; css.href = '/assets/share-dialog.css?v=1';

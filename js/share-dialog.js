@@ -43,6 +43,10 @@
           </button>
         </div>
 `;
+  // A second share surface on the same page (the trip dialog) needs its own ids.
+  const actionsMarkup = (prefix = '') => prefix ? actionsHtml.replace(/id="share/g, `id="${prefix}share`) : actionsHtml;
+  // Usage ordering is stored by the unprefixed id, so every surface shares it.
+  const destinationKey = button => button.id.replace(/^[a-z]+(?=share[A-Z])/, '');
   const SAVE_IMAGE_LABELS = {
     en: 'Save image', zh: '保存图片', ja: '画像を保存', fr: "Enregistrer l'image", de: 'Bild speichern',
     nl: 'Afbeelding opslaan', it: 'Salva immagine', ru: 'Сохранить изображение', pt: 'Salvar imagem',
@@ -191,9 +195,9 @@
   }
 
   const shareDestinationRow = els.shareCopyButton.closest('.share-actions');
-  // Looked up in the row: the map's element registry predates this button.
-  const shareImageButton = shareDestinationRow.querySelector('#shareImageButton');
-  const shareImageText = shareDestinationRow.querySelector('#shareImageButtonText');
+  // Looked up in the row when missing: the map's element registry predates this button.
+  const shareImageButton = els.shareImageButton || shareDestinationRow.querySelector('#shareImageButton');
+  const shareImageText = els.shareImageButtonText || shareDestinationRow.querySelector('#shareImageButtonText');
   shareImageButton.addEventListener('click', async () => {
     const spec = getPoster();
     if (!spec || shareImageButton.getAttribute('aria-busy') === 'true') return;
@@ -213,8 +217,8 @@
       const stored = JSON.parse(localStorage.getItem(SHARE_INTERACTION_STORAGE_KEY) || '{}');
       // Accept only known destinations and finite nonnegative counts from browser storage.
       return Object.fromEntries(shareDefaultDestinations.map(button => {
-        const count = stored?.[button.id];
-        return [button.id, Number.isSafeInteger(count) && count >= 0 ? count : 0];
+        const count = stored?.[destinationKey(button)];
+        return [destinationKey(button), Number.isSafeInteger(count) && count >= 0 ? count : 0];
       }));
     } catch (_) {
       return { ...shareInteractionCounts };
@@ -226,11 +230,11 @@
     const middle = shareDefaultDestinations.filter(button => ![els.shareCopyButton, els.shareNativeButton, shareImageButton].includes(button));
     try {
       const stored = localStorage.getItem(SHARE_LAST_DESTINATION_STORAGE_KEY);
-      shareLastDestination = middle.some(button => button.id === stored) ? stored : '';
+      shareLastDestination = middle.some(button => destinationKey(button) === stored) ? stored : '';
     } catch (_) {}
     // Stable ties preserve the original order across opens and language changes.
-    middle.sort((a, b) => Number(b.id === shareLastDestination) - Number(a.id === shareLastDestination)
-      || (shareInteractionCounts[b.id] || 0) - (shareInteractionCounts[a.id] || 0));
+    middle.sort((a, b) => Number(destinationKey(b) === shareLastDestination) - Number(destinationKey(a) === shareLastDestination)
+      || (shareInteractionCounts[destinationKey(b)] || 0) - (shareInteractionCounts[destinationKey(a)] || 0));
     shareDestinationRow.append(els.shareCopyButton, shareImageButton, ...middle, els.shareNativeButton);
     shareDestinationRow.scrollLeft = 0;
   }
@@ -239,13 +243,14 @@
     const button = event.target.closest('.share-action-button');
     if (!shareDefaultDestinations.includes(button)) return;
     shareInteractionCounts = readShareInteractionCounts();
-    shareInteractionCounts[button.id] = Math.min(Number.MAX_SAFE_INTEGER, (shareInteractionCounts[button.id] || 0) + 1);
+    const key = destinationKey(button);
+    shareInteractionCounts[key] = Math.min(Number.MAX_SAFE_INTEGER, (shareInteractionCounts[key] || 0) + 1);
     try {
       localStorage.setItem(SHARE_INTERACTION_STORAGE_KEY, JSON.stringify(shareInteractionCounts));
     } catch (_) {}
     // Copy and the native picker do not replace the most recently selected platform.
     if (![els.shareCopyButton, els.shareNativeButton, shareImageButton].includes(button)) {
-      shareLastDestination = button.id;
+      shareLastDestination = destinationKey(button);
       try {
         localStorage.setItem(SHARE_LAST_DESTINATION_STORAGE_KEY, shareLastDestination);
       } catch (_) {}
@@ -345,5 +350,5 @@
   // Populate before the map initializes its element registry so both pages use the same marks.
   const mapActions = document.querySelector('#shareModal .share-actions');
   if (mapActions) mapActions.outerHTML = actionsHtml;
-  window.DiveAtlasShare = { actionsHtml, createDestinations, createSiteDialog, savePoster, saveImageLabel };
+  window.DiveAtlasShare = { actionsHtml, actionsMarkup, createDestinations, createSiteDialog, savePoster, saveImageLabel };
 })();
