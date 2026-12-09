@@ -610,7 +610,7 @@ body.has-shared-header .unit-segmented-control:not([data-unit-segmented]) > butt
    on the sides, with an inner glow, so the surface reads as thick glass
    rather than a flat outlined panel. */
 :root {
-  --lg-tint: color-mix(in srgb, var(--panel-solid) 58%, transparent);
+  --lg-tint: color-mix(in srgb, var(--panel-solid) 74%, transparent);
   --lg-filter: blur(20px) saturate(180%) brightness(1.08);
   --lg-sheen: linear-gradient(165deg, rgb(255 255 255 / 42%), rgb(255 255 255 / 10%) 34%, transparent 62%);
   --lg-rim: inset 0 1px 0 rgb(255 255 255 / 90%), inset 1px 0 0 rgb(255 255 255 / 45%), inset -1px 0 0 rgb(255 255 255 / 45%), inset 0 -1px 0 rgb(255 255 255 / 30%), inset 0 0 16px rgb(255 255 255 / 28%);
@@ -621,7 +621,7 @@ body.has-shared-header .unit-segmented-control:not([data-unit-segmented]) > butt
   --lg-drop: 0 12px 32px rgb(15 23 42 / 16%), 0 2px 6px rgb(15 23 42 / 8%);
 }
 :root[data-theme="dark"] {
-  --lg-tint: color-mix(in srgb, var(--panel-solid) 52%, transparent);
+  --lg-tint: color-mix(in srgb, var(--panel-solid) 70%, transparent);
   --lg-filter: blur(20px) saturate(170%) brightness(.78);
   --lg-sheen: linear-gradient(165deg, rgb(255 255 255 / 16%), rgb(255 255 255 / 4%) 34%, transparent 62%);
   --lg-rim: inset 0 1px 0 rgb(255 255 255 / 34%), inset 1px 0 0 rgb(255 255 255 / 14%), inset -1px 0 0 rgb(255 255 255 / 14%), inset 0 -1px 0 rgb(255 255 255 / 10%), inset 0 0 16px rgb(255 255 255 / 7%);
