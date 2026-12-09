@@ -498,6 +498,20 @@ body .comparison-share-dialog {
 .comparison-share-dialog .comparison-share-body { padding-bottom:12px; }
 #comparisonShareStatus:empty { display:none; }
 .comparison-share-brand .comparison-share-logo { display:block; width:96px; height:auto; align-self:center; }
+/* Link-preview card (?card=1): the share preview at 1200x630 for the share-preview Worker's screenshot. */
+html[data-comparison-card] body > :not(#comparisonCard) { display:none !important; }
+html[data-comparison-card], html[data-comparison-card] body { width:1200px; height:630px; margin:0; overflow:hidden; background:#fff; }
+#comparisonCard { position:fixed; inset:0; width:1200px; height:630px; }
+#comparisonCard .comparison-share-preview { display:flex; flex-direction:column; height:100%; border:0; border-radius:0; }
+#comparisonCard .comparison-share-brand { align-items:center; padding:22px 40px; font-size:26px; font-weight:650; }
+#comparisonCard .comparison-share-brand .comparison-share-logo { width:190px; }
+#comparisonCard .comparison-share-scenes { flex:1; gap:4px; }
+#comparisonCard .comparison-share-scene { height:auto; padding:30px 40px; }
+#comparisonCard .comparison-share-scene strong { font-size:44px; }
+#comparisonCard .comparison-share-caption { padding:24px 40px 28px; background:#fff; }
+#comparisonCard .comparison-share-caption strong { color:#102d3c; font-size:32px; }
+#comparisonCard .comparison-share-caption p { margin-top:8px; color:#526479; font-size:21px; }
+#comparisonCard #comparisonShareMonth { font-size:30px; }
 #comparisonShareClose { position:absolute; top:2px; right:8px; width:60px; height:60px; flex:0 0 60px; border-radius:10px; margin:0; padding:0; }
 .comparison-share-head { padding-right:76px; min-height:60px; }
 #comparisonShareClose:is(:hover, :focus-visible) { background:#1b2e48; color:#e6edf5; }

@@ -22,6 +22,10 @@
   const shareUrl = document.getElementById('comparisonShareUrl');
   const shareStatus = document.getElementById('comparisonShareStatus');
   let shareTaglineIndex = 0;
+  // ?card=1 is the 1200x630 link-preview card that the share-preview Worker screenshots.
+  const pageParams = new URLSearchParams(location.search);
+  const cardMode = pageParams.get('card') === '1';
+  const cardLang = cardMode ? pageParams.get('cardLang') || 'en' : '';
   let shareCopyFeedbackTimer;
   await import('/js/share-dialog.js?v=3');
   const shareStyles = document.createElement('link');
@@ -65,13 +69,16 @@
     catch (error) { if (error.name !== 'AbortError') shareStatus.textContent = t('shareUnavailable'); }
   });
 
-  function currentShareUrl() {
+  // Links go through the share-preview Worker, which shows crawlers a card of this
+  // comparison and sends people on to /compare/ with the same state.
+  function shareQuery() {
     // Build from committed controls rather than location: requests can still be in flight.
-    const url = new URL('/compare/', location.origin);
-    url.searchParams.set('left', destinations[0].id);
-    url.searchParams.set('right', destinations[1].id);
-    url.searchParams.set('month', select.value);
-    return url.href;
+    return new URLSearchParams({left:destinations[0].id, right:destinations[1].id, month:select.value, lang:locale()});
+  }
+  function currentShareUrl() {
+    const query = shareQuery();
+    query.set('title', `${destinations[0].name} vs ${destinations[1].name} · ${monthName(Number(select.value))}`);
+    return `https://share.diveatlas.site/compare/?${query}`;
   }
   shareButton.addEventListener('click', () => {
     if (destinations.some(d => !d) || destinations.length !== 2) {
@@ -80,7 +87,15 @@
     }
     shareUrl.value = currentShareUrl();
     shareStatus.textContent = ''; delete shareStatus.dataset.copyState;
-    shareTaglineIndex = Math.floor(Math.random() * 8);
+    renderSharePreview(Math.floor(Math.random() * 8));
+    // Start rendering the link card now, so it is ready when a chat app asks for it.
+    if (location.hostname === 'diveatlas.site') fetch(`https://share.diveatlas.site/image/compare.jpg?${shareQuery()}`, {mode:'no-cors'}).catch(() => {});
+    platformActions.visibility(); platformActions.links(); platformActions.sort();
+    shareDialog.showModal();
+    document.getElementById('comparisonShareClose').focus();
+  });
+  function renderSharePreview(taglineIndex) {
+    shareTaglineIndex = taglineIndex;
     localizeShare();
     document.getElementById('comparisonShareMonth').textContent = monthName(Number(select.value));
     const scenes = document.getElementById('comparisonShareScenes');
@@ -100,10 +115,19 @@
       label.append(name); scene.append(label);
       return scene;
     }));
-    platformActions.visibility(); platformActions.links(); platformActions.sort();
-    shareDialog.showModal();
-    document.getElementById('comparisonShareClose').focus();
-  });
+  }
+  async function showCard() {
+    renderSharePreview(0);
+    const card = document.createElement('div');
+    card.id = 'comparisonCard';
+    card.append(shareDialog.querySelector('.comparison-share-preview'));
+    document.body.append(card);
+    document.documentElement.dataset.comparisonCard = 'true';
+    // Wait for both photos (or their failure) before the Worker takes the screenshot.
+    await Promise.all([...card.querySelectorAll('img')].map(image => image.complete ? null : new Promise(done => { image.onload = image.onerror = done; })));
+    await document.fonts?.ready;
+    document.documentElement.dataset.comparisonCardReady = 'true';
+  }
   // The shared header otherwise opens its generic page-share flow, which loses comparison context.
   document.addEventListener('click', event => {
     const trigger = event.target.closest('#seoShareButton, #seoMenuShareButton');
@@ -162,7 +186,7 @@
 
   const escape = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const preference = (key, fallback) => { try { return localStorage.getItem(key) || fallback; } catch (_) { return fallback; } };
-  const locale = () => document.documentElement.lang || 'en';
+  const locale = () => cardLang || document.documentElement.lang || 'en';
   const t = (key, values = {}) => copy.text(locale(), key, values);
   let statusCopy = ['loadingIndex', {}], selectionCopy = null;
   const localizedValues = values => Object.fromEntries(Object.entries(values).map(([key,value]) => [key, typeof value === 'number' ? number(value,0) : value]));
@@ -222,7 +246,7 @@
     document.getElementById('comparisonSeason').textContent = t(hasPairGuidance ? (month >= 4 && month <= 10 ? 'seasonDry' : month === 11 ? 'seasonNov' : 'seasonWet') : 'seasonGeneric');
   }
   async function load(retryRequests = false) {
-    if (!initialized) return;
+    if (!initialized || cardMode) return;
     const selected = [...destinations];
     const token = ++generation, month = Number(select.value);
     if (selected.length !== 2 || selected.some(d => !d)) {
@@ -428,6 +452,7 @@
       });
       searchPickers.forEach(picker => picker.sync());
       setSelectionStatus('selection', {count:catalog.length});
+      if (cardMode && destinations.length === 2 && destinations.every(Boolean)) void showCard();
       load();
     } catch (_) {
       setStatus('loadingIndexFailed');
