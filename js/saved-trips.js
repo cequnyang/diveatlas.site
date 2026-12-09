@@ -574,7 +574,7 @@
       const state = shareState, link = state.link;
       const focusedAction = document.activeElement?.closest?.('.saved-trips-dialog :is([data-share-action], #tripshareCopyButton)');
       const modes = signedIn() ? `<fieldset class="saved-trips-share-modes"><legend>${escape(tr('shareContent'))}</legend>${['snapshot','live'].map(mode => `<label class="saved-trips-share-mode"><input type="radio" name="shareMode" value="${mode}"${state.mode === mode ? ' checked' : ''}${state.busy ? ' disabled' : ''}><span><strong>${escape(tr(mode === 'live' ? 'shareLive' : 'shareSnapshot'))}</strong><span>${escape(tr(mode === 'live' ? 'shareLiveHint' : 'shareSnapshotHint'))}</span></span></label>`).join('')}</fieldset>` :
-        `<p class="saved-trips-share-hint">${escape(tr('shareSnapshotHint'))}${user === null ? ` <a href="/api/auth/google">${escape(tr('shareSignIn'))}</a>` : ''}</p>`;
+        `<p class="saved-trips-share-hint">${escape(tr('shareSnapshotHint'))}</p>${user === null ? `<a class="saved-trips-share-signin" href="/api/auth/google">${escape(tr('shareSignIn'))}</a>` : ''}`;
       const links = tripLinks(trip.id);
       const list = links.length ? `<details class="saved-trips-share-links"${state.linksOpen ? ' open' : ''}><summary>${escape(tr('existingLinks'))} (${links.length})</summary>${links.map(item => `<div class="saved-trips-share-link"><span>${escape(tr(item.mode === 'live' ? 'shareLive' : 'shareSnapshot'))} · ${escape(linkDate(item.createdAt))}</span><button class="contact-button contact-button-secondary" type="button" data-copy-link="${escape(item.id)}">${escape(tr('copyLink'))}</button>${canRevoke(item) ? `<button class="contact-button contact-button-secondary" type="button" data-revoke="${escape(item.id)}">${escape(tr('revoke'))}</button>` : ''}</div>`).join('')}</details>` : '';
       // Once a link exists the dialog offers the same destinations as every other share.
@@ -627,7 +627,8 @@
         if (!cloud.isShareId(result?.id) || typeof result.url !== 'string') throw new Error('invalid response');
         const link = {id:result.id, url:result.url, tripId:trip.id, mode:result.mode === 'live' ? 'live' : 'snapshot', createdAt:Date.now(), owner:signedIn() ? user.id : null, ...(mode === 'snapshot' ? {content:snapshotContent(trip)} : {}), ...(typeof result.deleteToken === 'string' ? {deleteToken:result.deleteToken} : {})};
         data.shares = [link, ...data.shares].slice(0, 200); write();
-        state.link = link; state.status = {key:'linkReady'};
+        // The destination row appearing is the confirmation; the status line stays for copy and errors.
+        state.link = link; state.status = null;
         // The preview card is a best-effort extra: the link already works.
         window.DiveAtlasTripCard?.upload(link, cardTrip(trip), cardLabels(trip)).catch(error => console.debug('Trip share card was not stored.', String(error).slice(0, 180)));
       } catch (error) {
