@@ -9,6 +9,9 @@
   running, start it again on 8765.
 - Do not start this site on any other port, and do not keep other local web servers for it.
   Stop any you find, apart from 8765.
+- What 8765 serves can be switched. To check or test a branch or worktree, stop the 8765 server
+  and start that checkout's `tools/serve_test_site.js --port=8765`. When done, point 8765 back at
+  the newest local version.
 - To run Playwright against the local server, use `PLAYWRIGHT_PORT=8765`. With
   `reuseExistingServer`, Playwright then uses the 8765 server instead of starting its own on the
   default 8766.
