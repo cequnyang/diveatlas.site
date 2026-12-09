@@ -107,6 +107,31 @@ test('signed-out visitors share a snapshot link, are told live links need sign-i
   await expect(panel.getByRole('button',{name:'Share trip',exact:true})).toBeFocused();
 });
 
+test('signing in from the share dialog comes back to the same trip share dialog',async({page})=>{
+  let user=null;
+  await mockApi(page);
+  // The auth Worker always returns to the home page after sign-in.
+  await page.route('**/api/auth/**',route=>{
+    const path=new URL(route.request().url()).pathname;
+    if(path==='/api/auth/google'){user={id:'user-1',name:'Test Diver',email:'diver@example.test'};return route.fulfill({status:302,headers:{Location:'/?auth_notice=signed-in'}});}
+    if(path==='/api/auth/me')return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({user})});
+    return route.fallback();
+  });
+  await openMap(page,{localStorage:{[KEY]:stored([{id:'trip-2',name:'Other trip',month:null,sites:[site('c')],context:null},{id:'trip-1',name:'Banda in May',month:5,sites:[site('a')],context:null}])}});
+  await page.locator('#savedTripsButton').click();
+  await page.getByRole('button',{name:'Choose trip',exact:true}).click();
+  await page.locator('#savedTripsMenu').getByText('Banda in May').click();
+  await page.locator('#savedTripsPanel').getByRole('button',{name:'Share trip',exact:true}).click();
+  await page.locator('.saved-trips-dialog').getByRole('link',{name:'Sign in to share a live link'}).click();
+  await page.waitForURL(/auth_notice=signed-in/,{waitUntil:'domcontentloaded'});
+  const dialog=page.locator('.saved-trips-dialog');
+  await expect(dialog.getByRole('heading',{name:'Share trip'})).toBeVisible();
+  await expect(dialog.locator('.saved-trips-share-trip')).toContainText('Banda in May');
+  await expect(dialog.getByRole('radio',{name:/Live/})).toBeVisible();
+  // The request is used once: a later reload does not reopen the dialog.
+  expect(await page.evaluate(()=>sessionStorage.getItem('diveatlas-resume-trip-share'))).toBeNull();
+});
+
 test('a failed device card upload asks the Worker to draw the card with the creator labels',async({page})=>{
   await mockApi(page);
   await openMap(page,{localStorage:{[KEY]:stored([{id:'trip-1',name:'Banda in May',month:5,sites:['a','b','c','d','e','f','g'].map(id=>site(id)),context:null}])}});

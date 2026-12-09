@@ -190,14 +190,15 @@
 .saved-trips-dialog .saved-trips-footer, .saved-trips-dialog details { flex-shrink:0; }
 .saved-trips-dialog details[open] { max-height:40dvh; overflow-y:auto; overscroll-behavior:contain; }
 /* Trip sharing: heading action, share dialog and the read-only shared view. */
-.saved-trips-share-button { margin-left:auto; width:32px; height:32px; flex:0 0 32px; display:grid; place-items:center; padding:0; border:0; border-radius:999px; background:transparent; color:var(--text); cursor:pointer; }
-.saved-trips-share-button svg { width:19px; height:19px; }
-.saved-trips-share-button:hover:not(:disabled), .saved-trips-share-button:focus-visible { background:var(--action-neutral-hover); }
-.saved-trips-share-button:disabled { opacity:.4; cursor:default; }
+/* Size, icon and hover come from the shared .top-menu-share style. */
+.saved-trips-share-button { margin-left:auto; }
+.saved-trips-panel > .saved-trips-heading .saved-trips-share-button { width:36px; height:36px; flex:0 0 36px; margin-right:0; }
+.saved-trips-share-button:disabled { opacity:.4; cursor:default; background:transparent; }
 .saved-trips-share-button + .tutorial-close { margin-left:0; }
 .saved-trips-share-trip { margin:0; font-size:14px; }
 .saved-trips-share-modes { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; margin:0; padding:0; border:0; }
-.saved-trips-share-modes legend { margin-bottom:8px; padding:0; color:var(--muted); font-size:12px; }
+/* The two options explain themselves; the legend stays for screen readers. */
+.saved-trips-share-modes legend { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .saved-trips-share-mode { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid var(--line); border-radius:8px; cursor:pointer; }
 .saved-trips-share-mode:has(input:checked) { border-color:var(--accent); }
 .saved-trips-share-mode input { margin:2px 0 0; }
@@ -205,6 +206,7 @@
 .saved-trips-share-mode > span > span { color:var(--muted); font-size:12px; line-height:1.5; }
 .saved-trips-share .site-suggestion-field { margin-bottom:12px; }
 .saved-trips-share-links { display:grid; gap:6px; margin:0; }
+.saved-trips-dialog .saved-trips-share-links { border-top:0; padding-top:0; }
 .saved-trips-share-links > p { margin:0 0 2px; color:var(--muted); font-size:12px; }
 .saved-trips-share-link { display:flex; align-items:center; gap:8px; font-size:13px; }
 .saved-trips-share-link > span { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -216,6 +218,7 @@
 /* Trip share dialog: the shared preview frame and destination row (share-dialog.css). */
 .saved-trips-share-preview .saved-trips-share-card { position:absolute; inset:0; display:block; width:100%; height:100%; }
 .saved-trips-share-hint { margin:0; color:var(--muted); font-size:13px; line-height:1.5; }
+.saved-trips-share-hint + .saved-trips-share-signin { justify-self:start; margin-top:-8px; font-size:13px; line-height:1.5; }
 .saved-trips-share-url { width:100%; box-sizing:border-box; font-size:13px; }
 .saved-trips-share-create { width:100%; }
 .saved-trips-share > .saved-trips-share-status { margin:0; }
