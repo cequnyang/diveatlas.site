@@ -522,32 +522,46 @@ body .site-photo-upload-label:is(:hover, :focus-visible) {
     color: #fff;
   }
 }
-/* Keep the shared unit controls on their existing sliding indicator: applying
-   glass to each button would produce two competing selected surfaces. */
+/* Unit toggles follow the platform segmented control: a flat capsule track
+   and one soft thumb on the existing sliding indicator. Borders and inset
+   highlights on both layers read as nested bevelled buttons. The track
+   stays opaque so map markers under the header do not show through it. */
 body.has-shared-header .unit-segmented-control {
-  border-color: var(--glass-border);
-  background: var(--glass-highlight), var(--glass-tint);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), inset 0 -1px 0 rgb(0 0 0 / 8%), 0 2px 6px rgb(0 0 0 / 10%);
+  --seg-thumb: #fff;
+  --seg-thumb-shadow: 0 1px 2px rgb(15 23 42 / 14%), 0 2px 6px rgb(15 23 42 / 8%);
+  border-color: transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 7%, var(--panel-solid));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+:root[data-theme="dark"] body.has-shared-header .unit-segmented-control {
+  --seg-thumb: color-mix(in srgb, #fff 18%, var(--panel-solid));
+  --seg-thumb-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+  background: color-mix(in srgb, #fff 8%, var(--panel-solid));
 }
 body.has-shared-header .unit-segmented-control::before {
-  border-color: var(--glass-active-border);
-  background: var(--glass-highlight), var(--glass-active-tint);
-  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 35%), inset -1px -1px 0 rgb(255 255 255 / 8%), 0 2px 5px rgb(0 0 0 / 16%);
+  border-color: transparent;
+  border-radius: 999px;
+  background: var(--seg-thumb);
+  box-shadow: var(--seg-thumb-shadow);
+}
+body.has-shared-header .unit-segmented-control > button {
+  border-radius: 999px;
 }
 body.has-shared-header .unit-segmented-control > button[aria-pressed="true"] {
   color: var(--primary);
 }
 /* Document headers use a button background instead of the map's indicator. */
 body.has-shared-header .unit-segmented-control:not([data-unit-segmented]) > button[aria-pressed="true"] {
-  border-color: var(--glass-active-border);
-  background: var(--glass-highlight), var(--glass-active-tint);
-  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 35%), 0 2px 5px rgb(0 0 0 / 16%);
+  border-color: transparent;
+  background: var(--seg-thumb);
+  box-shadow: var(--seg-thumb-shadow);
 }
 @media (hover: hover) {
-  body.has-shared-header .unit-segmented-control > button:hover {
-    background: color-mix(in srgb, var(--primary) 8%, transparent);
+  body.has-shared-header .unit-segmented-control > button:not([aria-pressed="true"]):hover {
+    background: color-mix(in srgb, var(--text) 6%, transparent);
   }
 }
 @media (prefers-reduced-motion: reduce) {
