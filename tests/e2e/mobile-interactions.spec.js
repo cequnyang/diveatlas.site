@@ -410,7 +410,7 @@ test('mobile dive-site sheet and detail page share a reversible view transition'
   expect(mapPageSwap.dragOffset).not.toBe('');
   const pullState = await page.evaluate(() => JSON.parse(sessionStorage.getItem('diveatlas-roundtrip-pull')));
   expect(Math.abs(pullState.bottom - pullState.viewport)).toBeLessThanOrEqual(1);
-  expect(pullState).toMatchObject({ glassTop:'0px', glassBottom:'0px', blur:'blur(8px) saturate(1.45)', hintHidden:false });
+  expect(pullState).toMatchObject({ glassTop:'0px', glassBottom:'0px', blur:'blur(20px) saturate(1.8) brightness(1.08)', hintHidden:false });
 
   // A short downward pull must expose a readable hint without navigating.
   await page.evaluate(() => {

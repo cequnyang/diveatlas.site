@@ -37,7 +37,7 @@
   <link rel="icon" type="image/x-icon" href="assets/favicon-brand.ico?v=9" />
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-brand.png?v=9" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon-brand.png?v=6" />
-  <link rel="stylesheet" href="assets/dive-photo-preview.css?v=8" />
+  <link rel="stylesheet" href="assets/dive-photo-preview.css?v=9" />
 
   <!-- If unpkg fails, load the same pinned file from jsDelivr. -->
   <link
@@ -1880,8 +1880,8 @@
       border-radius: 999px;
       background: rgba(8, 15, 25, .78);
       /* The caption floats over the photo, so it frosts what it covers. */
-      -webkit-backdrop-filter: blur(8px) saturate(145%);
-      backdrop-filter: blur(8px) saturate(145%);
+      -webkit-backdrop-filter: var(--lg-filter, blur(20px) saturate(180%));
+      backdrop-filter: var(--lg-filter, blur(20px) saturate(180%));
       color: #fff;
       font-size: 11px;
       font-weight: 600;
@@ -2313,7 +2313,7 @@
     .month-chart-axis.is-selected { fill:var(--layers-temperature-title,var(--text-primary)); font-weight:700; }
     .month-chart-value.is-hidden { visibility:hidden; }
     .month-chart-tooltip-host { position:relative; }
-    .month-chart-tooltip { position:absolute; left:0; top:0; z-index:2; box-sizing:border-box; display:grid; gap:1px; min-width:148px; max-width:196px; padding:7px 10px 8px; border:1px solid var(--glass-border, var(--line-soft)); border-radius:9px; background:var(--popup-glass-tint, var(--panel-solid)); color:var(--layers-temperature-title,var(--text-primary)); -webkit-backdrop-filter:blur(8px) saturate(145%); backdrop-filter:blur(8px) saturate(145%); box-shadow:var(--glass-shadow, 0 6px 18px rgb(15 23 42 / 16%)); font-size:10.5px; line-height:1.4; pointer-events:none; visibility:hidden; opacity:0; transition:opacity 140ms ease-out, visibility 140ms ease-out; }
+    .month-chart-tooltip { position:absolute; left:0; top:0; z-index:2; box-sizing:border-box; display:grid; gap:1px; min-width:148px; max-width:196px; padding:7px 10px 8px; border:1px solid var(--glass-border, var(--line-soft)); border-radius:9px; background:var(--popup-glass-tint, var(--panel-solid)); color:var(--layers-temperature-title,var(--text-primary)); -webkit-backdrop-filter:var(--lg-filter, blur(20px) saturate(180%)); backdrop-filter:var(--lg-filter, blur(20px) saturate(180%)); box-shadow:var(--glass-shadow, 0 6px 18px rgb(15 23 42 / 16%)); font-size:10.5px; line-height:1.4; pointer-events:none; visibility:hidden; opacity:0; transition:opacity 140ms ease-out, visibility 140ms ease-out; }
     .month-chart-tooltip.is-visible { visibility:visible; opacity:1; }
     .month-chart-tooltip strong { font-size:12px; line-height:1.35; }
     .month-chart-tooltip-lead { margin-bottom:2px; font-weight:700; }
@@ -2709,8 +2709,8 @@
         border:1px solid rgb(255 255 255 / 55%); border-radius:999px;
         background:rgb(17 30 48 / 94%); color:#fff;
         box-shadow:0 4px 16px rgb(0 0 0 / 30%), inset 0 1px rgb(255 255 255 / 18%);
-        -webkit-backdrop-filter:blur(8px) saturate(145%);
-        backdrop-filter:blur(8px) saturate(145%);
+        -webkit-backdrop-filter:var(--lg-filter, blur(20px) saturate(180%));
+        backdrop-filter:var(--lg-filter, blur(20px) saturate(180%));
         font-size:14px; line-height:20px; font-weight:700;
         white-space:normal; text-align:center; pointer-events:none;
       }
@@ -2735,8 +2735,8 @@
         height: auto;
         border-radius: var(--radius-sheet, 18px) var(--radius-sheet, 18px) 0 0;
         background: var(--popup-glass-tint);
-        -webkit-backdrop-filter: blur(8px) saturate(145%);
-        backdrop-filter: blur(8px) saturate(145%);
+        -webkit-backdrop-filter: var(--lg-filter, blur(20px) saturate(180%));
+        backdrop-filter: var(--lg-filter, blur(20px) saturate(180%));
         box-shadow: var(--glass-shadow);
         z-index: -1;
       }
@@ -7186,9 +7186,9 @@
     }
   </style>
   <link rel="stylesheet" href="/assets/share-dialog.css?v=3">
-  <link rel="stylesheet" href="/assets/site-contributions.css?v=2">
+  <link rel="stylesheet" href="/assets/site-contributions.css?v=3">
   <link rel="stylesheet" href="/assets/saved-trips.css?v=22">
-<link rel="stylesheet" href="assets/liquid-glass.css?v=53">
+<link rel="stylesheet" href="assets/liquid-glass.css?v=55">
 <link rel="stylesheet" href="/assets/site-header.css?v=13">
 <link rel="stylesheet" href="assets/map-welcome.css?v=5">
 <script src="/js/site-header.js?v=14" defer></script>
