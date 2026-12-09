@@ -12,6 +12,7 @@
     const cloud = window.DiveAtlasTripCloud;
     // undefined until the session check answers; null when signed out.
     let user = window.DiveAtlasCurrentUser, sharedView = null;
+    const RESUME_SHARE_KEY = 'diveatlas-resume-trip-share';
 
     // owner: account the local trips were last synced with (null: never).
     // dirty/tombstones: edits and deletions not yet confirmed by the server.
@@ -213,6 +214,7 @@
       user = event.detail?.user || null;
       if (signedIn()) void sync();
       if (!panel.hidden && !sharedView) render();
+      if (dialog.open && shareState && !shareState.busy) renderShare();
     });
     document.addEventListener('visibilitychange', () => {
       // Pick up edits made on another device when the user comes back.
@@ -540,6 +542,17 @@
     const monthName = trip => trip.month ? new Intl.DateTimeFormat(locale(), {month:'long'}).format(new Date(2020, trip.month - 1, 1)) : '';
     const cardTrip = trip => ({name:trip.name, month:trip.month, sites:trip.sites.map(shareSite)});
     const cardLabels = trip => ({count:count(trip.sites.length), ...(trip.month ? {month:monthName(trip)} : {}), ...(trip.sites.length > 5 ? {more:`+${trip.sites.length - 5}`} : {})});
+    // After sign-in from the share dialog, reopen it on the same trip (within 30 minutes).
+    function resumeShare() {
+      let saved = null;
+      try { saved = JSON.parse(sessionStorage.getItem(RESUME_SHARE_KEY) || 'null'); sessionStorage.removeItem(RESUME_SHARE_KEY); } catch (_) {}
+      const trip = saved && Date.now() - saved.at < 1800000 && data.trips.find(t => t.id === saved.tripId);
+      if (!trip || !trip.sites.length) return;
+      data.active = trip.id; persist();
+      open(true);
+      const shareButton = panel.querySelector('[data-share]');
+      if (shareButton) openShare(trip, shareButton);
+    }
     function openShare(trip, trigger) {
       pending = null; selectionFeedback = null; origin = trigger;
       shareState = {tripId:trip.id, mode:'snapshot', link:reusableLink(trip, 'snapshot'), status:null, busy:false, remote:[], preview:null};
@@ -573,8 +586,8 @@
       if (!trip) { if (dialog.open) dialog.close(); return; }
       const state = shareState, link = state.link;
       const focusedAction = document.activeElement?.closest?.('.saved-trips-dialog :is([data-share-action], #tripshareCopyButton)');
-      const modes = signedIn() ? `<fieldset class="saved-trips-share-modes"><legend>${escape(tr('shareContent'))}</legend>${['snapshot','live'].map(mode => `<label class="saved-trips-share-mode"><input type="radio" name="shareMode" value="${mode}"${state.mode === mode ? ' checked' : ''}${state.busy ? ' disabled' : ''}><span><strong>${escape(tr(mode === 'live' ? 'shareLive' : 'shareSnapshot'))}</strong><span>${escape(tr(mode === 'live' ? 'shareLiveHint' : 'shareSnapshotHint'))}</span></span></label>`).join('')}</fieldset>` :
-        `<p class="saved-trips-share-hint">${escape(tr('shareSnapshotHint'))}</p>${user === null ? `<a class="saved-trips-share-signin" href="/api/auth/google">${escape(tr('shareSignIn'))}</a>` : ''}`;
+      const modes = signedIn() ? `<fieldset class="saved-trips-share-modes"><legend>${escape(tr('shareContent'))}</legend>${['snapshot','live'].map(mode => `<label class="saved-trips-share-mode"><input type="radio" name="shareMode" value="${mode}"${state.mode === mode ? ' checked' : ''}${state.busy ? ' disabled' : ''}><span><strong>${escape(tr(mode === 'live' ? 'shareLive' : 'shareSnapshot'))}</strong><span>${escape(tr(mode === 'live' ? 'shareLiveHint' : 'shareSnapshotShort'))}</span></span></label>`).join('')}</fieldset>` :
+        `<p class="saved-trips-share-hint">${escape(tr('shareSnapshotHint'))}</p>${user === null ? `<a class="saved-trips-share-signin" href="/api/auth/google" data-share-signin>${escape(tr('shareSignIn'))}</a>` : ''}`;
       const links = tripLinks(trip.id);
       const list = links.length ? `<details class="saved-trips-share-links"${state.linksOpen ? ' open' : ''}><summary>${escape(tr('existingLinks'))} (${links.length})</summary>${links.map(item => `<div class="saved-trips-share-link"><span>${escape(tr(item.mode === 'live' ? 'shareLive' : 'shareSnapshot'))} · ${escape(linkDate(item.createdAt))}</span><button class="contact-button contact-button-secondary" type="button" data-copy-link="${escape(item.id)}">${escape(tr('copyLink'))}</button>${canRevoke(item) ? `<button class="contact-button contact-button-secondary" type="button" data-revoke="${escape(item.id)}">${escape(tr('revoke'))}</button>` : ''}</div>`).join('')}</details>` : '';
       // Once a link exists the dialog offers the same destinations as every other share.
@@ -586,6 +599,10 @@
       dialog.innerHTML = `<div class="share-dialog-header"><h2 class="share-dialog-title" id="savedTripsDialogTitle">${escape(tr('share'))}</h2><button class="contact-dialog-close" id="savedTripsCloseButton" type="button" data-cancel aria-label="${escape(tr('closeShare'))}" title="${escape(tr('closeShare'))}">${document.getElementById('shareCloseButton').innerHTML}</button></div><div class="share-dialog-body saved-trips-share"><div class="share-preview-frame saved-trips-share-preview" data-share-preview>${link ? `<button class="share-preview-copy" type="button" data-preview-copy><span class="share-preview-copy-content">${escape(tr('copyLink'))}</span></button>` : ''}</div><p class="saved-trips-share-trip"><strong>${escape(trip.name)}</strong> · ${escape(count(trip.sites.length,true))}</p>${modes}${actions}<p class="site-suggestion-status saved-trips-share-status${state.status?.error ? ' is-error' : ''}" role="status" aria-live="polite">${shareStatusText()}</p>${list}</div>`;
       if (state.preview) dialog.querySelector('[data-share-preview]').prepend(state.preview);
       dialog.querySelector('[data-cancel]').onclick = () => dialog.close();
+      // Sign-in leaves the page; remember this trip so the dialog reopens on return.
+      dialog.querySelector('[data-share-signin]')?.addEventListener('click', () => {
+        try { sessionStorage.setItem(RESUME_SHARE_KEY, JSON.stringify({tripId:trip.id, at:Date.now()})); } catch (_) {}
+      });
       dialog.querySelectorAll('input[name="shareMode"]').forEach(input => { input.onchange = () => { state.mode = input.value; state.link = reusableLink(trip, input.value); state.status = null; renderShare(); }; });
       dialog.querySelector('[data-share-action]')?.addEventListener('click', () => createShare(trip));
       dialog.querySelector('[data-preview-copy]')?.addEventListener('click', () => copyLink(link));
@@ -726,6 +743,7 @@
     }
     const sharedId = new URLSearchParams(location.search).get('trip');
     if (cloud?.isShareId(sharedId)) void openSharedTrip(sharedId);
+    else resumeShare();
     if (signedIn()) void sync();
   } };
 })();
