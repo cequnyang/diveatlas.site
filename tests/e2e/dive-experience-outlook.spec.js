@@ -266,6 +266,7 @@ test('Dive Experience popup reports the selected cell outlook and supporting evi
   await expect(popup.locator('.dive-experience-subscore').first()).toContainText(`${selectedCell.diveConditionsScore ?? 100} ·`);
   await expect(popup.locator('.dive-experience-subscore').first()).toContainText('28 °C');
   const australiaPoint = { lat:-28.536, lng:137.505 };
+  await waitForMapMovementToSettle(page);
   await waitForMapInteractionWindow(page);
   expect(await page.evaluate(({ lat, lng }) => window.__DIVEATLAS_TEST__.resolveMapInteraction({ lat, lng }), australiaPoint))
     .toBe('dive-experience-outlook-location-selected');
