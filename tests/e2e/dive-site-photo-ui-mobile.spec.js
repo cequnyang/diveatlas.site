@@ -143,8 +143,8 @@ test('upward detail pull grows the body-mounted sheet without exposing the map',
       wrapperTint:wrapper.backgroundColor, wrapperBlur:wrapper.backdropFilter,
       top:glass.top, bottom:glass.bottom };
   });
-  expect(material.tint).toContain('0.85');
-  expect(material.blur).toBe('blur(8px) saturate(1.45)');
+  expect(material.tint).toContain('0.74');
+  expect(material.blur).toBe('blur(20px) saturate(1.8) brightness(1.08)');
   expect(material.wrapperTint).toBe('rgba(0, 0, 0, 0)');
   expect(material.wrapperBlur).toBe('none');
   expect(material.top).toBe('0px');
