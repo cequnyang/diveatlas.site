@@ -59,6 +59,16 @@
       els.sitePhotoUploadCloseButton.setAttribute('aria-label', t('contactClose'));
       els.sitePhotoUploadSuccessTitle.textContent = t('photoUploadSuccessTitle');
       els.sitePhotoUploadSuccessCopy.textContent = t('photoUploadSuccessCopy');
+      // Point to the page where the contributor can follow this photo's review.
+      let trackLink = document.getElementById('sitePhotoUploadTrackLink');
+      if (!trackLink) {
+        trackLink = document.createElement('a');
+        trackLink.id = 'sitePhotoUploadTrackLink';
+        trackLink.className = 'site-photo-upload-track-link';
+        trackLink.href = '/contributions/';
+        els.sitePhotoUploadSuccessCopy.after(trackLink);
+      }
+      trackLink.textContent = window.DiveAtlasContributionsLabel?.() || 'My contributions';
       els.sitePhotoUploadDoneButton.textContent = t('photoUploadDone');
       renderSitePhotoUploadStatus();
     }

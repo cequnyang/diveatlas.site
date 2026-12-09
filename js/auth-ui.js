@@ -21,6 +21,44 @@
     history.replaceState(history.state, '', `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`);
   }
 
+  // "My contributions" sits with the account so a signed-in diver can follow their reviews.
+  const contributionsLabels = {
+    en:'My contributions', zh:'我的贡献', 'zh-TW':'我的貢獻', ja:'自分の投稿', ko:'내 기여',
+    fr:'Mes contributions', de:'Meine Beiträge', nl:'Mijn bijdragen', it:'I miei contributi',
+    ru:'Мой вклад', pt:'Minhas contribuições', es:'Mis contribuciones', sv:'Mina bidrag',
+    no:'Mine bidrag', id:'Kontribusi saya'
+  };
+  const contributionsLabel = () => {
+    const lang = document.documentElement.lang || 'en';
+    return contributionsLabels[lang] || contributionsLabels[lang.split('-')[0]] || contributionsLabels.en;
+  };
+  window.DiveAtlasContributionsLabel = contributionsLabel;
+  let contributionsLink = document.getElementById('authContributionsLink');
+  if (!contributionsLink) {
+    contributionsLink = document.createElement('a');
+    contributionsLink.className = 'top-menu-dropdown-item';
+    contributionsLink.id = 'authContributionsLink';
+    contributionsLink.href = '/contributions/';
+    contributionsLink.hidden = true;
+    signOutButton.before(contributionsLink);
+  }
+  contributionsLink.textContent = contributionsLabel();
+
+  // Pages that send people to sign in can ask to be reopened afterwards; sign-in itself returns home.
+  const RETURN_KEY = 'diveatlas-return-after-sign-in';
+  function returnAfterSignIn() {
+    let saved = null;
+    try {
+      saved = JSON.parse(sessionStorage.getItem(RETURN_KEY) || 'null');
+      sessionStorage.removeItem(RETURN_KEY);
+    } catch (_) {}
+    const path = typeof saved?.path === 'string' ? saved.path : '';
+    if (!path.startsWith('/') || path.startsWith('//') || !(Date.now() - saved.at < 30 * 60 * 1000)) return false;
+    if (path === location.pathname) return false;
+    location.replace(path);
+    return true;
+  }
+
   function showSignedOut() {
     delete status.dataset.authState;
     window.DiveAtlasCurrentUser = null;
@@ -29,6 +67,7 @@
     signInLink.href = '/api/auth/google';
     signInLink.hidden = false;
     signOutButton.hidden = true;
+    contributionsLink.hidden = true;
   }
 
   function showSignedIn(user) {
@@ -60,6 +99,7 @@
     }
     signInLink.hidden = true;
     signOutButton.hidden = false;
+    contributionsLink.hidden = false;
   }
 
   async function refreshSession() {
@@ -72,6 +112,7 @@
       if (!response.ok) throw new Error('Session lookup failed');
       const payload = await response.json();
       if (payload?.user && typeof payload.user === 'object') {
+        if (loginSucceeded && returnAfterSignIn()) return;
         showSignedIn(payload.user);
         if (loginSucceeded) showNotice('Signed in with Google successfully.');
       } else {
@@ -85,10 +126,12 @@
       signInLink.removeAttribute('href');
       signInLink.hidden = true;
       signOutButton.hidden = true;
+      contributionsLink.hidden = true;
     }
   }
 
   window.addEventListener('diveatlas:language-change', () => {
+    contributionsLink.textContent = contributionsLabel();
     if (status.dataset.authState === 'unavailable' && window.DiveAtlasTranslate) {
       status.textContent = window.DiveAtlasTranslate('accountUnavailable');
     }
