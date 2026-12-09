@@ -601,3 +601,78 @@ body.has-shared-header .unit-segmented-control:not([data-unit-segmented]) > butt
 @media (max-width: 720px) and (prefers-reduced-motion: reduce) {
   body #topMenuSearchSlot #diveSearchToggle { transition: none; }
 }
+
+/* Liquid Glass material, first applied to the Layers panel, the search
+   capsule and desktop map popups. A light tint with a strong blur lets the
+   map's colour show through. Saturation and brightness lift (light theme) or
+   dim (dark theme) that backdrop, so text keeps its contrast without an
+   opaque fill. The rim is lit unevenly: brightest on the top edge, softer
+   on the sides, with an inner glow, so the surface reads as thick glass
+   rather than a flat outlined panel. */
+:root {
+  --lg-tint: color-mix(in srgb, var(--panel-solid) 58%, transparent);
+  --lg-filter: blur(20px) saturate(180%) brightness(1.08);
+  --lg-sheen: linear-gradient(165deg, rgb(255 255 255 / 42%), rgb(255 255 255 / 10%) 34%, transparent 62%);
+  --lg-rim: inset 0 1px 0 rgb(255 255 255 / 90%), inset 1px 0 0 rgb(255 255 255 / 45%), inset -1px 0 0 rgb(255 255 255 / 45%), inset 0 -1px 0 rgb(255 255 255 / 30%), inset 0 0 16px rgb(255 255 255 / 28%);
+  /* Map popups attach a pointer to their lower or upper edge, so their rim
+     omits the bottom line, which would otherwise cross the pointer's base. */
+  --lg-rim-open: inset 0 1px 0 rgb(255 255 255 / 90%), inset 1px 0 0 rgb(255 255 255 / 45%), inset -1px 0 0 rgb(255 255 255 / 45%), inset 0 0 16px rgb(255 255 255 / 28%);
+  --lg-edge: rgb(255 255 255 / 40%);
+  --lg-drop: 0 12px 32px rgb(15 23 42 / 16%), 0 2px 6px rgb(15 23 42 / 8%);
+}
+:root[data-theme="dark"] {
+  --lg-tint: color-mix(in srgb, var(--panel-solid) 52%, transparent);
+  --lg-filter: blur(20px) saturate(170%) brightness(.78);
+  --lg-sheen: linear-gradient(165deg, rgb(255 255 255 / 16%), rgb(255 255 255 / 4%) 34%, transparent 62%);
+  --lg-rim: inset 0 1px 0 rgb(255 255 255 / 34%), inset 1px 0 0 rgb(255 255 255 / 14%), inset -1px 0 0 rgb(255 255 255 / 14%), inset 0 -1px 0 rgb(255 255 255 / 10%), inset 0 0 16px rgb(255 255 255 / 7%);
+  --lg-rim-open: inset 0 1px 0 rgb(255 255 255 / 34%), inset 1px 0 0 rgb(255 255 255 / 14%), inset -1px 0 0 rgb(255 255 255 / 14%), inset 0 0 16px rgb(255 255 255 / 7%);
+  --lg-edge: rgb(255 255 255 / 12%);
+  --lg-drop: 0 14px 36px rgb(0 0 0 / 36%), 0 2px 6px rgb(0 0 0 / 22%);
+}
+/* Layers: #bioLegend is a stacking context, so its ::before glass layer
+   paints over the element's own inset shadows. Put the rim on that layer. */
+body #bioLegend {
+  border-color: var(--lg-edge);
+  box-shadow: var(--lg-drop);
+}
+body #bioLegend::before {
+  background: var(--lg-sheen), var(--lg-tint);
+  -webkit-backdrop-filter: var(--lg-filter);
+  backdrop-filter: var(--lg-filter);
+  box-shadow: var(--lg-rim);
+}
+/* Search capsule. Hover and focus still change only background-color, so
+   the sheen layer survives them. */
+body :is(#seoSiteSearchSection, #diveSearchSection) .dive-search-box {
+  --glass-highlight: var(--lg-sheen);
+  --glass-filter: var(--lg-filter);
+  --glass-shadow: var(--lg-rim), var(--lg-drop);
+  border-color: var(--lg-edge);
+}
+/* Desktop map popups paint their glass on the wrapper's ::before, which the
+   wrapper's isolation places beneath its own shadows. Draw the rim on
+   ::after so it sits above the glass but adds no fill over the content. */
+@media (min-width: 721px) {
+  body #map .leaflet-popup {
+    --map-popup-tint: var(--lg-tint);
+    --map-popup-filter: var(--lg-filter);
+  }
+  body #map .leaflet-popup > .leaflet-popup-content-wrapper::before {
+    background: var(--lg-sheen), var(--map-popup-tint);
+  }
+  body #map .leaflet-popup > .leaflet-popup-content-wrapper::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    box-shadow: var(--lg-rim-open);
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root, :root[data-theme="dark"] {
+    --lg-tint: var(--panel-solid);
+    --lg-filter: none;
+    --lg-sheen: none;
+  }
+}
