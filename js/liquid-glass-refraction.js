@@ -29,8 +29,8 @@
     { selector: '#mapWelcome' },
     { selector: '#map .leaflet-popup > .leaflet-popup-content-wrapper', pseudo: true },
   ];
-  const BEZEL = 8;      // Width of the bending rim, in CSS pixels.
-  const SCALE = 20;     // Largest backdrop shift at the very edge is SCALE / 2 pixels.
+  const BEZEL = 5.6;    // Width of the bending rim, in CSS pixels.
+  const SCALE = 14;     // Largest backdrop shift at the very edge is SCALE / 2 pixels.
   // With ?refract=dispersion, red bends this much less than green and blue this
   // much more. It is off by default: the three displacement passes it takes cost
   // about 8ms more per frame while the map pans, and it only shows over contrast.
@@ -39,6 +39,9 @@
   const RIM_CLEAR = 0.7; // Share of the tint removed at the very edge.
   const SHEEN_WIDTH = 2.5; // Width of the iridescent highlight on the edge, in CSS pixels.
   const SHEEN = 0.7;    // Strength of that highlight where the light catches it.
+  // A pale sheen vanishes against a light tint, so light surfaces get a
+  // stronger, deeper one.
+  const LIGHT_SHEEN = 0.95;
   const PRISM = !/[?&]refract=noprism/.test(location.search);
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -121,10 +124,11 @@
     return { href: canvas.toDataURL(), rims, sheens, hues };
   }
 
-  // A saturated colour for a hue in degrees, as 0-255 RGB.
-  function hueColor(hue) {
+  // A saturated colour for a hue in degrees at a lightness from 0 to 1, as 0-255 RGB.
+  function hueColor(hue, lightness) {
     const k = n => (n + hue / 30) % 12;
-    const f = n => 0.62 - 0.38 * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+    const amount = Math.min(lightness, 1 - lightness);
+    const f = n => lightness - amount * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
     return [f(0) * 255, f(8) * 255, f(4) * 255];
   }
 
@@ -138,10 +142,13 @@
     const context = canvas.getContext('2d');
     const image = context.createImageData(width, height);
     const data = image.data;
+    const light = 0.2126 * r + 0.7152 * g + 0.0722 * b > 150;
+    const strength = light ? LIGHT_SHEEN : SHEEN;
+    const lightness = light ? 0.5 : 0.62;
     for (let p = 0; p < rims.length; p++) {
       const i = p * 4;
       const base = (a / 255) * (1 - RIM_CLEAR * rims[p]);
-      const sheen = PRISM ? SHEEN * sheens[p] : 0;
+      const sheen = PRISM ? strength * sheens[p] : 0;
       if (!sheen) {
         data[i] = r;
         data[i + 1] = g;
@@ -150,7 +157,7 @@
         continue;
       }
       // The sheen is laid over the thinned tint, as one colour.
-      const [hr, hg, hb] = hueColor(hues[p]);
+      const [hr, hg, hb] = hueColor(hues[p], lightness);
       const alpha = sheen + base * (1 - sheen);
       data[i] = Math.round((hr * sheen + r * base * (1 - sheen)) / alpha);
       data[i + 1] = Math.round((hg * sheen + g * base * (1 - sheen)) / alpha);
