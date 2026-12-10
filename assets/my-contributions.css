@@ -1,0 +1,30 @@
+/* My contributions: a plain list of the diver's submissions with a review-state badge each. */
+.my-contributions h1 { margin: 6px 0 4px; }
+.my-contributions__lead { margin: 0 0 16px; color: var(--muted); }
+.my-contributions__state { margin: 12px 0; color: var(--muted); }
+.my-contributions__sign-in { display: grid; justify-items: start; gap: 10px; margin: 12px 0 4px; }
+.my-contributions__sign-in p { margin: 0; }
+.my-contributions [hidden] { display: none; }
+.my-contributions__section + .my-contributions__section { margin-top: 22px; }
+.my-contributions__section h2 { margin: 0 0 8px; font-size: 1.05rem; }
+.my-contributions__empty { margin: 0; color: var(--muted); }
+.my-contributions__list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.my-contributions__item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line-soft, var(--line)); }
+.my-contributions__item:first-child { border-top: 0; }
+.my-contributions__body { display: grid; gap: 2px; min-width: 0; }
+.my-contributions__name { overflow-wrap: anywhere; font-weight: 600; color: var(--text); }
+a.my-contributions__name { color: var(--primary); text-decoration: none; }
+a.my-contributions__name:hover { text-decoration: underline; }
+.my-contributions__meta { font-size: 0.86rem; color: var(--muted); }
+.my-contributions__status--pending,
+.my-contributions__status--approved,
+.my-contributions__status--accepted,
+.my-contributions__status--declined { flex: 0 0 auto; margin: 0; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+.my-contributions__status--pending { background: #fff4d6; color: #7a5300; }
+.my-contributions__status--approved,
+.my-contributions__status--accepted { background: #ddf4e4; color: #17603a; }
+.my-contributions__status--declined { background: #eef0f3; color: #4d5866; }
+html[data-theme='dark'] .my-contributions__status--pending { background: #4a3a10; color: #ffe2a0; }
+html[data-theme='dark'] .my-contributions__status--approved,
+html[data-theme='dark'] .my-contributions__status--accepted { background: #173f2a; color: #b5ecc8; }
+html[data-theme='dark'] .my-contributions__status--declined { background: #2c333d; color: #c3cbd6; }

@@ -281,10 +281,42 @@
             <button class="share-preview-copy" id="sharePreviewCopyButton" type="button"><span class="share-preview-copy-content"><span id="sharePreviewCopyText">Copy link</span></span></button>
           </div>
           ${actionsHtml}
+          <details class="share-embed" id="shareEmbed" hidden>
+            <summary>Embed on a website</summary>
+            <p>A card with this site's typical conditions by month. Paste the code into your page.</p>
+            <textarea id="shareEmbedCode" rows="4" readonly spellcheck="false" aria-label="Embed code"></textarea>
+            <button class="share-embed-copy" id="shareEmbedCopy" type="button">Copy code</button>
+          </details>
           <p class="share-status visually-hidden" id="shareStatus" role="status" aria-live="polite"></p>
         </div>
       </section>`;
     const els = Object.fromEntries([...modal.querySelectorAll('[id]')].map(node => [node.id, node]));
+    if (!document.getElementById('shareEmbedStyle')) {
+      const style = document.createElement('style');
+      style.id = 'shareEmbedStyle';
+      style.textContent = '.share-embed{margin:14px 0 0;font-size:13px}.share-embed summary{cursor:pointer;font-weight:600}.share-embed p{margin:6px 0;color:var(--muted,#667085)}.share-embed textarea{display:block;width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--line,#e4e7ec);border-radius:8px;background:transparent;color:inherit;font:12px/1.4 ui-monospace,Consolas,monospace;resize:vertical}.share-embed-copy{margin-top:8px;padding:6px 12px;border:1px solid var(--line,#e4e7ec);border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}';
+      document.head.append(style);
+    }
+    // Static iframe card (embed/site/): reads only static data, so embeds never call a Worker.
+    const embedCode = () => {
+      const id = document.querySelector('main.detail-page')?.dataset.siteId || '';
+      if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return '';
+      const lang = document.documentElement.lang || 'en';
+      const title = String(getTitle() || 'Dive site').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+      return `<iframe src="https://diveatlas.site/embed/site/?id=${id.toLowerCase()}&lang=${encodeURIComponent(lang)}" ` +
+        `width="360" height="440" style="border:0;max-width:100%" loading="lazy" title="${title} dive conditions | DiveAtlas"></iframe>`;
+    };
+    els.shareEmbedCopy.addEventListener('click', async () => {
+      try {
+        await copyText(els.shareEmbedCode.value);
+        els.shareEmbedCopy.textContent = 'Copied';
+        els.shareStatus.textContent = 'Embed code copied.';
+      } catch (_) {
+        els.shareEmbedCode.select();
+        els.shareStatus.textContent = 'Could not copy the code. Select it and copy it yourself.';
+      }
+      setTimeout(() => { els.shareEmbedCopy.textContent = 'Copy code'; }, 1800);
+    });
     const image = modal.querySelector('.share-preview-site-photo');
     const placeholder = modal.querySelector('.share-preview-placeholder');
     const frame = modal.querySelector('.share-preview-frame');
@@ -340,6 +372,9 @@
         modal.querySelector('.share-preview-popup-data ul').replaceChildren(...items.filter(Boolean).map(text => {
           const li = document.createElement('li'); li.textContent = text; return li;
         }));
+        const code = embedCode();
+        els.shareEmbedCode.value = code;
+        els.shareEmbed.hidden = !code;
         destinations.visibility(); destinations.links(); destinations.sort();
         modal.hidden = false;
         fitPreview();

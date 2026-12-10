@@ -7226,6 +7226,7 @@
   <link rel="stylesheet" href="/assets/share-dialog.css?v=3">
   <link rel="stylesheet" href="/assets/site-contributions.css?v=3">
   <link rel="stylesheet" href="/assets/saved-trips.css?v=22">
+  <link rel="stylesheet" href="/assets/dive-log.css?v=1">
 <link rel="stylesheet" href="assets/liquid-glass.css?v=73">
 <link rel="stylesheet" href="/assets/site-header.css?v=13">
 <link rel="stylesheet" href="assets/map-welcome.css?v=5">
@@ -7369,6 +7370,7 @@
             <a class="top-menu-dropdown-item" id="googleSignInLink" hidden>Sign in with Google</a>
             <button class="top-menu-dropdown-item" id="authSignOutButton" type="button" hidden>Sign out</button>
           </section>
+          <a class="top-menu-dropdown-item" href="/dive-log/" id="diveLogMenuLink">My dive log</a>
           <a class="top-menu-dropdown-item" href="/dive-sites/" data-i18n="browseDiveSites">Browse dive sites</a>
           <a class="top-menu-dropdown-item" href="/regions/" data-i18n="browseRegions">Browse regions</a>
           <a class="top-menu-dropdown-item" href="/destinations/" data-i18n="browseDestinations">Browse destinations</a>
@@ -8206,6 +8208,8 @@ ZSD·2016–2025</span></span>
     <script src="js/saved-trips-i18n.js?v=5"></script>
     <script src="js/trip-cloud.js?v=1"></script>
     <script src="js/trip-card.js?v=2"></script>
+    <script src="js/dive-log-i18n.js?v=1"></script>
+    <script src="js/dive-log.js?v=1"></script>
     <script src="js/saved-trips.js?v=22"></script>
     <script src="js/data-assets-config.js"></script>
     <script src="js/data-assets.js"></script>
@@ -8232,7 +8236,7 @@ ZSD·2016–2025</span></span>
 <script src="js/environmental-view-controller.js"></script>
 <script src="/js/share-dialog.js?v=3"></script>
 <script src="js/site-photo-metadata.js"></script>
-<script src="js/site-photo-submission.js?v=1"></script>
+<script src="js/site-photo-submission.js?v=2"></script>
 <script src="js/site-contribution-texts.js?v=1"></script>
 <script src="js/auth-ui.js" defer></script>
 <script src="js/dive-photo-preview.js?v=6"></script>
@@ -28851,6 +28855,12 @@ function closeShareDialog() {
       `<div class="dive-popup-location">` +
       `<p class="dive-popup-location__region" hidden></p>` +
       `</div>`,
+      // Check-in: the stable id, English name and place travel with the button.
+      (window.DiveAtlasDiveLog?.buttonHtml({
+        id: photoUploadSiteId, name: originalName || name,
+        lat: Number(site[1]), lng: normalizeBaseLongitude(Number(site[2])),
+        country: String(site[9] || ''), region: String(site[10] || '')
+      }, 'dive-popup-log') || ''),
       `<button class="dive-popup-rating" type="button" aria-label="${escapeHtml(DIVEATLAS_RATING_LABEL)}">` +
       `<span class="dive-popup-rating__label" aria-label="${escapeHtml(DIVEATLAS_RATING_LABEL)}"></span>` +
       `<span class="dive-popup-rating__value" data-status="loading">${escapeHtml(t('diveConditionsLoading'))}</span>` +

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <title>Dive conditions | DiveAtlas</title>
+  <link rel="icon" href="/assets/favicon-brand.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@17..18,400..700&amp;display=swap">
+  <link rel="stylesheet" href="/assets/embed-site.css?v=1">
+  <!-- Embedded on other sites: no analytics or API calls, only static files and R2 data. -->
+</head>
+<body>
+<article class="embed-card" id="embedCard" aria-busy="true">
+  <header class="embed-card__photo">
+    <img id="embedPhoto" alt="" hidden>
+    <div class="embed-card__title">
+      <h1 id="embedName">DiveAtlas</h1>
+      <p id="embedPlace"></p>
+    </div>
+    <span class="embed-card__photo-note" id="embedPhotoNote" hidden></span>
+  </header>
+  <div class="embed-card__controls">
+    <label for="embedMonth" class="embed-sr" data-embed-text="month">Month</label>
+    <select id="embedMonth"></select>
+    <p class="embed-card__rating" id="embedRating" hidden><span data-embed-text="rating">DiveAtlas rating</span> <strong id="embedScore"></strong></p>
+  </div>
+  <p class="embed-card__status" id="embedStatus" role="status" data-embed-text="loading">Loading conditions…</p>
+  <dl class="embed-card__metrics" id="embedMetrics" hidden>
+    <div><dt data-embed-text="temperature">Water</dt><dd data-metric="temperature"></dd></div>
+    <div><dt data-embed-text="clarity">Visibility</dt><dd data-metric="clarity"></dd></div>
+    <div><dt data-embed-text="current">Current</dt><dd data-metric="current"></dd></div>
+    <div><dt data-embed-text="waves">Waves</dt><dd data-metric="waves"></dd></div>
+  </dl>
+  <footer class="embed-card__footer">
+    <p data-embed-text="caveat">Typical conditions for this month, not a forecast.</p>
+    <a id="embedLink" href="https://diveatlas.site/" target="_blank" rel="noopener"><img src="/assets/diveatlas-logo.svg?v=3" alt="DiveAtlas" width="78" height="20"><span data-embed-text="open">Open on DiveAtlas</span></a>
+  </footer>
+</article>
+<script src="/js/data-assets-config.js"></script>
+<script src="/js/data-assets.js"></script>
+<script src="/js/temperature-query.js?v=1" defer></script>
+<script src="/js/water-clarity-query.js?v=1" defer></script>
+<script src="/js/current-math.js?v=1" defer></script>
+<script src="/js/current-tile-cache.js?v=1" defer></script>
+<script src="/js/regional-currents.js?v=1" defer></script>
+<script src="/js/waves-view.js?v=1" defer></script>
+<script src="/js/dive-conditions-model.js?v=1" defer></script>
+<script src="/js/dive-conditions-service.js?v=1" defer></script>
+<script src="/js/embed-site-i18n.js?v=1" defer></script>
+<script src="/js/embed-site.js?v=1" defer></script>
+</body>
+</html>
