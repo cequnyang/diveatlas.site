@@ -70,20 +70,76 @@ def write_storage_ignores(root):
  path.write_text('# Generated from datasets/dive-site-photo-r2.json.\n# Verified R2 payloads are optional ignored local backups, not Git source.\n'+''.join(src.removeprefix('/assets/dive-sites')+'\n' for src in existing),'utf8')
 
 BROWSER_MAP=Path('js/dive-site-photo-asset-urls.js')
+# The map is split by the first two characters of each photo's site folder,
+# so a page downloads only the pieces for the sites it shows (about 1.4 MB
+# compressed as one file; site UUIDs and content hashes barely compress).
+BROWSER_SHARDS=Path('js/photo-asset-urls')
+
+def _shard_name(src):
+ folder=src.split('/')[3] if src.count('/')>=3 else ''
+ name=folder[:2].lower()
+ return name if re.fullmatch(r'[a-z0-9]{2}',name) else '_'
+
+BROWSER_MODULE=r"""// Generated from datasets/dive-site-photo-r2.json by tools/photo_asset_urls.py; not tracked in Git.
+// Pieces load per site folder: call loadPhotoAssetUrls() (or resolvePhotoAssetUrl)
+// before photoAssetUrl(), which only knows the pieces already loaded.
+const VERSION = "__VERSION__";
+const SHARDS = new Set(__SHARDS__);
+const urls = new Map();
+const loading = new Map();
+const keyOf = src => typeof src === "string" && !/^https?:\/\//i.test(src) ? "/" + src.replace(/^\/+/, "") : src;
+const shardOf = key => {
+  const folder = typeof key === "string" && key.startsWith("/assets/dive-sites/") ? key.split("/")[3] || "" : null;
+  if (folder === null) return null;
+  const name = folder.slice(0, 2).toLowerCase();
+  return /^[a-z0-9]{2}$/.test(name) ? name : "_";
+};
+export function photoAssetUrl(src) {
+  return urls.get(keyOf(src)) || src;
+}
+export function loadPhotoAssetUrls(srcs) {
+  const names = new Set([].concat(srcs || []).map(src => shardOf(keyOf(src))).filter(name => name && SHARDS.has(name)));
+  return Promise.all([...names].map(name => {
+    if (!loading.has(name)) {
+      loading.set(name, fetch(new URL(`./photo-asset-urls/${name}.json?v=${VERSION}`, import.meta.url))
+        .then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
+        .then(entries => { for (const [src, url] of Object.entries(entries)) urls.set(src, url); })
+        .catch(error => { loading.delete(name); console.warn("Photo URLs unavailable:", name, error); }));
+    }
+    return loading.get(name);
+  })).then(() => undefined);
+}
+export async function resolvePhotoAssetUrl(src) {
+  await loadPhotoAssetUrls([src]);
+  return photoAssetUrl(src);
+}
+"""
+
+def _write_if_changed(path,text):
+ path.parent.mkdir(parents=True,exist_ok=True)
+ # Leave up-to-date files untouched so servers and caches see no change.
+ if not path.is_file() or path.read_text('utf8')!=text:path.write_text(text,'utf8')
 
 def write_browser_url_map(root):
- """Write the ignored browser resolver; the Pages build and test server call this."""
+ """Write the ignored browser resolver and its pieces; the Pages build and test server call this."""
  mapping=_mapping(root)
- text=('// Generated from datasets/dive-site-photo-r2.json by tools/photo_asset_urls.py; not tracked in Git.\n'
-       'const urls = '+json.dumps(mapping,ensure_ascii=False,separators=(',',':'))+';\n'
-       'export function photoAssetUrl(src) {\n'
-       '  const key = typeof src === "string" && !/^https?:\\/\\//i.test(src) ? "/" + src.replace(/^\\/+/, "") : src;\n'
-       '  return urls[key] || src;\n'
-       '}\n')
- path=root/BROWSER_MAP;path.parent.mkdir(parents=True,exist_ok=True)
- # Leave an up-to-date file untouched so servers and caches see no change.
- if not path.is_file() or path.read_text('utf8')!=text:path.write_text(text,'utf8')
+ shards={}
+ for src in sorted(mapping):shards.setdefault(_shard_name(src),{})[src]=mapping[src]
+ version=hashlib.sha256(json.dumps(mapping,sort_keys=True,separators=(',',':')).encode()).hexdigest()[:12]
+ directory=root/BROWSER_SHARDS
+ for name,entries in shards.items():
+  _write_if_changed(directory/f'{name}.json',json.dumps(entries,ensure_ascii=False,separators=(',',':')))
+ if directory.is_dir():
+  for stale in directory.glob('*.json'):
+   if stale.stem not in shards:stale.unlink()
+ text=BROWSER_MODULE.replace('__VERSION__',version).replace('__SHARDS__',json.dumps(sorted(shards),separators=(',',':')))
+ _write_if_changed(root/BROWSER_MAP,text)
  return BROWSER_MAP
+
+def browser_url_map_files(root):
+ """Every generated resolver file, relative to root, for the Pages output."""
+ directory=root/BROWSER_SHARDS
+ return [BROWSER_MAP,*sorted(BROWSER_SHARDS/path.name for path in directory.glob('*.json'))] if directory.is_dir() else [BROWSER_MAP]
 
 def write_browser_photo_map(root):
  write_storage_ignores(root)

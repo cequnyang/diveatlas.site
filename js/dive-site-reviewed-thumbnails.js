@@ -1,4 +1,4 @@
-import {photoAssetUrl} from './dive-site-photo-asset-urls.js';
+import {loadPhotoAssetUrls, photoAssetUrl} from './dive-site-photo-asset-urls.js';
 import {createReviewedPhotoRegistry} from './dive-site-reviewed-photo-records.js';
 
 // Built from assets/dive-sites/*.json by tools/reviewed_photo_browser_data.py.
@@ -32,6 +32,8 @@ export function reviewedPhoto(siteId) {
 window.DiveAtlasReviewedPhotos = {
   // The map shell resolves personal hero paths through this resolver.
   assetUrl: photoAssetUrl,
+  // assetUrl knows only the per-site pieces loaded through this first.
+  loadAssetUrls: loadPhotoAssetUrls,
   additionalForSite: registry.additionalForSite,
   get: registry.get,
   // Resolves once the site's attribution detail and extra options are loaded.
