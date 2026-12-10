@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 const { gzipSync } = require('node:zlib');
-const { addFixture, clickFixture, closeTopMenu, dataAssetBaseUrl, openMap, openMobileSettings, openTopMenu, readTestDataAsset, setMapView, waitForMapInteractionWindow } = require('./support');
+const { addFixture, clickFixture, closeTopMenu, dataAssetBaseUrl, openMap, openMobileSettings, openTopMenu, readTestDataAsset, setMapView, waitForMapInteractionWindow, waitForPopupSettled } = require('./support');
 
 const temperatureMetadata = path.resolve(__dirname, '../../datasets/temperature/metadata.json');
 const metadataFixture = {
@@ -957,6 +957,7 @@ test('Layers panel stays within desktop, narrow, and mobile viewports and collap
       expect(selectedLabelPaint.labelIsTopmost).toBe(true);
 
       await page.locator('#bioLegendOverflow > summary').click();
+      await waitForPopupSettled(page.locator('#bioLegendOverflow .bio-legend-overflow-menu'));
       const menuOverlap = await page.evaluate(() => {
         const menu = document.querySelector('#bioLegendOverflow .bio-legend-overflow-menu');
         const tabs = document.querySelector('.environment-segment-shell');

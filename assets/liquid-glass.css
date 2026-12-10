@@ -724,6 +724,38 @@ body [data-lg-refract][data-lg-refract-pseudo]::before {
   background-repeat: var(--lg-refract-repeat) !important;
   background-origin: var(--lg-refract-origin) !important;
 }
+/* Grow from the trigger (prototype): while a popup grows out of its button,
+   js/liquid-glass-refraction.js animates a piece of glass from the button's
+   outline to the popup's, at its real size, so the whole material (tint,
+   sheen, border, rim highlight, shadow, blur) is drawn at every size. The
+   popup hides its own glass meanwhile, its glass layers included, and shows
+   only its content above the piece. The doubled attribute outranks the
+   refraction override on a ::before glass layer. */
+body .lg-grow-morph {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 1px solid var(--glass-border);
+  background: var(--lg-sheen), var(--popup-glass-tint);
+  -webkit-backdrop-filter: var(--lg-filter);
+  backdrop-filter: var(--lg-filter);
+  box-shadow: var(--glass-shadow);
+}
+html body [data-lg-growing][data-lg-growing],
+html body [data-lg-growing][data-lg-growing]::before,
+html body [data-lg-growing][data-lg-growing]::after {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
 /* Clear lens prototype: while a segmented control with a sliding thumb is
    pressed or dragged, js/liquid-glass-refraction.js turns the thumb into a
    drop of clear glass that swells and magnifies the labels under it. At rest

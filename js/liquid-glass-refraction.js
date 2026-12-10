@@ -67,9 +67,13 @@
   }
 
   // Rim width for a surface: the default, or about a tenth of a small
-  // surface's shorter side, so buttons and tooltips get a finer rim.
+  // surface's shorter side, so buttons and tooltips get a finer rim; then
+  // widened by RIM_WIDEN, so the band where dispersion splits the colours
+  // reads more broadly. The bend grows with the width (see refresh), keeping
+  // its slope, so the fringes spread across the wider band.
+  const RIM_WIDEN = 1.3;
   function rimWidth(state, width, height) {
-    return state.bezel || Math.max(1.5, Math.min(BEZEL, Math.min(width, height) / 10));
+    return RIM_WIDEN * (state.bezel || Math.max(1.5, Math.min(BEZEL, Math.min(width, height) / 10)));
   }
 
   // The map popup's glass layer reaches 10px above and 12px below the popup;
@@ -106,7 +110,9 @@
   // dispersive one only while the map is still (see the motion watch below).
   // ?refract=dispersion keeps it on while the map moves; ?refract=nodispersion
   // turns it off.
-  const DISPERSION = /[?&]refract=nodispersion/.test(location.search) ? 0 : 0.5;
+  // 0.9: red bends a tenth as far as green, blue nearly twice as far, so the
+  // red-blue gap is 1.8 times the shift, wide enough to read on a narrow rim.
+  const DISPERSION = /[?&]refract=nodispersion/.test(location.search) ? 0 : 0.9;
   const DISPERSION_IN_MOTION = /[?&]refract=dispersion/.test(location.search);
   const STILL_MS = 300;   // The map counts as still once it has not moved for this long.
   const RIM_BLUR = 1;   // Blur on the rim, as an SVG standard deviation.
@@ -802,11 +808,20 @@
   }
 
   // Grow from the trigger (prototype): a menu, popover, picker or dialog that
-  // opens from a button grows out of it, as Liquid Glass menus do. Its glass
-  // starts as the button's shape, in the button's place, and widens to its
-  // own outline; it is revealed with a clip-path rather than scaled, so its
-  // text is never squeezed and its own transforms and transitions are left
-  // alone. The button is the one whose aria-controls names the surface, or
+  // opens from a button stretches out of it, as Liquid Glass menus do. A
+  // piece of glass (.lg-grow-morph in liquid-glass.css) starts as the button,
+  // the same size, place and corners, so the button itself seems to turn to
+  // glass; it then grows to the surface's outline and settles with a slight
+  // spring. It changes its real size rather than being clipped or scaled, so
+  // its border, rim highlight, sheen and shadow are drawn whole at every
+  // size. Meanwhile the surface hides its own glass (data-lg-growing) and
+  // shows only its content, clipped to the growing glass and fading in once
+  // the shape has mostly opened; it is moved with the translate property,
+  // which leaves its own transform alone. When the glass arrives, the
+  // surface's own glass returns and the piece fades out. Closing runs it
+  // back: the surface is hidden at once, so a piece of glass takes its last
+  // outline and shrinks into the button, fading as it arrives. Its content is
+  // gone with the surface, so the piece is bare glass. The button is the one whose aria-controls names the surface, or
   // else the control pressed (or activated from the keyboard) just before the
   // surface appeared. ?refract=nogrow turns it off; so does a preference for
   // reduced motion.
@@ -819,9 +834,15 @@
     '.site-photo-upload-policy-popover', '.mobile-map-credits-panel',
     '.share-dialog', '.contact-dialog', '.about-info-dialog', '#siteSuggestionDialog',
   ].join(', ');
-  const GROW_MS = 420;
-  const GROW_EASING = 'cubic-bezier(.2, .9, .25, 1)';
+  const GROW_MS = 520;
+  // A spring: it passes its end by 4% at about half way and settles back.
+  const GROW_EASING = 'linear(0, 0.22 7%, 0.56 16%, 0.84 27%, 0.98 37%, 1.035 46%, 1.04 52%, 1.02 64%, 1.005 78%, 1)';
   const TRIGGER_MS = 700;  // A surface that appears this soon after a press counts as opened by it.
+  // Closing is quicker, without the spring, and the piece fades as it
+  // reaches the button so the button is not left covered.
+  const SHRINK_MS = 340;
+  const SHRINK_EASING = 'cubic-bezier(.32, .72, 0, 1)';
+  const PIECE_FADE_MS = 150;
   if (GROW) {
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
     // checkVisibility also sees the content of a closed <details>, which
@@ -837,10 +858,44 @@
         open: new Set([...document.querySelectorAll(GROW_SURFACES)].filter(isShown)),
       };
     }
-    document.addEventListener('pointerdown', event => notePress(event.target), true);
+    // Each surface grown from a button, open now: its button, and the outline
+    // it had when last seen, to close back from.
+    const grown = new Map();
+    // Surfaces close in response to presses (a click elsewhere or on an
+    // option, Escape), so their outlines are taken at every press, before
+    // the page's own handlers hide them.
+    function noteOutlines() {
+      for (const [surface, info] of grown) {
+        if (info.growing || !isShown(surface)) continue;
+        info.rect = surface.getBoundingClientRect();
+      }
+    }
+    document.addEventListener('pointerdown', event => {
+      noteOutlines();
+      notePress(event.target);
+    }, true);
     document.addEventListener('keydown', event => {
+      noteOutlines();
       if (['Enter', ' ', 'ArrowDown'].includes(event.key)) notePress(event.target);
     }, true);
+
+    // A piece of glass (.lg-grow-morph) and where a rect lies in its
+    // containing block, whose origin is the piece's own when unmoved.
+    function glassPiece(zIndex) {
+      const piece = document.createElement('div');
+      piece.className = 'lg-grow-morph';
+      piece.setAttribute('aria-hidden', 'true');
+      piece.style.zIndex = zIndex;
+      return piece;
+    }
+    const frameIn = origin => (rect, round) => ({
+      left: `${rect.left - origin.left}px`, top: `${rect.top - origin.top}px`,
+      width: `${rect.right - rect.left}px`, height: `${rect.bottom - rect.top}px`, borderRadius: `${round}px`,
+    });
+    const radiusOf = element => parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0;
+    const buttonRadius = (trigger, rect) => Math.min(radiusOf(trigger), rect.width / 2, rect.height / 2);
+    // Pieces still shrinking; a surface opening again clears them.
+    const shrinking = new Set();
 
     function triggerOf(surface) {
       if (surface.id) {
@@ -850,56 +905,105 @@
       return surface.contains(press.trigger) || !press.trigger.isConnected ? null : press.trigger;
     }
 
-    // A clip-path makes its element a backdrop root: glass drawn on the
-    // element's ::before would then blur only the element's own content, not
-    // the map. So where the glass is the ::before, the ::before, ::after and
-    // each child are clipped instead, each to the same growing outline in its
-    // own box, and the element's own border and shadow fade in at the end.
     function grow(surface, trigger) {
       const style = getComputedStyle(surface);
-      if (style.clipPath !== 'none') return;
+      if (style.clipPath !== 'none' || surface.hasAttribute('data-lg-growing')) return;
+      for (const piece of shrinking) piece.remove();
+      shrinking.clear();
       const to = surface.getBoundingClientRect();
       const from = trigger.getBoundingClientRect();
       if (!to.width || !to.height || !from.width || !from.height) return;
-      const radius = element => parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0;
-      const startRadius = Math.min(radius(trigger), from.width / 2, from.height / 2);
-      const endRadius = radius(surface);
-      // An outline as clip-path insets in the box at rect.
+      // The content starts moved by the least that puts the button wholly
+      // inside it along each axis, or centred on a button wider than it.
+      const shift = (low, high) => (low > high ? (low + high) / 2 : Math.min(Math.max(0, low), high));
+      const moves = style.translate === 'none';
+      const dx = moves ? shift(from.right - to.right, from.left - to.left) : 0;
+      const dy = moves ? shift(from.bottom - to.bottom, from.top - to.top) : 0;
+      // The button's outline where the surface is laid out, before the move.
+      // With the move, the clip's outline on screen runs straight from the
+      // button to the surface, as the glass does.
+      const button = { top: from.top - dy, right: from.right - dx, bottom: from.bottom - dy, left: from.left - dx };
+      const startRadius = buttonRadius(trigger, from);
+      const endRadius = radiusOf(surface);
       const insets = (outline, rect, round) => `inset(${[
         outline.top - rect.top, rect.right - outline.right, rect.bottom - outline.bottom, outline.left - rect.left,
       ].map(v => `${v}px`).join(' ')} round ${round}px)`;
       const timing = { duration: GROW_MS, easing: GROW_EASING };
-      const pseudo = style.backdropFilter === 'none'
-        && getComputedStyle(surface, '::before').backdropFilter !== 'none';
-      if (!pseudo) {
-        surface.animate([
-          { clipPath: insets(from, to, startRadius), opacity: 0.5 },
-          { opacity: 1, offset: 0.45 },
-          { clipPath: insets(to, to, endRadius), opacity: 1 },
-        ], timing);
-        return;
-      }
-      for (const pseudoElement of ['::before', '::after']) {
-        if (getComputedStyle(surface, pseudoElement).content === 'none') continue;
-        surface.animate([
-          { clipPath: insets(from, to, startRadius) },
-          { clipPath: insets(to, to, endRadius) },
-        ], { ...timing, pseudoElement });
-      }
-      for (const child of surface.children) {
-        const rect = child.getBoundingClientRect();
-        if (!rect.width && !rect.height) continue;
-        child.animate([
-          { clipPath: insets(from, rect, startRadius) },
-          { clipPath: insets(to, rect, endRadius) },
-        ], timing);
-      }
-      // Drawn at the full outline, so held back until the glass nearly fills it.
+
+      // The glass, just under the surface: same stacking level, earlier in
+      // the document. A filtered or transformed ancestor makes itself the
+      // containing block of fixed elements; its origin is measured.
+      const morph = glassPiece(style.zIndex === 'auto' ? '0' : style.zIndex);
+      surface.before(morph);
+      const frame = frameIn(morph.getBoundingClientRect());
+      surface.setAttribute('data-lg-growing', '');
+      const info = { trigger, rect: to, radius: endRadius, growing: true };
+      grown.set(surface, info);
+      const glass = morph.animate([frame(from, startRadius), frame(to, endRadius)], { ...timing, fill: 'forwards' });
       surface.animate([
-        { borderColor: 'transparent', boxShadow: 'none' },
-        { borderColor: 'transparent', boxShadow: 'none', offset: 0.7 },
-        { borderColor: style.borderTopColor, boxShadow: style.boxShadow },
+        { ...(moves ? { translate: `${dx}px ${dy}px` } : {}), clipPath: insets(button, to, startRadius) },
+        { ...(moves ? { translate: '0px 0px' } : {}), clipPath: insets(to, to, endRadius) },
       ], timing);
+      // The boxes inside the surface; a display: contents wrapper has none, so
+      // its own children stand in for it.
+      const boxesIn = element => [...element.children].flatMap(child =>
+        getComputedStyle(child).display === 'contents' ? boxesIn(child) : child.getClientRects().length ? [child] : []);
+      for (const child of boxesIn(surface)) {
+        child.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: GROW_MS * 0.45, delay: GROW_MS * 0.2, easing: 'ease-out', fill: 'backwards',
+        });
+      }
+      const settle = () => {
+        surface.removeAttribute('data-lg-growing');
+        info.growing = false;
+        if (isShown(surface)) info.rect = surface.getBoundingClientRect();
+        morph.animate([{ opacity: 1 }, { opacity: 0 }], { duration: PIECE_FADE_MS, easing: 'ease-out' })
+          .finished.finally(() => morph.remove());
+      };
+      glass.finished.then(settle, () => {
+        // Closed while still growing: no closing to run.
+        surface.removeAttribute('data-lg-growing');
+        grown.delete(surface);
+        morph.remove();
+      });
+      // A surface closed before its glass arrives takes the glass with it.
+      const closed = new MutationObserver(() => {
+        if (isShown(surface)) return;
+        closed.disconnect();
+        glass.cancel();
+      });
+      closed.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'style', 'open'] });
+      glass.finished.finally(() => closed.disconnect()).catch(() => {});
+    }
+
+    // The surface is already hidden, so the piece goes on the page's top
+    // layer, over the button it shrinks into.
+    function shrink(info) {
+      const to = info.trigger.getBoundingClientRect();
+      if (!to.width || !to.height || !info.rect.width) return;
+      const piece = glassPiece('2147483000');
+      document.body.append(piece);
+      const frame = frameIn(piece.getBoundingClientRect());
+      shrinking.add(piece);
+      piece.animate([{ opacity: 1 }, { opacity: 0 }],
+        { duration: SHRINK_MS * 0.5, delay: SHRINK_MS * 0.5, easing: 'ease-in', fill: 'forwards' });
+      piece.animate([frame(info.rect, info.radius), frame(to, buttonRadius(info.trigger, to))],
+        { duration: SHRINK_MS, easing: SHRINK_EASING, fill: 'forwards' })
+        .finished
+        .catch(() => {})
+        .finally(() => {
+          shrinking.delete(piece);
+          piece.remove();
+        });
+    }
+
+    function checkClosed() {
+      for (const [surface, info] of grown) {
+        if (surface.isConnected && isShown(surface)) continue;
+        grown.delete(surface);
+        if (info.growing || reduceMotion.matches) continue;
+        if (info.trigger.isConnected && isShown(info.trigger)) shrink(info);
+      }
     }
 
     function checkOpened() {
@@ -914,16 +1018,19 @@
         if (trigger) grow(surface, trigger);
       }
     }
-    // Surfaces open by changing hidden, a class, a style or open, or by being
-    // added. Only changes soon after a press are looked at, and the map's own
-    // panes, which change on every frame it moves, are passed over.
+    // Surfaces open and close by changing hidden, a class, a style or open,
+    // or by being added or removed. Changes are looked at soon after a press,
+    // or while a grown surface is open; the map's own panes, which change on
+    // every frame it moves, are passed over.
     let growCheckQueued = false;
     new MutationObserver(records => {
-      if (growCheckQueued || !press || performance.now() - press.at > TRIGGER_MS) return;
+      const pressed = press && performance.now() - press.at <= TRIGGER_MS;
+      if (growCheckQueued || (!pressed && !grown.size)) return;
       if (records.every(record => record.target.closest?.('.leaflet-map-pane'))) return;
       growCheckQueued = true;
       requestAnimationFrame(() => {
         growCheckQueued = false;
+        checkClosed();
         checkOpened();
       });
     }).observe(document.body, {
