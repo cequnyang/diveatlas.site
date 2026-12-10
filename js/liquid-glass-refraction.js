@@ -223,6 +223,16 @@
     return probe.getImageData(0, 0, 1, 1).data;
   }
 
+  // Border-box size of a pseudo-element, from its computed style.
+  function pseudoSize(style) {
+    const sum = names => names.reduce((total, name) => total + (parseFloat(style[name]) || 0), 0);
+    const extra = style.boxSizing === 'border-box' ? [0, 0] : [
+      sum(['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth']),
+      sum(['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth']),
+    ];
+    return [Math.round(parseFloat(style.width) + extra[0]), Math.round(parseFloat(style.height) + extra[1])];
+  }
+
   // The base filter and tint are read with refraction switched off, so theme
   // changes (which swap --lg-filter and the tint) are picked up on refresh.
   function refresh(element) {
@@ -234,8 +244,9 @@
     // The interior blur moves into the SVG filter, under the rim.
     const blur = /blur\(([\d.]+)px\)/.exec(base || '');
     const rest = (base || '').replace(/blur\([^)]*\)\s*/, '').trim();
-    const width = Math.round(element.offsetWidth);
-    const height = Math.round(element.offsetHeight);
+    // A ::before glass layer can reach past its element (the map popup's
+    // extends over the tip), so its own box sizes the filter and images.
+    const [width, height] = state.pseudo ? pseudoSize(style) : [element.offsetWidth, element.offsetHeight].map(Math.round);
     if (!width || !height || !base || base === 'none') return;
     const radius = Math.min(parseFloat(style.borderTopLeftRadius) || 0, width / 2, height / 2);
     const key = `${width}x${height}r${radius}`;
