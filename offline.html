@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Offline | DiveAtlas</title>
+<link rel="icon" type="image/png" href="/assets/app-icon-192.png">
+<style>
+  :root { --bg:#f4f6f8; --card:#fff; --text:#1d2939; --muted:#667085; --line:#e4e7ec; --link:#2f6fd6; }
+  html[data-theme='dark'] { --bg:#0f1720; --card:#17212b; --text:#e6edf3; --muted:#98a2b3; --line:#2a3644; --link:#7fb0ff; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 "Google Sans Flex","Segoe UI",Arial,sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:24px 16px 48px; }
+  .brand { font-weight:700; font-size:22px; color:#3768D5; margin:0 0 20px; }
+  h1 { font-size:24px; margin:0 0 6px; }
+  .lead { color:var(--muted); margin:0 0 16px; }
+  button { padding:8px 16px; border:1px solid var(--line); border-radius:999px; background:var(--card); color:inherit; font:inherit; cursor:pointer; }
+  section { background:var(--card); border-radius:12px; padding:16px; margin-top:16px; }
+  h2 { font-size:16px; margin:0 0 8px; }
+  ul { margin:0; padding-left:18px; }
+  li { margin:4px 0; }
+  .meta { color:var(--muted); font-size:13px; }
+  a { color:var(--link); }
+  .empty { color:var(--muted); margin:0; }
+</style>
+</head>
+<body>
+<main>
+  <p class="brand">DiveAtlas</p>
+  <h1 data-copy="offline"></h1>
+  <p class="lead" data-copy="lead"></p>
+  <button type="button" id="offlineRetry" data-copy="retry"></button>
+  <section id="offlineTrips"><h2 data-copy="trips"></h2></section>
+  <section id="offlineLog"><h2 data-copy="log"></h2></section>
+  <section id="offlinePages"><h2 data-copy="pages"></h2></section>
+</main>
+<script>
+(() => {
+  'use strict';
+  // Shown by sw.js when a page is not saved for offline use. Everything here
+  // comes from this device: saved trips, the dive log and cached pages.
+  const COPY = {
+    en: ['You’re offline', 'These are saved on this device. Reconnect to use the map.', 'Try again', 'My trips', 'My dive log', 'Pages you’ve opened', 'Nothing saved here yet.'],
+    zh: ['当前没有网络', '以下内容保存在这台设备上。恢复网络后即可使用地图。', '重试', '我的行程', '我的潜水日志', '打开过的页面', '这里还没有保存内容。'],
+    'zh-TW': ['目前沒有網路', '以下內容儲存在這台裝置上。恢復網路後即可使用地圖。', '重試', '我的行程', '我的潛水日誌', '開啟過的頁面', '這裡還沒有儲存內容。'],
+    ja: ['オフラインです', 'この端末に保存されている内容です。地図を使うには再接続してください。', '再試行', 'マイ旅行', 'ダイブログ', '開いたページ', 'まだ保存されたものはありません。'],
+    ko: ['오프라인 상태입니다', '이 기기에 저장된 내용입니다. 지도를 사용하려면 다시 연결하세요.', '다시 시도', '내 여행', '내 다이브 로그', '열어 본 페이지', '아직 저장된 내용이 없습니다.'],
+    fr: ['Vous êtes hors ligne', 'Ces éléments sont enregistrés sur cet appareil. Reconnectez-vous pour utiliser la carte.', 'Réessayer', 'Mes voyages', 'Mon carnet de plongée', 'Pages ouvertes', 'Rien d’enregistré pour l’instant.'],
+    de: ['Du bist offline', 'Diese Inhalte sind auf diesem Gerät gespeichert. Für die Karte brauchst du wieder eine Verbindung.', 'Erneut versuchen', 'Meine Reisen', 'Mein Logbuch', 'Geöffnete Seiten', 'Hier ist noch nichts gespeichert.'],
+    nl: ['Je bent offline', 'Dit staat op dit apparaat. Maak opnieuw verbinding om de kaart te gebruiken.', 'Opnieuw proberen', 'Mijn reizen', 'Mijn duiklogboek', 'Geopende pagina’s', 'Hier is nog niets opgeslagen.'],
+    it: ['Sei offline', 'Questi contenuti sono salvati su questo dispositivo. Riconnettiti per usare la mappa.', 'Riprova', 'I miei viaggi', 'Il mio logbook', 'Pagine aperte', 'Non c’è ancora nulla di salvato.'],
+    ru: ['Нет подключения', 'Это сохранено на устройстве. Чтобы пользоваться картой, подключитесь к сети.', 'Повторить', 'Мои поездки', 'Мой дайв-лог', 'Открытые страницы', 'Здесь пока ничего не сохранено.'],
+    pt: ['Você está offline', 'Isto está salvo neste dispositivo. Reconecte-se para usar o mapa.', 'Tentar novamente', 'Minhas viagens', 'Meu log de mergulho', 'Páginas abertas', 'Nada salvo aqui ainda.'],
+    es: ['Estás sin conexión', 'Esto está guardado en este dispositivo. Vuelve a conectarte para usar el mapa.', 'Reintentar', 'Mis viajes', 'Mi bitácora de buceo', 'Páginas abiertas', 'Aún no hay nada guardado.'],
+    sv: ['Du är offline', 'Det här finns sparat på enheten. Anslut igen för att använda kartan.', 'Försök igen', 'Mina resor', 'Min dykloggbok', 'Öppnade sidor', 'Inget sparat här än.'],
+    no: ['Du er frakoblet', 'Dette er lagret på enheten. Koble til igjen for å bruke kartet.', 'Prøv igjen', 'Mine reiser', 'Min dykkelogg', 'Åpnede sider', 'Ingenting lagret her ennå.'],
+    id: ['Anda sedang offline', 'Ini tersimpan di perangkat ini. Sambungkan kembali untuk memakai peta.', 'Coba lagi', 'Perjalanan saya', 'Log selam saya', 'Halaman yang dibuka', 'Belum ada yang tersimpan.']
+  };
+  const KEYS = ['offline', 'lead', 'retry', 'trips', 'log', 'pages', 'none'];
+  const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; } };
+  let lang = 'en';
+  try { lang = localStorage.getItem('global-coral-map-lang') || navigator.language || 'en'; } catch (_) {}
+  lang = COPY[lang] ? lang : COPY[String(lang).split('-')[0]] ? String(lang).split('-')[0] : 'en';
+  const text = Object.fromEntries(KEYS.map((key, i) => [key, COPY[lang][i]]));
+  document.documentElement.lang = lang;
+  try { if (localStorage.getItem('global-coral-map-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (_) {}
+  document.querySelectorAll('[data-copy]').forEach(node => { node.textContent = text[node.dataset.copy]; });
+  document.getElementById('offlineRetry').onclick = () => location.reload();
+
+  const el = (tag, props = {}, children = []) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  };
+  const empty = section => section.append(el('p', { className: 'empty', textContent: text.none }));
+  const monthName = month => new Intl.DateTimeFormat(lang, { month: 'long' }).format(new Date(2020, month - 1, 1));
+
+  const trips = (read('diveatlas-saved-trips-v1')?.trips || []).filter(trip => trip && typeof trip.name === 'string');
+  const tripSection = document.getElementById('offlineTrips');
+  if (!trips.length) empty(tripSection);
+  for (const trip of trips) {
+    const sites = (Array.isArray(trip.sites) ? trip.sites : []).map(site => el('li', { textContent: site.name }));
+    tripSection.append(el('h3', { textContent: trip.name + (trip.month >= 1 && trip.month <= 12 ? ` · ${monthName(trip.month)}` : '') }));
+    tripSection.append(sites.length ? el('ul', {}, sites) : el('p', { className: 'empty', textContent: text.none }));
+  }
+
+  const log = (read('diveatlas-dive-log-v1')?.entries || []).filter(entry => entry && typeof entry.name === 'string');
+  const logSection = document.getElementById('offlineLog');
+  if (!log.length) empty(logSection);
+  else logSection.append(el('ul', {}, log.map(entry => {
+    const details = [entry.date, entry.region, entry.country].filter(Boolean).join(' · ');
+    return el('li', {}, [entry.name, ...(details ? [el('span', { className: 'meta', textContent: ` — ${details}` })] : [])]);
+  })));
+
+  // Pages sw.js saved while online, newest last; show their titles.
+  const pageSection = document.getElementById('offlinePages');
+  (async () => {
+    const names = (await caches.keys()).filter(name => name.startsWith('diveatlas-pages-'));
+    const links = [];
+    for (const name of names) {
+      const cache = await caches.open(name);
+      for (const request of (await cache.keys()).reverse()) {
+        const url = new URL(request.url);
+        if (url.pathname === '/offline.html' || links.length >= 40) continue;
+        const response = await cache.match(request);
+        const title = ((await response.text()).match(/<title>([^<]*)<\/title>/i)?.[1] || url.pathname).replace(/&amp;/g, '&').trim();
+        links.push(el('li', {}, [el('a', { href: url.pathname + url.search, textContent: title })]));
+      }
+    }
+    if (links.length) pageSection.append(el('ul', {}, links)); else empty(pageSection);
+  })().catch(() => empty(pageSection));
+})();
+</script>
+</body>
+</html>

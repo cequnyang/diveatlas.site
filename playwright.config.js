@@ -20,7 +20,10 @@ module.exports = defineConfig({
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
     video: 'retain-on-failure',
-    actionTimeout: 8_000
+    actionTimeout: 8_000,
+    // sw.js would fetch on the page's behalf, past each test's page.route mocks;
+    // offline.spec.js turns it back on.
+    serviceWorkers: 'block'
   },
   // Opt-in matrix keeps routine map suites small while making the complete
   // mobile gesture flow reproducible across themes and viewport geometries.
@@ -36,7 +39,7 @@ module.exports = defineConfig({
     {
       name: 'desktop-chromium',
       grepInvert: process.env.INTERACTION_POLICY_INVENTORY === '1' ? undefined : /@mobile-only/,
-      testMatch: ['destination-comparison.spec.js', 'saved-trips.spec.js', 'destination-overview.spec.js', 'shared-header.spec.js', 'dive-site-detail.spec.js', 'reviewed-site-photos.spec.js', 'critical-contracts.spec.js', 'environmental-view.spec.js', 'dive-conditions.spec.js', 'dive-experience-outlook.spec.js', 'dive-site-photo-ui-desktop.spec.js', 'tide-feature.spec.js', 'reef-condition.spec.js', 'reef-condition-seaview-local.spec.js', 'reef-condition-thermal-history.spec.js', 'reef-condition-ocean-heat-history.spec.js', 'regional-currents.spec.js', 'regional-currents-real-data.spec.js', 'regional-currents-flow.spec.js', 'theme-preference.spec.js', 'trip-sharing.spec.js', 'my-contributions.spec.js', 'dive-log.spec.js', 'embed-site.spec.js', 'trip-reminder.spec.js'],
+      testMatch: ['destination-comparison.spec.js', 'saved-trips.spec.js', 'destination-overview.spec.js', 'shared-header.spec.js', 'dive-site-detail.spec.js', 'reviewed-site-photos.spec.js', 'critical-contracts.spec.js', 'environmental-view.spec.js', 'dive-conditions.spec.js', 'dive-experience-outlook.spec.js', 'dive-site-photo-ui-desktop.spec.js', 'tide-feature.spec.js', 'reef-condition.spec.js', 'reef-condition-seaview-local.spec.js', 'reef-condition-thermal-history.spec.js', 'reef-condition-ocean-heat-history.spec.js', 'regional-currents.spec.js', 'regional-currents-real-data.spec.js', 'regional-currents-flow.spec.js', 'theme-preference.spec.js', 'trip-sharing.spec.js', 'my-contributions.spec.js', 'dive-log.spec.js', 'embed-site.spec.js', 'trip-reminder.spec.js', 'offline.spec.js'],
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1280, height: 900 }

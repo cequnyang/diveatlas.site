@@ -264,3 +264,9 @@
   window.addEventListener('diveatlas:detail-error', bootDocumentControls);
   if (!document.body.classList.contains('seo-site-detail-layout')) bootDocumentControls();
 })();
+// Offline support: sw.js keeps pages and files people have opened.
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(error => console.warn('Offline support is unavailable:', error));
+  }, { once: true });
+}
