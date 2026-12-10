@@ -700,3 +700,23 @@ body [data-lg-refract][data-lg-refract-pseudo]::before {
   background-repeat: var(--lg-refract-repeat) !important;
   background-origin: var(--lg-refract-origin) !important;
 }
+/* Clear lens prototype: js/liquid-glass-refraction.js turns the unit toggles'
+   sliding thumb into clear glass over the labels, which it magnifies and bends.
+   The thumb rises above the labels to refract them; it takes no pointer
+   events, so the buttons beneath still receive clicks. */
+body .unit-segmented-control[data-lg-lens]::before {
+  z-index: 1;
+  border-color: transparent !important;
+  background: rgb(255 255 255 / 10%) !important;
+  -webkit-backdrop-filter: var(--lg-lens) saturate(120%) brightness(1.04) !important;
+  backdrop-filter: var(--lg-lens) saturate(120%) brightness(1.04) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 85%), inset 0 -1px 0 rgb(255 255 255 / 35%),
+    inset 1px 0 0 rgb(255 255 255 / 30%), inset -1px 0 0 rgb(255 255 255 / 30%),
+    0 1px 4px rgb(0 0 0 / 18%) !important;
+}
+:root[data-theme="dark"] body .unit-segmented-control[data-lg-lens]::before {
+  background: rgb(255 255 255 / 6%) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), inset 0 -1px 0 rgb(255 255 255 / 15%),
+    inset 1px 0 0 rgb(255 255 255 / 14%), inset -1px 0 0 rgb(255 255 255 / 14%),
+    0 1px 4px rgb(0 0 0 / 35%) !important;
+}

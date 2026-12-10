@@ -118,6 +118,7 @@
   document.body.appendChild(defs);
 
   const states = new Map();
+  const lenses = new Map();   // Unit toggle controls with a clear lens thumb (end of file).
   let nextId = 0;
 
   // Distance from each pixel centre inward to the glass outline, with the
@@ -461,8 +462,12 @@
     element.setAttribute('data-lg-refract', '');
   }
 
+  // Observes refracting surfaces and the lens controls further down.
   const resizeObserver = new ResizeObserver(entries => {
-    for (const entry of entries) refresh(entry.target);
+    for (const entry of entries) {
+      if (lenses.has(entry.target)) refreshLens(entry.target);
+      else refresh(entry.target);
+    }
   });
 
   // The popup moves its pointer (and may flip it below) by changing the popup
@@ -511,4 +516,117 @@
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   scan();
+
+  // Clear lens (prototype): the sliding thumb of the unit toggles becomes a
+  // drop of clear glass laid over the labels, like the selected tab in Apple's
+  // Liquid Glass tab bars. It magnifies what lies under it, bends it strongly
+  // towards the rim, and splits red and blue there; there is no frost. The
+  // thumb is small, so the three displacement passes cost little.
+  // ?refract=nolens keeps the plain thumb.
+  if (/[?&]refract=nolens/.test(location.search)) return;
+  const LENS_SELECTOR = '.unit-segmented-control[data-unit-segmented]';
+  const LENS_ZOOM = 1.2;        // Magnification at the centre.
+  const LENS_RIM = 0.28;        // Rim width as a share of the thumb's shorter side.
+  const LENS_BEND = 0.45;       // Inward shift at the very edge, as a share of the rim width.
+  const LENS_DISPERSION = 0.04; // Red bends this much less than green, blue this much more.
+
+  // Shift from each pixel to where it samples the backdrop, in CSS pixels.
+  function lensMap(width, height, radius) {
+    const { distances, normalsX, normalsY, cx, cy } = outlineField(width, height, { top: 0, right: 0, bottom: 0, left: 0, radius });
+    const rim = Math.min(width, height) * LENS_RIM;
+    const shifts = new Float32Array(width * height * 2);
+    let largest = 0;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const p = y * width + x;
+        // Magnify: sample nearer the centre.
+        let dx = -(x + 0.5 - cx) * (1 - 1 / LENS_ZOOM);
+        let dy = -(y + 0.5 - cy) * (1 - 1 / LENS_ZOOM);
+        const distance = Math.max(distances[p], 0);
+        if (distance < rim) {
+          const t = 1 - distance / rim;
+          dx -= normalsX[p] * t * t * rim * LENS_BEND;
+          dy -= normalsY[p] * t * t * rim * LENS_BEND;
+        }
+        shifts[p * 2] = dx;
+        shifts[p * 2 + 1] = dy;
+        largest = Math.max(largest, Math.abs(dx), Math.abs(dy));
+      }
+    }
+    // feDisplacementMap moves by scale * (channel - 0.5), so encode to fit.
+    const scale = Math.max(1, largest * 2.02);
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext('2d');
+    const image = context.createImageData(width, height);
+    for (let p = 0; p < width * height; p++) {
+      image.data[p * 4] = Math.round(255 * (0.5 + shifts[p * 2] / scale));
+      image.data[p * 4 + 1] = Math.round(255 * (0.5 + shifts[p * 2 + 1] / scale));
+      image.data[p * 4 + 3] = 255;
+    }
+    context.putImageData(image, 0, 0);
+    return { href: canvas.toDataURL(), scale };
+  }
+
+  function createLensFilter(id) {
+    const filter = document.createElementNS(SVG_NS, 'filter');
+    filter.id = id;
+    for (const [key, value] of Object.entries({ filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB', x: 0, y: 0 })) {
+      filter.setAttribute(key, String(value));
+    }
+    const primitive = (name, attributes) => {
+      const node = document.createElementNS(SVG_NS, name);
+      for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, String(value));
+      filter.appendChild(node);
+      return node;
+    };
+    const image = primitive('feImage', { x: 0, y: 0, preserveAspectRatio: 'none', result: 'map' });
+    const bends = [];
+    for (const [name, factor, row] of [['r', 1 - LENS_DISPERSION, '1 0 0 0 0'], ['g', 1, '0 1 0 0 0'], ['b', 1 + LENS_DISPERSION, '0 0 1 0 0']]) {
+      bends.push([primitive('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', scale: 0, xChannelSelector: 'R', yChannelSelector: 'G', result: `${name}-bent` }), factor]);
+      const rows = ['0 0 0 0 0', '0 0 0 0 0', '0 0 0 0 0'];
+      rows['rgb'.indexOf(name)] = row;
+      primitive('feColorMatrix', { in: `${name}-bent`, type: 'matrix', values: `${rows.join('  ')}  0 0 0 1 0`, result: `${name}-only` });
+    }
+    primitive('feComposite', { in: 'r-only', in2: 'g-only', operator: 'arithmetic', k2: 1, k3: 1, result: 'rg' });
+    primitive('feComposite', { in: 'rg', in2: 'b-only', operator: 'arithmetic', k2: 1, k3: 1 });
+    defs.appendChild(filter);
+    return { filter, image, bends };
+  }
+
+  function refreshLens(control) {
+    const lens = lenses.get(control);
+    const style = getComputedStyle(control, '::before');
+    const [width, height] = pseudoSize(style);
+    if (!width || !height) return;
+    const radius = Math.min(parseFloat(style.borderTopLeftRadius) || 0, width / 2, height / 2);
+    const key = `${width}x${height}r${radius}`;
+    if (key === lens.key) return;
+    lens.key = key;
+    const map = lensMap(width, height, radius);
+    for (const node of [lens.filter, lens.image]) {
+      node.setAttribute('width', String(width));
+      node.setAttribute('height', String(height));
+    }
+    lens.image.setAttribute('href', map.href);
+    for (const [node, factor] of lens.bends) node.setAttribute('scale', String(map.scale * factor));
+    control.style.setProperty('--lg-lens', `url(#${lens.filter.id})`);
+    control.setAttribute('data-lg-lens', '');
+  }
+
+  // The thumb's size is set through custom properties on the control's style.
+  const lensObserver = new MutationObserver(records => {
+    for (const record of records) refreshLens(record.target);
+  });
+  function scanLenses() {
+    for (const control of document.querySelectorAll(LENS_SELECTOR)) {
+      if (lenses.has(control)) continue;
+      lenses.set(control, { key: '', ...createLensFilter(`lg-lens-${nextId++}`) });
+      lensObserver.observe(control, { attributes: true, attributeFilter: ['style', 'data-indicator-ready'] });
+      resizeObserver.observe(control);
+      refreshLens(control);
+    }
+  }
+  scanLenses();
 })();
