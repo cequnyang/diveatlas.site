@@ -346,6 +346,16 @@
     return canvas;
   }
 
+  // Join the red, green and blue copies a dispersive filter bent separately
+  // (r-only, g-only, b-only, each made opaque) into one image, then give it
+  // the green copy's alpha once. Adding copies that kept their own alpha would
+  // add the alphas too, darkening anything bent over a translucent backdrop.
+  function joinChannels(primitive, result) {
+    primitive('feComposite', { in: 'r-only', in2: 'g-only', operator: 'arithmetic', k2: 1, k3: 1, result: 'rg' });
+    primitive('feComposite', { in: 'rg', in2: 'b-only', operator: 'arithmetic', k2: 1, k3: 1, result: 'rgb' });
+    primitive('feComposite', { in: 'rgb', in2: 'g-bent', operator: 'in', ...(result ? { result } : {}) });
+  }
+
   function createFilter(id, dispersion) {
     const filter = document.createElementNS(SVG_NS, 'filter');
     filter.id = id;
@@ -383,12 +393,10 @@
       bend(factor, `${name}-bent`);
       const rows = ['0 0 0 0 0', '0 0 0 0 0', '0 0 0 0 0'];
       rows['rgb'.indexOf(name)] = row;
-      primitive('feColorMatrix', { in: `${name}-bent`, type: 'matrix', values: `${rows.join('  ')}  0 0 0 1 0`, result: `${name}-only` });
+      primitive('feColorMatrix', { in: `${name}-bent`, type: 'matrix', values: `${rows.join('  ')}  0 0 0 0 1`, result: `${name}-only` });
     }
-    if (dispersion) {
-      primitive('feComposite', { in: 'r-only', in2: 'g-only', operator: 'arithmetic', k2: 1, k3: 1, result: 'rg' });
-      primitive('feComposite', { in: 'rg', in2: 'b-only', operator: 'arithmetic', k2: 1, k3: 1, result: 'bent' });
-    }
+    // See joinChannels.
+    if (dispersion) joinChannels(primitive, 'bent');
     primitive('feColorMatrix', { in: 'map', type: 'matrix', values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0', result: 'mask' });
     primitive('feComposite', { in: 'bent', in2: 'mask', operator: 'in', result: 'rim' });
     primitive('feComposite', { in: 'rim', in2: 'body', operator: 'over' });
@@ -894,10 +902,9 @@
       bends.push([primitive('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', scale: 0, xChannelSelector: 'R', yChannelSelector: 'G', result: `${name}-bent` }), factor]);
       const rows = ['0 0 0 0 0', '0 0 0 0 0', '0 0 0 0 0'];
       rows['rgb'.indexOf(name)] = row;
-      primitive('feColorMatrix', { in: `${name}-bent`, type: 'matrix', values: `${rows.join('  ')}  0 0 0 1 0`, result: `${name}-only` });
+      primitive('feColorMatrix', { in: `${name}-bent`, type: 'matrix', values: `${rows.join('  ')}  0 0 0 0 1`, result: `${name}-only` });
     }
-    primitive('feComposite', { in: 'r-only', in2: 'g-only', operator: 'arithmetic', k2: 1, k3: 1, result: 'rg' });
-    primitive('feComposite', { in: 'rg', in2: 'b-only', operator: 'arithmetic', k2: 1, k3: 1 });
+    joinChannels(primitive);
     defs.appendChild(filter);
     return { filter, image, bends };
   }
@@ -1033,4 +1040,228 @@
   };
   document.addEventListener('pointerup', release);
   document.addEventListener('pointercancel', release);
+
+  // List thumbs (prototype): option lists get the unit toggles' capsule thumb
+  // in place of a tinted row, and its clear lens while pressed or turning.
+  // Filter lists (country, difficulty, feature): the thumb glides to the
+  // option under the pointer, or the keyboard's active option; pressing
+  // swells it into the lens, which follows a vertical drag and chooses the
+  // option it is let go over. Wheel pickers (month, depth): the thumb holds
+  // the centre, where the selected option rests, and becomes the lens while
+  // the wheel turns, magnifying the options passing through.
+  const LIST_KINDS = [
+    {
+      container: '.dive-filter-options',
+      scroll: '.dive-filter-options-scroll',
+      options: '.dive-filter-option:not([aria-disabled="true"])',
+      wheel: false,
+    },
+    {
+      container: '.temperature-scroll-wheel',
+      scroll: '.temperature-scroll-wheel-list',
+      options: '.temperature-scroll-wheel-option',
+      wheel: true,
+    },
+  ];
+  const WHEEL_REST_MS = 180;   // A wheel counts as still this long after its last scroll.
+  const lists = new Map();
+
+  // Where an option lies in its container's padding box.
+  function boxIn(container, rect) {
+    const outer = container.getBoundingClientRect();
+    const style = getComputedStyle(container);
+    return {
+      x: rect.left - outer.left - (parseFloat(style.borderLeftWidth) || 0),
+      y: rect.top - outer.top - (parseFloat(style.borderTopWidth) || 0),
+      width: rect.width,
+      height: rect.height,
+    };
+  }
+
+  // Size the thumb and its lens. Its lens map follows its size.
+  function sizeThumb(list, width, height) {
+    const { thumb } = list;
+    thumb.style.width = `${width}px`;
+    thumb.style.height = `${height}px`;
+    const radius = Math.min(width, height) / 2;
+    const key = `${Math.round(width)}x${Math.round(height)}`;
+    if (key === list.key || !width || !height) return;
+    list.key = key;
+    const map = lensMap(Math.round(width), Math.round(height), radius);
+    for (const node of [list.filter, list.image]) {
+      node.setAttribute('width', String(Math.round(width)));
+      node.setAttribute('height', String(Math.round(height)));
+    }
+    list.href = pngUrl(map.canvas, list.href);
+    list.image.setAttribute('href', list.href);
+    for (const [node, factor] of list.bends) node.setAttribute('scale', String(map.scale * factor));
+  }
+
+  // Put the thumb on an option (filter lists) or the wheel's centre, clipped
+  // to the part of the list in view.
+  function placeThumb(list, instant) {
+    const { container, kind, thumb } = list;
+    const scroll = container.querySelector(kind.scroll);
+    if (container.hidden || !scroll) return;
+    const view = scroll.getBoundingClientRect();
+    let target;
+    if (kind.wheel) {
+      const option = scroll.querySelector(kind.options);
+      if (!option) return;
+      const height = option.offsetHeight;
+      target = { left: view.left, top: view.top + view.height / 2 - height / 2, width: view.width, height };
+    } else {
+      const option = list.hovered && list.hovered.isConnected ? list.hovered
+        : scroll.querySelector(`${kind.options}.is-active`);
+      if (!option) {
+        thumb.hidden = true;
+        return;
+      }
+      const rect = option.getBoundingClientRect();
+      target = { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+      if (list.dragY !== null) target.top = list.dragY - rect.height / 2;
+    }
+    const box = boxIn(container, target);
+    thumb.hidden = false;
+    thumb.classList.toggle('is-instant', Boolean(instant) || !list.shown);
+    list.shown = true;
+    sizeThumb(list, box.width, box.height);
+    // Placed with left and top, not a transform: Chromium samples a scaled
+    // element's backdrop around its container's origin when it is translated.
+    thumb.style.left = `${box.x}px`;
+    thumb.style.top = `${box.y}px`;
+    // Only the part over the scrolling list shows.
+    const top = Math.max(0, view.top - target.top);
+    const bottom = Math.max(0, target.top + target.height - view.bottom);
+    thumb.style.clipPath = top || bottom ? `inset(${top}px 0 ${bottom}px 0 round ${box.height / 2}px)` : '';
+  }
+
+  function setLens(list, on) {
+    clearTimeout(list.lensTimer);
+    if (on) {
+      list.thumb.classList.add('is-lens');
+      list.lensSince = performance.now();
+      return;
+    }
+    const wait = Math.max(0, MIN_SWELL_MS - (performance.now() - (list.lensSince || 0)));
+    list.lensTimer = setTimeout(() => list.thumb.classList.remove('is-lens'), wait);
+  }
+
+  function optionAt(list, x, y) {
+    const hit = document.elementFromPoint(x, y);
+    const option = hit && hit.closest(list.kind.options);
+    return option && list.container.contains(option) ? option : null;
+  }
+
+  function watchList(container, kind) {
+    const thumb = document.createElement('span');
+    thumb.className = 'lg-list-thumb';
+    thumb.setAttribute('aria-hidden', 'true');
+    thumb.hidden = true;
+    container.prepend(thumb);
+    const list = {
+      container, kind, thumb, key: '', hovered: null, dragY: null, press: null, shown: false,
+      ...createLensFilter(`lg-list-lens-${nextId++}`),
+    };
+    thumb.style.setProperty('--lg-lens', `url(#${list.filter.id})`);
+    container.setAttribute('data-lg-list', '');
+    lists.set(container, list);
+    const place = instant => requestAnimationFrame(() => placeThumb(list, instant));
+
+    // Opening, re-rendered options and keyboard moves (the active option's
+    // class). The thumb's own changes are left out.
+    new MutationObserver(records => {
+      records = records.filter(record => record.target !== thumb);
+      if (!records.length) return;
+      if (records.some(record => record.target === container && record.attributeName === 'hidden')) {
+        list.shown = false;
+        list.hovered = null;
+        if (container.hidden) thumb.hidden = true;
+      }
+      place(false);
+    }).observe(container, { attributes: true, attributeFilter: ['hidden', 'style', 'class'], subtree: true, childList: true });
+    container.addEventListener('scroll', () => {
+      if (kind.wheel) {
+        setLens(list, true);
+        clearTimeout(list.restTimer);
+        list.restTimer = setTimeout(() => { if (!list.press) setLens(list, false); }, WHEEL_REST_MS);
+      }
+      placeThumb(list, true);
+    }, true);
+
+    if (kind.wheel) {
+      container.addEventListener('pointerdown', event => {
+        if (!event.target.closest(kind.scroll)) return;
+        list.press = { id: event.pointerId };
+        setLens(list, true);
+      });
+    } else {
+      container.addEventListener('pointermove', event => {
+        if (list.press) {
+          if (event.pointerId !== list.press.id) return;
+          if (!list.press.dragging && Math.abs(event.clientY - list.press.startY) < DRAG_THRESHOLD) return;
+          list.press.dragging = true;
+          thumb.classList.add('is-dragging');
+          // Held to the first and last options in view.
+          const all = [...container.querySelectorAll(kind.options)];
+          const first = all[0].getBoundingClientRect();
+          const last = all[all.length - 1].getBoundingClientRect();
+          const half = first.height / 2;
+          list.dragY = Math.min(last.bottom - half, Math.max(first.top + half, event.clientY));
+          list.hovered = optionAt(list, event.clientX, list.dragY) || list.hovered;
+          placeThumb(list, true);
+          return;
+        }
+        const option = optionAt(list, event.clientX, event.clientY);
+        if (option && option !== list.hovered) {
+          list.hovered = option;
+          placeThumb(list, false);
+        }
+      });
+      container.addEventListener('pointerleave', () => {
+        if (list.press) return;
+        list.hovered = null;
+        placeThumb(list, false);
+      });
+      container.addEventListener('pointerdown', event => {
+        const option = event.button === 0 && optionAt(list, event.clientX, event.clientY);
+        if (!option) return;
+        list.hovered = option;
+        list.press = { id: event.pointerId, startY: event.clientY, option, dragging: false };
+        placeThumb(list, false);
+        setLens(list, true);
+      });
+    }
+    const release = event => {
+      if (!list.press || event.pointerId !== list.press.id) return;
+      const { dragging, option } = list.press;
+      list.press = null;
+      list.dragY = null;
+      thumb.classList.remove('is-dragging');
+      if (kind.wheel) {
+        clearTimeout(list.restTimer);
+        list.restTimer = setTimeout(() => setLens(list, false), WHEEL_REST_MS);
+        return;
+      }
+      setLens(list, false);
+      // A press let go over another option clicks nothing itself: choose the
+      // option under the lens. Over the pressed option, its own click chooses.
+      if (dragging && event.type === 'pointerup' && list.hovered && list.hovered !== option) list.hovered.click();
+      else placeThumb(list, false);
+    };
+    document.addEventListener('pointerup', release);
+    document.addEventListener('pointercancel', release);
+    place(true);
+  }
+
+  function scanLists() {
+    for (const kind of LIST_KINDS) {
+      for (const container of document.querySelectorAll(kind.container)) {
+        if (!lists.has(container)) watchList(container, kind);
+      }
+    }
+  }
+  scanLists();
+  // Filter lists and wheels are built when their controls are.
+  new MutationObserver(() => scanLists()).observe(document.body, { childList: true });
 })();

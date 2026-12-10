@@ -776,3 +776,57 @@ body .environment-segment-shell[data-lg-lens].lg-lens-dragging .environment-segm
   body .unit-segmented-control[data-lg-lens]::before,
   body .environment-segment-shell[data-lg-lens] .environment-segment-indicator { transition: none; }
 }
+/* List thumbs (prototype): js/liquid-glass-refraction.js gives filter lists
+   and wheel pickers the unit toggles' capsule thumb in place of a tinted
+   row, as .lg-list-thumb under the options, and turns it into the clear lens
+   (.is-lens) while pressed or, on a wheel, while it turns. */
+body [data-lg-list] .lg-list-thumb {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 14%), 0 2px 6px rgb(15 23 42 / 8%);
+  pointer-events: none;
+  transition: top 180ms cubic-bezier(.2,.75,.25,1), left 180ms cubic-bezier(.2,.75,.25,1),
+    width 180ms cubic-bezier(.2,.75,.25,1), scale 220ms cubic-bezier(.3,1.4,.5,1), background-color 160ms ease, box-shadow 160ms ease;
+}
+:root[data-theme="dark"] body [data-lg-list] .lg-list-thumb {
+  background: rgb(255 255 255 / 12%);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+}
+body [data-lg-list] .lg-list-thumb[hidden] { display: none; }
+body [data-lg-list] .lg-list-thumb.is-instant,
+body [data-lg-list] .lg-list-thumb.is-dragging {
+  transition: scale 220ms cubic-bezier(.3,1.4,.5,1), background-color 160ms ease, box-shadow 160ms ease;
+}
+body [data-lg-list] .lg-list-thumb.is-lens {
+  z-index: 3;
+  scale: 1.02 1.14;
+  background: rgb(255 255 255 / 10%);
+  -webkit-backdrop-filter: var(--lg-lens) saturate(120%) brightness(1.04);
+  backdrop-filter: var(--lg-lens) saturate(120%) brightness(1.04);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 85%), inset 0 -1px 0 rgb(255 255 255 / 35%),
+    inset 1px 0 0 rgb(255 255 255 / 30%), inset -1px 0 0 rgb(255 255 255 / 30%),
+    0 3px 10px rgb(0 0 0 / 18%);
+}
+:root[data-theme="dark"] body [data-lg-list] .lg-list-thumb.is-lens {
+  background: rgb(255 255 255 / 6%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), inset 0 -1px 0 rgb(255 255 255 / 15%),
+    inset 1px 0 0 rgb(255 255 255 / 14%), inset -1px 0 0 rgb(255 255 255 / 14%),
+    0 3px 10px rgb(0 0 0 / 40%);
+}
+/* The options sit over the thumb, and drop their own highlight. */
+body [data-lg-list] :is(.dive-filter-options-scroll, .temperature-scroll-wheel-list) {
+  position: relative;
+  z-index: 1;
+}
+body [data-lg-list] .dive-filter-option:is(:hover, :focus-visible, .is-active),
+body [data-lg-list] .temperature-scroll-wheel-option[aria-selected="true"] {
+  background: transparent;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  body [data-lg-list] .lg-list-thumb { transition: none; }
+}
