@@ -96,10 +96,16 @@
   const BEZEL = 4;      // Default width of the bending rim, in CSS pixels.
   const SCALE = 10;     // Largest backdrop shift at the very edge is SCALE / 2 pixels,
                         // for the default rim; narrower rims shift less in proportion.
-  // With ?refract=dispersion, red bends this much less than green and blue this
-  // much more. It is off by default: the three displacement passes it takes cost
-  // about 8ms more per frame while the map pans, and it only shows over contrast.
-  const DISPERSION = /[?&]refract=dispersion/.test(location.search) ? 0.5 : 0;
+  // Dispersion: red bends this much less than green and blue this much more, so
+  // edges in the backdrop split into fringes across the rim. Its three
+  // displacement passes cost about 8ms more per frame while the backdrop moves,
+  // so each surface carries a plain filter and a dispersive one, and uses the
+  // dispersive one only while the map is still (see the motion watch below).
+  // ?refract=dispersion keeps it on while the map moves; ?refract=nodispersion
+  // turns it off.
+  const DISPERSION = /[?&]refract=nodispersion/.test(location.search) ? 0 : 0.5;
+  const DISPERSION_IN_MOTION = /[?&]refract=dispersion/.test(location.search);
+  const STILL_MS = 300;   // The map counts as still once it has not moved for this long.
   const RIM_BLUR = 1;   // Blur on the rim, as an SVG standard deviation.
   const RIM_CLEAR = 0.7; // Share of the tint removed at the very edge.
   const SHEEN_WIDTH = 2.5; // Width of the iridescent highlight on the edge, in CSS pixels.
@@ -339,7 +345,7 @@
     return canvas;
   }
 
-  function createFilter(id) {
+  function createFilter(id, dispersion) {
     const filter = document.createElementNS(SVG_NS, 'filter');
     filter.id = id;
     filter.setAttribute('filterUnits', 'userSpaceOnUse');
@@ -364,21 +370,21 @@
     primitive('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: RIM_BLUR, edgeMode: 'duplicate', result: 'soft' });
     // Each colour channel bends by a different amount, like a prism, so edges
     // in the backdrop split into red and blue fringes across the rim.
-    const channels = [['r', 1 - DISPERSION, '1 0 0 0 0'], ['g', 1, '0 1 0 0 0'], ['b', 1 + DISPERSION, '0 0 1 0 0']];
+    const channels = [['r', 1 - dispersion, '1 0 0 0 0'], ['g', 1, '0 1 0 0 0'], ['b', 1 + dispersion, '0 0 1 0 0']];
     // Each displacement keeps its channel factor; refresh sets the scale.
     const bends = [];
     const bend = (factor, result) => {
       const node = primitive('feDisplacementMap', { in: 'soft', in2: 'map', scale: 0, xChannelSelector: 'R', yChannelSelector: 'G', result });
       bends.push([node, factor]);
     };
-    if (!DISPERSION) bend(1, 'bent');
+    if (!dispersion) bend(1, 'bent');
     else for (const [name, factor, row] of channels) {
       bend(factor, `${name}-bent`);
       const rows = ['0 0 0 0 0', '0 0 0 0 0', '0 0 0 0 0'];
       rows['rgb'.indexOf(name)] = row;
       primitive('feColorMatrix', { in: `${name}-bent`, type: 'matrix', values: `${rows.join('  ')}  0 0 0 1 0`, result: `${name}-only` });
     }
-    if (DISPERSION) {
+    if (dispersion) {
       primitive('feComposite', { in: 'r-only', in2: 'g-only', operator: 'arithmetic', k2: 1, k3: 1, result: 'rg' });
       primitive('feComposite', { in: 'rg', in2: 'b-only', operator: 'arithmetic', k2: 1, k3: 1, result: 'bent' });
     }
@@ -461,20 +467,25 @@
     const key = `${width}x${height}|${bezel}|${JSON.stringify(shape)}`;
     if (key !== state.key) {
       state.key = key;
-      state.filter.setAttribute('width', String(width));
-      state.filter.setAttribute('height', String(height));
-      state.image.setAttribute('width', String(width));
-      state.image.setAttribute('height', String(height));
+      for (const parts of filtersOf(state)) {
+        for (const node of [parts.filter, parts.image]) {
+          node.setAttribute('width', String(width));
+          node.setAttribute('height', String(height));
+        }
+      }
       const map = displacementMap(width, height, shape, bezel, state.sheen);
-      for (const [node, factor] of state.bends) node.setAttribute('scale', String((SCALE * bezel * factor) / BEZEL));
+      for (const parts of filtersOf(state)) {
+        for (const [node, factor] of parts.bends) node.setAttribute('scale', String((SCALE * bezel * factor) / BEZEL));
+      }
       map.href = pngUrl(map.canvas, state.map && state.map.href);
       delete map.canvas;
-      state.image.setAttribute('href', map.href);
+      for (const parts of filtersOf(state)) parts.image.setAttribute('href', map.href);
       state.map = map;
       state.tintKey = '';
     }
-    state.body.setAttribute('stdDeviation', blur ? String(parseFloat(blur[1])) : '0');
-    element.style.setProperty('--lg-refract', `url(#${state.filter.id}) ${rest}`.trim());
+    for (const parts of filtersOf(state)) parts.body.setAttribute('stdDeviation', blur ? String(parseFloat(blur[1])) : '0');
+    state.rest = rest;
+    pointFilter(element, state);
     // The tint image goes under the surface's own background images.
     const tint = rgba(style.backgroundColor);
     state.tint = tint;
@@ -515,20 +526,73 @@
     }
   });
 
+  // A surface's filters: the plain one, and the dispersive one if any.
+  function filtersOf(state) {
+    return state.prism ? [state, state.prism] : [state];
+  }
+
+  // Point a surface at its dispersive filter while the map is still, and at its
+  // plain one while it moves.
+  function pointFilter(element, state) {
+    const parts = state.prism && (mapStill || DISPERSION_IN_MOTION) ? state.prism : state;
+    element.style.setProperty('--lg-refract', `url(#${parts.filter.id}) ${state.rest}`.trim());
+  }
+
+  // Motion watch: Leaflet moves the map pane while panning, and marks the map
+  // while dragging or zooming. Any of these makes the map move; it is still
+  // again once none has happened for STILL_MS.
+  let mapStill = true;
+  let stillTimer = 0;
+  function setStill(still) {
+    if (still === mapStill) return;
+    mapStill = still;
+    for (const [element, state] of states) if (state.rest !== undefined) pointFilter(element, state);
+  }
+  function mapMoved() {
+    setStill(false);
+    clearTimeout(stillTimer);
+    stillTimer = setTimeout(function settle() {
+      const mapElement = document.getElementById('map');
+      if (mapElement && (mapElement.matches('.leaflet-dragging, .leaflet-zoom-anim') || mapElement.querySelector('.leaflet-zoom-anim'))) {
+        stillTimer = setTimeout(settle, STILL_MS);
+        return;
+      }
+      setStill(true);
+    }, STILL_MS);
+  }
+  function watchMotion() {
+    const mapElement = document.getElementById('map');
+    const pane = mapElement && mapElement.querySelector('.leaflet-map-pane');
+    if (!pane) return false;
+    new MutationObserver(mapMoved).observe(pane, { attributes: true, attributeFilter: ['style', 'class'] });
+    new MutationObserver(mapMoved).observe(mapElement, { attributes: true, attributeFilter: ['class'] });
+    mapElement.addEventListener('wheel', mapMoved, { passive: true });
+    return true;
+  }
+  if (DISPERSION && !DISPERSION_IN_MOTION && !watchMotion()) {
+    // The map is created after this script runs on some pages; watch once it is.
+    const waitForMap = new MutationObserver(() => {
+      if (watchMotion()) waitForMap.disconnect();
+    });
+    waitForMap.observe(document.body, { childList: true, subtree: true });
+  }
+
   function scan() {
     for (const [element, state] of states) {
       if (element.isConnected) continue;
       resizeObserver.unobserve(element);
-      state.filter.remove();
+      for (const parts of filtersOf(state)) parts.filter.remove();
+      for (const href of [state.map && state.map.href, state.tintHref]) if (href) URL.revokeObjectURL(href);
       states.delete(element);
     }
     for (const target of TARGETS) {
       for (const element of document.querySelectorAll(target.selector)) {
         if (states.has(element)) continue;
-        const parts = createFilter(`lg-refract-${nextId++}`);
+        const id = `lg-refract-${nextId++}`;
         states.set(element, {
           pseudo: target.pseudo, findGlass: target.pseudo === undefined, bezel: target.bezel,
-          sheen: target.sheen, shape: target.shape, key: '', ...parts,
+          sheen: target.sheen, shape: target.shape, key: '', ...createFilter(id, 0),
+          prism: DISPERSION ? createFilter(`${id}-prism`, DISPERSION) : null,
         });
         if (target.shape) shapeObserver.observe(element.closest('.leaflet-popup'), { attributes: true, attributeFilter: ['style', 'class'] });
         resizeObserver.observe(element);

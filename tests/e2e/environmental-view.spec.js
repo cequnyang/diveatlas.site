@@ -275,22 +275,22 @@ test('Water Clarity click popup renders a local numeric chunk with the current l
 // steps. With the refraction prototype (js/liquid-glass-refraction.js) the
 // tint moves into a background image and the blur into an SVG filter, which
 // then leads the same remaining steps.
+// A surface that has just been shown again is refracted a moment later, so
+// the whole check is retried until the surface settles in either form.
 async function expectGlassMaterial(locator, tint, filterSteps) {
-  await expect.poll(() => locator.evaluate(element => element.hasAttribute('data-lg-refract') || getComputedStyle(element).backgroundColor !== 'rgba(0, 0, 0, 0)')).toBe(true);
-  if (await locator.evaluate(element => element.hasAttribute('data-lg-refract'))) {
-    await expect(locator).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    const { image, filter } = await locator.evaluate(element => {
-      const style = getComputedStyle(element);
-      return { image: style.backgroundImage, filter: style.backdropFilter };
-    });
-    expect(image).toMatch(/url\("(blob|data):/);
-    expect(filter.startsWith('url("#lg-refract-')).toBe(true);
-    // The backdrop adaptation adds a final brightness step after them.
-    expect(filter).toContain(`) ${filterSteps} brightness(`);
-  } else {
-    await expect(locator).toHaveCSS('background-color', tint);
-    await expect(locator).toHaveCSS('backdrop-filter', `blur(20px) ${filterSteps}`);
-  }
+  await expect.poll(() => locator.evaluate((element, [tint, filterSteps]) => {
+    const style = getComputedStyle(element);
+    const plain = style.backgroundColor === tint && style.backdropFilter === `blur(20px) ${filterSteps}`;
+    // The backdrop adaptation adds a final brightness step after the others.
+    const refracted = element.hasAttribute('data-lg-refract')
+      && style.backgroundColor === 'rgba(0, 0, 0, 0)'
+      && /url\("(blob|data):/.test(style.backgroundImage)
+      && style.backdropFilter.startsWith('url("#lg-refract-')
+      && style.backdropFilter.includes(`) ${filterSteps} brightness(`);
+    return plain || refracted
+      ? 'glass'
+      : `${style.backgroundColor} | ${style.backgroundImage.slice(0, 40)} | ${style.backdropFilter}`;
+  }, [tint, filterSteps])).toBe('glass');
 }
 
 test('Layers palette follows the active site theme without changing its layout', async ({ page }) => {
