@@ -7062,6 +7062,15 @@
     .leaflet-popup-content { margin:13px 14px !important; }
     .dive-site-popup .leaflet-popup-content { margin-bottom:0 !important; }
     @media (min-width:721px) {
+      /* The photo runs to the popup's top and side edges, reaching past the
+         shared content margin rather than changing the content box. Its top
+         corners follow the popup's, inside its 1px border. */
+      .dive-site-popup--with-photo .dive-popup-photo-frame {
+        width: calc(100% + 28px);
+        margin: -13px -14px 0;
+      }
+    }
+    @media (min-width:721px) {
       /* Rating popups use half the standard desktop bottom margin to remove dead space below the final row. */
       .leaflet-popup.dive-conditions-popup:has(.dive-experience-popup-content) .leaflet-popup-content { margin-bottom:6.5px !important; }
     }
