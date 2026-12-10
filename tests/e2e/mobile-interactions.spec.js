@@ -536,7 +536,10 @@ test('rapidly switching sheet types keeps the outgoing motion continuous and ope
     const api = window.__DIVEATLAS_TEST__;
     const surface = api.map._popup.getElement();
     api.openFixturePopup('rapid-coral');
-    await new Promise(resolve => setTimeout(resolve, 80));
+    // One frame into the 240ms exit, not a fixed delay: a busy runner can run
+    // a timer late, after the exit has already handed over to the coral sheet.
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    if (!surface.classList.contains('mobile-sheet-exiting')) throw new Error('the outgoing sheet finished its exit before the replacement');
     const before = surface.getBoundingClientRect().top;
     api.openFixturePopup('rapid-fish');
     const after = surface.getBoundingClientRect().top;
@@ -563,8 +566,11 @@ test('switching back to the current map sheet cancels a pending replacement', as
   await expect(sheet).not.toHaveClass(/mobile-sheet-entering/);
   await page.evaluate(async () => {
     const api = window.__DIVEATLAS_TEST__;
+    const surface = api.map._popup.getElement();
     api.openFixturePopup('return-coral');
-    await new Promise(resolve => setTimeout(resolve, 80));
+    // One frame into the exit (see the test above).
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    if (!surface.classList.contains('mobile-sheet-exiting')) throw new Error('the outgoing sheet finished its exit before the return');
     api.openFixturePopup('return-site');
   });
   await expect(sheet).not.toHaveClass(/mobile-sheet-exiting/);
@@ -744,15 +750,28 @@ test('mobile layer rows toggle across the row and the collapsed bar shrinks afte
   await expect(page.locator('#bioLegendLayers')).toBeHidden();
   expect(await panel.evaluate(node => node.getBoundingClientRect().width)).toBeGreaterThan(48);
 
+  // The expanding state lasts only the 240ms height animation: record it as
+  // it begins, rather than after a few round trips a busy runner may stretch.
+  await panel.evaluate(node => {
+    window.__expandingContents = null;
+    const observer = new MutationObserver(() => {
+      if (!node.classList.contains('mobile-layers-panel-expanding') || window.__expandingContents) return;
+      const layers = document.getElementById('bioLegendLayers');
+      window.__expandingContents = {
+        transition: getComputedStyle(layers).transitionProperty,
+        opacity: getComputedStyle(layers).opacity,
+        handleVisibility: getComputedStyle(document.getElementById('bioLegendDragHandle')).visibility
+      };
+      observer.disconnect();
+    });
+    observer.observe(node, { attributes: true, attributeFilter: ['class'] });
+  });
   await title.click();
   await expect(panel).not.toHaveClass(/is-collapsed/);
   await expect(panel).not.toHaveClass(/is-mobile-auto-collapsed/);
-  await expect(panel).toHaveClass(/mobile-layers-panel-expanding/);
-  await expect(page.locator('#bioLegendDragHandle')).toBeHidden();
-  const expandingContents = await page.locator('#bioLegendLayers').evaluate(node => ({
-    transition: getComputedStyle(node).transitionProperty,
-    opacity: getComputedStyle(node).opacity
-  }));
+  const expandingContents = await page.evaluate(() => window.__expandingContents);
+  expect(expandingContents).not.toBeNull();
+  expect(expandingContents.handleVisibility).toBe('hidden');
   expect(expandingContents.transition).toBe('none');
   expect(expandingContents.opacity).toBe('1');
   await expect.poll(() => panel.evaluate(node => node.getBoundingClientRect().height)).toBeGreaterThan(48);
