@@ -424,6 +424,14 @@
     return probe.getImageData(0, 0, 1, 1).data;
   }
 
+  function settledBackground(element, pseudo, style) {
+    const running = element.getAnimations({ subtree: Boolean(pseudo) }).find(animation =>
+      animation.transitionProperty === 'background-color'
+      && (animation.effect?.pseudoElement || null) === (pseudo ? '::before' : null));
+    const frames = running?.effect?.getKeyframes() || [];
+    return frames.at(-1)?.backgroundColor || style.backgroundColor;
+  }
+
   // Border-box size of a pseudo-element, from its computed style.
   // A canvas as a blob: URL, made synchronously. Blob URLs keep large base64
   // strings out of the custom properties that carry the images, and unlike
@@ -505,8 +513,12 @@
     for (const parts of filtersOf(state)) parts.body.setAttribute('stdDeviation', blur ? String(parseFloat(blur[1])) : '0');
     state.rest = rest;
     pointFilter(element, state);
-    // The tint image goes under the surface's own background images.
-    const tint = rgba(style.backgroundColor);
+    // The tint image goes under the surface's own background images. A
+    // surface that transitions its background colour (the map welcome panel)
+    // is still fading from the transparent refracted state when it is read
+    // here, so a running transition gives its end colour, not the colour
+    // part way.
+    const tint = rgba(settledBackground(element, state.pseudo, style));
     state.tint = tint;
     state.light = 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2] > 150;
     // Keep the backdrop adaptation's fill in the surface's tint colour.
