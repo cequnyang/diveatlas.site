@@ -23,7 +23,10 @@
   if (!brands.some(brand => /Chromium/i.test(brand.brand))) return;
   if (/[?&]refract=off\b/.test(location.search)) return;
 
-  // Surfaces that refract. `pseudo` marks surfaces whose glass is drawn by ::before.
+  // Surfaces that refract. `pseudo` marks surfaces whose glass is drawn by
+  // ::before; without it, the script looks for the glass on the element first,
+  // then on ::before. `bezel` fixes the rim width, which otherwise scales with
+  // the surface (see rimWidth).
   const TARGETS = [
     // The Layers panel's white inset highlights cover its outermost pixel, so its
     // sheen starts one pixel in, runs narrower and is drawn stronger. Its rim is
@@ -31,7 +34,40 @@
     { selector: '#bioLegend', pseudo: true, bezel: 2.2, sheen: { inset: 1, width: 1.6, boost: 1.4 } },
     { selector: '#mapWelcome' },
     { selector: '#map .leaflet-popup > .leaflet-popup-content-wrapper', pseudo: true, shape: popupShape },
+    // The other floating controls, menus, popovers, tooltips and dialogs on the
+    // map that use the glass material in liquid-glass.css. The search box is
+    // left out: it sits on the opaque header, so there is nothing to bend.
+    {
+      selector: [
+        '.map-zoom-buttons', '.map-current-location', '.map-view-legend', '.map-view-legend-collapsed-button',
+        '.dive-filter-options', '#diveSearchResults', '#topMenuDropdown', '#languageDropdown',
+        '.bio-legend-overflow-menu', '.dive-layer-filter-menu', '.tutorial-language-dropdown',
+        '#savedTripsMenu', '.saved-trips-feedback', '.toast', '.glass-surface',
+        '.share-dialog', '#siteSuggestionDialog', '.site-suggestion-dialog', '.contact-dialog', '.about-info-dialog',
+        '.temperature-scroll-wheel', '.temperature-info-popover', '.dive-conditions-info-popover',
+        '.dive-experience-info-popover', '.site-photo-upload-policy-popover', '.dive-location-coordinate-tooltip',
+        '.dive-popup-sources__tooltip', '.dive-conditions-sources-tooltip', '.dive-conditions-reef-sources-tooltip',
+        '.dive-experience-month-inspection-tooltip', '.monthly-conditions-tooltip', '.month-chart-tooltip',
+        '.top-menu-about-tooltip', '#map .leaflet-tooltip', '.dive-photo-preview',
+        '.mobile-map-credits-button', '.mobile-map-credits-panel',
+      ].join(', '),
+    },
   ];
+
+  // How much colour a surface's edge sheen carries, from 0 to 1. As with
+  // Apple's Liquid Glass, small controls get a near-white specular highlight
+  // that gathers where the edge faces the light; the spectral sheen belongs to
+  // panels large enough to read as thick glass. 0 up to a 48px shorter side,
+  // 1 from 168px.
+  function prismOf(width, height) {
+    return Math.min(1, Math.max(0, (Math.min(width, height) - 48) / 120));
+  }
+
+  // Rim width for a surface: the default, or about a tenth of a small
+  // surface's shorter side, so buttons and tooltips get a finer rim.
+  function rimWidth(state, width, height) {
+    return state.bezel || Math.max(1.5, Math.min(BEZEL, Math.min(width, height) / 10));
+  }
 
   // The map popup's glass layer reaches 10px above and 12px below the popup;
   // liquid-glass.css masks it to a body with 6px corners plus a pointer at the
@@ -196,6 +232,7 @@
   // layer shows over the blurred interior; it is also kept for the tint.
   function displacementMap(width, height, shape, bezel, { inset = 0, width: sheenWidth = SHEEN_WIDTH } = {}) {
     const { distances, normalsX, normalsY, cx, cy } = outlineField(width, height, shape);
+    const prism = prismOf(width, height);
     const rims = new Float32Array(width * height);
     const sheens = new Float32Array(width * height);
     const hues = new Float32Array(width * height);
@@ -236,15 +273,17 @@
         data[i + 3] = 255;
         rims[p] = rim;
         if (inside && distance < inset + sheenWidth) {
-          // Brightest where the edge faces the light (top left) or away from it.
+          // Brightest where the edge faces the light (top left) or away from it;
+          // on small controls the highlight gathers there almost entirely.
           const facing = Math.abs(nx + ny) * Math.SQRT1_2;
           const edge = 1 - Math.abs(distance - inset) / sheenWidth;
-          sheens[p] = Math.max(0, edge) ** 2 * (0.3 + 0.7 * facing);
-          // The hue sweeps around the surface twice, so each side runs through
-          // part of the spectrum instead of holding one colour.
+          const floor = 0.05 + 0.25 * prism;
+          sheens[p] = Math.max(0, edge) ** 2 * (floor + (1 - floor) * facing ** (2 - prism));
+          // The hue sweeps once around the surface, so each side drifts through
+          // about a quarter of the spectrum rather than holding one colour.
           const px = x + 0.5 - cx;
           const py = y + 0.5 - cy;
-          hues[p] = (((Math.atan2(py / height, px / width) * 360) / Math.PI) % 360 + 360) % 360;
+          hues[p] = (((Math.atan2(py / height, px / width) * 180) / Math.PI) % 360 + 360) % 360;
         }
       }
     }
@@ -252,17 +291,17 @@
     return { href: canvas.toDataURL(), rims, sheens, hues };
   }
 
-  // A saturated colour for a hue in degrees at a lightness from 0 to 1, as 0-255 RGB.
-  function hueColor(hue, lightness) {
+  // A colour for a hue in degrees at a lightness and saturation from 0 to 1, as 0-255 RGB.
+  function hueColor(hue, lightness, saturation) {
     const k = n => (n + hue / 30) % 12;
-    const amount = Math.min(lightness, 1 - lightness);
+    const amount = Math.min(lightness, 1 - lightness) * saturation;
     const f = n => lightness - amount * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
     return [f(0) * 255, f(8) * 255, f(4) * 255];
   }
 
   // The surface's tint colour, with its opacity cut back over the rim, and a
-  // thin rainbow sheen along the outer edge whose colour shifts along it, the
-  // way a lens rim splits light.
+  // thin sheen along the outer edge: on panels a spectrum whose colour shifts
+  // along it, the way a lens rim splits light; on small controls near white.
   function tintImage(width, height, { rims, sheens, hues }, [r, g, b, a], boost = 1) {
     const canvas = document.createElement('canvas');
     canvas.width = width;
@@ -271,8 +310,11 @@
     const image = context.createImageData(width, height);
     const data = image.data;
     const light = 0.2126 * r + 0.7152 * g + 0.0722 * b > 150;
-    const strength = (light ? LIGHT_SHEEN : SHEEN) * boost;
-    const lightness = light ? 0.5 : 0.62;
+    // Small controls: a weaker, near-white highlight (see prismOf).
+    const prism = prismOf(width, height);
+    const strength = (light ? LIGHT_SHEEN : SHEEN) * boost * (0.65 + 0.35 * prism);
+    const lightness = (light ? 0.5 : 0.62) + (light ? 0.4 : 0.28) * (1 - prism);
+    const saturation = 0.12 + 0.88 * prism;
     for (let p = 0; p < rims.length; p++) {
       const i = p * 4;
       const base = (a / 255) * (1 - RIM_CLEAR * rims[p]);
@@ -285,7 +327,7 @@
         continue;
       }
       // The sheen is laid over the thinned tint, as one colour.
-      const [hr, hg, hb] = hueColor(hues[p], lightness);
+      const [hr, hg, hb] = hueColor(hues[p], lightness, saturation);
       const alpha = sheen + base * (1 - sheen);
       data[i] = Math.round((hr * sheen + r * base * (1 - sheen)) / alpha);
       data[i + 1] = Math.round((hg * sheen + g * base * (1 - sheen)) / alpha);
@@ -296,7 +338,7 @@
     return canvas.toDataURL();
   }
 
-  function createFilter(id, scale) {
+  function createFilter(id) {
     const filter = document.createElementNS(SVG_NS, 'filter');
     filter.id = id;
     filter.setAttribute('filterUnits', 'userSpaceOnUse');
@@ -321,9 +363,15 @@
     // Each colour channel bends by a different amount, like a prism, so edges
     // in the backdrop split into red and blue fringes across the rim.
     const channels = [['r', 1 - DISPERSION, '1 0 0 0 0'], ['g', 1, '0 1 0 0 0'], ['b', 1 + DISPERSION, '0 0 1 0 0']];
-    if (!DISPERSION) primitive('feDisplacementMap', { in: 'soft', in2: 'map', scale, xChannelSelector: 'R', yChannelSelector: 'G', result: 'bent' });
+    // Each displacement keeps its channel factor; refresh sets the scale.
+    const bends = [];
+    const bend = (factor, result) => {
+      const node = primitive('feDisplacementMap', { in: 'soft', in2: 'map', scale: 0, xChannelSelector: 'R', yChannelSelector: 'G', result });
+      bends.push([node, factor]);
+    };
+    if (!DISPERSION) bend(1, 'bent');
     else for (const [name, factor, row] of channels) {
-      primitive('feDisplacementMap', { in: 'soft', in2: 'map', scale: scale * factor, xChannelSelector: 'R', yChannelSelector: 'G', result: `${name}-bent` });
+      bend(factor, `${name}-bent`);
       const rows = ['0 0 0 0 0', '0 0 0 0 0', '0 0 0 0 0'];
       rows['rgb'.indexOf(name)] = row;
       primitive('feColorMatrix', { in: `${name}-bent`, type: 'matrix', values: `${rows.join('  ')}  0 0 0 1 0`, result: `${name}-only` });
@@ -336,7 +384,7 @@
     primitive('feComposite', { in: 'bent', in2: 'mask', operator: 'in', result: 'rim' });
     primitive('feComposite', { in: 'rim', in2: 'body', operator: 'over' });
     defs.appendChild(filter);
-    return { filter, image, body };
+    return { filter, image, body, bends };
   }
 
   // Resolves any CSS colour, including color(srgb ...), to 0-255 RGBA bytes.
@@ -365,6 +413,10 @@
     const state = states.get(element);
     if (!state) return;
     element.removeAttribute('data-lg-refract');
+    if (state.findGlass) {
+      const own = getComputedStyle(element).backdropFilter;
+      state.pseudo = (!own || own === 'none') && getComputedStyle(element, '::before').backdropFilter !== 'none';
+    }
     const style = getComputedStyle(element, state.pseudo ? '::before' : null);
     const base = style.backdropFilter;
     // The interior blur moves into the SVG filter, under the rim.
@@ -377,14 +429,16 @@
     const shape = state.shape ? state.shape(element, width, height) : {
       top: 0, right: 0, bottom: 0, left: 0, radius: parseFloat(style.borderTopLeftRadius) || 0,
     };
-    const key = `${width}x${height}|${JSON.stringify(shape)}`;
+    const bezel = rimWidth(state, width, height);
+    const key = `${width}x${height}|${bezel}|${JSON.stringify(shape)}`;
     if (key !== state.key) {
       state.key = key;
       state.filter.setAttribute('width', String(width));
       state.filter.setAttribute('height', String(height));
       state.image.setAttribute('width', String(width));
       state.image.setAttribute('height', String(height));
-      const map = displacementMap(width, height, shape, state.bezel, state.sheen);
+      const map = displacementMap(width, height, shape, bezel, state.sheen);
+      for (const [node, factor] of state.bends) node.setAttribute('scale', String((SCALE * bezel * factor) / BEZEL));
       state.image.setAttribute('href', map.href);
       state.map = map;
       state.tintKey = '';
@@ -430,9 +484,11 @@
     for (const target of TARGETS) {
       for (const element of document.querySelectorAll(target.selector)) {
         if (states.has(element)) continue;
-        const bezel = target.bezel || BEZEL;
-        const parts = createFilter(`lg-refract-${nextId++}`, (SCALE * bezel) / BEZEL);
-        states.set(element, { pseudo: target.pseudo, bezel, sheen: target.sheen, shape: target.shape, key: '', ...parts });
+        const parts = createFilter(`lg-refract-${nextId++}`);
+        states.set(element, {
+          pseudo: target.pseudo, findGlass: target.pseudo === undefined, bezel: target.bezel,
+          sheen: target.sheen, shape: target.shape, key: '', ...parts,
+        });
         if (target.shape) shapeObserver.observe(element.closest('.leaflet-popup'), { attributes: true, attributeFilter: ['style', 'class'] });
         resizeObserver.observe(element);
         refresh(element);
