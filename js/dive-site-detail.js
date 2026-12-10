@@ -2,8 +2,15 @@
   'use strict';
 
   const page = document.getElementById('detailPage');
-  let photoAssetUrl;
+  let photoAssets = null;
+  let photoAssetUrl = src => src;
   const photoUrl = src => safeUrl(photoAssetUrl(src));
+  // Published data already holds R2 URLs; only legacy local paths need the
+  // resolver's per-site pieces.
+  // (A cached resolver from before the split has the whole map and no loader.)
+  const preloadPhotos = srcs => photoAssets?.loadPhotoAssetUrls
+    ? photoAssets.loadPhotoAssetUrls(srcs.filter(src => typeof src === 'string' && !/^https?:/i.test(src)))
+    : Promise.resolve();
   // Large feature and difficulty matches stay out of the initial DOM until requested.
   const recommendationPreviewLimit = 5;
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -345,6 +352,7 @@
         detail:{ sites:window.DIVE_ATLAS_SEO_SEARCH_CATALOG }
       }));
       const candidates = window.DIVE_ATLAS_SEO_SEARCH_CATALOG.filter(candidate => !(site.identity_members || []).includes(candidate.site_id) && (candidate.canonical_id || candidate.site_id) !== (site.canonical_id || siteId));
+      await preloadPhotos(candidates.map(candidate => candidate.photo));
       const comparable = value => String(value || '').toLowerCase();
       const distanceSorted = values => values.sort((a, b) => recommendationDistance(site, a)
         - recommendationDistance(site, b) || a.name.localeCompare(b.name));
@@ -517,7 +525,8 @@
     try {
       // Published detail JSON can predate the R2 migration. Resolve legacy image
       // paths before rendering so removed Git payloads are never requested.
-      ({ photoAssetUrl } = await import('/js/dive-site-photo-asset-urls.js'));
+      photoAssets = await import('/js/dive-site-photo-asset-urls.js');
+      ({ photoAssetUrl } = photoAssets);
       // A finite deadline gives people a retry action if the cloud request stalls.
       response = await fetch(window.DiveAtlasDataAssets.url(`data/dive-site-details/v1/${siteId}.json`),
         { signal:AbortSignal.timeout(15000) });
@@ -526,7 +535,9 @@
         return;
       }
       if (!response.ok) throw new Error(`Detail HTTP ${response.status}`);
-      await render(validate(await response.json()));
+      const record = validate(await response.json());
+      await preloadPhotos([record.photo?.src, ...(record.related || []).map(other => other.photo?.src)]);
+      await render(record);
     } catch (error) {
       console.warn('Dive-site details could not be loaded.', error);
       showError('Unable to load this dive site', 'Please check your connection and try again.', true);

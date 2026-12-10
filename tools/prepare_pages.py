@@ -19,13 +19,13 @@ if __package__:
     from .detail_page_extras import MonthlyRatings, NearbyFallback
     from .page_languages import PageLanguages
     from .site_header_assets import install_shared_header_assets
-    from .photo_asset_urls import migrated_photo_paths, rollback_photo_files, write_browser_url_map
+    from .photo_asset_urls import migrated_photo_paths, rollback_photo_files, write_browser_url_map, browser_url_map_files
 else:
     from seo_build_extras import StaticSiteIndex, install_analytics, install_social_meta, write_sitemaps
     from detail_page_extras import MonthlyRatings, NearbyFallback
     from page_languages import PageLanguages
     from site_header_assets import install_shared_header_assets
-    from photo_asset_urls import migrated_photo_paths, rollback_photo_files, write_browser_url_map
+    from photo_asset_urls import migrated_photo_paths, rollback_photo_files, write_browser_url_map, browser_url_map_files
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -426,7 +426,8 @@ def main() -> None:
         from reviewed_photo_browser_data import build as build_reviewed_photo_data, generated_files as reviewed_photo_files
     build_reviewed_photo_data(ROOT)
     # Likewise the browser's photo URL resolver, from datasets/dive-site-photo-r2.json.
-    photo_url_map = write_browser_url_map(ROOT)
+    write_browser_url_map(ROOT)
+    photo_url_files = browser_url_map_files(ROOT)
     if output.exists():
         shutil.rmtree(output)
     output.mkdir(parents=True)
@@ -435,7 +436,7 @@ def main() -> None:
         externalize_tides=args.skip_external_data or tide_asset_base_url is not None or data_asset_base_url is not None,
         externalize_data=args.skip_external_data or data_asset_base_url is not None,
     )
-    paths.extend(path for path in (*reviewed_photo_files(ROOT), photo_url_map) if path not in paths)
+    paths.extend(path for path in (*reviewed_photo_files(ROOT), *photo_url_files) if path not in paths)
     if args.skip_external_data:
         # Keep the map's core catalog and small bathymetry release in this preview;
         # leave large terrain and other environmental payloads out.

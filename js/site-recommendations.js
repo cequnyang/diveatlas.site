@@ -71,8 +71,8 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
       image.loading = 'lazy';
       // Resolve before setting src: post-render thumbnail replacement cannot
       // prevent the browser's first request to a removed Git-hosted image.
-      if (candidate.photo) photoAssets.then(({ photoAssetUrl }) => {
-        if (!image.hasAttribute('src')) image.src = photoAssetUrl(candidate.photo);
+      if (candidate.photo) photoAssets.then(({ resolvePhotoAssetUrl, photoAssetUrl }) => resolvePhotoAssetUrl ? resolvePhotoAssetUrl(candidate.photo) : photoAssetUrl(candidate.photo)).then(url => {
+        if (!image.hasAttribute('src')) image.src = url;
       }).catch(error => console.warn('Recommendation photo unavailable:', error));
       else image.classList.add('site-recommendations__image--placeholder');
       if (candidate.photoCredit) image.title = candidate.photoCredit;

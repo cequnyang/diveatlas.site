@@ -8216,7 +8216,6 @@ ZSD·2016–2025</span></span>
 
 </script>
 
-<script src="assets/vendor/opencc-js-1.4.2.js"></script>
 <script>
 (() => {
   const INTERACTION_CONTRACT = window.DiveAtlasInteractionContract;
@@ -12781,7 +12780,20 @@ ZSD·2016–2025</span></span>
       : normalizeLang(lang);
   }
 
-  const traditionalChineseConverter = window.OpenCC?.Converter({ from:'cn', to:'twp' });
+  // OpenCC (about 0.5 MB compressed) loads only when Traditional Chinese is
+  // chosen; other visitors never download it.
+  let traditionalChineseConverter = null;
+  let traditionalChineseConverterPromise = null;
+  function loadTraditionalChineseConverter() {
+    traditionalChineseConverterPromise ||= loadLocalScript('assets/vendor/opencc-js-1.4.2.js').then(() => {
+      traditionalChineseConverter = window.OpenCC.Converter({ from:'cn', to:'twp' });
+      startTraditionalChineseObserver();
+    }).catch(error => {
+      traditionalChineseConverterPromise = null;
+      console.warn('Traditional Chinese conversion is unavailable:', error);
+    });
+    return traditionalChineseConverterPromise;
+  }
   const traditionalChineseTextNodes = new Map();
   const traditionalChineseAttributes = new Map();
   let traditionalChineseObserver = null;
@@ -12850,7 +12862,14 @@ ZSD·2016–2025</span></span>
   }
 
   function syncTraditionalChineseDisplay() {
-    if (!traditionalChineseConverter) return;
+    if (!traditionalChineseConverter) {
+      if (currentLanguageChoice === 'zh-TW') {
+        loadTraditionalChineseConverter().then(() => {
+          if (traditionalChineseConverter && currentLanguageChoice === 'zh-TW') syncTraditionalChineseDisplay();
+        });
+      }
+      return;
+    }
     if (currentLanguageChoice === 'zh-TW') {
       convertTraditionalChineseSubtree(document.documentElement);
       return;
@@ -12858,7 +12877,8 @@ ZSD·2016–2025</span></span>
     restoreSimplifiedChinese();
   }
 
-  if (traditionalChineseConverter) {
+  function startTraditionalChineseObserver() {
+    if (traditionalChineseObserver) return;
     traditionalChineseObserver = new MutationObserver(records => {
       if (currentLanguageChoice !== 'zh-TW') return;
       records.forEach(record => {
@@ -20379,8 +20399,10 @@ ZSD·2016–2025</span></span>
       loadLocalScript('datasets/dive-site-fallback-photos.js?v=1'),
       loadLocalScript('datasets/dive-site-name-translations.js?v=4')
     ])
-      .then(() => {
-        for (const photo of Object.values(window.DIVE_SITE_PHOTOS || {})) {
+      .then(async () => {
+        const mapPhotos = Object.values(window.DIVE_SITE_PHOTOS || {});
+        await window.DiveAtlasReviewedPhotos?.loadAssetUrls?.(mapPhotos.flatMap(photo => [photo.src, photo.fullSrc]));
+        for (const photo of mapPhotos) {
           photo.src = window.DiveAtlasReviewedPhotos?.assetUrl(photo.src) || photo.src;
           if (photo.fullSrc) photo.fullSrc = window.DiveAtlasReviewedPhotos?.assetUrl(photo.fullSrc) || photo.fullSrc;
         }
