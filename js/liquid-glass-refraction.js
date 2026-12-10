@@ -55,12 +55,13 @@
   ];
 
   // How much colour a surface's edge sheen carries, from 0 to 1. As with
-  // Apple's Liquid Glass, small controls get a near-white specular highlight
-  // that gathers where the edge faces the light; the spectral sheen belongs to
-  // panels large enough to read as thick glass. 0 up to a 48px shorter side,
-  // 1 from 168px.
+  // Apple's Liquid Glass, every surface gets a near-white specular highlight
+  // that gathers where the edge faces the light. With ?refract=rainbow, panels
+  // instead carry a spectral sheen, fading in from a 48px shorter side to full
+  // at 168px.
+  const RAINBOW = /[?&]refract=rainbow/.test(location.search);
   function prismOf(width, height) {
-    return Math.min(1, Math.max(0, (Math.min(width, height) - 48) / 120));
+    return RAINBOW ? Math.min(1, Math.max(0, (Math.min(width, height) - 48) / 120)) : 0;
   }
 
   // Rim width for a surface: the default, or about a tenth of a small
