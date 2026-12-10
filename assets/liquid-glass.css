@@ -714,22 +714,41 @@ body [data-lg-refract][data-lg-refract-pseudo]::before {
   background-repeat: var(--lg-refract-repeat) !important;
   background-origin: var(--lg-refract-origin) !important;
 }
-/* Clear lens prototype: while a unit toggle is pressed or dragged,
-   js/liquid-glass-refraction.js turns its sliding thumb into a drop of clear
-   glass that swells past the track and magnifies the labels under it. At rest
-   the thumb is the plain capsule above, so the selected label is never bent.
-   The lens rises above the labels to refract them; it takes no pointer
-   events, so the buttons beneath still receive clicks. */
+/* Clear lens prototype: while a segmented control with a sliding thumb is
+   pressed or dragged, js/liquid-glass-refraction.js turns the thumb into a
+   drop of clear glass that swells and magnifies the labels under it. At rest
+   the thumb keeps its usual look, so the selected label is never bent. The
+   lens rises above the labels to refract them; it takes no pointer events,
+   so the options beneath still receive clicks.
+   Unit toggles: the thumb is the control's ::before, and swells past the
+   track. Layers functions: the thumb is .environment-segment-indicator; its
+   shell clips at its own edge, so it swells only as far as that. */
+body .unit-segmented-control[data-lg-lens] {
+  --lg-lens-swell: 1.35;
+  touch-action: pan-y;
+}
+body .environment-segment-shell[data-lg-lens] {
+  --lg-lens-swell: 1.15;
+}
+body .environment-segment-shell[data-lg-lens] .environment-segment:has(input:checked) {
+  touch-action: pan-y;
+}
 body .unit-segmented-control[data-lg-lens]::before {
   transition: transform 160ms cubic-bezier(.2,.75,.25,1), opacity 100ms ease-out,
     scale 220ms cubic-bezier(.3,1.4,.5,1), background-color 160ms ease, box-shadow 160ms ease;
 }
+body .environment-segment-shell[data-lg-lens] .environment-segment-indicator {
+  transition: transform 210ms var(--ease-ui), width 210ms var(--ease-ui), height 210ms var(--ease-ui),
+    opacity var(--motion-fast) ease-out, scale 220ms cubic-bezier(.3,1.4,.5,1),
+    background-color 160ms ease, box-shadow 160ms ease;
+}
 body .unit-segmented-control[data-lg-lens].lg-lens-active {
   overflow: visible;
 }
-body .unit-segmented-control[data-lg-lens].lg-lens-active::before {
-  z-index: 1;
-  scale: 1.35;
+body .unit-segmented-control[data-lg-lens].lg-lens-active::before,
+body .environment-segment-shell[data-lg-lens].lg-lens-active .environment-segment-indicator {
+  z-index: 3;
+  scale: var(--lg-lens-swell);
   border-color: transparent !important;
   background: rgb(255 255 255 / 10%) !important;
   -webkit-backdrop-filter: var(--lg-lens) saturate(120%) brightness(1.04) !important;
@@ -738,16 +757,19 @@ body .unit-segmented-control[data-lg-lens].lg-lens-active::before {
     inset 1px 0 0 rgb(255 255 255 / 30%), inset -1px 0 0 rgb(255 255 255 / 30%),
     0 3px 10px rgb(0 0 0 / 18%) !important;
 }
-:root[data-theme="dark"] body .unit-segmented-control[data-lg-lens].lg-lens-active::before {
+:root[data-theme="dark"] body .unit-segmented-control[data-lg-lens].lg-lens-active::before,
+:root[data-theme="dark"] body .environment-segment-shell[data-lg-lens].lg-lens-active .environment-segment-indicator {
   background: rgb(255 255 255 / 6%) !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), inset 0 -1px 0 rgb(255 255 255 / 15%),
     inset 1px 0 0 rgb(255 255 255 / 14%), inset -1px 0 0 rgb(255 255 255 / 14%),
     0 3px 10px rgb(0 0 0 / 40%) !important;
 }
 /* While dragged the lens follows the pointer directly. */
-body .unit-segmented-control[data-lg-lens].lg-lens-dragging::before {
+body .unit-segmented-control[data-lg-lens].lg-lens-dragging::before,
+body .environment-segment-shell[data-lg-lens].lg-lens-dragging .environment-segment-indicator {
   transition: scale 220ms cubic-bezier(.3,1.4,.5,1);
 }
 @media (prefers-reduced-motion: reduce) {
-  body .unit-segmented-control[data-lg-lens]::before { transition: none; }
+  body .unit-segmented-control[data-lg-lens]::before,
+  body .environment-segment-shell[data-lg-lens] .environment-segment-indicator { transition: none; }
 }

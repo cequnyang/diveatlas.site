@@ -517,8 +517,8 @@
 
   scan();
 
-  // Clear lens (prototype): while a unit toggle is pressed, its sliding thumb
-  // swells into a drop of clear glass laid over the labels, like the selected
+  // Clear lens (prototype): while a segmented control with a sliding thumb is
+  // pressed, its thumb swells into a drop of clear glass laid over the labels, like the selected
   // tab in Apple's Liquid Glass tab bars. It magnifies what lies under it,
   // bends it towards the rim, and splits red and blue there; there is no
   // frost. It can be dragged, and settles on the nearest option when let go.
@@ -526,7 +526,38 @@
   // thumb is small, so the three displacement passes cost little.
   // ?refract=nolens keeps the plain thumb.
   if (/[?&]refract=nolens/.test(location.search)) return;
-  const LENS_SELECTOR = '.unit-segmented-control[data-unit-segmented]';
+  // Each kind of control: its thumb (the control's ::before when null), the
+  // custom properties on the control that place the thumb, its options, the
+  // part of an option the thumb lines up with, and how to tell and choose the
+  // selected option. index.html places the thumb on the selected option.
+  const LENS_KINDS = [
+    {
+      // Length and temperature units in the header.
+      control: '.unit-segmented-control[data-unit-segmented]',
+      thumb: null,
+      xVar: '--unit-indicator-x',
+      widthVar: '--unit-indicator-width',
+      options: control => [...control.querySelectorAll(':scope > button')],
+      face: option => option,
+      selected: option => option.getAttribute('aria-pressed') === 'true',
+      choose: option => option.click(),
+    },
+    {
+      // The Layers panel's functions (None, Dive Experience, Temperature...).
+      // Its options scroll sideways, so only a press on the thumb drags it;
+      // elsewhere a drag still scrolls.
+      control: '.environment-segment-shell',
+      thumb: '.environment-segment-indicator',
+      xVar: '--environment-indicator-x',
+      widthVar: '--environment-indicator-width',
+      heightVar: '--environment-indicator-height',
+      options: control => [...control.querySelectorAll('.environment-segment')].filter(option => !option.querySelector('input').disabled),
+      face: option => option.querySelector('span'),
+      selected: option => option.querySelector('input').checked,
+      choose: option => option.querySelector('input').click(),
+      dragFromThumbOnly: true,
+    },
+  ];
   const LENS_ZOOM = 1.2;        // Magnification at the centre.
   const LENS_RIM = 0.28;        // Rim width as a share of the thumb's shorter side.
   const LENS_BEND = 0.45;       // Inward shift at the very edge, as a share of the rim width.
@@ -597,10 +628,26 @@
     return { filter, image, bends };
   }
 
+  function thumbStyle(control, kind) {
+    return kind.thumb ? getComputedStyle(control.querySelector(kind.thumb)) : getComputedStyle(control, '::before');
+  }
+
   function refreshLens(control) {
     const lens = lenses.get(control);
-    const style = getComputedStyle(control, '::before');
-    const [width, height] = pseudoSize(style);
+    const { kind } = lens;
+    const style = thumbStyle(control, kind);
+    // The thumb's width (and height) ease from one option to the next, so
+    // read where they are going, not the computed size part way there.
+    const target = (name, fallback) => {
+      const value = name && parseFloat(control.style.getPropertyValue(name));
+      if (!value) return fallback;
+      const extra = style.boxSizing === 'border-box' ? 0 : ['Left', 'Right'].reduce(
+        (total, side) => total + (parseFloat(style[`padding${side}`]) || 0) + (parseFloat(style[`border${side}Width`]) || 0), 0);
+      return Math.round(value + extra);
+    };
+    const [computedWidth, computedHeight] = pseudoSize(style);
+    const width = target(kind.widthVar, computedWidth);
+    const height = target(kind.heightVar, computedHeight);
     if (!width || !height) return;
     const radius = Math.min(parseFloat(style.borderTopLeftRadius) || 0, width / 2, height / 2);
     const key = `${width}x${height}r${radius}`;
@@ -622,72 +669,86 @@
     for (const record of records) refreshLens(record.target);
   });
   function scanLenses() {
-    for (const control of document.querySelectorAll(LENS_SELECTOR)) {
-      if (lenses.has(control)) continue;
-      lenses.set(control, { key: '', ...createLensFilter(`lg-lens-${nextId++}`) });
-      lensObserver.observe(control, { attributes: true, attributeFilter: ['style', 'data-indicator-ready'] });
-      resizeObserver.observe(control);
-      refreshLens(control);
+    for (const kind of LENS_KINDS) {
+      for (const control of document.querySelectorAll(kind.control)) {
+        if (lenses.has(control) || (kind.thumb && !control.querySelector(kind.thumb))) continue;
+        lenses.set(control, { kind, key: '', ...createLensFilter(`lg-lens-${nextId++}`) });
+        lensObserver.observe(control, { attributes: true, attributeFilter: ['style', 'data-indicator-ready'] });
+        resizeObserver.observe(control);
+        refreshLens(control);
+      }
     }
   }
   scanLenses();
 
-  // Press and drag. The thumb's position is --unit-indicator-x on the control,
-  // which index.html sets from the selected button; while dragging this sets
-  // it from the pointer instead, and on release clicks the nearest button, so
-  // index.html's own click handling selects it and moves the thumb there.
+  // Press and drag. index.html places the thumb with custom properties on the
+  // control, from the selected option; while dragging this sets them from the
+  // pointer instead, and on release chooses the nearest option through the
+  // control's own handling, which moves the thumb there.
   const DRAG_THRESHOLD = 4;
   const MIN_SWELL_MS = 220;   // A quick click still shows the lens this long.
   let press = null;
+
+  const thumbX = (control, kind) => parseFloat(control.style.getPropertyValue(kind.xVar)) || 0;
+  const faceBox = (kind, option) => kind.face(option).getBoundingClientRect();
+
   document.addEventListener('pointerdown', event => {
-    if (event.button !== 0) return;
-    const control = event.target.closest && event.target.closest(`${LENS_SELECTOR}[data-lg-lens]`);
-    if (!control) return;
-    const buttons = [...control.querySelectorAll(':scope > button')];
-    const bounds = control.getBoundingClientRect();
-    const border = parseFloat(getComputedStyle(control).borderLeftWidth) || 0;
-    const thumbWidth = parseFloat(control.style.getPropertyValue('--unit-indicator-width')) || 0;
-    const thumbX = parseFloat(control.style.getPropertyValue('--unit-indicator-x')) || 0;
+    if (event.button !== 0 || !event.target.closest) return;
+    const control = event.target.closest('[data-lg-lens]');
+    const lens = control && lenses.get(control);
+    if (!lens) return;
+    const { kind } = lens;
+    const options = kind.options(control);
+    const pressed = options.find(option => option.contains(event.target));
+    if (!pressed) return;
     clearTimeout(control.lgLensTimer);
-    press = { control, buttons, bounds, border, thumbWidth, startX: event.clientX, thumbX, dragging: false, id: event.pointerId, downAt: event.timeStamp };
+    refreshLens(control);
+    press = {
+      control, kind, options,
+      bounds: control.getBoundingClientRect(),
+      border: parseFloat(getComputedStyle(control).borderLeftWidth) || 0,
+      width: parseFloat(control.style.getPropertyValue(kind.widthVar)) || 0,
+      startX: event.clientX,
+      thumbX: thumbX(control, kind),
+      canDrag: !kind.dragFromThumbOnly || kind.selected(pressed),
+      dragging: false,
+      id: event.pointerId,
+      downAt: event.timeStamp,
+    };
     control.classList.add('lg-lens-active');
   });
+
   document.addEventListener('pointermove', event => {
-    if (!press || event.pointerId !== press.id) return;
-    const { control, bounds, border, thumbWidth, buttons } = press;
+    if (!press || event.pointerId !== press.id || !press.canDrag) return;
+    const { control, kind, options, bounds, border, width } = press;
     if (!press.dragging) {
       if (Math.abs(event.clientX - press.startX) < DRAG_THRESHOLD) return;
       press.dragging = true;
       control.classList.add('lg-lens-dragging');
-      // The click after a drag then lands on the control, not a button, so
-      // index.html ignores it; the release below selects instead.
+      // The click after a drag then lands on the control, not an option, so
+      // the control ignores it; the release below chooses instead.
       control.setPointerCapture(event.pointerId);
     }
-    const first = buttons[0].getBoundingClientRect();
-    const last = buttons[buttons.length - 1].getBoundingClientRect();
-    const min = first.left - bounds.left - border;
-    const max = last.right - bounds.left - border - thumbWidth;
+    const left = faceBox(kind, options[0]).left - bounds.left - border;
+    const right = faceBox(kind, options[options.length - 1]).right - bounds.left - border - width;
     // Under the pointer, as it was when pressed, held to the track.
-    const x = Math.min(max, Math.max(min, press.thumbX + event.clientX - press.startX));
-    control.style.setProperty('--unit-indicator-x', `${x}px`);
+    const x = Math.min(right, Math.max(left, press.thumbX + event.clientX - press.startX));
+    control.style.setProperty(kind.xVar, `${x}px`);
   });
+
   const release = event => {
     if (!press || event.pointerId !== press.id) return;
-    const { control, buttons, bounds, border, thumbWidth, dragging } = press;
+    const { control, kind, options, bounds, border, width, dragging } = press;
     if (dragging && event.type === 'pointerup') {
-      const centre = bounds.left + border + (parseFloat(control.style.getPropertyValue('--unit-indicator-x')) || 0) + thumbWidth / 2;
-      let nearest = buttons[0];
-      for (const button of buttons) {
-        const box = button.getBoundingClientRect();
-        const nearestBox = nearest.getBoundingClientRect();
-        if (Math.abs(box.left + box.width / 2 - centre) < Math.abs(nearestBox.left + nearestBox.width / 2 - centre)) nearest = button;
-      }
-      // A drag back onto the selected option clicks nothing, so put the
+      const centre = bounds.left + border + thumbX(control, kind) + width / 2;
+      const offset = option => { const box = faceBox(kind, option); return Math.abs(box.left + box.width / 2 - centre); };
+      const nearest = options.reduce((best, option) => (offset(option) < offset(best) ? option : best));
+      // Dropping back on the selected option chooses nothing, so put the
       // thumb back on it here.
-      if (nearest.getAttribute('aria-pressed') === 'true') control.style.setProperty('--unit-indicator-x', `${press.thumbX}px`);
-      else nearest.click();
+      if (kind.selected(nearest)) control.style.setProperty(kind.xVar, `${press.thumbX}px`);
+      else kind.choose(nearest);
     } else if (dragging) {
-      control.style.setProperty('--unit-indicator-x', `${press.thumbX}px`);
+      control.style.setProperty(kind.xVar, `${press.thumbX}px`);
     }
     control.classList.remove('lg-lens-dragging');
     // Keep the lens briefly after a quick click, so the swell is seen.
