@@ -18,6 +18,7 @@
   /* Map popups attach a pointer to their lower or upper edge, so their rim
      omits the bottom line, which would otherwise cross the pointer's base. */
   --lg-rim-open: inset 0 1px 0 rgb(255 255 255 / 90%), inset 1px 0 0 rgb(255 255 255 / 45%), inset -1px 0 0 rgb(255 255 255 / 45%), inset 0 0 16px rgb(255 255 255 / 28%);
+  --lg-rim-open-top: inset 1px 0 0 rgb(255 255 255 / 45%), inset -1px 0 0 rgb(255 255 255 / 45%), inset 0 -1px 0 rgb(255 255 255 / 30%), inset 0 0 16px rgb(255 255 255 / 28%);
   --lg-edge: rgb(255 255 255 / 40%);
   --lg-drop: 0 12px 32px rgb(15 23 42 / 16%), 0 2px 6px rgb(15 23 42 / 8%);
 }
@@ -27,6 +28,7 @@
   --lg-sheen: linear-gradient(165deg, rgb(255 255 255 / 16%), rgb(255 255 255 / 4%) 34%, transparent 62%);
   --lg-rim: inset 0 1px 0 rgb(255 255 255 / 34%), inset 1px 0 0 rgb(255 255 255 / 14%), inset -1px 0 0 rgb(255 255 255 / 14%), inset 0 -1px 0 rgb(255 255 255 / 10%), inset 0 0 16px rgb(255 255 255 / 7%);
   --lg-rim-open: inset 0 1px 0 rgb(255 255 255 / 34%), inset 1px 0 0 rgb(255 255 255 / 14%), inset -1px 0 0 rgb(255 255 255 / 14%), inset 0 0 16px rgb(255 255 255 / 7%);
+  --lg-rim-open-top: inset 1px 0 0 rgb(255 255 255 / 14%), inset -1px 0 0 rgb(255 255 255 / 14%), inset 0 -1px 0 rgb(255 255 255 / 10%), inset 0 0 16px rgb(255 255 255 / 7%);
   --lg-edge: rgb(255 255 255 / 12%);
   --lg-drop: 0 14px 36px rgb(0 0 0 / 36%), 0 2px 6px rgb(0 0 0 / 22%);
 }
@@ -151,6 +153,13 @@ body #map :is(.leaflet-popup-content-wrapper, .leaflet-tooltip) {
 :root[data-theme="dark"] body #map :is(.leaflet-popup-content-wrapper, .leaflet-tooltip) {
   box-shadow: 0 10px 28px rgb(0 0 0 / 28%), 0 1px 3px rgb(0 0 0 / 18%);
 }
+/* Hover tooltips over the map carry a short label read at a glance, often
+   over the bright coral and temperature overlays: a denser tint keeps it
+   legible. Set on the tooltip, the tint reaches its arrow (::before) too, so
+   body and arrow stay one material. */
+body #map .leaflet-tooltip {
+  --popup-glass-tint: color-mix(in srgb, var(--panel-solid) 90%, transparent);
+}
 /* Border triangles cannot blur their backdrop. Clip a real glass surface
    instead, retaining Leaflet's arrow positioning and horizontal offsets. */
 body #map .leaflet-tooltip::before {
@@ -185,13 +194,18 @@ body .leaflet-popup.diveatlas-popup-below::after {
    keeping it on a pseudo-element leaves content and source popovers unclipped. */
 @media (min-width: 721px) {
   body #map .leaflet-popup {
-    --map-popup-body-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='6' fill='black'/%3E%3C/svg%3E");
-    --map-popup-pointer-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath d='M0 0H24L12 12Z'/%3E%3C/svg%3E");
+    --map-popup-body-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='14' fill='black'/%3E%3C/svg%3E");
+    /* A straight-sided pointer with a slightly rounded tip.
+       js/liquid-glass-refraction.js repeats both paths. */
+    --map-popup-pointer-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath d='M0 0H24L13.4 10.6Q12 12 10.6 10.6Z'/%3E%3C/svg%3E");
     --map-popup-pointer-position: bottom;
     --map-popup-pointer-size: 24px 12px;
   }
+  body #map .leaflet-popup.diveatlas-popup-tight-corners {
+    --map-popup-body-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='6' fill='black'/%3E%3C/svg%3E");
+  }
   body #map .leaflet-popup.diveatlas-popup-below {
-    --map-popup-pointer-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10'%3E%3Cpath d='M0 10L10 0L20 10Z'/%3E%3C/svg%3E");
+    --map-popup-pointer-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10'%3E%3Cpath d='M0 10L8.8 1.2Q10 0 11.2 1.2L20 10Z'/%3E%3C/svg%3E");
     --map-popup-pointer-position: top;
     --map-popup-pointer-size: 20px 10px;
   }
@@ -229,6 +243,11 @@ body .leaflet-popup.diveatlas-popup-below::after {
     background: transparent;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+  /* Leaflet's rotated-square tip still drew faint edges past the masked
+     pointer; the glass layer above draws the pointer on its own. */
+  body #map .leaflet-popup .leaflet-popup-tip {
+    visibility: hidden;
   }
 }
 /* Top-layer source panels escape the parent popup/sheet's backdrop root and
@@ -513,32 +532,48 @@ body .site-photo-upload-label:is(:hover, :focus-visible) {
     color: #fff;
   }
 }
-/* Keep the shared unit controls on their existing sliding indicator: applying
-   glass to each button would produce two competing selected surfaces. */
+/* Unit toggles follow the platform segmented control: a flat capsule track
+   and one soft thumb on the existing sliding indicator. Borders and inset
+   highlights on both layers read as nested bevelled buttons. The track
+   stays opaque so map markers under the header do not show through it. */
 body.has-shared-header .unit-segmented-control {
-  border-color: var(--glass-border);
-  background: var(--glass-highlight), var(--glass-tint);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), inset 0 -1px 0 rgb(0 0 0 / 8%), 0 2px 6px rgb(0 0 0 / 10%);
+  /* In light mode a white thumb on a near-white track barely stood out: the
+     track is a step darker and the thumb has a hairline edge. */
+  --seg-thumb: #fff;
+  --seg-thumb-shadow: 0 0 0 .5px rgb(15 23 42 / 12%), 0 1px 3px rgb(15 23 42 / 20%), 0 2px 8px rgb(15 23 42 / 8%);
+  border-color: transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 12%, var(--panel-solid));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+:root[data-theme="dark"] body.has-shared-header .unit-segmented-control {
+  --seg-thumb: color-mix(in srgb, #fff 18%, var(--panel-solid));
+  --seg-thumb-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+  background: color-mix(in srgb, #fff 8%, var(--panel-solid));
 }
 body.has-shared-header .unit-segmented-control::before {
-  border-color: var(--glass-active-border);
-  background: var(--glass-highlight), var(--glass-active-tint);
-  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 35%), inset -1px -1px 0 rgb(255 255 255 / 8%), 0 2px 5px rgb(0 0 0 / 16%);
+  border-color: transparent;
+  border-radius: 999px;
+  background: var(--seg-thumb);
+  box-shadow: var(--seg-thumb-shadow);
+}
+body.has-shared-header .unit-segmented-control > button {
+  border-radius: 999px;
 }
 body.has-shared-header .unit-segmented-control > button[aria-pressed="true"] {
   color: var(--primary);
 }
 /* Document headers use a button background instead of the map's indicator. */
 body.has-shared-header .unit-segmented-control:not([data-unit-segmented]) > button[aria-pressed="true"] {
-  border-color: var(--glass-active-border);
-  background: var(--glass-highlight), var(--glass-active-tint);
-  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 35%), 0 2px 5px rgb(0 0 0 / 16%);
+  border-color: transparent;
+  background: var(--seg-thumb);
+  box-shadow: var(--seg-thumb-shadow);
 }
 @media (hover: hover) {
-  body.has-shared-header .unit-segmented-control > button:hover {
-    background: color-mix(in srgb, var(--primary) 8%, transparent);
+  body.has-shared-header .unit-segmented-control > button:not([aria-pressed="true"]):hover {
+    background: color-mix(in srgb, var(--text) 6%, transparent);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -670,4 +705,184 @@ body .leaflet-popup :is(.dive-popup-photo-credit, .dive-popup-source--compact, .
     box-shadow: var(--lg-rim-open);
     pointer-events: none;
   }
+  /* --lg-rim-open leaves out the bottom line, where the pointer usually joins.
+     A popup opened below its anchor has the pointer on top instead, and the
+     top line would cut it off from the body. */
+  body #map .leaflet-popup.diveatlas-popup-below > .leaflet-popup-content-wrapper::after {
+    box-shadow: var(--lg-rim-open-top);
+  }
+}
+/* On narrow screens the language and main menus are panels that slide out
+   over .26s once closed (assets/site-header.css) and stayed hit-testable
+   until they had gone: a tap on the map just after picking a language
+   landed on the vanishing panel. A closing or closed panel lets taps through. */
+@media (max-width: 720px) {
+  body.has-shared-header :is(.seo-language-dropdown, .seo-menu-dropdown):not(.is-open) {
+    pointer-events: none;
+  }
+}
+/* Refraction prototype: js/liquid-glass-refraction.js sets --lg-refract to an
+   edge-bending SVG filter followed by the surface's own filters, and redraws
+   the tint as an image that thins out over the rim, in Chromium only. Its
+   backdrop adaptation sets --lg-adapt-fill, more of the tint laid over that
+   image, and --lg-adapt-brightness, a last brightness step, from the map's
+   brightness under the surface. !important outranks the per-surface rules
+   above. */
+body [data-lg-refract]:not([data-lg-refract-pseudo]),
+body [data-lg-refract][data-lg-refract-pseudo]::before {
+  -webkit-backdrop-filter: var(--lg-refract) brightness(var(--lg-adapt-brightness, 1)) !important;
+  backdrop-filter: var(--lg-refract) brightness(var(--lg-adapt-brightness, 1)) !important;
+  background-color: transparent !important;
+  background-image: var(--lg-refract-image) !important;
+  background-size: var(--lg-refract-size) !important;
+  background-repeat: var(--lg-refract-repeat) !important;
+  background-origin: var(--lg-refract-origin) !important;
+}
+/* Grow from the trigger (prototype): while a popup grows out of its button,
+   js/liquid-glass-refraction.js animates a piece of glass from the button's
+   outline to the popup's, at its real size, so the whole material (tint,
+   sheen, border, rim highlight, shadow, blur) is drawn at every size. The
+   popup hides its own glass meanwhile, its glass layers included, and shows
+   only its content above the piece. The doubled attribute outranks the
+   refraction override on a ::before glass layer. */
+body .lg-grow-morph {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 1px solid var(--glass-border);
+  background: var(--lg-sheen), var(--popup-glass-tint);
+  -webkit-backdrop-filter: var(--lg-filter);
+  backdrop-filter: var(--lg-filter);
+  box-shadow: var(--glass-shadow);
+}
+html body [data-lg-growing][data-lg-growing],
+html body [data-lg-growing][data-lg-growing]::before,
+html body [data-lg-growing][data-lg-growing]::after {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+/* Clear lens prototype: while a segmented control with a sliding thumb is
+   pressed or dragged, js/liquid-glass-refraction.js turns the thumb into a
+   drop of clear glass that swells and magnifies the labels under it. At rest
+   the thumb keeps its usual look, so the selected label is never bent. The
+   lens rises above the labels to refract them; it takes no pointer events,
+   so the options beneath still receive clicks.
+   Unit toggles: the thumb is the control's ::before, and swells past the
+   track. Layers functions: the thumb is .environment-segment-indicator; its
+   shell clips at its own edge, so it swells only as far as that. */
+body .unit-segmented-control[data-lg-lens] {
+  --lg-lens-swell: 1.35;
+  touch-action: pan-y;
+}
+body .environment-segment-shell[data-lg-lens] {
+  --lg-lens-swell: 1.15;
+}
+body .environment-segment-shell[data-lg-lens] .environment-segment:has(input:checked) {
+  touch-action: pan-y;
+}
+body .unit-segmented-control[data-lg-lens]::before {
+  transition: transform 160ms cubic-bezier(.2,.75,.25,1), opacity 100ms ease-out,
+    scale 220ms cubic-bezier(.3,1.4,.5,1), background-color 160ms ease, box-shadow 160ms ease;
+}
+body .environment-segment-shell[data-lg-lens] .environment-segment-indicator {
+  transition: transform 210ms var(--ease-ui), width 210ms var(--ease-ui), height 210ms var(--ease-ui),
+    opacity var(--motion-fast) ease-out, scale 220ms cubic-bezier(.3,1.4,.5,1),
+    background-color 160ms ease, box-shadow 160ms ease;
+}
+body .unit-segmented-control[data-lg-lens].lg-lens-active {
+  overflow: visible;
+}
+body .unit-segmented-control[data-lg-lens].lg-lens-active::before,
+body .environment-segment-shell[data-lg-lens].lg-lens-active .environment-segment-indicator {
+  z-index: 3;
+  scale: var(--lg-lens-swell);
+  border-color: transparent !important;
+  background: rgb(255 255 255 / 10%) !important;
+  -webkit-backdrop-filter: var(--lg-lens) saturate(120%) brightness(1.04) !important;
+  backdrop-filter: var(--lg-lens) saturate(120%) brightness(1.04) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 85%), inset 0 -1px 0 rgb(255 255 255 / 35%),
+    inset 1px 0 0 rgb(255 255 255 / 30%), inset -1px 0 0 rgb(255 255 255 / 30%),
+    0 3px 10px rgb(0 0 0 / 18%) !important;
+}
+:root[data-theme="dark"] body .unit-segmented-control[data-lg-lens].lg-lens-active::before,
+:root[data-theme="dark"] body .environment-segment-shell[data-lg-lens].lg-lens-active .environment-segment-indicator {
+  background: rgb(255 255 255 / 6%) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), inset 0 -1px 0 rgb(255 255 255 / 15%),
+    inset 1px 0 0 rgb(255 255 255 / 14%), inset -1px 0 0 rgb(255 255 255 / 14%),
+    0 3px 10px rgb(0 0 0 / 40%) !important;
+}
+/* While dragged the lens follows the pointer directly. */
+body .unit-segmented-control[data-lg-lens].lg-lens-dragging::before,
+body .environment-segment-shell[data-lg-lens].lg-lens-dragging .environment-segment-indicator {
+  transition: scale 220ms cubic-bezier(.3,1.4,.5,1);
+}
+@media (prefers-reduced-motion: reduce) {
+  body .unit-segmented-control[data-lg-lens]::before,
+  body .environment-segment-shell[data-lg-lens] .environment-segment-indicator { transition: none; }
+}
+/* List thumbs (prototype): js/liquid-glass-refraction.js gives filter lists,
+   search results, the header and Layers menus, and wheel pickers the unit
+   toggles' capsule thumb in place of a tinted row, as .lg-list-thumb under the options, and turns it into the clear lens
+   (.is-lens) while pressed or, on a wheel, while it turns. */
+body [data-lg-list] .lg-list-thumb {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 14%), 0 2px 6px rgb(15 23 42 / 8%);
+  pointer-events: none;
+  transition: top 180ms cubic-bezier(.2,.75,.25,1), left 180ms cubic-bezier(.2,.75,.25,1),
+    width 180ms cubic-bezier(.2,.75,.25,1), scale 220ms cubic-bezier(.3,1.4,.5,1), background-color 160ms ease, box-shadow 160ms ease;
+}
+:root[data-theme="dark"] body [data-lg-list] .lg-list-thumb {
+  background: rgb(255 255 255 / 12%);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+}
+body [data-lg-list] .lg-list-thumb[hidden] { display: none; }
+body [data-lg-list] .lg-list-thumb.is-instant,
+body [data-lg-list] .lg-list-thumb.is-dragging {
+  transition: scale 220ms cubic-bezier(.3,1.4,.5,1), background-color 160ms ease, box-shadow 160ms ease;
+}
+body [data-lg-list] .lg-list-thumb.is-lens {
+  z-index: 3;
+  scale: 1.02 1.14;
+  background: rgb(255 255 255 / 10%);
+  -webkit-backdrop-filter: var(--lg-lens) saturate(120%) brightness(1.04);
+  backdrop-filter: var(--lg-lens) saturate(120%) brightness(1.04);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 85%), inset 0 -1px 0 rgb(255 255 255 / 35%),
+    inset 1px 0 0 rgb(255 255 255 / 30%), inset -1px 0 0 rgb(255 255 255 / 30%),
+    0 3px 10px rgb(0 0 0 / 18%);
+}
+:root[data-theme="dark"] body [data-lg-list] .lg-list-thumb.is-lens {
+  background: rgb(255 255 255 / 6%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), inset 0 -1px 0 rgb(255 255 255 / 15%),
+    inset 1px 0 0 rgb(255 255 255 / 14%), inset -1px 0 0 rgb(255 255 255 / 14%),
+    0 3px 10px rgb(0 0 0 / 40%);
+}
+/* The options sit over the thumb, and drop their own highlight. */
+body [data-lg-list] :is(.dive-filter-options-scroll, .dive-search-results-scroll, .temperature-scroll-wheel-list),
+body [data-lg-list] :is(.top-menu-dropdown-item, .bio-cache-refresh, .bio-legend-guide) {
+  position: relative;
+  z-index: 1;
+}
+body [data-lg-list] .dive-filter-option:is(:hover, :focus-visible, .is-active),
+body [data-lg-list] :is(.dive-search-result, .seo-search-load-more, .dive-search-suggestion-button):is(:hover, :focus-visible, .active),
+body [data-lg-list] :is(.top-menu-dropdown-item, .bio-cache-refresh, .bio-legend-guide):is(:hover, :focus-visible),
+body [data-lg-list] .temperature-scroll-wheel-option[aria-selected="true"] {
+  background: transparent !important;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  body [data-lg-list] .lg-list-thumb { transition: none; }
 }

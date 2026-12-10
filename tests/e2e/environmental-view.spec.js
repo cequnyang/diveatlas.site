@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 const { gzipSync } = require('node:zlib');
-const { addFixture, clickFixture, closeTopMenu, dataAssetBaseUrl, openMap, openMobileSettings, openTopMenu, readTestDataAsset, setMapView, waitForMapInteractionWindow } = require('./support');
+const { addFixture, clickFixture, closeTopMenu, dataAssetBaseUrl, openMap, openMobileSettings, openTopMenu, readTestDataAsset, setMapView, waitForMapInteractionWindow, waitForPopupSettled } = require('./support');
 
 const temperatureMetadata = path.resolve(__dirname, '../../datasets/temperature/metadata.json');
 const metadataFixture = {
@@ -271,6 +271,28 @@ test('Water Clarity click popup renders a local numeric chunk with the current l
   await expect(popup).toContainText('2.5 mi');
 });
 
+// The glass material: a tint colour and a 20px blur followed by other filter
+// steps. With the refraction prototype (js/liquid-glass-refraction.js) the
+// tint moves into a background image and the blur into an SVG filter, which
+// then leads the same remaining steps.
+// A surface that has just been shown again is refracted a moment later, so
+// the whole check is retried until the surface settles in either form.
+async function expectGlassMaterial(locator, tint, filterSteps) {
+  await expect.poll(() => locator.evaluate((element, [tint, filterSteps]) => {
+    const style = getComputedStyle(element);
+    const plain = style.backgroundColor === tint && style.backdropFilter === `blur(20px) ${filterSteps}`;
+    // The backdrop adaptation adds a final brightness step after the others.
+    const refracted = element.hasAttribute('data-lg-refract')
+      && style.backgroundColor === 'rgba(0, 0, 0, 0)'
+      && /url\("(blob|data):/.test(style.backgroundImage)
+      && style.backdropFilter.startsWith('url("#lg-refract-')
+      && style.backdropFilter.includes(`) ${filterSteps} brightness(`);
+    return plain || refracted
+      ? 'glass'
+      : `${style.backgroundColor} | ${style.backgroundImage.slice(0, 40)} | ${style.backdropFilter}`;
+  }, [tint, filterSteps])).toBe('glass');
+}
+
 test('Layers palette follows the active site theme without changing its layout', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openMap(page);
@@ -285,8 +307,7 @@ test('Layers palette follows the active site theme without changing its layout',
   const popover = page.locator('#temperatureInfoPopover');
   await expect(popover).toBeVisible();
   await expect(popover).toHaveAttribute('data-theme', 'light');
-  await expect(popover).toHaveCSS('background-color', 'color(srgb 1 1 1 / 0.74)');
-  await expect(popover).toHaveCSS('backdrop-filter', 'blur(20px) saturate(1.8) brightness(1.08)');
+  await expectGlassMaterial(popover, 'color(srgb 1 1 1 / 0.74)', 'saturate(1.8) brightness(1.08)');
 
   const light = await page.evaluate(() => {
     const selectors = ['#bioLegend', '#bioLegendHeading', '.environment-segment-group', '#temperatureDepth', '.temperature-legend-card', '.bio-legend-row', '.layer-toggle-switch'];
@@ -296,7 +317,7 @@ test('Layers palette follows the active site theme without changing its layout',
     });
     const panel = document.querySelector('#bioLegend');
     const style = getComputedStyle(panel);
-    return { geometry, primary: style.getPropertyValue('--text-primary').trim(), scheme: style.colorScheme, surface: getComputedStyle(panel, '::before').backgroundColor };
+    return { geometry, primary: style.getPropertyValue('--text-primary').trim(), scheme: style.colorScheme, surface: panel.hasAttribute('data-lg-refract') ? getComputedStyle(panel, '::before').backgroundImage : getComputedStyle(panel, '::before').backgroundColor };
   });
   expect(light.primary).toBe('#202b3a');
   expect(light.scheme).toBe('light');
@@ -306,8 +327,7 @@ test('Layers palette follows the active site theme without changing its layout',
   await page.locator('html').evaluate(node => { node.dataset.theme = 'dark'; });
   await page.locator('#temperatureInfoAbout').click();
   await expect(popover).toHaveAttribute('data-theme', 'dark');
-  await expect(popover).toHaveCSS('background-color', 'color(srgb 0.0862745 0.105882 0.133333 / 0.7)');
-  await expect(popover).toHaveCSS('backdrop-filter', 'blur(20px) saturate(1.7) brightness(0.78)');
+  await expectGlassMaterial(popover, 'color(srgb 0.0862745 0.105882 0.133333 / 0.7)', 'saturate(1.7) brightness(0.78)');
   const dark = await page.evaluate(() => {
     const selectors = ['#bioLegend', '#bioLegendHeading', '.environment-segment-group', '#temperatureDepth', '.temperature-legend-card', '.bio-legend-row', '.layer-toggle-switch'];
     const geometry = selectors.map(selector => {
@@ -321,7 +341,7 @@ test('Layers palette follows the active site theme without changing its layout',
       geometry,
       primary: style.getPropertyValue('--text-primary').trim(),
       scheme: style.colorScheme,
-      surface: getComputedStyle(panel, '::before').backgroundColor,
+      surface: panel.hasAttribute('data-lg-refract') ? getComputedStyle(panel, '::before').backgroundImage : getComputedStyle(panel, '::before').backgroundColor,
       panelBackground: style.getPropertyValue('--layers-panel-background').trim(),
       menuBackground: style.getPropertyValue('--layers-menu-background').trim(),
       selectorBackground: selector.backgroundColor,
@@ -937,6 +957,7 @@ test('Layers panel stays within desktop, narrow, and mobile viewports and collap
       expect(selectedLabelPaint.labelIsTopmost).toBe(true);
 
       await page.locator('#bioLegendOverflow > summary').click();
+      await waitForPopupSettled(page.locator('#bioLegendOverflow .bio-legend-overflow-menu'));
       const menuOverlap = await page.evaluate(() => {
         const menu = document.querySelector('#bioLegendOverflow .bio-legend-overflow-menu');
         const tabs = document.querySelector('.environment-segment-shell');
@@ -1230,6 +1251,9 @@ test('temperature detail stays compact at a mobile viewport', async ({ page }) =
 });
 
 test('length-dependent explanations stay localized when language and units change', async ({ page }) => {
+  // Fourteen languages, each opened from the menu, which grows out of its
+  // button for about half a second before it can be used.
+  test.setTimeout(60_000);
   await openMap(page);
   await activateTemperatureView(page);
   await page.locator('#measurementUnitSwitch [data-length-unit="ft"]').click();
@@ -1243,6 +1267,7 @@ test('length-dependent explanations stay localized when language and units chang
 
   for (const [language, localizedCopy] of Object.entries(coverageCopyByLanguage)) {
     await page.locator('#languageMenuButton').click();
+    await waitForPopupSettled(page.locator('#languageDropdown'));
     await page.locator(`#languageDropdown [data-language="${language}"]`).click();
     await expect(page.locator('#temperatureCoverageNote')).toContainText(localizedCopy);
     await expect(page.locator('#temperatureCoverageNote')).toContainText(/15[.,]5 mi/u);

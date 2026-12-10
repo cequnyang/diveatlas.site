@@ -243,6 +243,16 @@ async function waitForMapMovementToSettle(page) {
   }));
 }
 
+// Popups grow out of the button that opened them (js/liquid-glass-refraction.js):
+// until that ends, a popup is moved, clipped and without its own glass. Wait
+// for it before measuring where a popup sits, what it paints or what is on
+// top. The growth starts within a frame of the popup appearing.
+async function waitForPopupSettled(locator) {
+  await locator.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect.poll(() => locator.evaluate(element => !element.hasAttribute('data-lg-growing')
+    && element.getAnimations({ subtree: true }).every(animation => animation.playState !== 'running'))).toBe(true);
+}
+
 async function addDiveSiteAtScreenPoint(page, id, x, y) {
   await page.evaluate(({ id, x, y }) => {
     const api = window.__DIVEATLAS_TEST__;
@@ -269,5 +279,6 @@ module.exports = {
   setMapView,
   waitForMapInteractionWindow,
   waitForMapMovementToSettle,
-  waitForClickResolution
+  waitForClickResolution,
+  waitForPopupSettled
 };

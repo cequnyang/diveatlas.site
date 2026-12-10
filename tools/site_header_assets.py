@@ -81,7 +81,7 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = re.sub(r'<script\b[^>]*src=["\']/js/seo-browse-header\.js[^"\']*["\'][^>]*>\s*</script>\s*', '', markup)
     markup = install_theme_boot(markup)
     markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=43', markup)
-    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=218', markup)
+    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=219', markup)
     markup = re.sub(r'(/js/dive-conditions-chart\.js)\?v=\d+', r'\1?v=63', markup)
     markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=51', markup)
     markup = re.sub(r'(/js/seo-search-catalog-loader\.js)\?v=\d+', r'\1?v=2', markup)

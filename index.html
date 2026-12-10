@@ -1818,7 +1818,7 @@
       aspect-ratio: 16 / 9;
       overflow: hidden;
       isolation: isolate;
-      border-radius: 6px 6px 0 0;
+      border-radius: 13px 13px 0 0;
       background: #080b0e;
     }
     .dive-site-popup--with-photo .dive-popup-photo-backdrop {
@@ -2270,7 +2270,7 @@
     .dive-conditions-value { margin-top:7px; color:var(--layers-temperature-title,var(--text-primary)); font-size:30px; font-weight:750; line-height:1.08; letter-spacing:-.035em; font-variant-numeric:tabular-nums; }
     .dive-conditions-meta { color:var(--layers-legend-meta,var(--text-secondary)); font-size:12px; line-height:1.4; }
     .dive-conditions-popup-content { width:100%; color:var(--text); font-family:inherit; }
-    .leaflet-popup.dive-conditions-popup .leaflet-popup-content-wrapper { position:relative; border-radius:6px !important; }
+    .leaflet-popup.dive-conditions-popup .leaflet-popup-content-wrapper { position:relative; border-radius:14px !important; }
     .dive-conditions-popup .leaflet-popup-content { margin:10px 11px 2px; }
     .leaflet-popup.dive-conditions-popup:has(.dive-experience-popup-content) .leaflet-popup-content { box-sizing:border-box; width:327px !important; max-width:calc(100vw - 40px) !important; }
     .dive-conditions-popup-title-row { display:flex; align-items:center; gap:6px; }
@@ -4155,10 +4155,12 @@
     .unit-segmented-control[data-indicator-ready="true"]::before { opacity: 1; }
     .unit-segmented-control:not([data-indicator-ready="true"])::before { transition: none; }
     .unit-segmented-control > button { position: relative; z-index: 0; display:inline-flex; align-items:center; justify-content:center; min-width: var(--unit-segment-min-width); min-height: var(--unit-segment-height); padding: 0 10px; border: 1px solid transparent; border-radius: var(--unit-segment-item-radius); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--unit-segment-font-size); font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-    #measurementUnitSwitch [data-length-unit="m"] { transform: translateY(-2px); }
-    #measurementUnitSwitch [data-length-unit="ft"] { transform: translateY(-1px); }
-    #temperatureUnitSwitch [data-temperature-unit="C"] { transform: translateY(-1px); }
-    #temperatureUnitSwitch [data-temperature-unit="F"] { transform: translateY(-1px); }
+    /* Centre each label's ink on the thumb: m has no ascenders, so it needs
+       a larger lift than the cap-height labels. */
+    #measurementUnitSwitch [data-length-unit="m"] { transform: translateY(-1.5px); }
+    #measurementUnitSwitch [data-length-unit="ft"] { transform: translateY(-.25px); }
+    #temperatureUnitSwitch [data-temperature-unit="C"] { transform: translateY(-.5px); }
+    #temperatureUnitSwitch [data-temperature-unit="F"] { transform: translateY(-.5px); }
     .unit-segmented-control > button[aria-pressed="true"] { color: var(--primary); font-weight: 750; }
     .unit-segmented-control > button:focus-visible { z-index: 2; outline: 2px solid var(--primary); outline-offset: -3px; }
     .unit-setting { display:inline-flex; align-items:center; gap:5px; flex:0 0 auto; }
@@ -5233,7 +5235,20 @@
     }
     .leaflet-bar a:hover { background: var(--panel-soft) !important; }
 
-    .leaflet-popup-content-wrapper,
+    /* Map popups share the 14px corners of the site's menus and panels;
+       the glass mask (assets/liquid-glass.css) and refraction shape
+       (js/liquid-glass-refraction.js) repeat it. A popup whose pointer must
+       sit near a corner, to reach an anchor by the map's edge, keeps 6px
+       corners instead (diveatlas-popup-tight-corners, set with the pointer). */
+    .leaflet-popup-content-wrapper {
+      border-radius: 14px !important;
+    }
+    .leaflet-popup.diveatlas-popup-tight-corners .leaflet-popup-content-wrapper {
+      border-radius: 6px !important;
+    }
+    .leaflet-popup.diveatlas-popup-tight-corners .dive-popup-photo-frame {
+      border-radius: 5px 5px 0 0;
+    }
     .leaflet-tooltip {
       border-radius: 6px !important;
     }
@@ -6897,7 +6912,7 @@
       .bio-legend {
         --layers-panel-width: calc(380px * var(--layers-ui-scale));
         --layers-pad: calc(24px * var(--layers-ui-scale));
-        --layers-radius: 7px;
+        --layers-radius: 14px;
         --layers-header-height: 50px;
         --layers-heading-gap: calc(24px * var(--layers-ui-scale));
         --layers-title-size: calc(20px * var(--layers-ui-scale));
@@ -7046,6 +7061,29 @@
        fixed width; JS narrows that width only when the safe viewport requires it. */
     .leaflet-popup-content { margin:13px 14px !important; }
     .dive-site-popup .leaflet-popup-content { margin-bottom:0 !important; }
+    /* A narrow frame round the photo: a quarter of the content margin it
+       used to sit in, reached past rather than changed, so the content box
+       and the text below keep their width. */
+    @media (min-width:721px) {
+      /* 13px/14px margin -> 3.5px; corners concentric with the popup's
+         (13px inside its border, 5px when its corners are tight). */
+      .dive-site-popup--with-photo .dive-popup-photo-frame {
+        width: calc(100% + 21px);
+        margin: -9.5px -10.5px 0;
+        border-radius: 9.5px 9.5px 0 0;
+      }
+      .leaflet-popup.diveatlas-popup-tight-corners.dive-site-popup--with-photo .dive-popup-photo-frame {
+        border-radius: 2px 2px 0 0;
+      }
+    }
+    @media (max-width:720px) {
+      /* The sheet's 16px sides -> 4px; the space above holds the drag handle. */
+      .dive-site-popup--with-photo .dive-popup-photo-frame {
+        width: calc(100% + 24px);
+        margin-left: -12px;
+        margin-right: -12px;
+      }
+    }
     @media (min-width:721px) {
       /* Rating popups use half the standard desktop bottom margin to remove dead space below the final row. */
       .leaflet-popup.dive-conditions-popup:has(.dive-experience-popup-content) .leaflet-popup-content { margin-bottom:6.5px !important; }
@@ -7189,7 +7227,7 @@
   <link rel="stylesheet" href="/assets/site-contributions.css?v=3">
   <link rel="stylesheet" href="/assets/saved-trips.css?v=22">
   <link rel="stylesheet" href="/assets/dive-log.css?v=1">
-<link rel="stylesheet" href="assets/liquid-glass.css?v=55">
+<link rel="stylesheet" href="assets/liquid-glass.css?v=74">
 <link rel="stylesheet" href="/assets/site-header.css?v=13">
 <link rel="stylesheet" href="assets/map-welcome.css?v=5">
 <script src="/js/site-header.js?v=14" defer></script>
@@ -8202,6 +8240,7 @@ ZSD·2016–2025</span></span>
 <script src="js/site-contribution-texts.js?v=1"></script>
 <script src="js/auth-ui.js" defer></script>
 <script src="js/dive-photo-preview.js?v=6"></script>
+<script src="js/liquid-glass-refraction.js?v=43" defer></script>
 <script>
   // Embedders can set this before loading the page; a query override supports controlled local/staging checks.
   window.DIVEATLAS_FEATURE_FLAGS = { ...(window.DIVEATLAS_FEATURE_FLAGS || {}),
@@ -28366,6 +28405,11 @@ function closeShareDialog() {
       halfArrow,
       Math.min(rect.width - halfArrow, anchorX - shiftedLeft)
     );
+    // An arrow within the 14px rounded corners would hang off the curve, so
+    // there the popup takes 6px corners instead (see the CSS).
+    const MAP_POPUP_RADIUS = 14;
+    popupElement.classList.toggle('diveatlas-popup-tight-corners',
+      Math.min(arrowCenter, rect.width - arrowCenter) < halfArrow + MAP_POPUP_RADIUS);
     const arrowOffset = arrowCenter - rect.width / 2;
     popupElement.style.setProperty('--diveatlas-popup-arrow-offset-x', arrowOffset + 'px');
     const tip = popupElement.querySelector('.leaflet-popup-tip-container');
@@ -28385,6 +28429,7 @@ function closeShareDialog() {
       delete popupElement.dataset.arrowSide;
       popupElement.style.translate = '';
       popupElement.style.removeProperty('--diveatlas-popup-arrow-offset-x');
+      popupElement.classList.remove('diveatlas-popup-tight-corners');
       const tip = popupElement.querySelector('.leaflet-popup-tip-container');
       if (tip) tip.style.left = '';
     }

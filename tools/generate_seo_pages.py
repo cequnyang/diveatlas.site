@@ -534,7 +534,7 @@ def page_shell(title: str, description: str, canonical: str, body: str, body_cla
         region_browse_styles_version = "29"
     else:
         region_browse_styles_version = "11"
-    seo_styles_version = "218"
+    seo_styles_version = "219"
     document_head_assets = '''  <link rel="stylesheet" href="/assets/seo-site-search.css?v=13">
     <link rel="stylesheet" href="/assets/seo-browse-header.css?v=5">
 ''' if has_document_header else ""

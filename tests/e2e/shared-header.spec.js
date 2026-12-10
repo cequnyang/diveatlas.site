@@ -1,4 +1,21 @@
 const { test, expect } = require('@playwright/test');
+
+// The glass backdrop: blur(20px) followed by the theme's steps. Where the
+// refraction prototype (js/liquid-glass-refraction.js) runs, its SVG filter,
+// which includes the blur, stands in for blur(20px), and its backdrop
+// adaptation appends a last brightness step. Either form is the glass.
+const GLASS_STEPS = { light: 'saturate(1.8) brightness(1.08)', dark: 'saturate(1.7) brightness(0.78)' };
+async function expectGlassBackdrop(locator, steps, message) {
+  // Polls 'glass', or the filter found when it is neither form.
+  const material = async () => {
+    const filter = await locator.evaluate(element => getComputedStyle(element).backdropFilter);
+    const refracted = /^url\("#lg-refract-[\w-]+"\) /.test(filter)
+      && filter.includes(`) ${steps} brightness(`);
+    return filter === `blur(20px) ${steps}` || refracted ? 'glass' : filter;
+  };
+  await expect.poll(material, { message }).toBe('glass');
+}
+
 // Leaflet can recompute an unchanged view with float noise (-5.7 vs -5.700000000000002).
 // 1e-9 degrees is far below a pixel at any zoom, so a real pan still fails.
 function expectSameCenter(after, before, message) {
@@ -664,11 +681,17 @@ test('welcome controls and the shared month wheel follow the map theme without m
   const before = await frame.boundingBox();
   await page.locator('#mapWelcomeMonth').click();
   const wheel = page.locator('.temperature-scroll-wheel:not([hidden])');
-  const light = await wheel.evaluate(element => getComputedStyle(element).backgroundColor);
+  // The refraction prototype draws the tint as a background image and clears
+  // the colour; read whichever carries it.
+  const tint = element => {
+    const style = getComputedStyle(element);
+    return element.hasAttribute('data-lg-refract') ? style.backgroundImage : style.backgroundColor;
+  };
+  const light = await wheel.evaluate(tint);
   await page.locator('#themeBtn').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   await page.locator('#mapWelcomeMonth').click();
-  await expect.poll(() => wheel.evaluate(element => getComputedStyle(element).backgroundColor)).not.toBe(light);
+  await expect.poll(() => wheel.evaluate(tint)).not.toBe(light);
   for (const dimension of ['x','y','width','height']) expect((await frame.boundingBox())[dimension]).toBeCloseTo(before[dimension],0);
   await page.locator('#mapWelcomeMonth-wheel-list').press('Escape');
   await expect(frame).toBeVisible();
@@ -1176,7 +1199,7 @@ test('tutorial language and photo policy popovers escape nested glass and dismis
   await page.locator('#tutorialLanguageMenuButton').click();
   const language = page.locator('#tutorialLanguageDropdown');
   await expect.poll(() => language.evaluate(el => el.matches(':popover-open'))).toBe(true);
-  await expect(language).toHaveCSS('backdrop-filter', 'blur(20px) saturate(1.8) brightness(1.08)');
+  await expectGlassBackdrop(language, GLASS_STEPS.light);
   await page.keyboard.press('Escape');
   await expect(language).toBeHidden();
   await page.locator('#tutorialClose').click();
@@ -1188,7 +1211,7 @@ test('tutorial language and photo policy popovers escape nested glass and dismis
   await page.locator('#sitePhotoUploadPolicyTrigger').click();
   const policy = page.locator('#sitePhotoUploadPolicyPopover');
   await expect.poll(() => policy.evaluate(el => el.matches(':popover-open'))).toBe(true);
-  await expect(policy).toHaveCSS('backdrop-filter', 'blur(20px) saturate(1.8) brightness(1.08)');
+  await expectGlassBackdrop(policy, GLASS_STEPS.light);
   await page.keyboard.press('Escape');
   await expect(policy).toBeHidden();
   await expect(page.locator('#sitePhotoUploadPolicyTrigger')).toBeFocused();
@@ -1228,6 +1251,7 @@ for (const path of ['/', '/dive-site.html', '/dive-sites/', '/regions/', '/desti
 }
 
 test('desktop map language menu preserves its popup and selection', { tag:'@desktop-only' }, async ({ page, isMobile }) => {
+  const { waitForPopupSettled } = require('./support');
   await page.goto('/');
   const trigger = page.locator('#languageMenuButton');
   const menu = page.locator('#languageDropdown');
@@ -1237,6 +1261,7 @@ test('desktop map language menu preserves its popup and selection', { tag:'@desk
   await expect(menu.locator('.language-page-options')).toHaveCSS('display', 'contents');
   await expect(menu.locator('[data-language]')).toHaveCount(15);
   await expect(menu.locator('[data-language="en"]')).toHaveAttribute('aria-checked', 'true');
+  await waitForPopupSettled(menu);
   const popup = await menu.boundingBox();
   const anchor = await trigger.boundingBox();
   expect(popup.width).toBeLessThan(200);
@@ -1364,9 +1389,7 @@ for (const theme of ['light', 'dark']) {
         api.clearActionCount();
       }, className);
       const panel = page.locator('#overlay-audit-surface');
-      await expect(panel, className).toHaveCSS('backdrop-filter', theme === 'dark'
-        ? 'blur(20px) saturate(1.7) brightness(0.78)'
-        : 'blur(20px) saturate(1.8) brightness(1.08)');
+      await expectGlassBackdrop(panel, GLASS_STEPS[theme], className);
       const blurred = await panel.screenshot();
       await panel.evaluate(el => el.style.setProperty('backdrop-filter', 'none', 'important'));
       expect(blurred.equals(await panel.screenshot()), `${className} visibly blurs`).toBe(false);
@@ -1422,7 +1445,10 @@ for (const theme of ['light', 'dark']) {
   });
 
   test(`map navigation visibly blurs the backdrop in ${theme} theme`, async ({ page, isMobile }) => {
-    await page.goto('/');
+    // Backdrop adaptation (js/liquid-glass-refraction.js) eases the glass's
+    // brightness as map tiles load under it, so no two frames would match.
+    // The blur itself is what is checked here: hold the brightness still.
+    await page.goto('/?refract=noadapt');
     await expect(page.locator('.shared-site-header')).toBeVisible();
     await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);
     await page.emulateMedia({ reducedMotion: 'reduce' });
