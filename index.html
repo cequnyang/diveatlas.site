@@ -7187,7 +7187,7 @@
   </style>
   <link rel="stylesheet" href="/assets/share-dialog.css?v=3">
   <link rel="stylesheet" href="/assets/site-contributions.css?v=3">
-  <link rel="stylesheet" href="/assets/saved-trips.css?v=22">
+  <link rel="stylesheet" href="/assets/saved-trips.css?v=23">
   <link rel="stylesheet" href="/assets/dive-log.css?v=1">
 <link rel="stylesheet" href="assets/liquid-glass.css?v=55">
 <link rel="stylesheet" href="/assets/site-header.css?v=13">
@@ -8167,12 +8167,13 @@ ZSD·2016–2025</span></span>
     <script src="js/mobile-sheet-motion.js?v=2"></script>
     <script src="js/search-results-menu.js?v=19"></script>
     <script src="js/map-welcome.js?v=7"></script>
-    <script src="js/saved-trips-i18n.js?v=5"></script>
-    <script src="js/trip-cloud.js?v=1"></script>
+    <script src="js/saved-trips-i18n.js?v=6"></script>
+    <script src="js/trip-cloud.js?v=2"></script>
+    <script src="js/trip-reminder.js?v=1"></script>
     <script src="js/trip-card.js?v=2"></script>
     <script src="js/dive-log-i18n.js?v=1"></script>
     <script src="js/dive-log.js?v=1"></script>
-    <script src="js/saved-trips.js?v=22"></script>
+    <script src="js/saved-trips.js?v=23"></script>
     <script src="js/data-assets-config.js"></script>
     <script src="js/data-assets.js"></script>
     <script src="js/dive-site-name-localization.js"></script>
@@ -15557,6 +15558,8 @@ ZSD·2016–2025</span></span>
     }
     return diveConditionsService;
   }
+  // Trip reminders (js/trip-reminder.js) summarise a trip month with the same service.
+  window.DiveAtlasMapConditionsService = ensureDiveConditionsService;
   async function ensureDiveExperienceOutlookMonth(month) {
     const startedAt = performance.now();
     if (!DIVE_EXPERIENCE_OUTLOOK_ENABLED) throw new Error('Dive Experience Outlook is disabled by its feature flag.');

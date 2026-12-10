@@ -37,9 +37,9 @@ test('map saves a site, opens and closes its list without moving, and persists t
   await expect(panel).toBeVisible();
   await expect(panel.locator('.saved-trips-site')).toContainText('Test dive site');
   await expect(panel.locator('.saved-trips-site .dive-search-result-meta')).toContainText(/5.*18/);
-  await expect(panel.getByLabel('Travel month')).toBeHidden();
+  await expect(panel.locator('label').filter({hasText:'Travel month'})).toBeVisible();
   await expect(panel.locator('[data-resume]')).toBeHidden();
-  // These controls are intentionally hidden, with state/handlers retained.
+  // Continue planning stays hidden, with its state and handler retained.
   await panel.getByLabel('Travel month').evaluate(select=>{select.value='11';select.dispatchEvent(new Event('change',{bubbles:true}))});
   const before=await page.evaluate(()=>{const m=window.__DIVEATLAS_TEST__.map;return [m.getCenter().lat,m.getCenter().lng,m.getZoom()]});
   await page.keyboard.press('Escape');
