@@ -26,13 +26,29 @@
   // Surfaces that refract. `pseudo` marks surfaces whose glass is drawn by ::before.
   const TARGETS = [
     // The Layers panel's white inset highlights cover its outermost pixel, so its
-    // sheen starts one pixel in, runs narrower and is drawn stronger.
-    { selector: '#bioLegend', pseudo: true, sheen: { inset: 1, width: 1.6, boost: 1.4 } },
+    // sheen starts one pixel in, runs narrower and is drawn stronger. Its rim is
+    // narrower too, as a wide one reads as a band on the long panel.
+    { selector: '#bioLegend', pseudo: true, bezel: 3, sheen: { inset: 1, width: 1.6, boost: 1.4 } },
     { selector: '#mapWelcome' },
-    { selector: '#map .leaflet-popup > .leaflet-popup-content-wrapper', pseudo: true },
+    { selector: '#map .leaflet-popup > .leaflet-popup-content-wrapper', pseudo: true, shape: popupShape },
   ];
-  const BEZEL = 5.6;    // Width of the bending rim, in CSS pixels.
-  const SCALE = 14;     // Largest backdrop shift at the very edge is SCALE / 2 pixels.
+
+  // The map popup's glass layer reaches 10px above and 12px below the popup;
+  // liquid-glass.css masks it to a body with 6px corners plus a pointer at the
+  // top or bottom. The rim follows the body, and fades out where the pointer
+  // joins it so the two read as one piece.
+  function popupShape(element, width) {
+    const popup = element.closest('.leaflet-popup');
+    const below = popup.classList.contains('diveatlas-popup-below');
+    const offset = parseFloat(getComputedStyle(popup).getPropertyValue('--diveatlas-popup-arrow-offset-x')) || 0;
+    return {
+      top: 10, right: 0, bottom: 12, left: 0, radius: 6,
+      gap: { side: below ? -1 : 1, center: width / 2 + offset, half: below ? 10 : 12 },
+    };
+  }
+  const BEZEL = 5.6;    // Default width of the bending rim, in CSS pixels.
+  const SCALE = 14;     // Largest backdrop shift at the very edge is SCALE / 2 pixels,
+                        // for the default rim; narrower rims shift less in proportion.
   // With ?refract=dispersion, red bends this much less than green and blue this
   // much more. It is off by default: the three displacement passes it takes cost
   // about 8ms more per frame while the map pans, and it only shows over contrast.
@@ -61,7 +77,10 @@
   // each pixel samples the backdrop further in along the edge normal, with the
   // shift growing quadratically towards the edge. Blue is how much of the rim
   // layer shows over the blurred interior; it is also kept for the tint.
-  function displacementMap(width, height, radius, { inset = 0, width: sheenWidth = SHEEN_WIDTH } = {}) {
+  // `shape` gives the glass body's inset within the box, its corner radius and
+  // an optional gap in the rim where a pointer joins one side.
+  function displacementMap(width, height, shape, bezel, { inset = 0, width: sheenWidth = SHEEN_WIDTH } = {}) {
+    const { top, right, bottom, left, gap } = shape;
     const rims = new Float32Array(width * height);
     const sheens = new Float32Array(width * height);
     const hues = new Float32Array(width * height);
@@ -71,10 +90,11 @@
     const context = canvas.getContext('2d');
     const image = context.createImageData(width, height);
     const data = image.data;
-    const cx = width / 2;
-    const cy = height / 2;
-    const innerX = cx - radius;
-    const innerY = cy - radius;
+    const cx = (left + width - right) / 2;
+    const cy = (top + height - bottom) / 2;
+    const radius = Math.min(shape.radius, cx - left, cy - top);
+    const innerX = cx - left - radius;
+    const innerY = cy - top - radius;
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
         const px = x + 0.5 - cx;
@@ -99,12 +119,17 @@
           ny = sy;
         }
         const i = (y * width + x) * 4;
+        // Outside the body (the popup pointer) the glass stays plain.
+        let fade = distance < 0 ? 0 : 1;
+        if (gap && fade && Math.sign(ny) === gap.side) {
+          fade = Math.min(1, Math.max(0, (Math.abs(x + 0.5 - gap.center) - gap.half) / 4));
+        }
         let shift = 0;
         let rim = 0;
-        if (distance < BEZEL) {
-          const t = 1 - Math.max(distance, 0) / BEZEL;
-          shift = t * t;
-          rim = t * t * (3 - 2 * t);
+        if (distance < bezel) {
+          const t = 1 - Math.max(distance, 0) / bezel;
+          shift = t * t * fade;
+          rim = t * t * (3 - 2 * t) * fade;
         }
         data[i] = Math.round(128 - nx * shift * 127);
         data[i + 1] = Math.round(128 - ny * shift * 127);
@@ -114,7 +139,7 @@
           // Brightest where the edge faces the light (top left) or away from it.
           const facing = Math.abs(nx + ny) * Math.SQRT1_2;
           const edge = 1 - Math.abs(Math.max(distance, 0) - inset) / sheenWidth;
-          sheens[y * width + x] = edge * edge * (0.3 + 0.7 * facing);
+          sheens[y * width + x] = Math.max(0, edge) ** 2 * (0.3 + 0.7 * facing) * fade;
           // The hue sweeps around the surface twice, so each side runs through
           // part of the spectrum instead of holding one colour.
           hues[y * width + x] = (((Math.atan2(py / height, px / width) * 360) / Math.PI) % 360 + 360) % 360;
@@ -170,7 +195,7 @@
     return canvas.toDataURL();
   }
 
-  function createFilter(id) {
+  function createFilter(id, scale) {
     const filter = document.createElementNS(SVG_NS, 'filter');
     filter.id = id;
     filter.setAttribute('filterUnits', 'userSpaceOnUse');
@@ -195,9 +220,9 @@
     // Each colour channel bends by a different amount, like a prism, so edges
     // in the backdrop split into red and blue fringes across the rim.
     const channels = [['r', 1 - DISPERSION, '1 0 0 0 0'], ['g', 1, '0 1 0 0 0'], ['b', 1 + DISPERSION, '0 0 1 0 0']];
-    if (!DISPERSION) primitive('feDisplacementMap', { in: 'soft', in2: 'map', scale: SCALE, xChannelSelector: 'R', yChannelSelector: 'G', result: 'bent' });
+    if (!DISPERSION) primitive('feDisplacementMap', { in: 'soft', in2: 'map', scale, xChannelSelector: 'R', yChannelSelector: 'G', result: 'bent' });
     else for (const [name, factor, row] of channels) {
-      primitive('feDisplacementMap', { in: 'soft', in2: 'map', scale: SCALE * factor, xChannelSelector: 'R', yChannelSelector: 'G', result: `${name}-bent` });
+      primitive('feDisplacementMap', { in: 'soft', in2: 'map', scale: scale * factor, xChannelSelector: 'R', yChannelSelector: 'G', result: `${name}-bent` });
       const rows = ['0 0 0 0 0', '0 0 0 0 0', '0 0 0 0 0'];
       rows['rgb'.indexOf(name)] = row;
       primitive('feColorMatrix', { in: `${name}-bent`, type: 'matrix', values: `${rows.join('  ')}  0 0 0 1 0`, result: `${name}-only` });
@@ -248,15 +273,17 @@
     // extends over the tip), so its own box sizes the filter and images.
     const [width, height] = state.pseudo ? pseudoSize(style) : [element.offsetWidth, element.offsetHeight].map(Math.round);
     if (!width || !height || !base || base === 'none') return;
-    const radius = Math.min(parseFloat(style.borderTopLeftRadius) || 0, width / 2, height / 2);
-    const key = `${width}x${height}r${radius}`;
+    const shape = state.shape ? state.shape(element, width, height) : {
+      top: 0, right: 0, bottom: 0, left: 0, radius: parseFloat(style.borderTopLeftRadius) || 0,
+    };
+    const key = `${width}x${height}|${JSON.stringify(shape)}`;
     if (key !== state.key) {
       state.key = key;
       state.filter.setAttribute('width', String(width));
       state.filter.setAttribute('height', String(height));
       state.image.setAttribute('width', String(width));
       state.image.setAttribute('height', String(height));
-      const map = displacementMap(width, height, radius, state.sheen);
+      const map = displacementMap(width, height, shape, state.bezel, state.sheen);
       state.image.setAttribute('href', map.href);
       state.map = map;
       state.tintKey = '';
@@ -283,6 +310,15 @@
     for (const entry of entries) refresh(entry.target);
   });
 
+  // The popup moves its pointer (and may flip it below) by changing the popup
+  // element's style and class after opening; redraw the glass inside it then.
+  const shapeObserver = new MutationObserver(records => {
+    for (const record of records) {
+      const glass = record.target.querySelector(':scope > .leaflet-popup-content-wrapper');
+      if (glass) refresh(glass);
+    }
+  });
+
   function scan() {
     for (const [element, state] of states) {
       if (element.isConnected) continue;
@@ -293,8 +329,10 @@
     for (const target of TARGETS) {
       for (const element of document.querySelectorAll(target.selector)) {
         if (states.has(element)) continue;
-        const parts = createFilter(`lg-refract-${nextId++}`);
-        states.set(element, { pseudo: target.pseudo, sheen: target.sheen, key: '', ...parts });
+        const bezel = target.bezel || BEZEL;
+        const parts = createFilter(`lg-refract-${nextId++}`, (SCALE * bezel) / BEZEL);
+        states.set(element, { pseudo: target.pseudo, bezel, sheen: target.sheen, shape: target.shape, key: '', ...parts });
+        if (target.shape) shapeObserver.observe(element.closest('.leaflet-popup'), { attributes: true, attributeFilter: ['style', 'class'] });
         resizeObserver.observe(element);
         refresh(element);
       }
