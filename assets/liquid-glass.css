@@ -153,6 +153,13 @@ body #map :is(.leaflet-popup-content-wrapper, .leaflet-tooltip) {
 :root[data-theme="dark"] body #map :is(.leaflet-popup-content-wrapper, .leaflet-tooltip) {
   box-shadow: 0 10px 28px rgb(0 0 0 / 28%), 0 1px 3px rgb(0 0 0 / 18%);
 }
+/* Hover tooltips over the map carry a short label read at a glance, often
+   over the bright coral and temperature overlays: a denser tint keeps it
+   legible. Set on the tooltip, the tint reaches its arrow (::before) too, so
+   body and arrow stay one material. */
+body #map .leaflet-tooltip {
+  --popup-glass-tint: color-mix(in srgb, var(--panel-solid) 90%, transparent);
+}
 /* Border triangles cannot blur their backdrop. Clip a real glass surface
    instead, retaining Leaflet's arrow positioning and horizontal offsets. */
 body #map .leaflet-tooltip::before {
@@ -776,9 +783,9 @@ body .environment-segment-shell[data-lg-lens].lg-lens-dragging .environment-segm
   body .unit-segmented-control[data-lg-lens]::before,
   body .environment-segment-shell[data-lg-lens] .environment-segment-indicator { transition: none; }
 }
-/* List thumbs (prototype): js/liquid-glass-refraction.js gives filter lists
-   and wheel pickers the unit toggles' capsule thumb in place of a tinted
-   row, as .lg-list-thumb under the options, and turns it into the clear lens
+/* List thumbs (prototype): js/liquid-glass-refraction.js gives filter lists,
+   search results, the header and Layers menus, and wheel pickers the unit
+   toggles' capsule thumb in place of a tinted row, as .lg-list-thumb under the options, and turns it into the clear lens
    (.is-lens) while pressed or, on a wheel, while it turns. */
 body [data-lg-list] .lg-list-thumb {
   position: absolute;
@@ -818,13 +825,16 @@ body [data-lg-list] .lg-list-thumb.is-lens {
     0 3px 10px rgb(0 0 0 / 40%);
 }
 /* The options sit over the thumb, and drop their own highlight. */
-body [data-lg-list] :is(.dive-filter-options-scroll, .temperature-scroll-wheel-list) {
+body [data-lg-list] :is(.dive-filter-options-scroll, .dive-search-results-scroll, .temperature-scroll-wheel-list),
+body [data-lg-list] :is(.top-menu-dropdown-item, .bio-cache-refresh, .bio-legend-guide) {
   position: relative;
   z-index: 1;
 }
 body [data-lg-list] .dive-filter-option:is(:hover, :focus-visible, .is-active),
+body [data-lg-list] :is(.dive-search-result, .seo-search-load-more, .dive-search-suggestion-button):is(:hover, :focus-visible, .active),
+body [data-lg-list] :is(.top-menu-dropdown-item, .bio-cache-refresh, .bio-legend-guide):is(:hover, :focus-visible),
 body [data-lg-list] .temperature-scroll-wheel-option[aria-selected="true"] {
-  background: transparent;
+  background: transparent !important;
   box-shadow: none;
 }
 @media (prefers-reduced-motion: reduce) {

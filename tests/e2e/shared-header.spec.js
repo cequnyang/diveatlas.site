@@ -664,11 +664,17 @@ test('welcome controls and the shared month wheel follow the map theme without m
   const before = await frame.boundingBox();
   await page.locator('#mapWelcomeMonth').click();
   const wheel = page.locator('.temperature-scroll-wheel:not([hidden])');
-  const light = await wheel.evaluate(element => getComputedStyle(element).backgroundColor);
+  // The refraction prototype draws the tint as a background image and clears
+  // the colour; read whichever carries it.
+  const tint = element => {
+    const style = getComputedStyle(element);
+    return element.hasAttribute('data-lg-refract') ? style.backgroundImage : style.backgroundColor;
+  };
+  const light = await wheel.evaluate(tint);
   await page.locator('#themeBtn').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   await page.locator('#mapWelcomeMonth').click();
-  await expect.poll(() => wheel.evaluate(element => getComputedStyle(element).backgroundColor)).not.toBe(light);
+  await expect.poll(() => wheel.evaluate(tint)).not.toBe(light);
   for (const dimension of ['x','y','width','height']) expect((await frame.boundingBox())[dimension]).toBeCloseTo(before[dimension],0);
   await page.locator('#mapWelcomeMonth-wheel-list').press('Escape');
   await expect(frame).toBeVisible();

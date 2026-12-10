@@ -36,7 +36,9 @@
     { selector: '#map .leaflet-popup > .leaflet-popup-content-wrapper', pseudo: true, shape: popupShape },
     // The other floating controls, menus, popovers, tooltips and dialogs on the
     // map that use the glass material in liquid-glass.css. The search box is
-    // left out: it sits on the opaque header, so there is nothing to bend.
+    // left out: it sits on the opaque header, so there is nothing to bend. So
+    // are the map's hover tooltips: their arrow is a separate plain glass
+    // layer, and a bent rim would thin the body's tint where it meets it.
     {
       selector: [
         '.map-zoom-buttons', '.map-current-location', '.map-view-legend', '.map-view-legend-collapsed-button',
@@ -48,7 +50,7 @@
         '.dive-experience-info-popover', '.site-photo-upload-policy-popover', '.dive-location-coordinate-tooltip',
         '.dive-popup-sources__tooltip', '.dive-conditions-sources-tooltip', '.dive-conditions-reef-sources-tooltip',
         '.dive-experience-month-inspection-tooltip', '.monthly-conditions-tooltip', '.month-chart-tooltip',
-        '.top-menu-about-tooltip', '#map .leaflet-tooltip', '.dive-photo-preview',
+        '.top-menu-about-tooltip', '.dive-photo-preview',
         '.mobile-map-credits-button', '.mobile-map-credits-panel',
       ].join(', '),
     },
@@ -799,6 +801,136 @@
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   }
 
+  // Grow from the trigger (prototype): a menu, popover, picker or dialog that
+  // opens from a button grows out of it, as Liquid Glass menus do. Its glass
+  // starts as the button's shape, in the button's place, and widens to its
+  // own outline; it is revealed with a clip-path rather than scaled, so its
+  // text is never squeezed and its own transforms and transitions are left
+  // alone. The button is the one whose aria-controls names the surface, or
+  // else the control pressed (or activated from the keyboard) just before the
+  // surface appeared. ?refract=nogrow turns it off; so does a preference for
+  // reduced motion.
+  const GROW = !/[?&]refract=nogrow/.test(location.search);
+  const GROW_SURFACES = [
+    '#languageDropdown', '#topMenuDropdown', '.tutorial-language-dropdown',
+    '.bio-legend-overflow-menu', '.dive-layer-filter-menu', '.dive-filter-options',
+    '#diveSearchResults', '#savedTripsMenu', '.temperature-scroll-wheel',
+    '.temperature-info-popover', '.dive-conditions-info-popover', '.dive-experience-info-popover',
+    '.site-photo-upload-policy-popover', '.mobile-map-credits-panel',
+    '.share-dialog', '.contact-dialog', '.about-info-dialog', '#siteSuggestionDialog',
+  ].join(', ');
+  const GROW_MS = 420;
+  const GROW_EASING = 'cubic-bezier(.2, .9, .25, 1)';
+  const TRIGGER_MS = 700;  // A surface that appears this soon after a press counts as opened by it.
+  if (GROW) {
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    // checkVisibility also sees the content of a closed <details>, which
+    // keeps a layout box.
+    const isShown = element => element.isConnected && element.checkVisibility({ visibilityProperty: true });
+    // The press, and which surfaces were already open at that moment.
+    let press = null;
+    function notePress(target) {
+      const trigger = target?.closest?.('button, summary, input, select, a, [role="button"], [aria-expanded]');
+      if (!trigger) return;
+      press = {
+        trigger, at: performance.now(),
+        open: new Set([...document.querySelectorAll(GROW_SURFACES)].filter(isShown)),
+      };
+    }
+    document.addEventListener('pointerdown', event => notePress(event.target), true);
+    document.addEventListener('keydown', event => {
+      if (['Enter', ' ', 'ArrowDown'].includes(event.key)) notePress(event.target);
+    }, true);
+
+    function triggerOf(surface) {
+      if (surface.id) {
+        const named = document.querySelector(`[aria-controls~="${CSS.escape(surface.id)}"]`);
+        if (named && isShown(named) && !surface.contains(named)) return named;
+      }
+      return surface.contains(press.trigger) || !press.trigger.isConnected ? null : press.trigger;
+    }
+
+    // A clip-path makes its element a backdrop root: glass drawn on the
+    // element's ::before would then blur only the element's own content, not
+    // the map. So where the glass is the ::before, the ::before, ::after and
+    // each child are clipped instead, each to the same growing outline in its
+    // own box, and the element's own border and shadow fade in at the end.
+    function grow(surface, trigger) {
+      const style = getComputedStyle(surface);
+      if (style.clipPath !== 'none') return;
+      const to = surface.getBoundingClientRect();
+      const from = trigger.getBoundingClientRect();
+      if (!to.width || !to.height || !from.width || !from.height) return;
+      const radius = element => parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0;
+      const startRadius = Math.min(radius(trigger), from.width / 2, from.height / 2);
+      const endRadius = radius(surface);
+      // An outline as clip-path insets in the box at rect.
+      const insets = (outline, rect, round) => `inset(${[
+        outline.top - rect.top, rect.right - outline.right, rect.bottom - outline.bottom, outline.left - rect.left,
+      ].map(v => `${v}px`).join(' ')} round ${round}px)`;
+      const timing = { duration: GROW_MS, easing: GROW_EASING };
+      const pseudo = style.backdropFilter === 'none'
+        && getComputedStyle(surface, '::before').backdropFilter !== 'none';
+      if (!pseudo) {
+        surface.animate([
+          { clipPath: insets(from, to, startRadius), opacity: 0.5 },
+          { opacity: 1, offset: 0.45 },
+          { clipPath: insets(to, to, endRadius), opacity: 1 },
+        ], timing);
+        return;
+      }
+      for (const pseudoElement of ['::before', '::after']) {
+        if (getComputedStyle(surface, pseudoElement).content === 'none') continue;
+        surface.animate([
+          { clipPath: insets(from, to, startRadius) },
+          { clipPath: insets(to, to, endRadius) },
+        ], { ...timing, pseudoElement });
+      }
+      for (const child of surface.children) {
+        const rect = child.getBoundingClientRect();
+        if (!rect.width && !rect.height) continue;
+        child.animate([
+          { clipPath: insets(from, rect, startRadius) },
+          { clipPath: insets(to, rect, endRadius) },
+        ], timing);
+      }
+      // Drawn at the full outline, so held back until the glass nearly fills it.
+      surface.animate([
+        { borderColor: 'transparent', boxShadow: 'none' },
+        { borderColor: 'transparent', boxShadow: 'none', offset: 0.7 },
+        { borderColor: style.borderTopColor, boxShadow: style.boxShadow },
+      ], timing);
+    }
+
+    function checkOpened() {
+      if (!press || performance.now() - press.at > TRIGGER_MS || reduceMotion.matches) return;
+      const opened = [...document.querySelectorAll(GROW_SURFACES)]
+        .filter(surface => !press.open.has(surface) && isShown(surface));
+      for (const surface of opened) {
+        press.open.add(surface);
+        // A surface inside another that grows now grows with it.
+        if (opened.some(other => other !== surface && other.contains(surface))) continue;
+        const trigger = triggerOf(surface);
+        if (trigger) grow(surface, trigger);
+      }
+    }
+    // Surfaces open by changing hidden, a class, a style or open, or by being
+    // added. Only changes soon after a press are looked at, and the map's own
+    // panes, which change on every frame it moves, are passed over.
+    let growCheckQueued = false;
+    new MutationObserver(records => {
+      if (growCheckQueued || !press || performance.now() - press.at > TRIGGER_MS) return;
+      if (records.every(record => record.target.closest?.('.leaflet-map-pane'))) return;
+      growCheckQueued = true;
+      requestAnimationFrame(() => {
+        growCheckQueued = false;
+        checkOpened();
+      });
+    }).observe(document.body, {
+      subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class', 'style', 'open'],
+    });
+  }
+
   // Clear lens (prototype): while a segmented control with a sliding thumb is
   // pressed, its thumb swells into a drop of clear glass laid over the labels, like the selected
   // tab in Apple's Liquid Glass tab bars. It magnifies what lies under it,
@@ -1041,20 +1173,37 @@
   document.addEventListener('pointerup', release);
   document.addEventListener('pointercancel', release);
 
-  // List thumbs (prototype): option lists get the unit toggles' capsule thumb
-  // in place of a tinted row, and its clear lens while pressed or turning.
-  // Filter lists (country, difficulty, feature): the thumb glides to the
-  // option under the pointer, or the keyboard's active option; pressing
-  // swells it into the lens, which follows a vertical drag and chooses the
-  // option it is let go over. Wheel pickers (month, depth): the thumb holds
-  // the centre, where the selected option rests, and becomes the lens while
-  // the wheel turns, magnifying the options passing through.
+  // List thumbs (prototype): option lists and menus get the unit toggles'
+  // capsule thumb in place of a tinted row, and its clear lens while pressed
+  // or turning. In lists and menus the thumb glides to the option under the
+  // pointer, or the keyboard's active option; pressing swells it into the
+  // lens, which follows a vertical drag (mouse and pen; a touch drag scrolls)
+  // and chooses the option it is let go over. Wheel pickers (month, depth):
+  // the thumb holds the centre, where the selected option rests, and becomes
+  // the lens while the wheel turns, magnifying the options passing through.
+  // Each kind names its container, the element that scrolls its options (the
+  // container if none), its options, and its keyboard-active option.
   const LIST_KINDS = [
     {
+      // Country, difficulty and feature filters.
       container: '.dive-filter-options',
       scroll: '.dive-filter-options-scroll',
       options: '.dive-filter-option:not([aria-disabled="true"])',
-      wheel: false,
+      active: '.is-active',
+    },
+    {
+      // Dive-site search results and suggestions.
+      container: '#diveSearchResults',
+      scroll: '.dive-search-results-scroll',
+      options: '.dive-search-result, .seo-search-load-more, .dive-search-suggestion-button',
+      active: '.active',
+    },
+    {
+      // The header's language and main menus, the tutorial's language menu,
+      // and the Layers panel's overflow menu.
+      container: '#languageDropdown, #tutorialLanguageDropdown, #topMenuDropdown, .bio-legend-overflow-menu',
+      options: '.top-menu-dropdown-item, .bio-cache-refresh, .bio-legend-guide',
+      active: ':focus-visible',
     },
     {
       container: '.temperature-scroll-wheel',
@@ -1063,16 +1212,18 @@
       wheel: true,
     },
   ];
+  const THUMB_RADIUS = 18;   // Rows taller than twice this get rounded corners, not a capsule.
   const WHEEL_REST_MS = 180;   // A wheel counts as still this long after its last scroll.
   const lists = new Map();
 
-  // Where an option lies in its container's padding box.
+  // Where an option lies in its container's padding box, scrolled with the
+  // container's content when the container itself scrolls.
   function boxIn(container, rect) {
     const outer = container.getBoundingClientRect();
     const style = getComputedStyle(container);
     return {
-      x: rect.left - outer.left - (parseFloat(style.borderLeftWidth) || 0),
-      y: rect.top - outer.top - (parseFloat(style.borderTopWidth) || 0),
+      x: rect.left - outer.left - (parseFloat(style.borderLeftWidth) || 0) + container.scrollLeft,
+      y: rect.top - outer.top - (parseFloat(style.borderTopWidth) || 0) + container.scrollTop,
       width: rect.width,
       height: rect.height,
     };
@@ -1083,7 +1234,8 @@
     const { thumb } = list;
     thumb.style.width = `${width}px`;
     thumb.style.height = `${height}px`;
-    const radius = Math.min(width, height) / 2;
+    const radius = Math.min(width / 2, height / 2, THUMB_RADIUS);
+    thumb.style.borderRadius = `${radius}px`;
     const key = `${Math.round(width)}x${Math.round(height)}`;
     if (key === list.key || !width || !height) return;
     list.key = key;
@@ -1101,7 +1253,7 @@
   // to the part of the list in view.
   function placeThumb(list, instant) {
     const { container, kind, thumb } = list;
-    const scroll = container.querySelector(kind.scroll);
+    const scroll = kind.scroll ? container.querySelector(kind.scroll) : container;
     if (container.hidden || !scroll) return;
     const view = scroll.getBoundingClientRect();
     let target;
@@ -1112,7 +1264,7 @@
       target = { left: view.left, top: view.top + view.height / 2 - height / 2, width: view.width, height };
     } else {
       const option = list.hovered && list.hovered.isConnected ? list.hovered
-        : scroll.querySelector(`${kind.options}.is-active`);
+        : [...scroll.querySelectorAll(kind.options)].find(option => option.matches(kind.active));
       if (!option) {
         thumb.hidden = true;
         return;
@@ -1133,7 +1285,8 @@
     // Only the part over the scrolling list shows.
     const top = Math.max(0, view.top - target.top);
     const bottom = Math.max(0, target.top + target.height - view.bottom);
-    thumb.style.clipPath = top || bottom ? `inset(${top}px 0 ${bottom}px 0 round ${box.height / 2}px)` : '';
+    thumb.style.clipPath = scroll !== container && (top || bottom)
+      ? `inset(${top}px 0 ${bottom}px 0 round ${Math.min(box.height / 2, THUMB_RADIUS)}px)` : '';
   }
 
   function setLens(list, on) {
@@ -1154,6 +1307,8 @@
   }
 
   function watchList(container, kind) {
+    // The thumb is placed inside the container.
+    if (getComputedStyle(container).position === 'static') container.style.position = 'relative';
     const thumb = document.createElement('span');
     thumb.className = 'lg-list-thumb';
     thumb.setAttribute('aria-hidden', 'true');
@@ -1180,6 +1335,7 @@
       }
       place(false);
     }).observe(container, { attributes: true, attributeFilter: ['hidden', 'style', 'class'], subtree: true, childList: true });
+    container.addEventListener('focusin', () => place(false));
     container.addEventListener('scroll', () => {
       if (kind.wheel) {
         setLens(list, true);
@@ -1198,7 +1354,7 @@
     } else {
       container.addEventListener('pointermove', event => {
         if (list.press) {
-          if (event.pointerId !== list.press.id) return;
+          if (event.pointerId !== list.press.id || list.press.touch) return;
           if (!list.press.dragging && Math.abs(event.clientY - list.press.startY) < DRAG_THRESHOLD) return;
           list.press.dragging = true;
           thumb.classList.add('is-dragging');
@@ -1227,7 +1383,7 @@
         const option = event.button === 0 && optionAt(list, event.clientX, event.clientY);
         if (!option) return;
         list.hovered = option;
-        list.press = { id: event.pointerId, startY: event.clientY, option, dragging: false };
+        list.press = { id: event.pointerId, startY: event.clientY, option, dragging: false, touch: event.pointerType === 'touch' };
         placeThumb(list, false);
         setLens(list, true);
       });
@@ -1263,5 +1419,13 @@
   }
   scanLists();
   // Filter lists and wheels are built when their controls are.
-  new MutationObserver(() => scanLists()).observe(document.body, { childList: true });
+  let listScanQueued = false;
+  new MutationObserver(() => {
+    if (listScanQueued) return;
+    listScanQueued = true;
+    requestAnimationFrame(() => {
+      listScanQueued = false;
+      scanLists();
+    });
+  }).observe(document.body, { childList: true, subtree: true });
 })();
