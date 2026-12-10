@@ -7061,13 +7061,27 @@
        fixed width; JS narrows that width only when the safe viewport requires it. */
     .leaflet-popup-content { margin:13px 14px !important; }
     .dive-site-popup .leaflet-popup-content { margin-bottom:0 !important; }
+    /* A narrow frame round the photo: a quarter of the content margin it
+       used to sit in, reached past rather than changed, so the content box
+       and the text below keep their width. */
     @media (min-width:721px) {
-      /* The photo runs to the popup's top and side edges, reaching past the
-         shared content margin rather than changing the content box. Its top
-         corners follow the popup's, inside its 1px border. */
+      /* 13px/14px margin -> 3.5px; corners concentric with the popup's
+         (13px inside its border, 5px when its corners are tight). */
       .dive-site-popup--with-photo .dive-popup-photo-frame {
-        width: calc(100% + 28px);
-        margin: -13px -14px 0;
+        width: calc(100% + 21px);
+        margin: -9.5px -10.5px 0;
+        border-radius: 9.5px 9.5px 0 0;
+      }
+      .leaflet-popup.diveatlas-popup-tight-corners.dive-site-popup--with-photo .dive-popup-photo-frame {
+        border-radius: 2px 2px 0 0;
+      }
+    }
+    @media (max-width:720px) {
+      /* The sheet's 16px sides -> 4px; the space above holds the drag handle. */
+      .dive-site-popup--with-photo .dive-popup-photo-frame {
+        width: calc(100% + 24px);
+        margin-left: -12px;
+        margin-right: -12px;
       }
     }
     @media (min-width:721px) {
