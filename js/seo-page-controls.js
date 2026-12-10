@@ -576,3 +576,9 @@ if (document.querySelector('main.detail-page[data-site-id]:not([data-appearance-
   appearance.src = '/js/dive-site-cinematic-pilot.js?v=62';
   document.head.append(appearance);
 }
+// Offline support: sw.js keeps pages and files people have opened.
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(error => console.warn('Offline support is unavailable:', error));
+  }, { once: true });
+}
