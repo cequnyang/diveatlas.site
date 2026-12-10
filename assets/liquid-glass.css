@@ -714,23 +714,40 @@ body [data-lg-refract][data-lg-refract-pseudo]::before {
   background-repeat: var(--lg-refract-repeat) !important;
   background-origin: var(--lg-refract-origin) !important;
 }
-/* Clear lens prototype: js/liquid-glass-refraction.js turns the unit toggles'
-   sliding thumb into clear glass over the labels, which it magnifies and bends.
-   The thumb rises above the labels to refract them; it takes no pointer
+/* Clear lens prototype: while a unit toggle is pressed or dragged,
+   js/liquid-glass-refraction.js turns its sliding thumb into a drop of clear
+   glass that swells past the track and magnifies the labels under it. At rest
+   the thumb is the plain capsule above, so the selected label is never bent.
+   The lens rises above the labels to refract them; it takes no pointer
    events, so the buttons beneath still receive clicks. */
 body .unit-segmented-control[data-lg-lens]::before {
+  transition: transform 160ms cubic-bezier(.2,.75,.25,1), opacity 100ms ease-out,
+    scale 220ms cubic-bezier(.3,1.4,.5,1), background-color 160ms ease, box-shadow 160ms ease;
+}
+body .unit-segmented-control[data-lg-lens].lg-lens-active {
+  overflow: visible;
+}
+body .unit-segmented-control[data-lg-lens].lg-lens-active::before {
   z-index: 1;
+  scale: 1.35;
   border-color: transparent !important;
   background: rgb(255 255 255 / 10%) !important;
   -webkit-backdrop-filter: var(--lg-lens) saturate(120%) brightness(1.04) !important;
   backdrop-filter: var(--lg-lens) saturate(120%) brightness(1.04) !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 85%), inset 0 -1px 0 rgb(255 255 255 / 35%),
     inset 1px 0 0 rgb(255 255 255 / 30%), inset -1px 0 0 rgb(255 255 255 / 30%),
-    0 1px 4px rgb(0 0 0 / 18%) !important;
+    0 3px 10px rgb(0 0 0 / 18%) !important;
 }
-:root[data-theme="dark"] body .unit-segmented-control[data-lg-lens]::before {
+:root[data-theme="dark"] body .unit-segmented-control[data-lg-lens].lg-lens-active::before {
   background: rgb(255 255 255 / 6%) !important;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), inset 0 -1px 0 rgb(255 255 255 / 15%),
     inset 1px 0 0 rgb(255 255 255 / 14%), inset -1px 0 0 rgb(255 255 255 / 14%),
-    0 1px 4px rgb(0 0 0 / 35%) !important;
+    0 3px 10px rgb(0 0 0 / 40%) !important;
+}
+/* While dragged the lens follows the pointer directly. */
+body .unit-segmented-control[data-lg-lens].lg-lens-dragging::before {
+  transition: scale 220ms cubic-bezier(.3,1.4,.5,1);
+}
+@media (prefers-reduced-motion: reduce) {
+  body .unit-segmented-control[data-lg-lens]::before { transition: none; }
 }

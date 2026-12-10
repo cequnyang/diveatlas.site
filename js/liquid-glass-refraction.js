@@ -517,10 +517,12 @@
 
   scan();
 
-  // Clear lens (prototype): the sliding thumb of the unit toggles becomes a
-  // drop of clear glass laid over the labels, like the selected tab in Apple's
-  // Liquid Glass tab bars. It magnifies what lies under it, bends it strongly
-  // towards the rim, and splits red and blue there; there is no frost. The
+  // Clear lens (prototype): while a unit toggle is pressed, its sliding thumb
+  // swells into a drop of clear glass laid over the labels, like the selected
+  // tab in Apple's Liquid Glass tab bars. It magnifies what lies under it,
+  // bends it towards the rim, and splits red and blue there; there is no
+  // frost. It can be dragged, and settles on the nearest option when let go.
+  // At rest the thumb is the plain capsule (assets/liquid-glass.css). The
   // thumb is small, so the three displacement passes cost little.
   // ?refract=nolens keeps the plain thumb.
   if (/[?&]refract=nolens/.test(location.search)) return;
@@ -629,4 +631,70 @@
     }
   }
   scanLenses();
+
+  // Press and drag. The thumb's position is --unit-indicator-x on the control,
+  // which index.html sets from the selected button; while dragging this sets
+  // it from the pointer instead, and on release clicks the nearest button, so
+  // index.html's own click handling selects it and moves the thumb there.
+  const DRAG_THRESHOLD = 4;
+  const MIN_SWELL_MS = 220;   // A quick click still shows the lens this long.
+  let press = null;
+  document.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    const control = event.target.closest && event.target.closest(`${LENS_SELECTOR}[data-lg-lens]`);
+    if (!control) return;
+    const buttons = [...control.querySelectorAll(':scope > button')];
+    const bounds = control.getBoundingClientRect();
+    const border = parseFloat(getComputedStyle(control).borderLeftWidth) || 0;
+    const thumbWidth = parseFloat(control.style.getPropertyValue('--unit-indicator-width')) || 0;
+    const thumbX = parseFloat(control.style.getPropertyValue('--unit-indicator-x')) || 0;
+    clearTimeout(control.lgLensTimer);
+    press = { control, buttons, bounds, border, thumbWidth, startX: event.clientX, thumbX, dragging: false, id: event.pointerId, downAt: event.timeStamp };
+    control.classList.add('lg-lens-active');
+  });
+  document.addEventListener('pointermove', event => {
+    if (!press || event.pointerId !== press.id) return;
+    const { control, bounds, border, thumbWidth, buttons } = press;
+    if (!press.dragging) {
+      if (Math.abs(event.clientX - press.startX) < DRAG_THRESHOLD) return;
+      press.dragging = true;
+      control.classList.add('lg-lens-dragging');
+      // The click after a drag then lands on the control, not a button, so
+      // index.html ignores it; the release below selects instead.
+      control.setPointerCapture(event.pointerId);
+    }
+    const first = buttons[0].getBoundingClientRect();
+    const last = buttons[buttons.length - 1].getBoundingClientRect();
+    const min = first.left - bounds.left - border;
+    const max = last.right - bounds.left - border - thumbWidth;
+    // Under the pointer, as it was when pressed, held to the track.
+    const x = Math.min(max, Math.max(min, press.thumbX + event.clientX - press.startX));
+    control.style.setProperty('--unit-indicator-x', `${x}px`);
+  });
+  const release = event => {
+    if (!press || event.pointerId !== press.id) return;
+    const { control, buttons, bounds, border, thumbWidth, dragging } = press;
+    if (dragging && event.type === 'pointerup') {
+      const centre = bounds.left + border + (parseFloat(control.style.getPropertyValue('--unit-indicator-x')) || 0) + thumbWidth / 2;
+      let nearest = buttons[0];
+      for (const button of buttons) {
+        const box = button.getBoundingClientRect();
+        const nearestBox = nearest.getBoundingClientRect();
+        if (Math.abs(box.left + box.width / 2 - centre) < Math.abs(nearestBox.left + nearestBox.width / 2 - centre)) nearest = button;
+      }
+      // A drag back onto the selected option clicks nothing, so put the
+      // thumb back on it here.
+      if (nearest.getAttribute('aria-pressed') === 'true') control.style.setProperty('--unit-indicator-x', `${press.thumbX}px`);
+      else nearest.click();
+    } else if (dragging) {
+      control.style.setProperty('--unit-indicator-x', `${press.thumbX}px`);
+    }
+    control.classList.remove('lg-lens-dragging');
+    // Keep the lens briefly after a quick click, so the swell is seen.
+    const wait = Math.max(0, MIN_SWELL_MS - (event.timeStamp - press.downAt));
+    control.lgLensTimer = setTimeout(() => control.classList.remove('lg-lens-active'), wait);
+    press = null;
+  };
+  document.addEventListener('pointerup', release);
+  document.addEventListener('pointercancel', release);
 })();
