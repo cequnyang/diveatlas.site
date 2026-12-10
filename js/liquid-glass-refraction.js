@@ -35,15 +35,26 @@
 
   // The map popup's glass layer reaches 10px above and 12px below the popup;
   // liquid-glass.css masks it to a body with 6px corners plus a pointer at the
-  // top or bottom. The rim follows the body, and fades out where the pointer
-  // joins it so the two read as one piece.
-  function popupShape(element, width) {
+  // bottom, or at the top when the popup opens below its anchor. The pointer
+  // paths here must match the masks there. The sheen follows the whole outline,
+  // so it runs on round the pointer; the rim fades out where the pointer joins,
+  // as its light blur would show the map pin under the tip sharply.
+  const POINTER_DOWN = { width: 24, height: 12, path: 'M0 0H24L13.4 10.6Q12 12 10.6 10.6Z' };
+  const POINTER_UP = { width: 20, height: 10, path: 'M0 10L8.8 1.2Q10 0 11.2 1.2L20 10Z' };
+  function popupShape(element, width, height) {
     const popup = element.closest('.leaflet-popup');
     const below = popup.classList.contains('diveatlas-popup-below');
     const offset = parseFloat(getComputedStyle(popup).getPropertyValue('--diveatlas-popup-arrow-offset-x')) || 0;
+    const pointer = below ? POINTER_UP : POINTER_DOWN;
     return {
       top: 10, right: 0, bottom: 12, left: 0, radius: 6,
-      gap: { side: below ? -1 : 1, center: width / 2 + offset, half: below ? 10 : 12 },
+      pointer: {
+        path: pointer.path,
+        x: width / 2 + offset - pointer.width / 2,
+        width: pointer.width,
+        side: below ? -1 : 1,
+        y: below ? 0 : height - pointer.height,
+      },
     };
   }
   const BEZEL = 5.6;    // Default width of the bending rim, in CSS pixels.
@@ -73,14 +84,118 @@
   const states = new Map();
   let nextId = 0;
 
+  // Distance from each pixel centre inward to the glass outline, with the
+  // outward edge normal. A plain rounded rectangle is measured exactly; a shape
+  // with a pointer is drawn to a canvas and measured with a Euclidean distance
+  // transform, so the rim follows every curve of the outline.
+  function outlineField(width, height, shape) {
+    const { top, right, bottom, left } = shape;
+    const count = width * height;
+    const distances = new Float32Array(count);
+    const normalsX = new Float32Array(count);
+    const normalsY = new Float32Array(count);
+    const cx = (left + width - right) / 2;
+    const cy = (top + height - bottom) / 2;
+    const radius = Math.min(shape.radius, cx - left, cy - top);
+    if (!shape.pointer) {
+      const innerX = cx - left - radius;
+      const innerY = cy - top - radius;
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const p = y * width + x;
+          const px = x + 0.5 - cx;
+          const py = y + 0.5 - cy;
+          const sx = Math.sign(px) || 1;
+          const sy = Math.sign(py) || 1;
+          const ax = Math.abs(px) - innerX;
+          const ay = Math.abs(py) - innerY;
+          if (ax > 0 && ay > 0) {
+            const length = Math.hypot(ax, ay);
+            distances[p] = radius - length;
+            normalsX[p] = (ax / length) * sx;
+            normalsY[p] = (ay / length) * sy;
+          } else if (ax > ay) {
+            distances[p] = radius - ax;
+            normalsX[p] = sx;
+          } else {
+            distances[p] = radius - ay;
+            normalsY[p] = sy;
+          }
+        }
+      }
+      return { distances, normalsX, normalsY, cx, cy };
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.beginPath();
+    context.roundRect(left, top, width - left - right, height - top - bottom, radius);
+    context.fill();
+    context.translate(shape.pointer.x, shape.pointer.y);
+    context.fill(new Path2D(shape.pointer.path));
+    const alpha = context.getImageData(0, 0, width, height).data;
+    // Squared distance to the nearest outside pixel, by Felzenszwalb and
+    // Huttenlocher's two-pass transform; the box beyond the canvas is outside.
+    const INF = 1e12;
+    const squared = new Float64Array(count);
+    for (let p = 0; p < count; p++) squared[p] = alpha[p * 4 + 3] >= 128 ? INF : 0;
+    const size = Math.max(width, height) + 2;
+    const f = new Float64Array(size);
+    const d = new Float64Array(size);
+    const v = new Int32Array(size);
+    const z = new Float64Array(size + 1);
+    const pass = (n, read, write) => {
+      // Pad with an outside sample at each end, so the canvas edge counts as outline.
+      f[0] = 0;
+      for (let q = 0; q < n; q++) f[q + 1] = read(q);
+      f[n + 1] = 0;
+      const m = n + 2;
+      let k = 0;
+      v[0] = 0;
+      z[0] = -Infinity;
+      z[1] = Infinity;
+      for (let q = 1; q < m; q++) {
+        let sv;
+        do {
+          const r = v[k];
+          sv = ((f[q] + q * q) - (f[r] + r * r)) / (2 * q - 2 * r);
+        } while (sv <= z[k] && --k >= 0);
+        k++;
+        v[k] = q;
+        z[k] = sv;
+        z[k + 1] = Infinity;
+      }
+      k = 0;
+      for (let q = 0; q < m; q++) {
+        while (z[k + 1] < q) k++;
+        d[q] = (q - v[k]) ** 2 + f[v[k]];
+      }
+      for (let q = 0; q < n; q++) write(q, d[q + 1]);
+    };
+    for (let x = 0; x < width; x++) pass(height, y => squared[y * width + x], (y, value) => { squared[y * width + x] = value; });
+    for (let y = 0; y < height; y++) pass(width, x => squared[y * width + x], (x, value) => { squared[y * width + x] = value; });
+    for (let p = 0; p < count; p++) distances[p] = squared[p] ? Math.sqrt(squared[p]) - 0.5 : -0.5;
+    // The normal points down the distance gradient, out of the glass.
+    const at = (x, y) => (x < 0 || y < 0 || x >= width || y >= height ? -0.5 : distances[y * width + x]);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const gx = at(x + 1, y) - at(x - 1, y);
+        const gy = at(x, y + 1) - at(x, y - 1);
+        const length = Math.hypot(gx, gy) || 1;
+        normalsX[y * width + x] = -gx / length;
+        normalsY[y * width + x] = -gy / length;
+      }
+    }
+    return { distances, normalsX, normalsY, cx, cy };
+  }
+
   // Red and green encode the x and y shift, 128 meaning none. Inside the rim
   // each pixel samples the backdrop further in along the edge normal, with the
   // shift growing quadratically towards the edge. Blue is how much of the rim
   // layer shows over the blurred interior; it is also kept for the tint.
-  // `shape` gives the glass body's inset within the box, its corner radius and
-  // an optional gap in the rim where a pointer joins one side.
   function displacementMap(width, height, shape, bezel, { inset = 0, width: sheenWidth = SHEEN_WIDTH } = {}) {
-    const { top, right, bottom, left, gap } = shape;
+    const { distances, normalsX, normalsY, cx, cy } = outlineField(width, height, shape);
     const rims = new Float32Array(width * height);
     const sheens = new Float32Array(width * height);
     const hues = new Float32Array(width * height);
@@ -90,61 +205,47 @@
     const context = canvas.getContext('2d');
     const image = context.createImageData(width, height);
     const data = image.data;
-    const cx = (left + width - right) / 2;
-    const cy = (top + height - bottom) / 2;
-    const radius = Math.min(shape.radius, cx - left, cy - top);
-    const innerX = cx - left - radius;
-    const innerY = cy - top - radius;
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
-        const px = x + 0.5 - cx;
-        const py = y + 0.5 - cy;
-        const sx = Math.sign(px) || 1;
-        const sy = Math.sign(py) || 1;
-        const ax = Math.abs(px) - innerX;
-        const ay = Math.abs(py) - innerY;
-        let distance;
-        let nx = 0;
-        let ny = 0;
-        if (ax > 0 && ay > 0) {
-          const length = Math.hypot(ax, ay);
-          distance = radius - length;
-          nx = (ax / length) * sx;
-          ny = (ay / length) * sy;
-        } else if (ax > ay) {
-          distance = radius - ax;
-          nx = sx;
-        } else {
-          distance = radius - ay;
-          ny = sy;
-        }
-        const i = (y * width + x) * 4;
-        // Outside the body (the popup pointer) the glass stays plain.
-        let fade = distance < 0 ? 0 : 1;
-        if (gap && fade && Math.sign(ny) === gap.side) {
-          fade = Math.min(1, Math.max(0, (Math.abs(x + 0.5 - gap.center) - gap.half) / 4));
-        }
+        const p = y * width + x;
+        const i = p * 4;
+        const distance = distances[p];
+        const nx = normalsX[p];
+        const ny = normalsY[p];
+        // Outside the outline the glass is masked away; leave it plain. The
+        // pointer is too small to bend: a rim would thin its tint to a hollow V.
+        // It keeps the sheen, so the edge colour runs on round it.
+        const inside = distance >= 0 ? 1 : 0;
+        const inPointer = y + 0.5 < shape.top || y + 0.5 > height - shape.bottom;
         let shift = 0;
         let rim = 0;
-        if (distance < bezel) {
-          const t = 1 - Math.max(distance, 0) / bezel;
-          shift = t * t * fade;
-          rim = t * t * (3 - 2 * t) * fade;
+        let join = 1;
+        const pointer = shape.pointer;
+        if (pointer && Math.sign(ny) === pointer.side) {
+          const reach = Math.abs(x + 0.5 - (pointer.x + pointer.width / 2)) - pointer.width / 2;
+          join = Math.min(1, Math.max(0, (reach + 2) / 8));
+        }
+        if (inside && !inPointer && distance < bezel) {
+          const t = 1 - distance / bezel;
+          shift = t * t * join;
+          rim = t * t * (3 - 2 * t) * join;
         }
         data[i] = Math.round(128 - nx * shift * 127);
         data[i + 1] = Math.round(128 - ny * shift * 127);
         data[i + 2] = Math.round(rim * 255);
-        rims[y * width + x] = rim;
-        if (distance < inset + sheenWidth) {
+        data[i + 3] = 255;
+        rims[p] = rim;
+        if (inside && distance < inset + sheenWidth) {
           // Brightest where the edge faces the light (top left) or away from it.
           const facing = Math.abs(nx + ny) * Math.SQRT1_2;
-          const edge = 1 - Math.abs(Math.max(distance, 0) - inset) / sheenWidth;
-          sheens[y * width + x] = Math.max(0, edge) ** 2 * (0.3 + 0.7 * facing) * fade;
+          const edge = 1 - Math.abs(distance - inset) / sheenWidth;
+          sheens[p] = Math.max(0, edge) ** 2 * (0.3 + 0.7 * facing);
           // The hue sweeps around the surface twice, so each side runs through
           // part of the spectrum instead of holding one colour.
-          hues[y * width + x] = (((Math.atan2(py / height, px / width) * 360) / Math.PI) % 360 + 360) % 360;
+          const px = x + 0.5 - cx;
+          const py = y + 0.5 - cy;
+          hues[p] = (((Math.atan2(py / height, px / width) * 360) / Math.PI) % 360 + 360) % 360;
         }
-        data[i + 3] = 255;
       }
     }
     context.putImageData(image, 0, 0);

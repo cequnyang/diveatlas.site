@@ -635,7 +635,9 @@ for (const type of ['fish-point', 'coral-point', 'coral-grid', 'dive-site']) {
         return {
           background: body.backgroundColor,
           masks: surface.maskImage,
-          surfaceBackground: surface.backgroundColor,
+          // Refracting glass paints its tint as an image that thins over the rim.
+          surfaceTinted: surface.backgroundColor !== 'rgba(0, 0, 0, 0)' ||
+            (element.hasAttribute('data-lg-refract') && surface.backgroundImage.includes('data:image/png')),
           surfaceDisplay: surface.display,
           surfaceTop: parseFloat(surface.top),
           surfaceHeight: parseFloat(surface.height),
@@ -645,7 +647,7 @@ for (const type of ['fish-point', 'coral-point', 'coral-grid', 'dive-site']) {
       expect(material.background).toBe('rgba(0, 0, 0, 0)');
       await expect(popup.locator('.leaflet-popup-content-wrapper')).toHaveCSS('box-shadow', 'none');
       expect(material.masks.match(/url\(/g)).toHaveLength(2);
-      expect(material.surfaceBackground).not.toBe('rgba(0, 0, 0, 0)');
+      expect(material.surfaceTinted).toBe(true);
       expect(material.surfaceDisplay).not.toBe('none');
       expect(material.surfaceTop).toBeLessThan(0);
       expect(material.surfaceHeight).toBeGreaterThan(material.bodyHeight);
