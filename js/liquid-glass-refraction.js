@@ -28,7 +28,7 @@
     // The Layers panel's white inset highlights cover its outermost pixel, so its
     // sheen starts one pixel in, runs narrower and is drawn stronger. Its rim is
     // narrower too, as a wide one reads as a band on the long panel.
-    { selector: '#bioLegend', pseudo: true, bezel: 3, sheen: { inset: 1, width: 1.6, boost: 1.4 } },
+    { selector: '#bioLegend', pseudo: true, bezel: 2.2, sheen: { inset: 1, width: 1.6, boost: 1.4 } },
     { selector: '#mapWelcome' },
     { selector: '#map .leaflet-popup > .leaflet-popup-content-wrapper', pseudo: true, shape: popupShape },
   ];
@@ -57,8 +57,8 @@
       },
     };
   }
-  const BEZEL = 5.6;    // Default width of the bending rim, in CSS pixels.
-  const SCALE = 14;     // Largest backdrop shift at the very edge is SCALE / 2 pixels,
+  const BEZEL = 4;      // Default width of the bending rim, in CSS pixels.
+  const SCALE = 10;     // Largest backdrop shift at the very edge is SCALE / 2 pixels,
                         // for the default rim; narrower rims shift less in proportion.
   // With ?refract=dispersion, red bends this much less than green and blue this
   // much more. It is off by default: the three displacement passes it takes cost
