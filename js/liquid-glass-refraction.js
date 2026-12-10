@@ -25,7 +25,9 @@
 
   // Surfaces that refract. `pseudo` marks surfaces whose glass is drawn by ::before.
   const TARGETS = [
-    { selector: '#bioLegend', pseudo: true },
+    // The Layers panel's white inset highlights cover its outermost pixel, so its
+    // sheen starts one pixel in, runs narrower and is drawn stronger.
+    { selector: '#bioLegend', pseudo: true, sheen: { inset: 1, width: 1.6, boost: 1.4 } },
     { selector: '#mapWelcome' },
     { selector: '#map .leaflet-popup > .leaflet-popup-content-wrapper', pseudo: true },
   ];
@@ -59,7 +61,7 @@
   // each pixel samples the backdrop further in along the edge normal, with the
   // shift growing quadratically towards the edge. Blue is how much of the rim
   // layer shows over the blurred interior; it is also kept for the tint.
-  function displacementMap(width, height, radius) {
+  function displacementMap(width, height, radius, { inset = 0, width: sheenWidth = SHEEN_WIDTH } = {}) {
     const rims = new Float32Array(width * height);
     const sheens = new Float32Array(width * height);
     const hues = new Float32Array(width * height);
@@ -108,10 +110,10 @@
         data[i + 1] = Math.round(128 - ny * shift * 127);
         data[i + 2] = Math.round(rim * 255);
         rims[y * width + x] = rim;
-        if (distance < SHEEN_WIDTH) {
+        if (distance < inset + sheenWidth) {
           // Brightest where the edge faces the light (top left) or away from it.
           const facing = Math.abs(nx + ny) * Math.SQRT1_2;
-          const edge = 1 - Math.max(distance, 0) / SHEEN_WIDTH;
+          const edge = 1 - Math.abs(Math.max(distance, 0) - inset) / sheenWidth;
           sheens[y * width + x] = edge * edge * (0.3 + 0.7 * facing);
           // The hue sweeps around the surface twice, so each side runs through
           // part of the spectrum instead of holding one colour.
@@ -135,7 +137,7 @@
   // The surface's tint colour, with its opacity cut back over the rim, and a
   // thin rainbow sheen along the outer edge whose colour shifts along it, the
   // way a lens rim splits light.
-  function tintImage(width, height, { rims, sheens, hues }, [r, g, b, a]) {
+  function tintImage(width, height, { rims, sheens, hues }, [r, g, b, a], boost = 1) {
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
@@ -143,12 +145,12 @@
     const image = context.createImageData(width, height);
     const data = image.data;
     const light = 0.2126 * r + 0.7152 * g + 0.0722 * b > 150;
-    const strength = light ? LIGHT_SHEEN : SHEEN;
+    const strength = (light ? LIGHT_SHEEN : SHEEN) * boost;
     const lightness = light ? 0.5 : 0.62;
     for (let p = 0; p < rims.length; p++) {
       const i = p * 4;
       const base = (a / 255) * (1 - RIM_CLEAR * rims[p]);
-      const sheen = PRISM ? strength * sheens[p] : 0;
+      const sheen = PRISM ? Math.min(1, strength * sheens[p]) : 0;
       if (!sheen) {
         data[i] = r;
         data[i + 1] = g;
@@ -243,7 +245,7 @@
       state.filter.setAttribute('height', String(height));
       state.image.setAttribute('width', String(width));
       state.image.setAttribute('height', String(height));
-      const map = displacementMap(width, height, radius);
+      const map = displacementMap(width, height, radius, state.sheen);
       state.image.setAttribute('href', map.href);
       state.map = map;
       state.tintKey = '';
@@ -255,7 +257,7 @@
     const tintKey = `${key}|${tint.join(',')}`;
     if (tintKey !== state.tintKey) {
       state.tintKey = tintKey;
-      state.tintUrl = `url("${tintImage(width, height, state.map, tint)}")`;
+      state.tintUrl = `url("${tintImage(width, height, state.map, tint, state.sheen && state.sheen.boost)}")`;
     }
     const layers = (value, extra) => (style.backgroundImage === 'none' ? extra : `${value}, ${extra}`);
     element.style.setProperty('--lg-refract-image', layers(style.backgroundImage, state.tintUrl));
@@ -281,7 +283,7 @@
       for (const element of document.querySelectorAll(target.selector)) {
         if (states.has(element)) continue;
         const parts = createFilter(`lg-refract-${nextId++}`);
-        states.set(element, { pseudo: target.pseudo, key: '', ...parts });
+        states.set(element, { pseudo: target.pseudo, sheen: target.sheen, key: '', ...parts });
         resizeObserver.observe(element);
         refresh(element);
       }
