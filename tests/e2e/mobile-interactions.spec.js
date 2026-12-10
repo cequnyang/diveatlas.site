@@ -1723,7 +1723,13 @@ test(`map sheet entrance survives content refresh for ${type}`, async ({ page })
   if (type === 'coral-grid') await clickFixture(page, `motion-${type}`);
   else await page.evaluate(type => window.__DIVEATLAS_TEST__.openFixturePopup(`motion-${type}`), type);
   const frames = await page.evaluate(() => window.__motionFrames);
-  expect(frames.filter(frame => frame.y > 2 && frame.y < frame.height - 2).length, type).toBeGreaterThan(2);
+  // A busy runner paints few frames in the 280ms entrance, so check its shape
+  // rather than a frame count: it is seen in motion, never jumps back down
+  // (a refresh restarting it would), and ends in place. The refresh can make
+  // the sheet taller, so compare the share of its height still offscreen.
+  expect(frames.some(frame => frame.y > 2 && frame.y < frame.height - 2), type).toBe(true);
+  const offscreen = frames.map(frame => frame.y / frame.height);
+  for (let i = 1; i < offscreen.length; i++) expect(offscreen[i], `${type} frame ${i}`).toBeLessThanOrEqual(offscreen[i - 1] + 0.02);
   expect(frames.at(-1).y, type).toBeCloseTo(0,0);
 });
 }
