@@ -9,6 +9,7 @@
     if (document.getElementById('savedTripsPanel')) return;
     const locale = () => document.documentElement.lang || 'en';
     const tr = (key, values) => window.DiveAtlasTripCopy.text(locale(), key, values);
+    const reminderMonth = trip => new Intl.DateTimeFormat(locale(), {month:'long'}).format(new Date(2020, trip.month - 1, 1));
     const count = (total, short = false) => window.DiveAtlasTripCopy.count(locale(), total, short);
     const cloud = window.DiveAtlasTripCloud;
     // undefined until the session check answers; null when signed out.
@@ -19,7 +20,8 @@
     // dirty/tombstones: edits and deletions not yet confirmed by the server.
     // shares: links created in this browser, with anonymous delete tokens.
     let data = { version:1, active:null, trips:[], owner:null, dirty:[], tombstones:[], shares:[] }, storageOK = true, pending = null, origin = null, timer, restoring = false, monthWheel, selectionFeedback = null, pendingContext = null, lastFeedback = null, pendingExample = null, acceptedExample = null;
-    const cleanTrip = t => ({ id:t.id, name:t.name, month:Number.isInteger(t.month) && t.month >= 1 && t.month <= 12 ? t.month : null, sites:t.sites.filter(validSite), context:typeof t.context === 'string' && t.context.length <= 6000 ? t.context : null, updatedAt:Number.isSafeInteger(t.updatedAt) && t.updatedAt > 0 ? t.updatedAt : 1 });
+    const validReminder = r => Boolean(r) && typeof r === 'object' && typeof r.lang === 'string' && Array.isArray(r.sites);
+    const cleanTrip = t => ({ reminder:validReminder(t.reminder) ? t.reminder : null, id:t.id, name:t.name, month:Number.isInteger(t.month) && t.month >= 1 && t.month <= 12 ? t.month : null, sites:t.sites.filter(validSite), context:typeof t.context === 'string' && t.context.length <= 6000 ? t.context : null, updatedAt:Number.isSafeInteger(t.updatedAt) && t.updatedAt > 0 ? t.updatedAt : 1 });
     const tripShape = t => t && typeof t.id === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(t.id) && typeof t.name === 'string' && t.name.length <= 70 && Array.isArray(t.sites);
     try {
       const stored = localStorage.getItem(KEY);
@@ -131,7 +133,7 @@
     const write = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); storageOK = true; } catch (_) { storageOK = false; } };
     // persist() is called after every edit. Comparing each trip with its last
     // known content finds what changed without tracking every edit site.
-    const fingerprint = t => JSON.stringify([t.name, t.month, t.sites, t.context]);
+    const fingerprint = t => JSON.stringify([t.name, t.month, t.sites, t.context, t.reminder || null]);
     let known = new Map();
     const adopt = () => { known = new Map(data.trips.map(t => [t.id, fingerprint(t)])); };
     adopt();
@@ -157,7 +159,25 @@
       }
       write();
       if (changed) scheduleSync(1500);
+      refreshReminders();
     };
+    // A reminder's condition summary covers the trip month and first sites
+    // it was worked out from; redo it once after either changes.
+    let reminderRefresh = null;
+    const failedReminders = new Set();
+    function refreshReminders() {
+      const helper = window.DiveAtlasTripReminder;
+      if (reminderRefresh || !helper) return;
+      const trip = data.trips.find(t => t.reminder && t.month && t.sites.length && t.reminder.key !== helper.key(t) && !failedReminders.has(t.id + helper.key(t)));
+      if (!trip) return;
+      const key = helper.key(trip);
+      reminderRefresh = helper.summarize(trip).then(summary => {
+        if (!trip.reminder || !data.trips.includes(trip) || helper.key(trip) !== key) return;
+        trip.reminder = summary;
+        reminderRefresh = null;
+        persist();
+      }).catch(() => { failedReminders.add(trip.id + key); }).finally(() => { reminderRefresh = null; });
+    }
     let syncing = null, syncAgain = false, syncTimer = null, lastSync = 0;
     const signedIn = () => typeof user?.id === 'string' && user.id.length > 0;
     function scheduleSync(delay) {
@@ -331,7 +351,10 @@
       if (sharedView) { renderShared(); return; }
       const trip = active();
       const content = trip ? `<label>${escape(tr('trip'))}<span class="temperature-select-hit-area"><button class="map-welcome-language saved-trips-picker" type="button" aria-label="${escape(tr('chooseTrip'))}" aria-haspopup="listbox" aria-expanded="false" aria-controls="savedTripsMenu">${escape(trip.name)}</button></span></label>
-        <label hidden>${escape(tr('month'))}<span class="temperature-select-hit-area saved-trips-month-picker"><select id="savedTripMonth" aria-label="${escape(tr('month'))}"><option value="">${escape(tr('undecided'))}</option>${Array.from({length:12},(_,i) => `<option value="${i+1}"${trip.month === i+1 ? ' selected' : ''}>${new Intl.DateTimeFormat(locale(),{month:'long'}).format(new Date(2020,i,1))}</option>`).join('')}</select></span></label>
+        <label>${escape(tr('month'))}<span class="temperature-select-hit-area saved-trips-month-picker"><select id="savedTripMonth" aria-label="${escape(tr('month'))}"><option value="">${escape(tr('undecided'))}</option>${Array.from({length:12},(_,i) => `<option value="${i+1}"${trip.month === i+1 ? ' selected' : ''}>${new Intl.DateTimeFormat(locale(),{month:'long'}).format(new Date(2020,i,1))}</option>`).join('')}</select></span></label>
+        ${cloud ? `<div class="saved-trips-reminder" data-reminder-row${trip.month && trip.sites.length ? '' : ' hidden'}>${signedIn()
+          ? `<label><input type="checkbox" data-remind${trip.reminder ? ' checked' : ''}><span>${escape(tr('remind'))}</span></label><p class="saved-trips-reminder-status" data-remind-status role="status">${trip.reminder ? escape(tr('remindOn', {month:reminderMonth(trip)})) : ''}</p>`
+          : `<p class="saved-trips-reminder-status">${escape(tr('remindSignIn'))} <a href="/api/auth/google">${escape(tr('signIn'))}</a></p>`}</div>` : ''}
         <div class="map-welcome-navigation" hidden><button class="tutorial-button primary tutorial-cta saved-trips-resume" data-resume type="button">${escape(tr('resume'))}</button></div><h3>${escape(count(trip.sites.length))}</h3>
         ${trip.sites.length ? `<div class="saved-trips-site-list" role="region" aria-label="${escape(tr('savedSites'))}" tabindex="0">${trip.sites.map((site,index) => `<div class="dive-search-result saved-trips-row"><button type="button" class="saved-trips-site" data-site="${index}" title="${escape(tr('showMap'))}">${siteCopy(site)}</button><button class="tutorial-close" type="button" data-remove="${index}" aria-label="${escape(tr('remove',{name:site.name}))}" title="${escape(tr('remove',{name:site.name}))}"></button></div>`).join('')}</div>` : `<p class="saved-trips-empty">${escape(tr('noSites'))}</p>`}` :
         `<div class="saved-trips-empty saved-trips-first"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><h3>${escape(tr('noTrips'))}</h3><p>${escape(tr('startTrip'))}</p><div class="map-welcome-navigation"><button class="tutorial-button primary tutorial-cta" type="button" data-explore>${escape(tr('explore'))}</button></div></div>`;
@@ -350,7 +373,26 @@
         if (!tripSurface.classList.contains('visible') && ['ArrowDown','ArrowUp'].includes(event.key)) { event.preventDefault(); openTripMenu(); return; }
         if (tripSurface.classList.contains('visible')) tripMenu.keydown(event,{activeIndex:tripMenuIndex,visibleCount:data.trips.length,total:data.trips.length,setActive:index => { tripMenuIndex=tripMenu.setActive(index); },open:() => {},dismiss:dismissTripMenu});
       };
-      panel.querySelector('#savedTripMonth').onchange = event => { trip.month = Number(event.target.value) || null; persist(); };
+      const reminderRow = panel.querySelector('[data-reminder-row]'), remind = panel.querySelector('[data-remind]'), remindStatus = panel.querySelector('[data-remind-status]');
+      panel.querySelector('#savedTripMonth').onchange = event => {
+        trip.month = Number(event.target.value) || null; persist();
+        if (reminderRow) reminderRow.hidden = !(trip.month && trip.sites.length);
+        if (remindStatus && trip.reminder && trip.month) remindStatus.textContent = tr('remindOn', {month:reminderMonth(trip)});
+      };
+      if (remind) remind.onchange = async () => {
+        if (!remind.checked) { trip.reminder = null; persist(); remindStatus.textContent = ''; return; }
+        remind.disabled = true; remindStatus.textContent = tr('remindWorking');
+        try {
+          const summary = await window.DiveAtlasTripReminder.summarize(trip);
+          // A sync during the wait may have replaced the trip object.
+          const current = data.trips.find(t => t.id === trip.id);
+          if (current) { current.reminder = summary; persist(); }
+          remindStatus.textContent = tr('remindOn', {month:reminderMonth(trip)});
+          window.DiveAtlasAnalytics?.track('trip_reminder', {kind:'on'});
+        } catch (_) {
+          remind.checked = false; remindStatus.textContent = tr('remindFailed');
+        } finally { remind.disabled = false; }
+      };
       monthWheel = adapter.monthWheel(panel.querySelector('#savedTripMonth'));
       panel.querySelector('[data-resume]').onclick = () => {
         const context = trip.context;

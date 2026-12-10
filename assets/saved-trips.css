@@ -224,3 +224,10 @@
 .saved-trips-share > .saved-trips-share-status { margin:0; }
 .saved-trips-share > .saved-trips-share-status:empty { margin-block:-8px; }
 @media (max-width:720px) { .saved-trips-share-modes { grid-template-columns:1fr; } }
+/* Trip reminder opt-in under the travel month. */
+.saved-trips-reminder { margin-top:10px; font-size:13px; }
+.saved-trips-panel .saved-trips-reminder label { display:flex; align-items:center; gap:8px; margin:0; color:inherit; font-size:13px; cursor:pointer; }
+.saved-trips-reminder input { width:16px; height:16px; margin:0; accent-color:#2f6fd6; }
+.saved-trips-reminder-status { margin:6px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
+.saved-trips-reminder-status:empty { display:none; }
+.saved-trips-reminder-status a { color:inherit; text-decoration:underline; }

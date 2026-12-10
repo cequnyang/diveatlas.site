@@ -37,9 +37,9 @@ test('map saves a site, opens and closes its list without moving, and persists t
   await expect(panel).toBeVisible();
   await expect(panel.locator('.saved-trips-site')).toContainText('Test dive site');
   await expect(panel.locator('.saved-trips-site .dive-search-result-meta')).toContainText(/5.*18/);
-  await expect(panel.getByLabel('Travel month')).toBeHidden();
+  await expect(panel.locator('label').filter({hasText:'Travel month'})).toBeVisible();
   await expect(panel.locator('[data-resume]')).toBeHidden();
-  // These controls are intentionally hidden, with state/handlers retained.
+  // Continue planning stays hidden, with its state and handler retained.
   await panel.getByLabel('Travel month').evaluate(select=>{select.value='11';select.dispatchEvent(new Event('change',{bubbles:true}))});
   const before=await page.evaluate(()=>{const m=window.__DIVEATLAS_TEST__.map;return [m.getCenter().lat,m.getCenter().lng,m.getZoom()]});
   await page.keyboard.press('Escape');
@@ -291,6 +291,7 @@ test('late search results preserve a newly opened trips panel @desktop-only',asy
   }
 });
 
+// Sites tapped while the trip sheet is open sit in the map's upper part: on phones the sheet covers the lower half.
 test('trip surfaces yield to other map tasks and preserve their own child menu',async({page})=>{
   const trips={version:1,active:'first',trips:[{id:'first',name:'My trip',month:null,sites:[],context:null}]};
   await openMap(page,{localStorage:{[KEY]:JSON.stringify(trips)}});
@@ -316,7 +317,7 @@ test('trip surfaces yield to other map tasks and preserve their own child menu',
   await expect(panel).toBeVisible();
   if (mobile) await expect(page.locator('#topMenuDropdown')).toBeHidden();
   else await expect(page.locator('#topMenuDropdown')).toBeVisible();
-  await page.evaluate(()=>window.__DIVEATLAS_TEST__.addDiveSite(-5.7,131,'overlay-trip-test',{withFallbackPhoto:true}));
+  await page.evaluate(()=>{const m=window.__DIVEATLAS_TEST__.map,p=m.containerPointToLatLng([m.getSize().x/2,m.getSize().y*0.3]);window.__DIVEATLAS_TEST__.addDiveSite(p.lat,p.lng,'overlay-trip-test',{withFallbackPhoto:true});});
   await clickFixture(page,'overlay-trip-test');
   await expect(panel).toBeHidden();
   await page.locator('[data-save-trip-site="overlay-trip-test"]').click();
@@ -480,7 +481,7 @@ test('trip lists show newest created first and select the displayed trip',async(
   await expect(rows.locator('.dive-search-result-title')).toHaveText(['new','middle','old']);
   await rows.nth(1).locator('.saved-trips-site').click();
   await expect(page.locator('#savedTripsPanel .saved-trips-picker')).toHaveText('middle');
-  await page.evaluate(()=>window.__DIVEATLAS_TEST__.addDiveSite(-5.7,131,'order-test',{withFallbackPhoto:true}));
+  await page.evaluate(()=>{const m=window.__DIVEATLAS_TEST__.map,p=m.containerPointToLatLng([m.getSize().x/2,m.getSize().y*0.3]);window.__DIVEATLAS_TEST__.addDiveSite(p.lat,p.lng,'order-test',{withFallbackPhoto:true});});
   await clickFixture(page,'order-test');
   await page.locator('[data-save-trip-site="order-test"]').click();
   await expect(page.locator('.saved-trips-choice .dive-search-result-title')).toHaveText(['new','middle','old']);

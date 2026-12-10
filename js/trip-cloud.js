@@ -47,7 +47,7 @@
     return { id: trip.id, name: trip.name, month: trip.month ?? null, sites: trip.sites || [], context: trip.context ?? null, updatedAt: trip.updatedAt };
   }
 
-  const forUpload = trip => ({ id: trip.id, updatedAt: trip.updatedAt || 1, name: trip.name, month: trip.month, sites: trip.sites, context: trip.context });
+  const forUpload = trip => ({ id: trip.id, updatedAt: trip.updatedAt || 1, name: trip.name, month: trip.month, sites: trip.sites, context: trip.context, reminder: trip.reminder ?? null });
 
   window.DiveAtlasTripCloud = {
     merge,
