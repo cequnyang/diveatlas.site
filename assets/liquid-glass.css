@@ -702,12 +702,15 @@ body .leaflet-popup :is(.dive-popup-photo-credit, .dive-popup-source--compact, .
 }
 /* Refraction prototype: js/liquid-glass-refraction.js sets --lg-refract to an
    edge-bending SVG filter followed by the surface's own filters, and redraws
-   the tint as an image that thins out over the rim, in Chromium only.
-   !important outranks the per-surface rules above. */
+   the tint as an image that thins out over the rim, in Chromium only. Its
+   backdrop adaptation sets --lg-adapt-fill, more of the tint laid over that
+   image, and --lg-adapt-brightness, a last brightness step, from the map's
+   brightness under the surface. !important outranks the per-surface rules
+   above. */
 body [data-lg-refract]:not([data-lg-refract-pseudo]),
 body [data-lg-refract][data-lg-refract-pseudo]::before {
-  -webkit-backdrop-filter: var(--lg-refract) !important;
-  backdrop-filter: var(--lg-refract) !important;
+  -webkit-backdrop-filter: var(--lg-refract) brightness(var(--lg-adapt-brightness, 1)) !important;
+  backdrop-filter: var(--lg-refract) brightness(var(--lg-adapt-brightness, 1)) !important;
   background-color: transparent !important;
   background-image: var(--lg-refract-image) !important;
   background-size: var(--lg-refract-size) !important;

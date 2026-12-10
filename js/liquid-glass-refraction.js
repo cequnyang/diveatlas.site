@@ -477,6 +477,10 @@
     element.style.setProperty('--lg-refract', `url(#${state.filter.id}) ${rest}`.trim());
     // The tint image goes under the surface's own background images.
     const tint = rgba(style.backgroundColor);
+    state.tint = tint;
+    state.light = 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2] > 150;
+    // Keep the backdrop adaptation's fill in the surface's tint colour.
+    if (state.adapt) setAdapt(element, state, state.adapt.fill, state.adapt.brightness);
     const tintKey = `${key}|${tint.join(',')}`;
     if (tintKey !== state.tintKey) {
       state.tintKey = tintKey;
@@ -484,10 +488,12 @@
       state.tintUrl = `url("${state.tintHref}")`;
     }
     const layers = (value, extra) => (style.backgroundImage === 'none' ? extra : `${value}, ${extra}`);
-    element.style.setProperty('--lg-refract-image', layers(style.backgroundImage, state.tintUrl));
-    element.style.setProperty('--lg-refract-size', layers(style.backgroundSize, '100% 100%'));
-    element.style.setProperty('--lg-refract-repeat', layers(style.backgroundRepeat, 'no-repeat'));
-    element.style.setProperty('--lg-refract-origin', layers(style.backgroundOrigin, 'border-box'));
+    // The backdrop adaptation's fill (see adaptation) lies over the tint.
+    const fill = 'linear-gradient(var(--lg-adapt-fill, transparent), var(--lg-adapt-fill, transparent))';
+    element.style.setProperty('--lg-refract-image', layers(style.backgroundImage, `${fill}, ${state.tintUrl}`));
+    element.style.setProperty('--lg-refract-size', layers(style.backgroundSize, '100% 100%, 100% 100%'));
+    element.style.setProperty('--lg-refract-repeat', layers(style.backgroundRepeat, 'no-repeat, no-repeat'));
+    element.style.setProperty('--lg-refract-origin', layers(style.backgroundOrigin, 'border-box, border-box'));
     element.toggleAttribute('data-lg-refract-pseudo', Boolean(state.pseudo));
     element.setAttribute('data-lg-refract', '');
   }
@@ -546,6 +552,179 @@
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   scan();
+
+  // Backdrop adaptation: like Apple's Liquid Glass, each surface responds to
+  // what lies under it so its text stays legible. A surface's text keeps its
+  // theme, so the glass does not flip between light and dark; instead, over a
+  // backdrop darker than light glass expects (or brighter than dark glass
+  // expects) it lays more of its own tint over the backdrop and brightens (or
+  // dims) what shows through. The map's canvases are composited at 1/8 scale
+  // every SAMPLE_MS while the map is still, and each surface eases to the
+  // average brightness under it. ?refract=noadapt turns this off.
+  const ADAPT = !/[?&]refract=noadapt/.test(location.search);
+  const SAMPLE_MS = 500;
+  const RESAMPLE_MS = 3000;     // Sample this often even when nothing seems to change.
+  const SAMPLE_SCALE = 1 / 8;
+  const ADAPT_MS = 300;
+  const ADAPT_STEP = 0.03;      // Ignore smaller changes in backdrop brightness.
+  const LIGHT_EXPECTS = 0.75;   // Light glass needs no help over a backdrop this bright...
+  const LIGHT_DARKEST = 0.15;   // ...and its most here.
+  const DARK_EXPECTS = 0.3;     // Dark glass needs no help over a backdrop this dark...
+  const DARK_BRIGHTEST = 0.8;   // ...and its most here.
+  const sampler = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const tainted = new WeakSet();   // Map layers the page may not read back.
+  const clamp01 = value => Math.min(1, Math.max(0, value));
+
+  // How much a surface's glass compensates for its backdrop, from 0 to 1, and
+  // the fill and brightness that follow. A fill of the surface's own tint over
+  // its tint image raises the tint's opacity; 0.5 takes light glass's 74% to
+  // 87% and dark glass's 70% to 85%.
+  function adaptation(light, luminance) {
+    const need = light
+      ? clamp01((LIGHT_EXPECTS - luminance) / (LIGHT_EXPECTS - LIGHT_DARKEST))
+      : clamp01((luminance - DARK_EXPECTS) / (DARK_BRIGHTEST - DARK_EXPECTS));
+    return { fill: 0.5 * need, brightness: light ? 1 + 0.35 * need : 1 - 0.3 * need };
+  }
+
+  // The map's layers drawn into the sampler, in the map's coordinates.
+  function drawMap(mapElement, bounds) {
+    const width = Math.max(1, Math.round(bounds.width * SAMPLE_SCALE));
+    const height = Math.max(1, Math.round(bounds.height * SAMPLE_SCALE));
+    if (sampler.canvas.width !== width || sampler.canvas.height !== height) {
+      sampler.canvas.width = width;
+      sampler.canvas.height = height;
+    }
+    sampler.globalAlpha = 1;
+    sampler.fillStyle = getComputedStyle(mapElement).backgroundColor;
+    sampler.fillRect(0, 0, width, height);
+    const layers = [...mapElement.querySelectorAll('.leaflet-pane canvas, .leaflet-pane img.leaflet-tile-loaded')]
+      .filter(layer => !tainted.has(layer) && !layer.closest('.leaflet-popup-pane, .leaflet-tooltip-pane'))
+      .map((layer, order) => {
+        const pane = layer.closest('.leaflet-pane');
+        return { layer, order, z: parseFloat(getComputedStyle(pane).zIndex) || 0 };
+      })
+      .sort((a, b) => a.z - b.z || a.order - b.order);
+    for (const { layer } of layers) {
+      const box = layer.getBoundingClientRect();
+      if (!box.width || !box.height || box.right < bounds.left || box.left > bounds.right
+        || box.bottom < bounds.top || box.top > bounds.bottom) continue;
+      let opacity = 1;
+      for (let node = layer; node && node !== mapElement; node = node.parentElement) {
+        const style = getComputedStyle(node);
+        if (style.visibility === 'hidden' || style.display === 'none') opacity = 0;
+        opacity *= parseFloat(style.opacity);
+      }
+      if (!opacity) continue;
+      sampler.globalAlpha = opacity;
+      sampler.drawImage(layer, (box.left - bounds.left) * SAMPLE_SCALE, (box.top - bounds.top) * SAMPLE_SCALE,
+        box.width * SAMPLE_SCALE, box.height * SAMPLE_SCALE);
+    }
+    return layers;
+  }
+
+  // Mark the layers the page may not read back, so later samples skip them.
+  function findTainted(layers) {
+    const test = document.createElement('canvas').getContext('2d');
+    for (const { layer } of layers) {
+      test.clearRect(0, 0, 1, 1);
+      try {
+        test.drawImage(layer, 0, 0, 1, 1);
+        test.getImageData(0, 0, 1, 1);
+      } catch (error) {
+        tainted.add(layer);
+        test.canvas.width = 1;   // A tainted canvas stays tainted; start a fresh one.
+      }
+    }
+  }
+
+  let lastSignature = '';
+  let lastSample = 0;
+  function sampleBackdrop() {
+    const mapElement = document.getElementById('map');
+    if (!mapElement || document.hidden) return;
+    // The map is moving: sample once it settles.
+    if (mapElement.matches('.leaflet-dragging, .leaflet-zoom-anim, .leaflet-pan-anim') || mapElement.querySelector('.leaflet-zoom-anim')) return;
+    // Skip when the map, its loaded tiles, its surfaces and the theme are as
+    // they were; overlays that redraw in place are caught every RESAMPLE_MS.
+    const pane = mapElement.querySelector('.leaflet-map-pane');
+    const signature = [pane && pane.style.transform, mapElement.querySelectorAll('.leaflet-tile-loaded').length,
+      document.documentElement.dataset.theme, mapElement.clientWidth, mapElement.clientHeight,
+      [...states.values()].filter(state => state.luminance === undefined).length].join('|');
+    const now = performance.now();
+    if (signature === lastSignature && now - lastSample < RESAMPLE_MS) return;
+    lastSignature = signature;
+    lastSample = now;
+    const bounds = mapElement.getBoundingClientRect();
+    let pixels;
+    try {
+      drawMap(mapElement, bounds);
+      pixels = sampler.getImageData(0, 0, sampler.canvas.width, sampler.canvas.height);
+    } catch (error) {
+      findTainted(drawMap(mapElement, bounds));
+      try {
+        drawMap(mapElement, bounds);
+        pixels = sampler.getImageData(0, 0, sampler.canvas.width, sampler.canvas.height);
+      } catch (retryError) {
+        return;
+      }
+    }
+    for (const [element, state] of states) {
+      if (!element.hasAttribute('data-lg-refract') || state.light === undefined) continue;
+      const box = element.getBoundingClientRect();
+      const left = Math.max(0, Math.floor((box.left - bounds.left) * SAMPLE_SCALE));
+      const top = Math.max(0, Math.floor((box.top - bounds.top) * SAMPLE_SCALE));
+      const right = Math.min(pixels.width, Math.ceil((box.right - bounds.left) * SAMPLE_SCALE));
+      const bottom = Math.min(pixels.height, Math.ceil((box.bottom - bounds.top) * SAMPLE_SCALE));
+      let luminance = state.light ? 1 : 0;   // Off the map: no compensation.
+      if (right > left && bottom > top) {
+        let sum = 0;
+        for (let y = top; y < bottom; y++) {
+          for (let x = left; x < right; x++) {
+            const i = (y * pixels.width + x) * 4;
+            sum += 0.2126 * pixels.data[i] + 0.7152 * pixels.data[i + 1] + 0.0722 * pixels.data[i + 2];
+          }
+        }
+        luminance = sum / ((right - left) * (bottom - top) * 255);
+      }
+      if (state.luminance !== undefined && Math.abs(luminance - state.luminance) < ADAPT_STEP) continue;
+      state.luminance = luminance;
+      adaptTo(element, state, adaptation(state.light, luminance));
+    }
+  }
+
+  // Ease each surface's fill and brightness to its new values.
+  const easing = new Set();
+  function setAdapt(element, state, fill, brightness) {
+    const [r, g, b] = state.tint;
+    element.style.setProperty('--lg-adapt-fill', `rgb(${r} ${g} ${b} / ${(fill * 100).toFixed(1)}%)`);
+    element.style.setProperty('--lg-adapt-brightness', brightness.toFixed(3));
+    state.adapt = { fill, brightness };
+  }
+  function adaptTo(element, state, target) {
+    const from = state.adapt || { fill: 0, brightness: 1 };
+    state.ease = { from, target, start: performance.now() };
+    if (!easing.size) requestAnimationFrame(stepEasing);
+    easing.add(element);
+  }
+  function stepEasing(now) {
+    for (const element of easing) {
+      const state = states.get(element);
+      const { from, target, start } = state.ease;
+      const t = Math.min(1, (now - start) / ADAPT_MS);
+      const k = t * t * (3 - 2 * t);
+      setAdapt(element, state, from.fill + (target.fill - from.fill) * k, from.brightness + (target.brightness - from.brightness) * k);
+      if (t === 1) easing.delete(element);
+    }
+    if (easing.size) requestAnimationFrame(stepEasing);
+  }
+
+  if (ADAPT) {
+    setInterval(sampleBackdrop, SAMPLE_MS);
+    // A theme switch changes what each surface needs; sample afresh.
+    new MutationObserver(() => {
+      for (const state of states.values()) state.luminance = undefined;
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
 
   // Clear lens (prototype): while a segmented control with a sliding thumb is
   // pressed, its thumb swells into a drop of clear glass laid over the labels, like the selected

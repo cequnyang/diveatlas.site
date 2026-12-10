@@ -285,7 +285,8 @@ async function expectGlassMaterial(locator, tint, filterSteps) {
     });
     expect(image).toMatch(/url\("(blob|data):/);
     expect(filter.startsWith('url("#lg-refract-')).toBe(true);
-    expect(filter.endsWith(`) ${filterSteps}`)).toBe(true);
+    // The backdrop adaptation adds a final brightness step after them.
+    expect(filter).toContain(`) ${filterSteps} brightness(`);
   } else {
     await expect(locator).toHaveCSS('background-color', tint);
     await expect(locator).toHaveCSS('backdrop-filter', `blur(20px) ${filterSteps}`);
