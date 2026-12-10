@@ -501,7 +501,7 @@ body .comparison-share-dialog {
 /* Link-preview card (?card=1): the share preview at 1200x630 for the share-preview Worker's screenshot. */
 html[data-comparison-card] body > :not(#comparisonCard) { display:none !important; }
 html[data-comparison-card], html[data-comparison-card] body { width:1200px; height:630px; margin:0; overflow:hidden; background:#fff; }
-#comparisonCard { position:fixed; inset:0; width:1200px; height:630px; }
+#comparisonCard { position:fixed; inset:0; width:1200px; height:630px; font-family:"Google Sans Flex", "Segoe UI", Arial, sans-serif; }
 #comparisonCard .comparison-share-preview { display:flex; flex-direction:column; height:100%; border:0; border-radius:0; }
 #comparisonCard .comparison-share-brand { align-items:center; padding:22px 40px; font-size:26px; font-weight:650; }
 #comparisonCard .comparison-share-brand .comparison-share-logo { width:190px; }
