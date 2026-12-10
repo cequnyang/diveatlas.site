@@ -194,7 +194,7 @@ body .leaflet-popup.diveatlas-popup-below::after {
    keeping it on a pseudo-element leaves content and source popovers unclipped. */
 @media (min-width: 721px) {
   body #map .leaflet-popup {
-    --map-popup-body-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='6' fill='black'/%3E%3C/svg%3E");
+    --map-popup-body-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='14' fill='black'/%3E%3C/svg%3E");
     /* A straight-sided pointer with a slightly rounded tip.
        js/liquid-glass-refraction.js repeats both paths. */
     --map-popup-pointer-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath d='M0 0H24L13.4 10.6Q12 12 10.6 10.6Z'/%3E%3C/svg%3E");

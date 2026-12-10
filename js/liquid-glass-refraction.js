@@ -77,7 +77,7 @@
   }
 
   // The map popup's glass layer reaches 10px above and 12px below the popup;
-  // liquid-glass.css masks it to a body with 6px corners plus a pointer at the
+  // liquid-glass.css masks it to a body with 14px corners plus a pointer at the
   // bottom, or at the top when the popup opens below its anchor. The pointer
   // paths here must match the masks there. The sheen follows the whole outline,
   // so it runs on round the pointer; the rim fades out where the pointer joins,
@@ -90,7 +90,7 @@
     const offset = parseFloat(getComputedStyle(popup).getPropertyValue('--diveatlas-popup-arrow-offset-x')) || 0;
     const pointer = below ? POINTER_UP : POINTER_DOWN;
     return {
-      top: 10, right: 0, bottom: 12, left: 0, radius: 6,
+      top: 10, right: 0, bottom: 12, left: 0, radius: 14,
       pointer: {
         path: pointer.path,
         x: width / 2 + offset - pointer.width / 2,

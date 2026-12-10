@@ -1818,7 +1818,7 @@
       aspect-ratio: 16 / 9;
       overflow: hidden;
       isolation: isolate;
-      border-radius: 6px 6px 0 0;
+      border-radius: 13px 13px 0 0;
       background: #080b0e;
     }
     .dive-site-popup--with-photo .dive-popup-photo-backdrop {
@@ -2270,7 +2270,7 @@
     .dive-conditions-value { margin-top:7px; color:var(--layers-temperature-title,var(--text-primary)); font-size:30px; font-weight:750; line-height:1.08; letter-spacing:-.035em; font-variant-numeric:tabular-nums; }
     .dive-conditions-meta { color:var(--layers-legend-meta,var(--text-secondary)); font-size:12px; line-height:1.4; }
     .dive-conditions-popup-content { width:100%; color:var(--text); font-family:inherit; }
-    .leaflet-popup.dive-conditions-popup .leaflet-popup-content-wrapper { position:relative; border-radius:6px !important; }
+    .leaflet-popup.dive-conditions-popup .leaflet-popup-content-wrapper { position:relative; border-radius:14px !important; }
     .dive-conditions-popup .leaflet-popup-content { margin:10px 11px 2px; }
     .leaflet-popup.dive-conditions-popup:has(.dive-experience-popup-content) .leaflet-popup-content { box-sizing:border-box; width:327px !important; max-width:calc(100vw - 40px) !important; }
     .dive-conditions-popup-title-row { display:flex; align-items:center; gap:6px; }
@@ -5235,7 +5235,13 @@
     }
     .leaflet-bar a:hover { background: var(--panel-soft) !important; }
 
-    .leaflet-popup-content-wrapper,
+    /* Map popups share the 14px corners of the site's menus and panels;
+       the glass mask (assets/liquid-glass.css) and refraction shape
+       (js/liquid-glass-refraction.js) repeat it, and the pointer is kept
+       clear of the corners (MAP_POPUP_RADIUS below). */
+    .leaflet-popup-content-wrapper {
+      border-radius: 14px !important;
+    }
     .leaflet-tooltip {
       border-radius: 6px !important;
     }
@@ -6899,7 +6905,7 @@
       .bio-legend {
         --layers-panel-width: calc(380px * var(--layers-ui-scale));
         --layers-pad: calc(24px * var(--layers-ui-scale));
-        --layers-radius: 7px;
+        --layers-radius: 14px;
         --layers-header-height: 50px;
         --layers-heading-gap: calc(24px * var(--layers-ui-scale));
         --layers-title-size: calc(20px * var(--layers-ui-scale));
@@ -7190,7 +7196,7 @@
   <link rel="stylesheet" href="/assets/share-dialog.css?v=3">
   <link rel="stylesheet" href="/assets/site-contributions.css?v=3">
   <link rel="stylesheet" href="/assets/saved-trips.css?v=22">
-<link rel="stylesheet" href="assets/liquid-glass.css?v=70">
+<link rel="stylesheet" href="assets/liquid-glass.css?v=71">
 <link rel="stylesheet" href="/assets/site-header.css?v=13">
 <link rel="stylesheet" href="assets/map-welcome.css?v=5">
 <script src="/js/site-header.js?v=14" defer></script>
@@ -8200,7 +8206,7 @@ ZSD·2016–2025</span></span>
 <script src="js/site-contribution-texts.js?v=1"></script>
 <script src="js/auth-ui.js" defer></script>
 <script src="js/dive-photo-preview.js?v=6"></script>
-<script src="js/liquid-glass-refraction.js?v=40" defer></script>
+<script src="js/liquid-glass-refraction.js?v=41" defer></script>
 <script>
   // Embedders can set this before loading the page; a query override supports controlled local/staging checks.
   window.DIVEATLAS_FEATURE_FLAGS = { ...(window.DIVEATLAS_FEATURE_FLAGS || {}),
@@ -28360,7 +28366,10 @@ function closeShareDialog() {
     const shiftedLeft = rect.left + shiftX;
     // Keep the visible arrow inside the body: the below arrow is 20px wide,
     // while Leaflet's rotated square tip spans about 24px horizontally.
-    const halfArrow = popup._diveAtlasPlacementBelow ? 10 : 12;
+    // It also stays off the 14px rounded corners, where it would hang
+    // below the curve.
+    const MAP_POPUP_RADIUS = 14;
+    const halfArrow = (popup._diveAtlasPlacementBelow ? 10 : 12) + MAP_POPUP_RADIUS;
     const arrowCenter = Math.max(
       halfArrow,
       Math.min(rect.width - halfArrow, anchorX - shiftedLeft)
