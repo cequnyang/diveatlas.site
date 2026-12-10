@@ -1251,6 +1251,9 @@ test('temperature detail stays compact at a mobile viewport', async ({ page }) =
 });
 
 test('length-dependent explanations stay localized when language and units change', async ({ page }) => {
+  // Fourteen languages, each opened from the menu, which grows out of its
+  // button for about half a second before it can be used.
+  test.setTimeout(60_000);
   await openMap(page);
   await activateTemperatureView(page);
   await page.locator('#measurementUnitSwitch [data-length-unit="ft"]').click();
@@ -1264,6 +1267,7 @@ test('length-dependent explanations stay localized when language and units chang
 
   for (const [language, localizedCopy] of Object.entries(coverageCopyByLanguage)) {
     await page.locator('#languageMenuButton').click();
+    await waitForPopupSettled(page.locator('#languageDropdown'));
     await page.locator(`#languageDropdown [data-language="${language}"]`).click();
     await expect(page.locator('#temperatureCoverageNote')).toContainText(localizedCopy);
     await expect(page.locator('#temperatureCoverageNote')).toContainText(/15[.,]5 mi/u);

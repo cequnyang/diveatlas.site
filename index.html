@@ -5237,10 +5237,17 @@
 
     /* Map popups share the 14px corners of the site's menus and panels;
        the glass mask (assets/liquid-glass.css) and refraction shape
-       (js/liquid-glass-refraction.js) repeat it, and the pointer is kept
-       clear of the corners (MAP_POPUP_RADIUS below). */
+       (js/liquid-glass-refraction.js) repeat it. A popup whose pointer must
+       sit near a corner, to reach an anchor by the map's edge, keeps 6px
+       corners instead (diveatlas-popup-tight-corners, set with the pointer). */
     .leaflet-popup-content-wrapper {
       border-radius: 14px !important;
+    }
+    .leaflet-popup.diveatlas-popup-tight-corners .leaflet-popup-content-wrapper {
+      border-radius: 6px !important;
+    }
+    .leaflet-popup.diveatlas-popup-tight-corners .dive-popup-photo-frame {
+      border-radius: 5px 5px 0 0;
     }
     .leaflet-tooltip {
       border-radius: 6px !important;
@@ -7196,7 +7203,7 @@
   <link rel="stylesheet" href="/assets/share-dialog.css?v=3">
   <link rel="stylesheet" href="/assets/site-contributions.css?v=3">
   <link rel="stylesheet" href="/assets/saved-trips.css?v=22">
-<link rel="stylesheet" href="assets/liquid-glass.css?v=71">
+<link rel="stylesheet" href="assets/liquid-glass.css?v=72">
 <link rel="stylesheet" href="/assets/site-header.css?v=13">
 <link rel="stylesheet" href="assets/map-welcome.css?v=5">
 <script src="/js/site-header.js?v=14" defer></script>
@@ -8206,7 +8213,7 @@ ZSD·2016–2025</span></span>
 <script src="js/site-contribution-texts.js?v=1"></script>
 <script src="js/auth-ui.js" defer></script>
 <script src="js/dive-photo-preview.js?v=6"></script>
-<script src="js/liquid-glass-refraction.js?v=41" defer></script>
+<script src="js/liquid-glass-refraction.js?v=42" defer></script>
 <script>
   // Embedders can set this before loading the page; a query override supports controlled local/staging checks.
   window.DIVEATLAS_FEATURE_FLAGS = { ...(window.DIVEATLAS_FEATURE_FLAGS || {}),
@@ -28366,14 +28373,16 @@ function closeShareDialog() {
     const shiftedLeft = rect.left + shiftX;
     // Keep the visible arrow inside the body: the below arrow is 20px wide,
     // while Leaflet's rotated square tip spans about 24px horizontally.
-    // It also stays off the 14px rounded corners, where it would hang
-    // below the curve.
-    const MAP_POPUP_RADIUS = 14;
-    const halfArrow = (popup._diveAtlasPlacementBelow ? 10 : 12) + MAP_POPUP_RADIUS;
+    const halfArrow = popup._diveAtlasPlacementBelow ? 10 : 12;
     const arrowCenter = Math.max(
       halfArrow,
       Math.min(rect.width - halfArrow, anchorX - shiftedLeft)
     );
+    // An arrow within the 14px rounded corners would hang off the curve, so
+    // there the popup takes 6px corners instead (see the CSS).
+    const MAP_POPUP_RADIUS = 14;
+    popupElement.classList.toggle('diveatlas-popup-tight-corners',
+      Math.min(arrowCenter, rect.width - arrowCenter) < halfArrow + MAP_POPUP_RADIUS);
     const arrowOffset = arrowCenter - rect.width / 2;
     popupElement.style.setProperty('--diveatlas-popup-arrow-offset-x', arrowOffset + 'px');
     const tip = popupElement.querySelector('.leaflet-popup-tip-container');
@@ -28393,6 +28402,7 @@ function closeShareDialog() {
       delete popupElement.dataset.arrowSide;
       popupElement.style.translate = '';
       popupElement.style.removeProperty('--diveatlas-popup-arrow-offset-x');
+      popupElement.classList.remove('diveatlas-popup-tight-corners');
       const tip = popupElement.querySelector('.leaflet-popup-tip-container');
       if (tip) tip.style.left = '';
     }

@@ -201,6 +201,9 @@ body .leaflet-popup.diveatlas-popup-below::after {
     --map-popup-pointer-position: bottom;
     --map-popup-pointer-size: 24px 12px;
   }
+  body #map .leaflet-popup.diveatlas-popup-tight-corners {
+    --map-popup-body-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='6' fill='black'/%3E%3C/svg%3E");
+  }
   body #map .leaflet-popup.diveatlas-popup-below {
     --map-popup-pointer-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10'%3E%3Cpath d='M0 10L8.8 1.2Q10 0 11.2 1.2L20 10Z'/%3E%3C/svg%3E");
     --map-popup-pointer-position: top;

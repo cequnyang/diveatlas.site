@@ -77,7 +77,8 @@
   }
 
   // The map popup's glass layer reaches 10px above and 12px below the popup;
-  // liquid-glass.css masks it to a body with 14px corners plus a pointer at the
+  // liquid-glass.css masks it to a body with 14px corners (6px when its
+  // pointer sits near a corner, diveatlas-popup-tight-corners) plus a pointer at the
   // bottom, or at the top when the popup opens below its anchor. The pointer
   // paths here must match the masks there. The sheen follows the whole outline,
   // so it runs on round the pointer; the rim fades out where the pointer joins,
@@ -90,7 +91,8 @@
     const offset = parseFloat(getComputedStyle(popup).getPropertyValue('--diveatlas-popup-arrow-offset-x')) || 0;
     const pointer = below ? POINTER_UP : POINTER_DOWN;
     return {
-      top: 10, right: 0, bottom: 12, left: 0, radius: 14,
+      top: 10, right: 0, bottom: 12, left: 0,
+      radius: popup.classList.contains('diveatlas-popup-tight-corners') ? 6 : 14,
       pointer: {
         path: pointer.path,
         x: width / 2 + offset - pointer.width / 2,
@@ -824,7 +826,9 @@
   // gone with the surface, so the piece is bare glass. The button is the one whose aria-controls names the surface, or
   // else the control pressed (or activated from the keyboard) just before the
   // surface appeared. ?refract=nogrow turns it off; so does a preference for
-  // reduced motion.
+  // reduced motion. Narrow screens (the site's 720px mobile layout) skip it:
+  // there menus and dialogs open as sheets with motion of their own, and a
+  // drag on a sheet's handle could start while it was still growing.
   const GROW = !/[?&]refract=nogrow/.test(location.search);
   const GROW_SURFACES = [
     '#languageDropdown', '#topMenuDropdown', '.tutorial-language-dropdown',
@@ -844,7 +848,7 @@
   const SHRINK_EASING = 'cubic-bezier(.32, .72, 0, 1)';
   const PIECE_FADE_MS = 150;
   if (GROW) {
-    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const stayStill = matchMedia('(prefers-reduced-motion: reduce), (max-width: 720px)');
     // checkVisibility also sees the content of a closed <details>, which
     // keeps a layout box.
     const isShown = element => element.isConnected && element.checkVisibility({ visibilityProperty: true });
@@ -1001,13 +1005,13 @@
       for (const [surface, info] of grown) {
         if (surface.isConnected && isShown(surface)) continue;
         grown.delete(surface);
-        if (info.growing || reduceMotion.matches) continue;
+        if (info.growing || stayStill.matches) continue;
         if (info.trigger.isConnected && isShown(info.trigger)) shrink(info);
       }
     }
 
     function checkOpened() {
-      if (!press || performance.now() - press.at > TRIGGER_MS || reduceMotion.matches) return;
+      if (!press || performance.now() - press.at > TRIGGER_MS || stayStill.matches) return;
       const opened = [...document.querySelectorAll(GROW_SURFACES)]
         .filter(surface => !press.open.has(surface) && isShown(surface));
       for (const surface of opened) {
