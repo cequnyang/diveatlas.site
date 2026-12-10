@@ -289,7 +289,7 @@
       }
     }
     context.putImageData(image, 0, 0);
-    return { href: canvas.toDataURL(), rims, sheens, hues };
+    return { canvas, rims, sheens, hues };
   }
 
   // A colour for a hue in degrees at a lightness and saturation from 0 to 1, as 0-255 RGB.
@@ -336,7 +336,7 @@
       data[i + 3] = Math.round(alpha * 255);
     }
     context.putImageData(image, 0, 0);
-    return canvas.toDataURL();
+    return canvas;
   }
 
   function createFilter(id) {
@@ -352,6 +352,7 @@
     image.setAttribute('y', '0');
     image.setAttribute('preserveAspectRatio', 'none');
     image.setAttribute('result', 'map');
+    image.setAttribute('href', blankImage());
     const primitive = (name, attributes) => {
       const node = document.createElementNS(SVG_NS, name);
       for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, String(value));
@@ -399,6 +400,32 @@
   }
 
   // Border-box size of a pseudo-element, from its computed style.
+  // A canvas as a blob: URL, made synchronously. Blob URLs keep large base64
+  // strings out of the custom properties that carry the images, and unlike
+  // data: URLs they appear in resource timing under a real URL. Pass the URL
+  // a new image replaces so it is released.
+  function pngUrl(canvas, previous) {
+    const binary = atob(canvas.toDataURL('image/png').split(',')[1]);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    if (previous && previous !== blankHref) URL.revokeObjectURL(previous);
+    return URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+  }
+
+  // Every feImage starts on this blank image until its surface is sized: an
+  // feImage with no href makes the browser record a load with an empty URL,
+  // which breaks code that reads resource timing names as URLs.
+  let blankHref = '';
+  function blankImage() {
+    if (!blankHref) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1;
+      canvas.height = 1;
+      blankHref = pngUrl(canvas);
+    }
+    return blankHref;
+  }
+
   function pseudoSize(style) {
     const sum = names => names.reduce((total, name) => total + (parseFloat(style[name]) || 0), 0);
     const extra = style.boxSizing === 'border-box' ? [0, 0] : [
@@ -440,6 +467,8 @@
       state.image.setAttribute('height', String(height));
       const map = displacementMap(width, height, shape, bezel, state.sheen);
       for (const [node, factor] of state.bends) node.setAttribute('scale', String((SCALE * bezel * factor) / BEZEL));
+      map.href = pngUrl(map.canvas, state.map && state.map.href);
+      delete map.canvas;
       state.image.setAttribute('href', map.href);
       state.map = map;
       state.tintKey = '';
@@ -451,7 +480,8 @@
     const tintKey = `${key}|${tint.join(',')}`;
     if (tintKey !== state.tintKey) {
       state.tintKey = tintKey;
-      state.tintUrl = `url("${tintImage(width, height, state.map, tint, state.sheen && state.sheen.boost)}")`;
+      state.tintHref = pngUrl(tintImage(width, height, state.map, tint, state.sheen && state.sheen.boost), state.tintHref);
+      state.tintUrl = `url("${state.tintHref}")`;
     }
     const layers = (value, extra) => (style.backgroundImage === 'none' ? extra : `${value}, ${extra}`);
     element.style.setProperty('--lg-refract-image', layers(style.backgroundImage, state.tintUrl));
@@ -599,7 +629,7 @@
       image.data[p * 4 + 3] = 255;
     }
     context.putImageData(image, 0, 0);
-    return { href: canvas.toDataURL(), scale };
+    return { canvas, scale };
   }
 
   function createLensFilter(id) {
@@ -614,7 +644,7 @@
       filter.appendChild(node);
       return node;
     };
-    const image = primitive('feImage', { x: 0, y: 0, preserveAspectRatio: 'none', result: 'map' });
+    const image = primitive('feImage', { x: 0, y: 0, preserveAspectRatio: 'none', result: 'map', href: blankImage() });
     const bends = [];
     for (const [name, factor, row] of [['r', 1 - LENS_DISPERSION, '1 0 0 0 0'], ['g', 1, '0 1 0 0 0'], ['b', 1 + LENS_DISPERSION, '0 0 1 0 0']]) {
       bends.push([primitive('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', scale: 0, xChannelSelector: 'R', yChannelSelector: 'G', result: `${name}-bent` }), factor]);
@@ -658,7 +688,8 @@
       node.setAttribute('width', String(width));
       node.setAttribute('height', String(height));
     }
-    lens.image.setAttribute('href', map.href);
+    lens.href = pngUrl(map.canvas, lens.href);
+    lens.image.setAttribute('href', lens.href);
     for (const [node, factor] of lens.bends) node.setAttribute('scale', String(map.scale * factor));
     control.style.setProperty('--lg-lens', `url(#${lens.filter.id})`);
     control.setAttribute('data-lg-lens', '');

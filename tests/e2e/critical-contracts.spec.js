@@ -637,7 +637,7 @@ for (const type of ['fish-point', 'coral-point', 'coral-grid', 'dive-site']) {
           masks: surface.maskImage,
           // Refracting glass paints its tint as an image that thins over the rim.
           surfaceTinted: surface.backgroundColor !== 'rgba(0, 0, 0, 0)' ||
-            (element.hasAttribute('data-lg-refract') && surface.backgroundImage.includes('data:image/png')),
+            (element.hasAttribute('data-lg-refract') && /url\("(blob|data):/.test(surface.backgroundImage)),
           surfaceDisplay: surface.display,
           surfaceTop: parseFloat(surface.top),
           surfaceHeight: parseFloat(surface.height),
