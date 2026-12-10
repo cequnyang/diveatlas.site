@@ -712,6 +712,15 @@ body .leaflet-popup :is(.dive-popup-photo-credit, .dive-popup-source--compact, .
     box-shadow: var(--lg-rim-open-top);
   }
 }
+/* On narrow screens the language and main menus are panels that slide out
+   over .26s once closed (assets/site-header.css) and stayed hit-testable
+   until they had gone: a tap on the map just after picking a language
+   landed on the vanishing panel. A closing or closed panel lets taps through. */
+@media (max-width: 720px) {
+  body.has-shared-header :is(.seo-language-dropdown, .seo-menu-dropdown):not(.is-open) {
+    pointer-events: none;
+  }
+}
 /* Refraction prototype: js/liquid-glass-refraction.js sets --lg-refract to an
    edge-bending SVG filter followed by the surface's own filters, and redraws
    the tint as an image that thins out over the rim, in Chromium only. Its
