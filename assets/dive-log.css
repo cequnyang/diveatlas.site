@@ -1,0 +1,31 @@
+/* Dive check-ins: the "I dived here" toggle, its confirmation, and the dive log page. */
+.dive-log-toggle { display:inline-flex; align-items:center; gap:6px; margin:6px 0 2px; padding:5px 12px 5px 9px; border:1px solid var(--line, #d8dee6); border-radius:999px; background:transparent; color:var(--text, #102d3c); font:inherit; font-size:12px; font-weight:600; line-height:1.3; cursor:pointer; }
+.dive-log-toggle svg { width:15px; height:15px; flex:0 0 15px; color:var(--muted, #5b6b7b); }
+.dive-log-toggle:hover { background:var(--panel-soft, rgba(16, 45, 60, .06)); }
+.dive-log-toggle:focus-visible { outline:2px solid var(--primary, #3768d5); outline-offset:2px; }
+.dive-log-toggle.is-logged { border-color:transparent; background:#ddf4e4; color:#17603a; }
+.dive-log-toggle.is-logged svg { color:currentColor; }
+html[data-theme='dark'] .dive-log-toggle.is-logged { background:#173f2a; color:#b5ecc8; }
+.dive-log-feedback { position:fixed; z-index:2400; bottom:24px; left:50%; transform:translateX(-50%); display:flex; gap:12px; align-items:center; max-width:min(560px, calc(100vw - 32px)); box-sizing:border-box; padding:9px 14px; border:1px solid var(--line, #d8dee6); border-radius:var(--radius-modal, 14px); background:var(--panel-solid, #fff); color:var(--text, #102d3c); box-shadow:var(--shadow, 0 8px 24px rgba(0,0,0,.16)); font-size:13px; }
+.dive-log-feedback[hidden] { display:none; }
+.dive-log-feedback a { flex-shrink:0; color:var(--primary, #3768d5); font-weight:600; text-decoration:none; }
+
+.dive-log-page .dive-log [hidden] { display:none; }
+.dive-log h1 { margin:6px 0 4px; }
+.dive-log__lead, .dive-log__note { margin:0 0 14px; color:var(--muted); }
+.dive-log__note { margin-top:14px; font-size:.86rem; }
+.dive-log__stats { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin:0 0 14px; }
+.dive-log__stat { padding:10px 12px; border-radius:12px; background:var(--panel-soft); }
+.dive-log__stat strong { display:block; font-size:1.6rem; line-height:1.1; color:var(--text); }
+.dive-log__stat span { font-size:.86rem; color:var(--muted); }
+.dive-log__map { height:320px; margin:0 0 16px; border-radius:12px; overflow:hidden; background:#aad3df; }
+.dive-log__country { margin:16px 0 6px; font-size:1rem; }
+.dive-log__list { margin:0; padding:0; list-style:none; }
+.dive-log__item { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:9px 0; border-top:1px solid var(--line-soft, var(--line)); }
+.dive-log__item:first-child { border-top:0; }
+.dive-log__name { flex:1 1 200px; min-width:0; overflow-wrap:anywhere; font-weight:600; color:var(--primary); text-decoration:none; }
+.dive-log__name small { display:block; font-weight:400; color:var(--muted); }
+.dive-log__date { font:inherit; font-size:.86rem; padding:4px 6px; border:1px solid var(--line); border-radius:8px; background:transparent; color:var(--text); }
+.dive-log__remove { font:inherit; font-size:.86rem; padding:4px 10px; border:1px solid var(--line); border-radius:999px; background:transparent; color:var(--muted); cursor:pointer; }
+.dive-log__empty { margin:8px 0; color:var(--muted); }
+@media (max-width:560px) { .dive-log__map { height:240px; } }
