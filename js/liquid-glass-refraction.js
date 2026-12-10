@@ -3,15 +3,18 @@
  * Bends the backdrop near the rounded edge of a few glass surfaces, like light
  * passing through the rim of a thick lens. Each surface gets its own SVG filter,
  * drawn for its size and corner radius. The rim shows the backdrop lightly
- * blurred and displaced along the edge normal; the interior keeps the surface's
- * usual heavy blur, which would otherwise smear the bending away. The surface's
- * tint is redrawn as a background image that thins out over the rim, so the bent
- * backdrop shows there; no text sits that close to the edge. A static image
- * costs far less per frame than painting the tint inside the filter. Only Chromium
+ * blurred and displaced along the edge normal; the interior keeps the
+ * surface's usual heavy blur, which would otherwise smear the bending away. The
+ * surface's tint is redrawn as a background image that thins out over the rim,
+ * so the bent backdrop shows there, with a thin rainbow sheen on the outer edge;
+ * no text sits that close to the edge. A static image costs far less per frame
+ * than painting the tint inside the filter. Only Chromium
  * renders url() filters in backdrop-filter, so other browsers keep the plain
  * blur material.
  *
- * Add ?refract=off to the address to compare against the plain material.
+ * Add ?refract=off to the address to compare against the plain material, or
+ * ?refract=noprism to drop the rainbow sheen on the edge, or ?refract=dispersion
+ * to also split the bent backdrop into colour fringes.
  */
 (function () {
   'use strict';
@@ -26,10 +29,17 @@
     { selector: '#mapWelcome' },
     { selector: '#map .leaflet-popup > .leaflet-popup-content-wrapper', pseudo: true },
   ];
-  const BEZEL = 18;     // Width of the bending rim, in CSS pixels.
-  const SCALE = 48;     // Largest backdrop shift at the very edge is SCALE / 2 pixels.
-  const RIM_BLUR = 4;   // Blur on the rim, as an SVG standard deviation.
-  const RIM_CLEAR = 0.75; // Share of the tint removed at the very edge.
+  const BEZEL = 8;      // Width of the bending rim, in CSS pixels.
+  const SCALE = 20;     // Largest backdrop shift at the very edge is SCALE / 2 pixels.
+  // With ?refract=dispersion, red bends this much less than green and blue this
+  // much more. It is off by default: the three displacement passes it takes cost
+  // about 8ms more per frame while the map pans, and it only shows over contrast.
+  const DISPERSION = /[?&]refract=dispersion/.test(location.search) ? 0.5 : 0;
+  const RIM_BLUR = 1;   // Blur on the rim, as an SVG standard deviation.
+  const RIM_CLEAR = 0.7; // Share of the tint removed at the very edge.
+  const SHEEN_WIDTH = 2.5; // Width of the iridescent highlight on the edge, in CSS pixels.
+  const SHEEN = 0.7;    // Strength of that highlight where the light catches it.
+  const PRISM = !/[?&]refract=noprism/.test(location.search);
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const defs = document.createElementNS(SVG_NS, 'svg');
@@ -48,6 +58,8 @@
   // layer shows over the blurred interior; it is also kept for the tint.
   function displacementMap(width, height, radius) {
     const rims = new Float32Array(width * height);
+    const sheens = new Float32Array(width * height);
+    const hues = new Float32Array(width * height);
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
@@ -93,15 +105,33 @@
         data[i + 1] = Math.round(128 - ny * shift * 127);
         data[i + 2] = Math.round(rim * 255);
         rims[y * width + x] = rim;
+        if (distance < SHEEN_WIDTH) {
+          // Brightest where the edge faces the light (top left) or away from it.
+          const facing = Math.abs(nx + ny) * Math.SQRT1_2;
+          const edge = 1 - Math.max(distance, 0) / SHEEN_WIDTH;
+          sheens[y * width + x] = edge * edge * (0.3 + 0.7 * facing);
+          // The hue sweeps around the surface twice, so each side runs through
+          // part of the spectrum instead of holding one colour.
+          hues[y * width + x] = (((Math.atan2(py / height, px / width) * 360) / Math.PI) % 360 + 360) % 360;
+        }
         data[i + 3] = 255;
       }
     }
     context.putImageData(image, 0, 0);
-    return { href: canvas.toDataURL(), rims };
+    return { href: canvas.toDataURL(), rims, sheens, hues };
   }
 
-  // The surface's tint colour, with its opacity cut back over the rim.
-  function tintImage(width, height, rims, [r, g, b, a]) {
+  // A saturated colour for a hue in degrees, as 0-255 RGB.
+  function hueColor(hue) {
+    const k = n => (n + hue / 30) % 12;
+    const f = n => 0.62 - 0.38 * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+    return [f(0) * 255, f(8) * 255, f(4) * 255];
+  }
+
+  // The surface's tint colour, with its opacity cut back over the rim, and a
+  // thin rainbow sheen along the outer edge whose colour shifts along it, the
+  // way a lens rim splits light.
+  function tintImage(width, height, { rims, sheens, hues }, [r, g, b, a]) {
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
@@ -110,10 +140,22 @@
     const data = image.data;
     for (let p = 0; p < rims.length; p++) {
       const i = p * 4;
-      data[i] = r;
-      data[i + 1] = g;
-      data[i + 2] = b;
-      data[i + 3] = Math.round(a * (1 - RIM_CLEAR * rims[p]));
+      const base = (a / 255) * (1 - RIM_CLEAR * rims[p]);
+      const sheen = PRISM ? SHEEN * sheens[p] : 0;
+      if (!sheen) {
+        data[i] = r;
+        data[i + 1] = g;
+        data[i + 2] = b;
+        data[i + 3] = Math.round(base * 255);
+        continue;
+      }
+      // The sheen is laid over the thinned tint, as one colour.
+      const [hr, hg, hb] = hueColor(hues[p]);
+      const alpha = sheen + base * (1 - sheen);
+      data[i] = Math.round((hr * sheen + r * base * (1 - sheen)) / alpha);
+      data[i + 1] = Math.round((hg * sheen + g * base * (1 - sheen)) / alpha);
+      data[i + 2] = Math.round((hb * sheen + b * base * (1 - sheen)) / alpha);
+      data[i + 3] = Math.round(alpha * 255);
     }
     context.putImageData(image, 0, 0);
     return canvas.toDataURL();
@@ -141,7 +183,20 @@
     filter.appendChild(image);
     const body = primitive('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: 0, edgeMode: 'duplicate', result: 'body' });
     primitive('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: RIM_BLUR, edgeMode: 'duplicate', result: 'soft' });
-    primitive('feDisplacementMap', { in: 'soft', in2: 'map', scale: SCALE, xChannelSelector: 'R', yChannelSelector: 'G', result: 'bent' });
+    // Each colour channel bends by a different amount, like a prism, so edges
+    // in the backdrop split into red and blue fringes across the rim.
+    const channels = [['r', 1 - DISPERSION, '1 0 0 0 0'], ['g', 1, '0 1 0 0 0'], ['b', 1 + DISPERSION, '0 0 1 0 0']];
+    if (!DISPERSION) primitive('feDisplacementMap', { in: 'soft', in2: 'map', scale: SCALE, xChannelSelector: 'R', yChannelSelector: 'G', result: 'bent' });
+    else for (const [name, factor, row] of channels) {
+      primitive('feDisplacementMap', { in: 'soft', in2: 'map', scale: SCALE * factor, xChannelSelector: 'R', yChannelSelector: 'G', result: `${name}-bent` });
+      const rows = ['0 0 0 0 0', '0 0 0 0 0', '0 0 0 0 0'];
+      rows['rgb'.indexOf(name)] = row;
+      primitive('feColorMatrix', { in: `${name}-bent`, type: 'matrix', values: `${rows.join('  ')}  0 0 0 1 0`, result: `${name}-only` });
+    }
+    if (DISPERSION) {
+      primitive('feComposite', { in: 'r-only', in2: 'g-only', operator: 'arithmetic', k2: 1, k3: 1, result: 'rg' });
+      primitive('feComposite', { in: 'rg', in2: 'b-only', operator: 'arithmetic', k2: 1, k3: 1, result: 'bent' });
+    }
     primitive('feColorMatrix', { in: 'map', type: 'matrix', values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0', result: 'mask' });
     primitive('feComposite', { in: 'bent', in2: 'mask', operator: 'in', result: 'rim' });
     primitive('feComposite', { in: 'rim', in2: 'body', operator: 'over' });
@@ -183,7 +238,7 @@
       state.image.setAttribute('height', String(height));
       const map = displacementMap(width, height, radius);
       state.image.setAttribute('href', map.href);
-      state.rims = map.rims;
+      state.map = map;
       state.tintKey = '';
     }
     state.body.setAttribute('stdDeviation', blur ? String(parseFloat(blur[1])) : '0');
@@ -193,7 +248,7 @@
     const tintKey = `${key}|${tint.join(',')}`;
     if (tintKey !== state.tintKey) {
       state.tintKey = tintKey;
-      state.tintUrl = `url("${tintImage(width, height, state.rims, tint)}")`;
+      state.tintUrl = `url("${tintImage(width, height, state.map, tint)}")`;
     }
     const layers = (value, extra) => (style.backgroundImage === 'none' ? extra : `${value}, ${extra}`);
     element.style.setProperty('--lg-refract-image', layers(style.backgroundImage, state.tintUrl));
