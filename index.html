@@ -40,19 +40,9 @@
 <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="assets/dive-photo-preview.css?v=9" />
 
-  <!-- If unpkg fails, load the same pinned file from jsDelivr. -->
-  <link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    crossorigin=""
-    onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'"
-  />
-
-  <link
-    rel="stylesheet"
-    href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css"
-    onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css'"
-  />
+  <!-- Map libraries are served from vendor/ (tools/vendor_map_libraries.js). -->
+  <link rel="stylesheet" href="/vendor/leaflet@1.9.4/leaflet.css" />
+  <link rel="stylesheet" href="/vendor/maplibre-gl@5.24.1/maplibre-gl.css" />
 
   <link rel="stylesheet" href="assets/search-results-menu.css?v=33">
   <style>
@@ -8218,21 +8208,18 @@ ZSD·2016–2025</span></span>
     <script src="js/dive-site-name-localization.js"></script>
     <script src="js/dive-site-summary-translations.js?v=1"></script>
     <script src="datasets/bathymetry_manifest.js?v=7"></script>
-    <script src="datasets/terrain_manifest.js?v=6"></script>
+    <!-- The terrain manifest is 4 MB of tile indexes and terrain starts off, so
+         it is not fetched here; loadTerrainManifest() loads this URL (an R2
+         URL in production builds) the first time terrain is shown. -->
+    <script id="terrainManifestSource" type="text/plain" src="datasets/terrain_manifest.js?v=6"></script>
 <script src="datasets/reef_vector_manifest.js?v=78"></script>
 <script src="datasets/reef_raster_manifest.js?v=2"></script>
 <script src="datasets/coral_occurrence_manifest.js?v=84"></script>
 <script id="embeddedFishData" type="application/octet-stream" data-encoding="gzip-base64"></script>
 
-<!-- An unpkg error response has no CORS header, so the map would never start.
-     When a library is missing, write the same pinned file from jsDelivr: a
-     parser-inserted script still runs before the next tag. -->
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script>window.L || document.write('<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""><\/script>');</script>
-<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
-<script>window.maplibregl || document.write('<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"><\/script>');</script>
-<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
-<script>window.L?.maplibreGL || document.write('<script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"><\/script>');</script>
+<script src="/vendor/leaflet@1.9.4/leaflet.js"></script>
+<script src="/vendor/maplibre-gl@5.24.1/maplibre-gl.js"></script>
+<script src="/vendor/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
 <script src="js/map-wheel-zoom.js"></script>
 <script src="js/map-interaction-contract.js"></script>
 <script src="js/environmental-view-controller.js"></script>
@@ -14586,16 +14573,17 @@ ZSD·2016–2025</span></span>
     sampleGridSize: 225,
     sampleGridSpacingMetres: 7408
   };
-  const TERRAIN_MANIFEST = window.DIVEATLAS_TERRAIN_MANIFEST || {
-    minZoom: 6,
-    maxZoom: 8,
+  // Until the full manifest loads (loadTerrainManifest), these values from
+  // tools/build_bathymetry.py decide where terrain is offered; the manifest's
+  // own values replace them when it arrives.
+  let TERRAIN_MANIFEST = {
+    minZoom: 2,
+    maxZoom: 17,
+    fallbackZoom: 7,
     atlasTiles: BATHYMETRY_MANIFEST.atlasTiles || 8
   };
   const BATHYMETRY_ASSET_VERSION = encodeURIComponent(
     BATHYMETRY_MANIFEST.version || 'gebco-context-v1'
-  );
-  const TERRAIN_ASSET_VERSION = encodeURIComponent(
-    TERRAIN_MANIFEST.version || 'gebco-terrain-v1'
   );
   const BATHYMETRY_ATLAS_TILES = BATHYMETRY_MANIFEST.atlasTiles;
   const BATHYMETRY_SAMPLE_CHUNK_DEGREES = BATHYMETRY_MANIFEST.sampleChunkDegrees;
@@ -14786,14 +14774,10 @@ ZSD·2016–2025</span></span>
       sourceMinZoom: TERRAIN_MANIFEST.minZoom,
       sourceMaxZoom: TERRAIN_MANIFEST.maxZoom,
       hideAboveNativeZoom: true,
-      atlasIndex: new Set(
-        (TERRAIN_MANIFEST.atlases || []).map(([z, x, y]) => `${z}/${x}/${y}`)
-      ),
-      tileIndex: new Set(
-        (TERRAIN_MANIFEST.tiles || []).map(([z, x, y]) => `${z}/${x}/${y}`)
-      ),
+      // Filled by applyTerrainManifest before the layer is first added.
+      atlasIndex: new Set(),
+      tileIndex: new Set(),
       fallbackZoom: TERRAIN_MANIFEST.fallbackZoom,
-      assetVersion: TERRAIN_ASSET_VERSION,
       tileSize: 256,
       opacity: 1,
       className: 'terrain-tiles',
@@ -14849,8 +14833,57 @@ ZSD·2016–2025</span></span>
     return zoom >= TERRAIN_MANIFEST.minZoom && zoom <= TERRAIN_MANIFEST.maxZoom;
   }
 
+  let terrainManifestReady = false;
+  let terrainManifestRequest = null;
+
+  function applyTerrainManifest(manifest) {
+    if (manifest) {
+      TERRAIN_MANIFEST = manifest;
+      const key = ([z, x, y]) => `${z}/${x}/${y}`;
+      Object.assign(seafloorTerrainLayer.options, {
+        minZoom: manifest.minZoom,
+        maxNativeZoom: manifest.maxZoom,
+        sourceMinZoom: manifest.minZoom,
+        sourceMaxZoom: manifest.maxZoom,
+        fallbackZoom: manifest.fallbackZoom,
+        assetVersion: encodeURIComponent(manifest.version || 'gebco-terrain-v1'),
+        atlasIndex: new Set((manifest.atlases || []).map(key)),
+        tileIndex: new Set((manifest.tiles || []).map(key))
+      });
+    }
+    terrainManifestReady = true;
+  }
+
+  function loadTerrainManifest() {
+    if (terrainManifestRequest) return terrainManifestRequest;
+    const src = document.getElementById('terrainManifestSource')?.getAttribute('src');
+    terrainManifestRequest = (window.DIVEATLAS_TERRAIN_MANIFEST || !src
+      ? Promise.resolve()
+      : new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = src;
+        script.async = true;
+        script.onload = () => { script.remove(); resolve(); };
+        script.onerror = () => { script.remove(); reject(new Error(`Failed to load ${src}`)); };
+        document.head.appendChild(script);
+      })
+    ).then(() => applyTerrainManifest(window.DIVEATLAS_TERRAIN_MANIFEST), error => {
+      terrainManifestRequest = null;
+      throw error;
+    });
+    return terrainManifestRequest;
+  }
+
   function syncTerrainVisibility() {
     const shouldBeVisible = layerVisibility.terrain && terrainZoomSupported();
+    if (shouldBeVisible && !terrainManifestReady) {
+      if (els.terrainLayerToggle) els.terrainLayerToggle.setAttribute('aria-busy', 'true');
+      loadTerrainManifest().then(syncTerrainVisibility, error => {
+        console.warn('Seafloor terrain is unavailable:', error);
+        if (els.terrainLayerToggle) els.terrainLayerToggle.setAttribute('aria-busy', 'false');
+      });
+      return;
+    }
     if (shouldBeVisible) {
       if (!map.hasLayer(seafloorTerrainLayer)) seafloorTerrainLayer.addTo(map);
     } else if (map.hasLayer(seafloorTerrainLayer)) {

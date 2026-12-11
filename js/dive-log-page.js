@@ -12,7 +12,7 @@
   const stats = root.querySelector('[data-dive-log-stats]');
   const empty = root.querySelector('[data-dive-log-empty]');
   const listRoot = root.querySelector('[data-dive-log-list]');
-  const MAPLIBRE = 'https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js';
+  const MAPLIBRE = '/vendor/maplibre-gl@5.24.1/maplibre-gl.js';
   let map = null, mapLoading = null;
 
   const siteSlug = name => String(name || '').normalize('NFKD').replace(/[̀-ͯ]/g, '')

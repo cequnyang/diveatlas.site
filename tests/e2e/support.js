@@ -11,10 +11,9 @@ const dataAssetConfig = fs.existsSync(dataAssetConfigPath)
 const dataAssetBaseUrl = dataAssetConfig && dataAssetConfig !== 'null' ? JSON.parse(dataAssetConfig) : null;
 const dataAssetBase = dataAssetBaseUrl ? new URL(dataAssetBaseUrl) : null;
 
-// The map loads Leaflet and MapLibre from unpkg.com, with jsDelivr as its
-// fallback. A CDN error response has no CORS header, so the crossorigin script
-// fails, `L` is undefined and the map never starts. Serve those pinned files
-// from the locked devDependencies.
+// Pages load Leaflet and MapLibre from the site's own vendor/ copies. Any
+// pinned unpkg.com or jsDelivr file a page still requests is served from the
+// locked devDependencies, so tests never depend on a CDN.
 function localCdnFile(url) {
   const pathname = url.hostname === 'unpkg.com' ? url.pathname
     : url.hostname === 'cdn.jsdelivr.net' && url.pathname.startsWith('/npm/') ? url.pathname.slice('/npm'.length) : null;
