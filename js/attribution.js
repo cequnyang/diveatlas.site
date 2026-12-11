@@ -1,6 +1,6 @@
 // One attribution presentation for every map and image (styles in
 // /assets/attribution.css): MapLibre's compact pill, whose (i) button shows or
-// hides the credits. Pages that build credits in the browser use create() or
+// hides the credits. Every pill starts folded to the button. Pages that build credits in the browser use create() or
 // markup(); generated pages carry the same markup from tools/attribution_markup.py.
 (() => {
   'use strict';
@@ -40,14 +40,14 @@
   }
 
   // innerHtml must already be safe markup; callers escape record text.
-  function markup(innerHtml, {open = true, className = ''} = {}) {
+  function markup(innerHtml, {open = false, className = ''} = {}) {
     const text = escapeAttribute(label());
     return `<details class="${PILL}${className ? ` ${escapeAttribute(className)}` : ''}"${open ? ' open' : ''}>` +
       `<summary class="${TOGGLE}" title="${text}" aria-label="${text}"></summary>` +
       `<span class="${INNER}">${innerHtml}</span></details>`;
   }
 
-  function create({open = true, className = '', content = []} = {}) {
+  function create({open = false, className = '', content = []} = {}) {
     const root = document.createElement('details');
     root.className = className ? `${PILL} ${className}` : PILL;
     root.open = Boolean(open);
@@ -85,31 +85,6 @@
     return target;
   }
 
-  // Like MapLibre, a map's credits fold away the first time someone moves the
-  // map; after that the (i) button alone decides.
-  function collapseOnce(pill, target, eventName = 'dragstart') {
-    if (!pill || !target) return;
-    const close = () => { pill.open = false; };
-    if (typeof target.once === 'function') target.once(eventName, close);
-    else target.addEventListener(eventName, close, {once: true, passive: true});
-  }
-
-  // In a frame 640px wide or less (MapLibre's compact width) a pill starts
-  // folded, so the credits do not cover a phone-sized picture. A frame that is
-  // not laid out yet (hidden) is left for a later call, and a pill is fitted
-  // only once, so a reader's own choice stays.
-  function fit(pill, frame = pill?.parentElement, narrow = 640) {
-    if (!pill || !frame || pill.dataset.attributionFitted) return;
-    const width = frame.getBoundingClientRect().width;
-    if (!width) return;
-    pill.dataset.attributionFitted = 'true';
-    if (width <= narrow) pill.open = false;
-  }
-
-  function fitAll(scope = document) {
-    scope.querySelectorAll?.(`.${PILL}`).forEach(pill => fit(pill));
-  }
-
   function relabel(scope = document) {
     const text = label();
     scope.querySelectorAll?.(`.${TOGGLE}`).forEach(toggle => {
@@ -118,9 +93,8 @@
     });
   }
 
-  window.DiveAtlasAttribution = Object.freeze({label, markup, create, inner, render, fit, fitAll, collapseOnce, relabel});
+  window.DiveAtlasAttribution = Object.freeze({label, markup, create, inner, render, relabel});
   window.addEventListener('diveatlas:language-change', () => relabel());
-  const start = () => { relabel(); fitAll(); };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true});
-  else start();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => relabel(), {once: true});
+  else relabel();
 })();

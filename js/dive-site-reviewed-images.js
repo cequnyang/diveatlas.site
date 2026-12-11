@@ -85,7 +85,6 @@ async function apply() {
     const contribution = main.querySelector('.site-photo-upload-button');
     main.replaceChildren(button, caption);
     if (contribution) main.append(contribution);
-    window.DiveAtlasAttribution.fitAll(caption);
   } else {
     const section = element('section', 'site-intro-detail reviewed-support detail-section');
     const figure = element('figure', 'reviewed-figure');

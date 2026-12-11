@@ -55,7 +55,7 @@
       text(' · Cropped/resized');
       (Array.isArray(photo.creator_links) ? photo.creator_links : []).forEach(item => link(item?.url, item?.label));
     }
-    host.replaceChildren(attribution.create({content, open: false}));
+    host.replaceChildren(attribution.create({content}));
     attribution.relabel(host);
     host.hidden = false;
   };

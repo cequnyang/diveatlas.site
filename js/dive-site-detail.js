@@ -521,8 +521,6 @@
     const rail = hero.querySelector('.site-photo-gallery-rail');
     rail.classList.add('cinematic-pilot__rail');
     (page.querySelector('.intro-details') || page.querySelector('.facts-section')).before(rail);
-    // Fold the photo credits on phone-width heroes, as on generated pages.
-    window.DiveAtlasAttribution.fitAll(hero);
     page.setAttribute('aria-busy', 'false');
     return renderRecommendations(site);
   }

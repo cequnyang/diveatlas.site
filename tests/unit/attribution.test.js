@@ -31,13 +31,13 @@ test('button label follows the page language with an English fallback', () => {
   assert.equal(api.label('xx'), 'Toggle attribution');
 });
 
-test('markup matches the generated pill and keeps the credits as given', () => {
+test('markup matches the generated pill, starts folded and keeps the credits as given', () => {
   const { api, document } = load();
   const credit = 'Jane · <a href="https://example.org/">CC BY 4.0</a>';
   assert.equal(api.markup(credit),
-    '<details class="attribution-pill" open><summary class="attribution-pill__toggle" title="Toggle attribution" aria-label="Toggle attribution"></summary>' +
+    '<details class="attribution-pill"><summary class="attribution-pill__toggle" title="Toggle attribution" aria-label="Toggle attribution"></summary>' +
     `<span class="attribution-pill__inner">${credit}</span></details>`);
-  assert.match(api.markup(credit, { open: false }), /^<details class="attribution-pill">/);
+  assert.match(api.markup(credit, { open: true }), /^<details class="attribution-pill" open>/);
   document.documentElement.lang = 'ja';
   assert.match(api.markup(credit), /aria-label="帰属表示の切り替え"/);
 });
@@ -45,7 +45,7 @@ test('markup matches the generated pill and keeps the credits as given', () => {
 test('the helper is frozen and loads once', () => {
   const { api } = load();
   assert.ok(Object.isFrozen(api));
-  for (const name of ['label', 'markup', 'create', 'inner', 'render', 'fit', 'fitAll', 'collapseOnce', 'relabel']) {
+  for (const name of ['label', 'markup', 'create', 'inner', 'render', 'relabel']) {
     assert.equal(typeof api[name], 'function', name);
   }
 });

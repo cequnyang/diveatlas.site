@@ -8755,12 +8755,8 @@ ZSD·2016–2025</span></span>
       this._creditsNode.innerHTML = parts.join(' <span aria-hidden="true">|</span> ');
     }
   });
-  const mapAttributionControl = new AttributionPillControl({ position:'bottomright' }).addTo(map);
-  const mapAttributionPill = mapAttributionControl.getContainer();
-  // Narrow maps start with the credits folded; wider ones fold them, as
-  // MapLibre does, the first time the map is dragged.
-  window.DiveAtlasAttribution.fit(mapAttributionPill, map.getContainer(), 720);
-  window.DiveAtlasAttribution.collapseOnce(mapAttributionPill, map, 'dragstart');
+  // Like every pill on the site, it starts folded to the (i) button.
+  new AttributionPillControl({ position:'bottomright' }).addTo(map);
 
   const hasSharedViewport = Boolean(
     sharedMapState.center || Number.isFinite(sharedMapState.zoom) ||

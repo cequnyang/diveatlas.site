@@ -88,14 +88,14 @@ test('the hero photo credit uses the shared attribution pill and keeps its licen
   const button = await toggle.boundingBox();
   expect(button.x + button.width).toBeLessThanOrEqual(frame.x + frame.width + 0.5);
   expect(button.y + button.height).toBeLessThanOrEqual(frame.y + frame.height + 0.5);
-  // Narrow photos start folded to the (i) button; the button shows and hides the credits.
-  const opened = await pill.evaluate(node => node.open);
-  expect(opened).toBe(frame.width > 640);
+  // The credits start folded to the (i) button, which shows and hides them.
+  await expect.poll(() => pill.evaluate(node => node.open)).toBe(false);
+  await expect(pill.locator('.attribution-pill__inner')).toBeHidden();
   await toggle.click();
-  await expect.poll(() => pill.evaluate(node => node.open)).toBe(!opened);
-  await expect(pill.locator('.attribution-pill__inner')).toBeVisible({visible:!opened});
+  await expect.poll(() => pill.evaluate(node => node.open)).toBe(true);
+  await expect(pill.locator('.attribution-pill__inner')).toBeVisible();
   await toggle.click();
-  await expect.poll(() => pill.evaluate(node => node.open)).toBe(opened);
+  await expect.poll(() => pill.evaluate(node => node.open)).toBe(false);
 });
 
 test('catalog photos render initially on shared and static detail pages', async ({ page, browser }) => {

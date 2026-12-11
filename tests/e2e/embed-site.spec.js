@@ -45,7 +45,7 @@ test('the embed card credits its photo in the shared attribution pill',async({pa
   await expect(page.locator('#embedCard')).toHaveAttribute('data-ready','true',{timeout:30000});
   const pill=page.locator('#embedPhotoCredit > details.attribution-pill');
   const toggle=pill.locator(':scope > summary');
-  // The card is narrow, so the credit starts as the (i) button over the photo.
+  // The credit starts as the (i) button over the photo.
   await expect(toggle).toBeVisible();
   await expect(toggle).toHaveAttribute('aria-label','显示或隐藏版权信息');
   await expect(pill).not.toHaveAttribute('open','');

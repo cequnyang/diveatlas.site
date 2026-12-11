@@ -257,10 +257,6 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
       safeHttpsUrl(photo?.licenseUrl),
     );
     areaHeroAttribution.hidden = credits.childNodes.length === 0;
-    if (!areaHeroAttribution.hidden) {
-      const pill = areaHeroAttribution.querySelector('.attribution-pill');
-      requestAnimationFrame(() => window.DiveAtlasAttribution?.fit(pill));
-    }
   }
 
   function areaLocations(area) {

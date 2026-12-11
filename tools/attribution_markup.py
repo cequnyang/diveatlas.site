@@ -19,8 +19,8 @@ _PILL = re.compile(r'<details\b[^>]*class="attribution-pill[^"]*"[^>]*>.*?</deta
 _INNER = re.compile(r'<span class="attribution-pill__inner">(.*)</span></details>\s*$', re.S)
 
 
-def attribution_pill(inner_html: str, *, open: bool = True, extra_class: str = "") -> str:
-    """Wrap credits (already-escaped markup) in the shared pill."""
+def attribution_pill(inner_html: str, *, open: bool = False, extra_class: str = "") -> str:
+    """Wrap credits (already-escaped markup) in the shared pill, folded by default."""
     classes = f"{PILL_CLASS} {extra_class}".strip()
     return (f'<details class="{classes}"{" open" if open else ""}>'
             f'<summary class="attribution-pill__toggle" title="{TOGGLE_LABEL}" aria-label="{TOGGLE_LABEL}"></summary>'
@@ -45,10 +45,10 @@ def _with_class(open_tag: str, class_name: str) -> str:
     return open_tag[:-1] + f' class="{class_name}">'
 
 
-def _host(open_tag: str, content: str, close_tag: str, *, open: bool = True) -> str:
+def _host(open_tag: str, content: str, close_tag: str) -> str:
     if PILL_CLASS in content:
         return open_tag + content + close_tag
-    return _with_class(open_tag, HOST_CLASS) + attribution_pill(content.strip(), open=open) + close_tag
+    return _with_class(open_tag, HOST_CLASS) + attribution_pill(content.strip()) + close_tag
 
 
 def install_attribution_pills(markup: str) -> str:
@@ -62,9 +62,9 @@ def install_attribution_pills(markup: str) -> str:
     # browser fills in the browser. Their credits hold no nested div.
     markup = re.sub(r'(<div\b[^>]*class="destination-photo-credit-overlay\b[^"]*"[^>]*>)(.*?)(</div>)',
                     lambda m: _host(m[1], m[2], m[3]), markup, flags=re.S)
-    # The destination location map is small, so its credits start folded.
+    # Credits under the destination location map.
     markup = re.sub(r'(<div\b[^>]*class="destination-map-inset__credits\b[^"]*"[^>]*>)(.*?)(</div>)',
-                    lambda m: _host(m[1], m[2], m[3], open=False), markup, flags=re.S)
+                    lambda m: _host(m[1], m[2], m[3]), markup, flags=re.S)
     if PILL_CLASS in markup:
         markup = install_attribution_assets(markup)
     return markup
