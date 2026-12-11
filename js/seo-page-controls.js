@@ -208,6 +208,7 @@ reviewedPhotos.then(({reviewedPhoto}) => {
       window.dispatchEvent(new CustomEvent('diveatlas:language-change', { detail:{ language } }));
       return;
     }
+    currentTitleLanguage = translationLanguage;
     if (title) title.textContent = translationLanguage === 'en' || !nameLocalization ? originalName : nameLocalization.localize(originalName, translationLanguage, siteId);
     window.dispatchEvent(new CustomEvent('diveatlas:language-change', { detail:{ language } }));
     if (!summary) return;
@@ -218,6 +219,15 @@ reviewedPhotos.then(({reviewedPhoto}) => {
     const ready = await window.DiveAtlasSummaryTranslations.ensure(translationLanguage);
     summary.textContent = ready ? window.DiveAtlasSummaryTranslations.translate(translationLanguage, originalSummary) : originalSummary;
   }
+
+  // Drafted site names load per language after the first localize(); show the
+  // heading's drafted name when they arrive (static language pages already have it).
+  let currentTitleLanguage = 'en';
+  window.addEventListener('diveatlas:site-names-ready', () => {
+    const title = document.querySelector('[data-seo-site-name]');
+    if (pageLanguage || !title || currentTitleLanguage === 'en' || !window.DIVE_SITE_NAME_LOCALIZATION) return;
+    title.textContent = window.DIVE_SITE_NAME_LOCALIZATION.localize(originalName, currentTitleLanguage, siteId);
+  });
 
   let savedLanguage = 'en';
   try {
