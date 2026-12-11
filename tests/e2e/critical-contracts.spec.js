@@ -1276,25 +1276,55 @@ test('packed coordinates retain zero and geographic boundary values within quant
   }
 });
 
-test('the map starts from jsDelivr when unpkg answers with an error', async ({ page }) => {
-  // An unpkg error carries no CORS header, as when leaflet.js failed in CI.
-  // This later route wins over openMap's; jsDelivr still reaches openMap's.
-  await page.route('https://unpkg.com/**', route => route.fulfill({ status:503, contentType:'text/plain', body:'unavailable' }));
-  const fallbackFiles = [];
-  page.on('response', response => {
-    const url = new URL(response.url());
-    if (url.hostname === 'cdn.jsdelivr.net' && response.ok()) fallbackFiles.push(url.pathname);
+test('the map starts with no CDN or font host reachable, from the site\'s own libraries and fonts', async ({ page }) => {
+  // This later route wins over openMap's: any CDN request now fails.
+  const cdnRequests = [];
+  await page.route(/^https:\/\/(unpkg\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//, route => {
+    cdnRequests.push(route.request().url());
+    return route.fulfill({ status:503, contentType:'text/plain', body:'unavailable' });
   });
   // Not reload(): the app has since rewritten the URL without the test flag.
   await page.goto(MAP_URL);
   await expect.poll(() => page.evaluate(() => Boolean(window.__DIVEATLAS_TEST__?.map))).toBe(true);
   expect(await page.evaluate(() => [window.L.version, typeof window.maplibregl?.Map, typeof window.L.maplibreGL]))
     .toEqual(['1.9.4', 'function', 'function']);
-  await expect.poll(() => fallbackFiles.sort()).toEqual([
-    '/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js',
-    '/npm/leaflet@1.9.4/dist/leaflet.css',
-    '/npm/leaflet@1.9.4/dist/leaflet.js',
-    '/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css',
-    '/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js'
-  ]);
+  expect(await page.evaluate(() => [...document.styleSheets]
+    .filter(sheet => /\/vendor\/(leaflet|maplibre-gl)@[^/]+\/[a-z-]+\.css$/.test(sheet.href || '') && sheet.cssRules.length > 0)
+    .map(sheet => new URL(sheet.href).pathname).sort()))
+    .toEqual(['/vendor/leaflet@1.9.4/leaflet.css', '/vendor/maplibre-gl@5.24.1/maplibre-gl.css']);
+  expect(await page.evaluate(() => document.fonts.load('500 14px Outfit').then(faces => faces.length > 0))).toBe(true);
+  expect(cdnRequests).toEqual([]);
+});
+
+test('the terrain manifest loads only when terrain is first shown', async ({ page }) => {
+  const manifestRequests = [];
+  page.on('request', request => { if (request.url().includes('terrain_manifest.js')) manifestRequests.push(request.url()); });
+  await page.goto(MAP_URL);
+  await expect.poll(() => page.evaluate(() => Boolean(window.__DIVEATLAS_TEST__?.map))).toBe(true);
+  expect(manifestRequests).toEqual([]);
+  expect(await page.evaluate(() => window.DIVEATLAS_TERRAIN_MANIFEST)).toBeUndefined();
+  await page.evaluate(() => {
+    const toggle = document.getElementById('terrainLayerToggle');
+    toggle.checked = true;
+    toggle.dispatchEvent(new Event('change', { bubbles:true }));
+  });
+  await expect.poll(() => manifestRequests.length).toBe(1);
+  await expect.poll(() => page.locator('.terrain-tiles').count()).toBeGreaterThan(0);
+  await expect(page.locator('#terrainLayerToggle')).toHaveAttribute('aria-busy', 'false');
+});
+
+test('large data manifests stay off the startup path until their layer needs them', async ({ page }) => {
+  const manifests = [];
+  page.on('request', request => {
+    const name = new URL(request.url()).pathname.split('/').pop();
+    if (/^(terrain|reef_vector|coral_occurrence)_manifest\.js$/.test(name)) manifests.push(name);
+  });
+  await page.goto(MAP_URL);
+  await expect.poll(() => page.evaluate(() => Boolean(window.__DIVEATLAS_TEST__?.map))).toBe(true);
+  // Reef starts on, so its manifest loads without blocking the page; the
+  // terrain and coral occurrence manifests wait for their layers.
+  await expect.poll(() => manifests).toEqual(['reef_vector_manifest.js']);
+  expect(await page.evaluate(() => [...document.querySelectorAll('script[src*="_manifest.js"]:not([type="text/plain"])')]
+    .map(script => new URL(script.src).pathname.split('/').pop()).sort()))
+    .toEqual(['bathymetry_manifest.js', 'reef_raster_manifest.js']);
 });

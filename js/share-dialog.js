@@ -53,7 +53,7 @@
     sv: 'Spara bild', no: 'Lagre bilde', es: 'Guardar imagen', ko: '이미지 저장', id: 'Simpan gambar'
   };
   const saveImageLabel = language => SAVE_IMAGE_LABELS[String(language || '').slice(0, 2)] || SAVE_IMAGE_LABELS.en;
-  const POSTER_SCRIPT = '/js/share-poster.js?v=1';
+  const POSTER_SCRIPT = '/js/share-poster.js?v=2';
   let posterScript;
   // Draw the 3:4 poster (share-poster.js, loaded on first use) and hand it to
   // the system share sheet on phones or download it on desktops.

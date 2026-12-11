@@ -191,7 +191,7 @@
   // pages that never save an image do not pay for them. A missing basemap or
   // QR encoder still leaves a usable poster.
   const DEPENDENCIES = [
-    ['maplibregl', 'https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js', false],
+    ['maplibregl', '/vendor/maplibre-gl@5.24.1/maplibre-gl.js', false],
     ['DiveAtlasTripCard', '/js/trip-card.js?v=2', true],
     ['qrcode', '/js/vendor/qrcode-generator-1.4.4.js', false]
   ];

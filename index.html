@@ -1,9 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Outfit (SIL OFL 1.1), served from the site: one variable file per
+       subset covers weights 300-700, as Google Fonts serves it. -->
+  <style>
+    @font-face { font-family: 'Outfit'; font-style: normal; font-weight: 300 700; font-display: swap;
+      src: url(/assets/fonts/outfit/outfit-latin-ext.woff2) format('woff2');
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Outfit'; font-style: normal; font-weight: 300 700; font-display: swap;
+      src: url(/assets/fonts/outfit/outfit-latin.woff2) format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  </style>
   <script>
     (() => {
       let savedTheme = null;
@@ -40,19 +47,9 @@
 <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="assets/dive-photo-preview.css?v=9" />
 
-  <!-- If unpkg fails, load the same pinned file from jsDelivr. -->
-  <link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    crossorigin=""
-    onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'"
-  />
-
-  <link
-    rel="stylesheet"
-    href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css"
-    onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css'"
-  />
+  <!-- Map libraries are served from vendor/ (tools/vendor_map_libraries.js). -->
+  <link rel="stylesheet" href="/vendor/leaflet@1.9.4/leaflet.css" />
+  <link rel="stylesheet" href="/vendor/maplibre-gl@5.24.1/maplibre-gl.css" />
 
   <link rel="stylesheet" href="assets/search-results-menu.css?v=33">
   <style>
@@ -8218,21 +8215,18 @@ ZSD·2016–2025</span></span>
     <script src="js/dive-site-name-localization.js"></script>
     <script src="js/dive-site-summary-translations.js?v=1"></script>
     <script src="datasets/bathymetry_manifest.js?v=7"></script>
-    <script src="datasets/terrain_manifest.js?v=6"></script>
-<script src="datasets/reef_vector_manifest.js?v=78"></script>
+    <!-- Large manifests stay off the critical path: type="text/plain" keeps the
+         browser from fetching them, while the build still rewrites their URLs
+         (to R2 in production). loadDeferredManifest() loads each on first use. -->
+    <script id="terrainManifestSource" type="text/plain" src="datasets/terrain_manifest.js?v=6"></script>
+<script id="reefVectorManifestSource" type="text/plain" src="datasets/reef_vector_manifest.js?v=78"></script>
 <script src="datasets/reef_raster_manifest.js?v=2"></script>
-<script src="datasets/coral_occurrence_manifest.js?v=84"></script>
+<script id="coralOccurrenceManifestSource" type="text/plain" src="datasets/coral_occurrence_manifest.js?v=84"></script>
 <script id="embeddedFishData" type="application/octet-stream" data-encoding="gzip-base64"></script>
 
-<!-- An unpkg error response has no CORS header, so the map would never start.
-     When a library is missing, write the same pinned file from jsDelivr: a
-     parser-inserted script still runs before the next tag. -->
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script>window.L || document.write('<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""><\/script>');</script>
-<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
-<script>window.maplibregl || document.write('<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"><\/script>');</script>
-<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
-<script>window.L?.maplibreGL || document.write('<script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"><\/script>');</script>
+<script src="/vendor/leaflet@1.9.4/leaflet.js"></script>
+<script src="/vendor/maplibre-gl@5.24.1/maplibre-gl.js"></script>
+<script src="/vendor/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
 <script src="js/map-wheel-zoom.js"></script>
 <script src="js/map-interaction-contract.js"></script>
 <script src="js/environmental-view-controller.js"></script>
@@ -11045,14 +11039,43 @@ ZSD·2016–2025</span></span>
     batchedSpeciesGridClickTimer = null;
   }
 
-  const coralOccurrenceManifest =
-    window.DIVEATLAS_CORAL_OCCURRENCE_MANIFEST || {
-      v: 0,
-      chunkDegrees: 1,
-      species: [],
-      chunks: {}
-    };
-  window.DIVEATLAS_CORAL_OCCURRENCE_MANIFEST = null;
+  // Loads a manifest whose <script type="text/plain" id=...> tag holds its URL
+  // and resolves with the window global it defines (null if the tag is absent).
+  // A failed load is forgotten so the next use tries again.
+  const deferredManifestRequests = new Map();
+  function loadDeferredManifest(sourceId, globalName) {
+    if (deferredManifestRequests.has(sourceId)) return deferredManifestRequests.get(sourceId);
+    const src = document.getElementById(sourceId)?.getAttribute('src');
+    const request = (window[globalName] || !src
+      ? Promise.resolve()
+      : new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = src;
+        script.async = true;
+        script.onload = () => { script.remove(); resolve(); };
+        script.onerror = () => { script.remove(); reject(new Error(`Failed to load ${src}`)); };
+        document.head.appendChild(script);
+      })
+    ).then(() => {
+      const manifest = window[globalName] || null;
+      window[globalName] = null;
+      return manifest;
+    }, error => {
+      deferredManifestRequests.delete(sourceId);
+      throw error;
+    });
+    deferredManifestRequests.set(sourceId, request);
+    return request;
+  }
+
+  // Replaced by the real manifest the first time species points need it.
+  let coralOccurrenceManifest = {
+    v: 0,
+    chunkDegrees: 1,
+    species: [],
+    chunks: {}
+  };
+  let coralOccurrenceManifestReady = false;
   window.DIVEATLAS_CORAL_OCCURRENCE_CHUNKS =
     window.DIVEATLAS_CORAL_OCCURRENCE_CHUNKS || {};
   const coralOccurrenceChunkCache = new Map();
@@ -14597,16 +14620,17 @@ ZSD·2016–2025</span></span>
     sampleGridSize: 225,
     sampleGridSpacingMetres: 7408
   };
-  const TERRAIN_MANIFEST = window.DIVEATLAS_TERRAIN_MANIFEST || {
-    minZoom: 6,
-    maxZoom: 8,
+  // Until the full manifest loads (loadTerrainManifest), these values from
+  // tools/build_bathymetry.py decide where terrain is offered; the manifest's
+  // own values replace them when it arrives.
+  let TERRAIN_MANIFEST = {
+    minZoom: 2,
+    maxZoom: 17,
+    fallbackZoom: 7,
     atlasTiles: BATHYMETRY_MANIFEST.atlasTiles || 8
   };
   const BATHYMETRY_ASSET_VERSION = encodeURIComponent(
     BATHYMETRY_MANIFEST.version || 'gebco-context-v1'
-  );
-  const TERRAIN_ASSET_VERSION = encodeURIComponent(
-    TERRAIN_MANIFEST.version || 'gebco-terrain-v1'
   );
   const BATHYMETRY_ATLAS_TILES = BATHYMETRY_MANIFEST.atlasTiles;
   const BATHYMETRY_SAMPLE_CHUNK_DEGREES = BATHYMETRY_MANIFEST.sampleChunkDegrees;
@@ -14797,14 +14821,10 @@ ZSD·2016–2025</span></span>
       sourceMinZoom: TERRAIN_MANIFEST.minZoom,
       sourceMaxZoom: TERRAIN_MANIFEST.maxZoom,
       hideAboveNativeZoom: true,
-      atlasIndex: new Set(
-        (TERRAIN_MANIFEST.atlases || []).map(([z, x, y]) => `${z}/${x}/${y}`)
-      ),
-      tileIndex: new Set(
-        (TERRAIN_MANIFEST.tiles || []).map(([z, x, y]) => `${z}/${x}/${y}`)
-      ),
+      // Filled by applyTerrainManifest before the layer is first added.
+      atlasIndex: new Set(),
+      tileIndex: new Set(),
       fallbackZoom: TERRAIN_MANIFEST.fallbackZoom,
-      assetVersion: TERRAIN_ASSET_VERSION,
       tileSize: 256,
       opacity: 1,
       className: 'terrain-tiles',
@@ -14860,8 +14880,41 @@ ZSD·2016–2025</span></span>
     return zoom >= TERRAIN_MANIFEST.minZoom && zoom <= TERRAIN_MANIFEST.maxZoom;
   }
 
+  let terrainManifestReady = false;
+
+  function applyTerrainManifest(manifest) {
+    if (manifest) {
+      TERRAIN_MANIFEST = manifest;
+      const key = ([z, x, y]) => `${z}/${x}/${y}`;
+      Object.assign(seafloorTerrainLayer.options, {
+        minZoom: manifest.minZoom,
+        maxNativeZoom: manifest.maxZoom,
+        sourceMinZoom: manifest.minZoom,
+        sourceMaxZoom: manifest.maxZoom,
+        fallbackZoom: manifest.fallbackZoom,
+        assetVersion: encodeURIComponent(manifest.version || 'gebco-terrain-v1'),
+        atlasIndex: new Set((manifest.atlases || []).map(key)),
+        tileIndex: new Set((manifest.tiles || []).map(key))
+      });
+    }
+    terrainManifestReady = true;
+  }
+
+  function loadTerrainManifest() {
+    return loadDeferredManifest('terrainManifestSource', 'DIVEATLAS_TERRAIN_MANIFEST')
+      .then(applyTerrainManifest);
+  }
+
   function syncTerrainVisibility() {
     const shouldBeVisible = layerVisibility.terrain && terrainZoomSupported();
+    if (shouldBeVisible && !terrainManifestReady) {
+      if (els.terrainLayerToggle) els.terrainLayerToggle.setAttribute('aria-busy', 'true');
+      loadTerrainManifest().then(syncTerrainVisibility, error => {
+        console.warn('Seafloor terrain is unavailable:', error);
+        if (els.terrainLayerToggle) els.terrainLayerToggle.setAttribute('aria-busy', 'false');
+      });
+      return;
+    }
     if (shouldBeVisible) {
       if (!map.hasLayer(seafloorTerrainLayer)) seafloorTerrainLayer.addTo(map);
     } else if (map.hasLayer(seafloorTerrainLayer)) {
@@ -20142,11 +20195,10 @@ ZSD·2016–2025</span></span>
     }
   );
 
-  const reefVectorManifest =
-    Array.isArray(window.DIVEATLAS_REEF_VECTOR_MANIFEST?.chunks)
-      ? window.DIVEATLAS_REEF_VECTOR_MANIFEST.chunks
-      : [];
-  window.DIVEATLAS_REEF_VECTOR_MANIFEST = null;
+  // Reef starts on, so its manifest is requested now, alongside the rest of
+  // startup; initializeLocalReefLayer waits for it.
+  let reefVectorManifest = [];
+  loadDeferredManifest('reefVectorManifestSource', 'DIVEATLAS_REEF_VECTOR_MANIFEST').catch(() => {});
   window.DIVEATLAS_REEF_VECTOR_CHUNKS =
     window.DIVEATLAS_REEF_VECTOR_CHUNKS || {};
 
@@ -21129,6 +21181,12 @@ ZSD·2016–2025</span></span>
   }
 
   async function initializeLocalReefLayer() {
+    try {
+      const manifest = await loadDeferredManifest('reefVectorManifestSource', 'DIVEATLAS_REEF_VECTOR_MANIFEST');
+      if (Array.isArray(manifest?.chunks)) reefVectorManifest = manifest.chunks;
+    } catch (error) {
+      console.warn(error);
+    }
     if (!reefVectorManifest.length) {
       console.warn('Local reef vector manifest is missing or invalid.');
       setMapDataLoading('reef', false);
@@ -27719,6 +27777,15 @@ function closeShareDialog() {
     // never promoted to single-point features. When no manually refreshed
     // exact OBIS rows exist for the viewport, lazily load the corresponding
     // local occurrence chunks and render those real coordinates instead.
+    if (speciesMode !== 'grid' && !visiblePoints.length && !coralOccurrenceManifestReady) {
+      loadDeferredManifest('coralOccurrenceManifestSource', 'DIVEATLAS_CORAL_OCCURRENCE_MANIFEST')
+        .then(manifest => {
+          if (manifest) coralOccurrenceManifest = manifest;
+          coralOccurrenceManifestReady = true;
+          if (layerVisibility.species && map.getZoom() > SPECIES_GRID_MAX_ZOOM) renderSpeciesCache();
+        })
+        .catch(error => console.warn('Local coral occurrence manifest failed to load:', error));
+    }
     if (
       speciesMode !== 'grid' &&
       !visiblePoints.length &&
