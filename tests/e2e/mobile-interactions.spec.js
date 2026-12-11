@@ -305,6 +305,33 @@ test('mobile theme toggle stays visible in the map top bar', async ({ page }) =>
   await expect(page.locator('#topMenuMobileSettings #themeBtn')).toHaveCount(0);
 });
 
+test('a detail page pull-down returns to the map while its record is still loading', async ({ page }) => {
+  // The record waits for its photos before it renders, which can take seconds
+  // on a phone; pulling back to the map must not wait for that.
+  const siteId = '0000adba-c5c9-41f3-9cc0-6b525dcf959b';
+  let releaseRecord;
+  const recordHeld = new Promise(resolve => { releaseRecord = resolve; });
+  await page.route('**/dive-site-details/v1/**', async route => {
+    await recordHeld;
+    await route.abort().catch(() => {});
+  });
+  await page.goto(`/dive-site.html?id=punta-garbi-${siteId}`);
+  await expect(page.locator('#detailPage')).toHaveAttribute('aria-busy', 'true');
+  await page.evaluate(() => {
+    const target = document.querySelector('#detailPage');
+    const touchAt = clientY => new Touch({ identifier:44, target, clientX:innerWidth / 2, clientY });
+    const dispatch = (type, touch) => target.dispatchEvent(new TouchEvent(type, {
+      bubbles:true, cancelable:true, touches:type === 'touchend' ? [] : [touch], changedTouches:[touch]
+    }));
+    dispatch('touchstart', touchAt(300));
+    dispatch('touchmove', touchAt(380));
+    dispatch('touchmove', touchAt(444));
+    dispatch('touchend', touchAt(444));
+  });
+  await page.waitForURL(url => url.pathname === '/' && url.searchParams.get('site') === siteId);
+  releaseRecord();
+});
+
 test('mobile dive-site sheet and detail page share a reversible view transition', async ({ page }, testInfo) => {
   const expectedTheme = testInfo.project.metadata.pullTheme || 'light';
   await expect(page.locator('html')).toHaveAttribute('data-theme', expectedTheme);

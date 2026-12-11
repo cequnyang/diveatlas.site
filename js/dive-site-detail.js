@@ -39,7 +39,16 @@
     .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'dive-site';
   const detailUrl = site => `/dive-site.html?id=${encodeURIComponent(`${siteSlug(site.name)}-${site.site_id}`)}`;
 
+  // Bound once the page starts, not after the record renders: the record waits
+  // for its photos, which can take seconds on a phone, and a pull back to the
+  // map is most likely in exactly that wait. Until the record supplies its
+  // coordinates the map opens the site by ID alone.
+  let pullToMapUrl = `/?site=${encodeURIComponent(siteId)}`;
+  let pullToMapBound = false;
   function bindMobilePullToMap(mapUrl) {
+    if (mapUrl) pullToMapUrl = mapUrl;
+    if (pullToMapBound) return;
+    pullToMapBound = true;
     let pull = null;
     const isMobile = () => window.matchMedia('(max-width:720px)').matches;
     const hint = document.createElement('div');
@@ -130,7 +139,7 @@
       // Match the map sheet's intentional-navigation threshold; speed alone is insufficient.
       if (dy >= 120 && dy > Math.abs(dx) * 1.25) {
         setHintMessage('Returning to map…');
-        const mapTarget = new URL(mapUrl, window.location.href);
+        const mapTarget = new URL(pullToMapUrl, window.location.href);
         const previousPage = safeUrl(document.referrer);
         let canReturnToPreviousMap = false;
         if (previousPage && window.history.length > 1) {
@@ -517,6 +526,7 @@
   }
 
   async function start() {
+    if (uuid.test(siteId)) bindMobilePullToMap();
     if (!uuid.test(siteId)) {
       showError('Choose a dive site', 'This link needs a valid dive-site ID. Open a dive site from the map.');
       return;
