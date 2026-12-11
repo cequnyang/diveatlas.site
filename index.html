@@ -8736,10 +8736,12 @@ ZSD·2016–2025</span></span>
   // collects every layer's attribution; only where it is written changes.
   const AttributionPillControl = L.Control.Attribution.extend({
     onAdd(leafletMap) {
-      this._creditsNode = L.Control.Attribution.prototype.onAdd.call(this, leafletMap);
-      this._creditsNode.className = 'attribution-pill__inner';
+      // Leaflet's own onAdd registers the layers' attributions; its element is
+      // not used. Credits go straight into the pill's single credits element.
+      L.Control.Attribution.prototype.onAdd.call(this, leafletMap);
+      const pill = window.DiveAtlasAttribution.create();
+      this._creditsNode = pill.querySelector(':scope > .attribution-pill__inner');
       this._update();
-      const pill = window.DiveAtlasAttribution.create({ content: this._creditsNode });
       L.DomEvent.disableClickPropagation(pill);
       L.DomEvent.disableScrollPropagation(pill);
       return pill;
