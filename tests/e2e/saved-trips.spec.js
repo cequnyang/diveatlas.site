@@ -1,5 +1,5 @@
 const {test,expect}=require('@playwright/test');
-const {openMap,clickFixture}=require('./support');
+const {openMap,clickFixture,waitForPopupSettled}=require('./support');
 const KEY='diveatlas-saved-trips-v1';
 test('map saves a site, opens and closes its list without moving, and persists trips',async({page})=>{
   await openMap(page);
@@ -176,6 +176,8 @@ test('save chooser toggles trip membership and stays open until explicitly close
   await page.locator('[data-save-trip-site="toggle-site"]').click();
   const dialog=page.locator('.saved-trips-dialog');
   const first=dialog.locator('[data-trip="first"]'),second=dialog.locator('[data-trip="second"]');
+  // The dialog grows out of the save button; measure where it rests.
+  await waitForPopupSettled(dialog);
   const beforeFeedback=await dialog.getByRole('button',{name:'Save',exact:true}).boundingBox();
   await first.click();await expect(first).toHaveAttribute('aria-pressed','true');await expect(dialog).toBeVisible();
   await second.click();await expect(second).toHaveAttribute('aria-pressed','true');await expect(dialog).toBeVisible();
