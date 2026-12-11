@@ -1566,6 +1566,12 @@ test('pulling down at the search list top moves and dismisses the sheet', async 
   await expect(list.locator('[role="option"]').first()).toBeVisible({timeout:15000});
   const cdp = await page.context().newCDPSession(page);
   async function pull(distance, during) {
+    // A reopened sheet is still sliding in; measure the list where it rests, so
+    // the injected touch starts on the list rather than its former position.
+    await sheet.evaluate(async node => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await Promise.all(node.getAnimations({subtree:true}).map(animation => animation.finished.catch(() => {})));
+    });
     const box = await list.boundingBox();
     const x = box.x + box.width / 2, y = box.y + 35;
     await cdp.send('Input.dispatchTouchEvent', {type:'touchStart',touchPoints:[{x,y}]});
