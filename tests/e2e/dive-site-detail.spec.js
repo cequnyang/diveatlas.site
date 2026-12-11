@@ -320,8 +320,11 @@ test('shared document search groups destinations above filtered dive sites', asy
   await expect(page.locator('#seoSiteSearchResults [data-result-kind="site"]').first()).toBeVisible();
   await expect(page.locator('#seoSiteSearchResults [data-result-kind="destination"]').first()).toContainText('1 dive site');
   await input.press('ArrowDown');
+  // Watch for the navigation itself: once the map restores that view it
+  // replaces the URL with a clean one, which a polled URL check can miss.
+  const destinationView = page.waitForURL(/\/?\?lat=.*&lng=.*&z=/, { waitUntil:'commit' });
   await input.press('Enter');
-  await expect(page).toHaveURL(/\/?\?lat=.*&lng=.*&z=/);
+  await destinationView;
 });
 
 test('catalog refresh keeps a keyboard-selected record visible after reordering', async ({ page }) => {

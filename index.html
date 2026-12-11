@@ -9120,6 +9120,18 @@ ZSD·2016–2025</span></span>
         if (shouldReposition) correctMapPopupSafeArea(this, true);
         return result;
       };
+      // Leaflet re-appends the content on every update, even when it is already
+      // in place. Detaching it blurs a focused control inside, which closes an
+      // open info popover, so a placement-only update leaves the content alone.
+      const updateContent = popup._updateContent;
+      popup._updateContent = function (...args) {
+        const node = this._contentNode;
+        if (this._content instanceof Node && node?.childNodes.length === 1 && node.firstChild === this._content) {
+          this.fire('contentupdate');
+          return;
+        }
+        return updateContent.apply(this, args);
+      };
       popup._diveAtlasManagedUpdateWrapped = true;
     }
     return popup;
@@ -16290,6 +16302,9 @@ ZSD·2016–2025</span></span>
     completeness.append(completenessSummary, coverageMeter);
     evidence.replaceChildren(evidenceSummary, completeness);
     const infoControl = getDiveExperiencePopupInfoControl();
+    // Moving the control into the new content blurs its focused summary, and
+    // that blur closes the info popover. Reopen it after a data refresh.
+    const infoWasOpen = infoControl.details.open;
     const scoreRow = document.createElement('div');
     scoreRow.className = 'dive-experience-score-row';
     scoreRow.append(score, infoControl.details);
@@ -16425,6 +16440,10 @@ ZSD·2016–2025</span></span>
     popup._diveAtlasAnchorLatLng = L.latLng(anchor.lat, anchor.lng);
     if (!popup.isOpen()) openManagedPopup('dive-conditions', popup, anchor);
     popup.update();
+    if (infoWasOpen && !infoControl.details.open && popup.isOpen()) {
+      infoControl.details.open = true;
+      infoControl.details.querySelector('summary')?.focus({ preventScroll:true });
+    }
   }
   function renderDiveConditions(result, { force = false, month = diveConditionsMonth } = {}) {
     if (diveConditionsPopupSuppressed) return;
