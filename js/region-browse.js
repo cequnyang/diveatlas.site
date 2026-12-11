@@ -229,31 +229,34 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
   }
 
   function renderPhotoAttribution(photo) {
-    areaHeroAttribution.replaceChildren();
+    // Credits go in the shared attribution pill (js/attribution.js) when the
+    // page has it, like every other photo and map credit on the site.
+    const credits = window.DiveAtlasAttribution?.inner(areaHeroAttribution) || areaHeroAttribution;
+    credits.replaceChildren();
     if (!photo) {
       areaHeroAttribution.hidden = true;
       return;
     }
     const sourcePage = safeHttpsUrl(photo?.sourcePage);
     appendPhotoAttributionPart(
-      areaHeroAttribution,
+      credits,
       'destination-photo__title',
       typeof photo?.photoTitle === 'string' ? photo.photoTitle : 'Photo source',
       sourcePage,
     );
     appendPhotoAttributionPart(
-      areaHeroAttribution,
+      credits,
       'destination-photo__credit',
       typeof photo?.credit === 'string' ? photo.credit : '',
     );
-    appendPhotoAttributionPart(areaHeroAttribution, 'destination-photo__change', 'WebP conversion');
+    appendPhotoAttributionPart(credits, 'destination-photo__change', 'WebP conversion');
     appendPhotoAttributionPart(
-      areaHeroAttribution,
+      credits,
       'destination-photo__terms',
       typeof photo?.license === 'string' ? photo.license : '',
       safeHttpsUrl(photo?.licenseUrl),
     );
-    areaHeroAttribution.hidden = areaHeroAttribution.childNodes.length === 0;
+    areaHeroAttribution.hidden = credits.childNodes.length === 0;
   }
 
   function areaLocations(area) {

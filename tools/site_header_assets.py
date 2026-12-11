@@ -3,6 +3,11 @@
 import re
 from html import escape
 
+if __package__:
+    from .attribution_markup import install_attribution_pills
+else:
+    from attribution_markup import install_attribution_pills
+
 
 def site_header_fallback() -> str:
     """Useful without JavaScript; the runtime expands it into the full header."""
@@ -15,7 +20,7 @@ def shared_header_assets(version: str | None = None) -> str:
     release = f' data-app-version="{escape(version, quote=True)}"' if version else ''
     return ('<link rel="stylesheet" href="/assets/site-header.css?v=13">\n'
             '<link rel="stylesheet" href="/assets/search-results-menu.css?v=33">\n'
-            f'<script src="/js/site-header.js?v=14"{release} defer></script>\n')
+            f'<script src="/js/site-header.js?v=15"{release} defer></script>\n')
 
 
 # Every page picks its first-paint theme the same way: the visitor's own toggle
@@ -45,9 +50,9 @@ def install_initial_detail_appearance(markup: str) -> str:
     markup = re.sub(r'<main\b[^>]*data-site-id=[^>]*>',
                     lambda m: m[0] if re.search(r'\sid=', m[0]) else m[0].replace('<main', '<main id="detailPage"', 1), markup, count=1)
     if '/assets/dive-site-cinematic-pilot.css' not in markup:
-        markup = markup.replace('</head>', '<link rel="stylesheet" href="/assets/dive-site-cinematic-pilot.css?v=120">\n</head>', 1)
+        markup = markup.replace('</head>', '<link rel="stylesheet" href="/assets/dive-site-cinematic-pilot.css?v=121">\n</head>', 1)
     else:
-        markup = re.sub(r'(/assets/dive-site-cinematic-pilot\.css)\?v=\d+', r'\1?v=120', markup)
+        markup = re.sub(r'(/assets/dive-site-cinematic-pilot\.css)\?v=\d+', r'\1?v=121', markup)
     rail = re.search(r'<aside\b[^>]*class="site-photo-gallery-rail[^\"]*"[^>]*>.*?</aside>', markup, re.S)
     hero = re.search(r'<section\b[^>]*class="site-hero"[^>]*>.*?</section>', markup, re.S)
     if rail and hero and rail.start() < hero.end():
@@ -71,6 +76,8 @@ def install_initial_detail_appearance(markup: str) -> str:
 def install_shared_header_assets(markup: str, version: str) -> str:
     """Cover legacy and future pages without rewriting generated source trees."""
     markup = install_initial_detail_appearance(markup)
+    # Older generated photo and map credits take the shared attribution pill.
+    markup = install_attribution_pills(markup)
     # Replace only our tags so repeated assembly is idempotent and carries the
     # current release into pages that never had a version label in their HTML.
     markup = re.sub(r'<link\b[^>]*href=["\']/assets/site-header\.css[^"\']*["\'][^>]*>\s*', '', markup)
@@ -80,8 +87,11 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     # too; retaining the old renderer could replace newly bound header nodes.
     markup = re.sub(r'<script\b[^>]*src=["\']/js/seo-browse-header\.js[^"\']*["\'][^>]*>\s*</script>\s*', '', markup)
     markup = install_theme_boot(markup)
-    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=43', markup)
-    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=219', markup)
+    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=44', markup)
+    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=220', markup)
+    markup = re.sub(r'(/assets/region-browse\.css)\?v=\d+', r'\1?v=36', markup)
+    markup = re.sub(r'(/assets/destination-overview\.css)\?v=\d+', r'\1?v=89', markup)
+    markup = re.sub(r'(/js/region-browse\.js)\?v=\d+', r'\1?v=35', markup)
     markup = re.sub(r'(/js/dive-conditions-chart\.js)\?v=\d+', r'\1?v=63', markup)
     markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=51', markup)
     markup = re.sub(r'(/js/seo-search-catalog-loader\.js)\?v=\d+', r'\1?v=2', markup)

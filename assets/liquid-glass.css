@@ -108,8 +108,7 @@ body :is(#siteSuggestionDialog, .tutorial-language-dropdown,
   .monthly-conditions-tooltip, .month-chart-tooltip, .toast,
   .top-menu-about-tooltip, .bio-legend-overflow-menu, .dive-layer-filter-menu,
   .cinematic-pilot__recommendations, .dive-photo-preview,
-  .site-photo-gallery-rating__trend,
-  .mobile-map-credits-button, .mobile-map-credits-panel) {
+  .site-photo-gallery-rating__trend) {
   --glass-surface-tint: var(--popup-glass-tint);
   --glass-filter: var(--lg-filter);
   --glass-highlight: var(--lg-sheen);

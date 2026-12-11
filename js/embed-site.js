@@ -24,6 +24,42 @@
   const byId = name => document.getElementById(name);
   card.querySelectorAll('[data-embed-text]').forEach(node => { node.textContent = t(node.dataset.embedText); });
 
+  // Same credit as the dive-site page: author, source, licence and creator links,
+  // shown in the shared attribution pill over the photo.
+  const httpsUrl = value => {
+    try { const url = new URL(String(value || '')); return url.protocol === 'https:' ? url.href : ''; } catch { return ''; }
+  };
+  const renderPhotoCredit = photo => {
+    const host = byId('embedPhotoCredit');
+    const attribution = window.DiveAtlasAttribution;
+    const credit = photo.source === 'illustrative-fallback'
+      ? `Illustrative image · ${photo.credit || ''}` : photo.credit || '';
+    if (!host || !attribution || !credit) return;
+    const content = document.createDocumentFragment();
+    const text = value => content.append(document.createTextNode(value));
+    const link = (href, label) => {
+      const url = httpsUrl(href);
+      if (!url || !label) return;
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+      anchor.textContent = label;
+      text(' · ');
+      content.append(anchor);
+    };
+    text(credit);
+    if (photo.source_page) {
+      link(photo.source_page, 'Source');
+      link(photo.licence_url, photo.licence);
+      text(' · Cropped/resized');
+      (Array.isArray(photo.creator_links) ? photo.creator_links : []).forEach(item => link(item?.url, item?.label));
+    }
+    host.replaceChildren(attribution.create({content}));
+    attribution.relabel(host);
+    host.hidden = false;
+  };
+
   const root = window;
   // Same data path rule as the site's own pages: R2 in production, data/ locally.
   const fetchData = (path, options) => root.fetch(
@@ -126,6 +162,7 @@
         byId('embedPhotoNote').textContent = t('illustrative');
         byId('embedPhotoNote').hidden = false;
       }
+      renderPhotoCredit(photo);
     }
     service = root.DiveAtlasConditionsService.createDiveConditionsService({
       temperature: root.DiveAtlasTemperatureQuery.createTemperatureQuery({fetchImpl: fetchData}),

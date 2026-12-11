@@ -69,6 +69,35 @@ test('Dolphins Reef shared pilot renders its exported photo without an assignmen
   await expect(page.locator('.site-photo-gallery-main')).not.toContainText('Representative image');
 });
 
+test('the hero photo credit uses the shared attribution pill and keeps its licence links', async ({ page }) => {
+  const id = '95b478be-2487-49dc-81dd-46e553f54935';
+  const photos = photoMetadata([id]);
+  const exported = {...record(id, 'Dolphins Reef'), photo:photos[id]};
+  await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({json:exported}));
+  await page.route('**/assets/dive-sites/assignments.json*', route => route.abort());
+  await page.goto(`/dive-site.html?id=dolphins-reef-${id}`);
+  const caption = page.locator('.site-photo-gallery-main figcaption.attribution-pill-host');
+  const pill = caption.locator(':scope > details.attribution-pill');
+  const toggle = pill.locator(':scope > summary.attribution-pill__toggle');
+  await expect(toggle).toHaveAttribute('aria-label', 'Toggle attribution');
+  await expect(pill.locator('.attribution-pill__inner')).toContainText(exported.photo.credit);
+  await expect(pill.locator('.attribution-pill__inner a', {hasText:'Source'})).toHaveAttribute('href', exported.photo.source_page);
+  await expect(pill.locator('.attribution-pill__inner a', {hasText:'CC BY-SA'})).toHaveAttribute('href', exported.photo.licence_url);
+  // The pill sits on the photo, inside its frame, with its button at the bottom right.
+  const frame = await page.locator('.site-photo-gallery-main').boundingBox();
+  const button = await toggle.boundingBox();
+  expect(button.x + button.width).toBeLessThanOrEqual(frame.x + frame.width + 0.5);
+  expect(button.y + button.height).toBeLessThanOrEqual(frame.y + frame.height + 0.5);
+  // The credits start folded to the (i) button, which shows and hides them.
+  await expect.poll(() => pill.evaluate(node => node.open)).toBe(false);
+  await expect(pill.locator('.attribution-pill__inner')).toBeHidden();
+  await toggle.click();
+  await expect.poll(() => pill.evaluate(node => node.open)).toBe(true);
+  await expect(pill.locator('.attribution-pill__inner')).toBeVisible();
+  await toggle.click();
+  await expect.poll(() => pill.evaluate(node => node.open)).toBe(false);
+});
+
 test('catalog photos render initially on shared and static detail pages', async ({ page, browser }) => {
   const assignments = require('../../assets/dive-sites/assignments.json');
   const samples = [assignments[0], assignments.find(entry => entry.hide_context_label),

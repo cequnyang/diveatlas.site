@@ -242,7 +242,7 @@
     '.share-dialog', '.site-suggestion-dialog', '.contact-dialog', '.seo-dialog', '.tutorial-dialog',
     '.seo-contact-modal', '.seo-share-modal', '.tutorial-backdrop',
     '.dive-photo-preview', '.cinematic-pilot__recommendations',
-    '.mobile-map-credits-panel'
+    '.attribution-pill'
   ].join(', ');
   const isOverlayTarget = event => Boolean((event?.originalEvent || event)?.target?.closest?.(overlaySelector));
   window.DiveAtlasHeader = Object.freeze({ mount, overlaySelector, isOverlayTarget });

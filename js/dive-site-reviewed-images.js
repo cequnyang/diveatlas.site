@@ -72,13 +72,16 @@ async function apply() {
 
   // Decode before replacing the existing image, so a missing asset preserves
   // the previous working page rather than leaving an empty hero.
-  await Promise.all([image.decode(), stylesReady]);
+  // The shared attribution pill (a classic script; importing it also defines
+  // window.DiveAtlasAttribution on pages that did not load it).
+  await Promise.all([image.decode(), stylesReady, import('/js/attribution.js?v=1')]);
   if (!page.isConnected || page.dataset.siteId !== entry.site_id) return;
   if (entry.role === 'main') {
     // Replace only the photo content. The ordinary hero owns frame height,
     // title placement, gradients, action rail and responsive cover behaviour.
     const caption = element('figcaption');
     caption.append(credit());
+    window.DiveAtlasAttribution.inner(caption);
     const contribution = main.querySelector('.site-photo-upload-button');
     main.replaceChildren(button, caption);
     if (contribution) main.append(contribution);

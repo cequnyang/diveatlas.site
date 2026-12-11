@@ -432,11 +432,11 @@ body.cinematic-pilot > .site-detail-footer { margin-top: 8px; }
 .cinematic-pilot__recommendations .site-recommendations__more-item { grid-column: 1 / -1; display: flex; justify-content: center; padding: 16px 0; }
 .cinematic-pilot__recommendations .site-recommendations__more { min-height: 44px; padding: 10px 24px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-soft); color: var(--text); font: inherit; cursor: pointer; }
 
-:root:not([data-theme="dark"]) .cinematic-pilot .site-photo figcaption {
+:root:not([data-theme="dark"]) .cinematic-pilot .site-photo figcaption:not(.attribution-pill-host) {
   background: rgb(255 255 255 / 88%); color: #334155;
   box-shadow: 0 1px 4px rgb(15 23 42 / 8%);
 }
-:root:not([data-theme="dark"]) .cinematic-pilot .site-photo figcaption a { color: #1d4ed8; }
+:root:not([data-theme="dark"]) .cinematic-pilot .site-photo figcaption:not(.attribution-pill-host) a { color: #1d4ed8; }
 :root:not([data-theme="dark"]) .cinematic-pilot .site-photo .enrichment-credit-toggle:hover { background: rgb(15 23 42 / 8%); }
 :root:not([data-theme="dark"]) .cinematic-pilot .site-photo .enrichment-credit-toggle:focus-visible { outline-color: #1d4ed8; }
 

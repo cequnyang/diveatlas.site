@@ -340,7 +340,7 @@ html.region-area-detail-page .region-index-page .region-area-browser__content { 
   font-size: 11px;
   line-height: 1.35;
 }
-.destination-photo-credit-overlay {
+.destination-photo-credit-overlay:not(.attribution-pill-host) {
   position: absolute;
   z-index: 1;
   right: 8px;
@@ -357,12 +357,13 @@ html.region-area-detail-page .region-index-page .region-area-browser__content { 
   text-align: right;
   overflow-wrap: anywhere;
 }
-.destination-photo-credit-overlay a {
+.destination-photo-credit-overlay:not(.attribution-pill-host) a {
   color: #fff;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 .destination-photo-credit-overlay .destination-photo__separator { white-space: pre; }
+.destination-photo-credit-overlay.attribution-pill-host { z-index: 1; }
 .region-browser-page .destination-photo-detail,
 .region-destination-page .destination-photo-detail {
   margin: 24px 0;

@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.generate_seo_pages import page_shell, site_footer_markup
 from tools.site_header_assets import site_header_fallback
+from tools.attribution_markup import attribution_content
 
 
 def build():
@@ -76,9 +77,11 @@ def build():
         destination_paths[entry['areaKey']] = entry['path']
         source = page.read_text(encoding='utf-8')
         image = re.search(r'<div class="site-photo-preview-trigger">(<img[^>]+>)', source)
-        caption = re.search(r'<figcaption class="destination-photo-caption">(.*?)</figcaption>', source, re.S)
+        caption = re.search(r'<figcaption class="destination-photo-caption\b[^"]*">(.*?)</figcaption>', source, re.S)
         if image and caption:
-            photos[entry['areaKey']] = '<figure class="comparison-destination-photo"><div class="comparison-photo-scene">' + image[1].replace('loading="eager"', 'loading="lazy"').replace('fetchpriority="high"', '') + '</div><figcaption>' + caption[1] + '</figcaption></figure>'
+            # The comparison lists photo credits in its notes, as plain text.
+            credit = attribution_content(caption[1])
+            photos[entry['areaKey']] = '<figure class="comparison-destination-photo"><div class="comparison-photo-scene">' + image[1].replace('loading="eager"', 'loading="lazy"').replace('fetchpriority="high"', '') + '</div><figcaption>' + credit + '</figcaption></figure>'
     body += '<script type="application/json" id="comparisonDestinationPaths">' + json.dumps(destination_paths).replace('<', '\\u003c') + '</script>'
     body += '<script type="application/json" id="comparisonPhotos">' + json.dumps(photos, ensure_ascii=False).replace('<', '\\u003c') + '</script>'
     body = re.sub(r'<summary>([^<]+)</summary>', r'<summary><span class="note-icon" aria-hidden="true"></span><span class="record-evidence-action">\1</span></summary>', body)

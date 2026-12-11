@@ -51,7 +51,6 @@
         '.dive-popup-sources__tooltip', '.dive-conditions-sources-tooltip', '.dive-conditions-reef-sources-tooltip',
         '.dive-experience-month-inspection-tooltip', '.monthly-conditions-tooltip', '.month-chart-tooltip',
         '.top-menu-about-tooltip', '.dive-photo-preview',
-        '.mobile-map-credits-button', '.mobile-map-credits-panel',
       ].join(', '),
     },
   ];
@@ -847,7 +846,7 @@
     '.bio-legend-overflow-menu', '.dive-layer-filter-menu', '.dive-filter-options',
     '#diveSearchResults', '#savedTripsMenu', '.temperature-scroll-wheel',
     '.temperature-info-popover', '.dive-conditions-info-popover', '.dive-experience-info-popover',
-    '.site-photo-upload-policy-popover', '.mobile-map-credits-panel',
+    '.site-photo-upload-policy-popover',
     '.share-dialog', '.contact-dialog', '.about-info-dialog', '#siteSuggestionDialog',
   ].join(', ');
   const GROW_MS = 520;

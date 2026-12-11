@@ -9,7 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@17..18,400..700&amp;display=swap">
-  <link rel="stylesheet" href="/assets/embed-site.css?v=1">
+  <link rel="stylesheet" href="/assets/attribution.css?v=1">
+  <link rel="stylesheet" href="/assets/embed-site.css?v=2">
   <!-- Embedded on other sites: no analytics or API calls, only static files and R2 data. -->
 </head>
 <body>
@@ -21,6 +22,7 @@
       <p id="embedPlace"></p>
     </div>
     <span class="embed-card__photo-note" id="embedPhotoNote" hidden></span>
+    <div class="embed-card__credit attribution-pill-host" id="embedPhotoCredit" hidden></div>
   </header>
   <div class="embed-card__controls">
     <label for="embedMonth" class="embed-sr" data-embed-text="month">Month</label>
@@ -50,6 +52,7 @@
 <script src="/js/dive-conditions-model.js?v=1" defer></script>
 <script src="/js/dive-conditions-service.js?v=1" defer></script>
 <script src="/js/embed-site-i18n.js?v=1" defer></script>
-<script src="/js/embed-site.js?v=1" defer></script>
+<script src="/js/attribution.js?v=1" defer></script>
+<script src="/js/embed-site.js?v=2" defer></script>
 </body>
 </html>
