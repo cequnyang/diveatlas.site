@@ -12,7 +12,8 @@
 //                                     sites with that version, sharded by the UUID's first two hex digits
 //
 // The translations are the browser's own: js/dive-site-detail-i18n.js rows,
-// js/dive-site-name-localization.js with datasets/dive-site-name-translations.js,
+// js/dive-site-name-localization.js with datasets/dive-site-name-translations.js and
+// datasets/dive-site-name-drafts/<lang>.json.gz,
 // and datasets/dive-site-summary-translations/<lang>.json.gz.
 'use strict';
 
@@ -43,6 +44,11 @@ function nameLocalizer() {
     vm.runInContext(fs.readFileSync(path.join(ROOT, file), 'utf8'), sandbox, { filename: file });
   }
   if (!sandbox.DIVE_SITE_NAME_LOCALIZATION) throw new Error('Name localization did not initialize.');
+  // The browser fetches drafted names per language; register them all here.
+  const draftDir = path.join(ROOT, 'datasets', 'dive-site-name-drafts');
+  for (const file of fs.existsSync(draftDir) ? fs.readdirSync(draftDir).filter(name => name.endsWith('.json.gz')) : []) {
+    sandbox.DIVE_SITE_NAME_LOCALIZATION.registerDrafts(JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(draftDir, file))).toString('utf8')));
+  }
   return sandbox.DIVE_SITE_NAME_LOCALIZATION;
 }
 

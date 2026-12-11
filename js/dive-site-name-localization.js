@@ -2,7 +2,11 @@
  * Localized dive-site names. Site names are proper nouns, so a name is shown as it is
  * unless datasets/dive-site-name-translations.js has a name for that site (verified,
  * site-specific or localized search name, by stable ID), or the whole name is one common
- * descriptor (for example "Coral Garden" or "Lighthouse"). Names are never
+ * descriptor (for example "Coral Garden" or "Lighthouse"). Sites with none of those fall back
+ * to an AI-drafted, site-specific name from datasets/dive-site-name-drafts/<lang>.json.gz
+ * (tools/build_site_name_drafts.js), loaded the first time a language is asked for; when it
+ * arrives, diveatlas:site-names-ready and then diveatlas:language-change fire so open views
+ * redraw. Names are never
  * translated word by word: that mixed scripts and broke word order ("The 大 洞窟",
  * "Negro Roca") for thousands of sites.
  */
@@ -73,6 +77,60 @@
     return translated[0].toLocaleUpperCase() + translated.slice(1);
   }
 
+  // AI-drafted names by language ('zh-TW' for Traditional Chinese locales).
+  const DRAFT_LANGUAGES = new Set(['zh', 'zh-TW', 'ja', 'ko', 'ru', 'es', 'fr', 'de', 'it', 'pt', 'nl', 'sv', 'no', 'id']);
+  const drafts = new Map();
+  const draftRequests = new Map();
+  let lastDraftLanguage = '';
+
+  function registerDrafts(payload) {
+    if (payload?.schema !== 'dive-site-name-drafts-v1' || !DRAFT_LANGUAGES.has(payload.language)
+      || !Number.isInteger(payload.keyLength) || !payload.byKey || typeof payload.byKey !== 'object') {
+      throw new Error('Invalid dive-site name drafts');
+    }
+    drafts.set(payload.language, payload);
+  }
+
+  function loadDrafts(language) {
+    if (drafts.has(language) || draftRequests.has(language) || typeof global.fetch !== 'function'
+      || typeof global.DecompressionStream !== 'function') return;
+    const request = global.fetch(`/datasets/dive-site-name-drafts/${language}.json.gz?v=1`)
+      .then(response => {
+        if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
+        return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
+      })
+      .then(payload => {
+        registerDrafts(payload);
+        // Redraw only if the page still shows this language: names first (a page
+        // title may be built from a localized heading), then everything else.
+        if (language === lastDraftLanguage) {
+          global.dispatchEvent(new CustomEvent('diveatlas:site-names-ready', { detail: { language } }));
+          global.dispatchEvent(new CustomEvent('diveatlas:language-change', {
+            detail: { language: global.document?.documentElement?.lang || language }
+          }));
+        }
+      })
+      .catch(error => {
+        // Names stay as they are; a later request may retry.
+        draftRequests.delete(language);
+        console.warn(`Drafted dive-site names are unavailable for ${language}.`, error);
+      });
+    draftRequests.set(language, request);
+  }
+
+  function draftName(locale, language, siteId) {
+    const key = /^zh-(?:hant|tw|hk|mo)(?:-|$)/.test(locale) ? 'zh-TW' : language;
+    lastDraftLanguage = key;
+    if (!DRAFT_LANGUAGES.has(key) || !siteId) return '';
+    const payload = drafts.get(key);
+    if (!payload) {
+      loadDrafts(key);
+      return '';
+    }
+    const name = payload.byKey[String(siteId).replace(/-/g, '').slice(0, payload.keyLength)];
+    return typeof name === 'string' ? name.trim() : '';
+  }
+
   function localize(name, lang, siteId) {
     const original = String(name || '').trim();
     const locale = String(lang || 'en').toLowerCase().replace(/_/g, '-');
@@ -93,8 +151,8 @@
     const searchName = traditional || searchNames?.[language];
     if (typeof searchName === 'string' && searchName.trim()) return searchName.trim();
 
-    return wholeNameTranslation(original, language) || original;
+    return draftName(locale, language, siteId) || wholeNameTranslation(original, language) || original;
   }
 
-  global.DIVE_SITE_NAME_LOCALIZATION = Object.freeze({ localize });
+  global.DIVE_SITE_NAME_LOCALIZATION = Object.freeze({ localize, registerDrafts });
 })(window);
