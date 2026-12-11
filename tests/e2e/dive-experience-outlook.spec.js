@@ -16,6 +16,9 @@ async function setLegendCollapsed(page, collapsed) {
     await expect(panel.locator('#bioLegendTitle')).toHaveAttribute('aria-expanded', collapsed ? 'false' : 'true');
     if (collapsed) await expect(panel.locator('#bioLegendLayers')).toBeHidden();
     else await expect(panel.locator('#bioLegendLayers')).toBeVisible();
+    // The panel's height animates after its state changes. A map tap sent while
+    // it still covers the map lands on the panel instead.
+    await panel.evaluate(node => Promise.all(node.getAnimations().map(animation => animation.finished.catch(() => {}))));
   }
 }
 
