@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 const { gzipSync } = require('node:zlib');
-const { addFixture, clickFixture, closeTopMenu, dataAssetBaseUrl, openMap, openMobileSettings, openTopMenu, readTestDataAsset, setMapView, waitForMapInteractionWindow, waitForPopupSettled } = require('./support');
+const { addFixture, clickFixture, closeTopMenu, dataAssetBaseUrl, openMap, openMobileSettings, openTopMenu, readTestDataAsset, setMapView, waitForMapInteractionWindow, waitForMapMovementToSettle, waitForPopupSettled } = require('./support');
 
 const temperatureMetadata = path.resolve(__dirname, '../../datasets/temperature/metadata.json');
 const metadataFixture = {
@@ -1181,14 +1181,22 @@ test('mobile temperature sheet stays open when sampling another location', async
       if (el.classList.contains('mobile-sheet-entering')) window.__temperatureMotion.push('enter');
     }).observe(el, {attributes:true,attributeFilter:['class']});
   });
-  await waitForMapInteractionWindow(page);
-  const next = await page.evaluate(() => {
-    const map = window.__DIVEATLAS_TEST__.map;
-    const point = map.containerPointToLatLng([40, 150]);
-    return {lat:point.lat, lng:point.lng};
-  });
-  await clickMapCoordinate(page, next.lat, next.lng);
-  await expect.poll(() => page.evaluate(() => window.__DIVEATLAS_TEST__.map._popup?.getLatLng().lat)).toBeCloseTo(next.lat, 3);
+  // Any map movement still running from the first sheet drops a click for
+  // ~0.5s (a drag's trailing click must not count as a tap). Sample once the
+  // map is still; a click dropped that way is not what this test is about,
+  // so it is sent again, while the motion log keeps watching every attempt.
+  let next;
+  await expect(async () => {
+    await waitForMapMovementToSettle(page);
+    await waitForMapInteractionWindow(page);
+    next = await page.evaluate(() => {
+      const map = window.__DIVEATLAS_TEST__.map;
+      const point = map.containerPointToLatLng([40, 150]);
+      return {lat:point.lat, lng:point.lng};
+    });
+    await clickMapCoordinate(page, next.lat, next.lng);
+    await expect.poll(() => page.evaluate(() => window.__DIVEATLAS_TEST__.map._popup?.getLatLng().lat), { timeout: 2_000 }).toBeCloseTo(next.lat, 3);
+  }).toPass({ timeout: 10_000 });
   await page.waitForTimeout(400);
   await expect(sheet).toBeVisible();
   expect(await page.evaluate(() => window.__temperatureMotion)).toEqual([]);

@@ -11540,6 +11540,17 @@ ZSD·2016–2025</span></span>
   // Both inputs share one results menu, renderer, pagination and keyboard state.
   let activeDiveSearchInput = null;
   let cancelPendingDiveSearchPopup = null;
+  // Stopping a flyTo part-way leaves an off-step zoom. Leaflet's stop() snaps
+  // it with an animated setZoom that starts a frame later and ends by moving
+  // the map back to the flight's position, undoing a destination set right
+  // after (an area picked while a site's flight runs). Finish any zoom
+  // animation and snap without one first, so stop() has nothing to animate.
+  function stopSearchMapMovement() {
+    if (map._animatingZoom) map._onZoomTransitionEnd();
+    const zoom = map.getZoom(), snapped = map._limitZoom(zoom);
+    if (snapped !== zoom) map.setZoom(snapped, { animate:false });
+    map.stop();
+  }
   function cancelDiveSearchPopup() {
     const cancel = cancelPendingDiveSearchPopup;
     cancelPendingDiveSearchPopup = null;
@@ -24245,7 +24256,7 @@ function closeShareDialog() {
     if (typeof match === 'number') { focusDiveSearchResult(match);return; }
     if (!match?.points?.length) return;
     cancelDiveSearchPopup();
-    map.stop();
+    stopSearchMapMovement();
     currentDiveSearchInput().value = match.name;
     hideDiveSearchResults();
     if (mobileSearchQuery.matches && currentDiveSearchInput() === els.diveSearchInput) setMobileSearchExpanded(false);
@@ -24354,7 +24365,7 @@ function closeShareDialog() {
     }
 
     cancelDiveSearchPopup();
-    map.stop();
+    stopSearchMapMovement();
 
     if (!layerVisibility.dive) {
       setLayerVisibility('dive', true, { persist: false });
