@@ -4,7 +4,7 @@ reviewedPhotos.catch(error => console.warn('Reviewed previews unavailable:', err
 // context photos in one component so static exports cannot diverge from the shell.
 reviewedPhotos.then(({reviewedPhoto}) => {
   if (reviewedPhoto(document.querySelector('main.detail-page')?.dataset.siteId)) {
-    return import('/js/dive-site-reviewed-images.js?v=7');
+    return import('/js/dive-site-reviewed-images.js?v=8');
   }
 }).catch(error => console.error('Reviewed image component unavailable:', error));
 

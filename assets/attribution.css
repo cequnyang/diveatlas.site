@@ -1,0 +1,107 @@
+/* One attribution presentation for every map and image: the compact pill that
+   MapLibre draws on the dive-log map. A white pill holds the credits, and the
+   round (i) button at its right end shows or hides them; closed, only the
+   button remains. Native details and
+   summary elements do the toggling, so generated pages work without scripts.
+   Keep these metrics in step with maplibre-gl.css so all credits look alike. */
+.attribution-pill {
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 24px;
+  margin: 0;
+  padding: 2px 24px 2px 0;
+  border-radius: 12px;
+  background: #fff;
+  color: #000;
+  font: 12px/20px "Helvetica Neue", Arial, Helvetica, sans-serif;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-align: left;
+  text-shadow: none;
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+  transform: none;
+}
+.attribution-pill[open] { padding: 2px 28px 2px 8px; }
+.attribution-pill__toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  box-sizing: border-box;
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background-color: hsla(0, 0%, 100%, .5);
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill-rule='evenodd' viewBox='0 0 20 20'%3E%3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E%3C/svg%3E");
+  background-position: center;
+  background-repeat: no-repeat;
+  color: transparent;
+  font-size: 0;
+  list-style: none;
+  cursor: pointer;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.attribution-pill__toggle::-webkit-details-marker { display: none; }
+.attribution-pill__toggle::marker { content: ""; }
+.attribution-pill[open] > .attribution-pill__toggle { background-color: rgba(0, 0, 0, .05); }
+.attribution-pill__toggle:focus-visible { box-shadow: 0 0 2px 2px #0096ff; }
+@media (forced-colors: active) {
+  .attribution-pill__toggle { background-color: ButtonFace; forced-color-adjust: none; }
+}
+.attribution-pill__inner { display: inline; }
+.attribution-pill__inner > :is(span, p) { display: inline; margin: 0; }
+.attribution-pill a { color: rgba(0, 0, 0, .75); text-decoration: none; }
+.attribution-pill a:hover { color: inherit; text-decoration: underline; }
+.attribution-pill a:focus-visible { outline: 2px solid #0096ff; outline-offset: 1px; }
+
+/* An image or map frame anchors the pill in its bottom-right corner. */
+.attribution-pill--overlay {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 0;
+  max-width: calc(100% - 20px);
+  margin: 0 10px 10px 0;
+}
+@media (max-width: 720px) {
+  .attribution-pill--overlay { max-width: calc(100% - 12px); margin: 0 6px 6px 0; }
+}
+/* A host element (a figcaption or credit box) that only places the pill. */
+.attribution-pill-host {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  justify-content: flex-end;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0 10px 10px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  pointer-events: none;
+  transform: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.attribution-pill-host[hidden] { display: none; }
+.attribution-pill-host > .attribution-pill { max-width: 100%; }
+@media (max-width: 720px) {
+  .attribution-pill-host { padding: 0 6px 6px; }
+}

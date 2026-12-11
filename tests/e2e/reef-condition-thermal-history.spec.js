@@ -121,7 +121,7 @@ test('Thermal stress history is a lazy Reef Condition metric, not a standalone c
   await expect(page.locator('[data-reef-survey-error]')).toBeHidden();
   expect(requests.filter(item => item === 'history-metadata')).toHaveLength(1);
   expect(requests.some(url => String(url).includes('/data/coral-heat-stress/metadata.json'))).toBe(false);
-  await expect(page.locator('.leaflet-control-attribution')).toContainText('NOAA Coral Reef Watch');
+  await expect(page.locator('.leaflet-control.attribution-pill .attribution-pill__inner')).toContainText('NOAA Coral Reef Watch');
   await expect.poll(() => page.evaluate(() => window.__DIVEATLAS_TEST__.getReefSurveyState().providerId)).toBe('noaa-crw-thermal-history');
 
   await page.getByRole('button', { name: 'Map layers' }).click();

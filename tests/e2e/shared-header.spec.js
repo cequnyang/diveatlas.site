@@ -1370,7 +1370,7 @@ for (const theme of ['light', 'dark']) {
       'site-photo-upload-policy-popover', 'dive-location-coordinate-tooltip',
       'dive-popup-sources__tooltip', 'dive-conditions-sources-tooltip',
       'top-menu-about-tooltip', 'bio-legend-overflow-menu', 'dive-layer-filter-menu',
-      'dive-photo-preview', 'mobile-map-credits-panel'
+      'dive-photo-preview'
     ];
     for (const className of surfaces) {
       await page.evaluate(className => {

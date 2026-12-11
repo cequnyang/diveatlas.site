@@ -50,6 +50,7 @@
   <!-- Map libraries are served from vendor/ (tools/vendor_map_libraries.js). -->
   <link rel="stylesheet" href="/vendor/leaflet@1.9.4/leaflet.css" />
   <link rel="stylesheet" href="/vendor/maplibre-gl@5.24.1/maplibre-gl.css" />
+  <link rel="stylesheet" href="/assets/attribution.css?v=1">
 
   <link rel="stylesheet" href="assets/search-results-menu.css?v=33">
   <style>
@@ -252,8 +253,7 @@
     html.theme-transitioning .leaflet-popup-content-wrapper,
     html.theme-transitioning .leaflet-popup-tip,
     html.theme-transitioning .leaflet-tooltip,
-    html.theme-transitioning .leaflet-control-zoom a,
-    html.theme-transitioning .leaflet-control-attribution {
+    html.theme-transitioning .leaflet-control-zoom a {
       transition: background-color 220ms cubic-bezier(.22, 1, .36, 1),
         color 180ms cubic-bezier(.22, 1, .36, 1),
         border-color 200ms cubic-bezier(.22, 1, .36, 1),
@@ -348,7 +348,6 @@
       html.theme-transitioning .leaflet-popup-tip,
       html.theme-transitioning .leaflet-tooltip,
       html.theme-transitioning .leaflet-control-zoom a,
-      html.theme-transitioning .leaflet-control-attribution,
       html.theme-transitioning .top-menu-theme .theme-mode-icon,
       html.theme-transitioning .map-count-cluster .cluster-bubble,
       html.theme-transitioning .reef-raster-tiles,
@@ -405,96 +404,6 @@
     /* Size translated labels around whole words instead of splitting them into equal-width columns. */
     .map-view-legend-bar span { flex:1 1 min-content; min-width:0; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; text-align:center; white-space:normal; overflow-wrap:normal; word-break:normal; hyphens:none; }
     @media (max-width:720px) { .map-view-legend { width:min(300px, calc(100vw - 80px)); } }
-    .mobile-map-credits-control { display:none; }
-
-    @media (max-width:720px) {
-      .leaflet-control-attribution { display:none !important; }
-      .mobile-map-credits-control {
-        display:grid;
-        width:max-content;
-        max-width:calc(100vw - 20px);
-        /* Match the zoom stack's inset so all three controls share a centerline. */
-        margin-right:14px !important;
-      }
-      .mobile-map-credits-button,
-      .mobile-map-credits-panel {
-        grid-area:1 / 1;
-        transform-origin:bottom right;
-        transition:opacity 180ms ease, transform 180ms ease;
-      }
-      .mobile-map-credits-button { align-self:end; justify-self:end; }
-      .mobile-map-credits-control:not(.is-expanded) .mobile-map-credits-panel,
-      .mobile-map-credits-control.is-expanded .mobile-map-credits-button {
-        opacity:0;
-        pointer-events:none;
-      }
-      .mobile-map-credits-control:not(.is-expanded) .mobile-map-credits-panel { transform:scale(.04); }
-      .mobile-map-credits-control.is-expanded .mobile-map-credits-button { transform:scale(.8); }
-      .mobile-map-credits-button {
-        box-sizing:border-box;
-        display:grid;
-        width:30px;
-        height:30px;
-        min-height:30px;
-        padding:0;
-        place-items:center;
-        border:1px solid var(--line);
-        border-radius:6px;
-        background:var(--panel-solid);
-        box-shadow:0 1px 5px rgba(16,24,40,.16);
-        color:var(--muted);
-        font-size:20px;
-        font-weight:600;
-        line-height:1;
-        cursor:pointer;
-      }
-      .mobile-map-credits-button:hover,
-      .mobile-map-credits-button:focus-visible {
-        color:var(--text);
-        outline:2px solid var(--primary);
-        outline-offset:1px;
-      }
-      .mobile-map-credits-panel {
-        position:relative;
-        box-sizing:border-box;
-        width:min(340px, calc(100vw - 20px));
-        max-height:34vh;
-        margin-top:0;
-        padding:8px 9px 7px;
-        overflow:auto;
-        border:1px solid var(--line);
-        border-radius:6px;
-        background:var(--panel-solid);
-        box-shadow:0 2px 9px rgba(16,24,40,.18);
-        color:var(--muted);
-        font-size:11px;
-        line-height:1.45;
-        overflow-wrap:anywhere;
-      }
-      .mobile-map-credits-panel[hidden], .mobile-map-credits-button[hidden] { display:none; }
-      .mobile-map-credits-close {
-        position:absolute;
-        top:4px;
-        right:6px;
-        display:grid;
-        width:24px;
-        height:24px;
-        place-items:center;
-        padding:0;
-        border:0;
-        border-radius:6px;
-        background:transparent;
-        color:var(--muted);
-        cursor:pointer;
-      }
-      .mobile-map-credits-close:hover { background:rgba(255,255,255,.07); color:var(--text); }
-      .mobile-map-credits-close svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-      .mobile-map-credits-content { overflow-wrap:anywhere; }
-      .mobile-map-credits-panel a { color:var(--primary); }
-    }
-    @media (prefers-reduced-motion:reduce) {
-      .mobile-map-credits-button, .mobile-map-credits-panel { transition:none; }
-    }
 
     #map .maplibregl-map,
     #map .maplibregl-canvas-container,
@@ -2147,16 +2056,6 @@
 
     .map-zoom-buttons .leaflet-control-zoom-in {
       border-bottom: 1px solid var(--line-soft) !important;
-    }
-
-    .leaflet-control-attribution {
-      background: rgba(255,255,255,.72) !important;
-      font-size: 9px !important;
-    }
-
-    [data-theme="dark"] .leaflet-control-attribution {
-      background: rgba(20,23,28,.75) !important;
-      color: #ccd1d8 !important;
     }
 
     .atlas-pin {
@@ -5476,22 +5375,19 @@
       box-shadow: 0 0 0 2px rgba(113,136,150,.18), 0 1px 4px rgba(0,0,0,.24);
     }
 
-    .leaflet-control-attribution {
-      font-size: 10px !important;
-      opacity: .7;
-      transition: opacity .15s ease;
-    }
-    .leaflet-control-attribution:hover { opacity: 1; }
-
-    /* Keep desktop credits and the mobile credits button below zoom even when
-       controls rejoin this corner after the welcome sheet closes. */
+    /* Keep the credits below zoom even when controls rejoin this corner after
+       the welcome sheet closes. Their (i) button shares the zoom stack's
+       centreline: a 24px button under the 30px stack inset by 14px. */
     .leaflet-bottom.leaflet-right {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
     }
-    .leaflet-bottom.leaflet-right .leaflet-control-attribution,
-    .leaflet-bottom.leaflet-right .mobile-map-credits-control { order: 1; }
+    .leaflet-bottom.leaflet-right .attribution-pill.leaflet-control {
+      order: 1;
+      max-width: min(560px, calc(100vw - 34px));
+      margin: 0 17px 10px 0;
+    }
 
     @media (max-width: 720px) {
       .top-menu-bar { height: 42px; min-height: 42px; max-height: 42px; padding-left: 8px; padding-right: 2px; }
@@ -7225,10 +7121,10 @@
   <link rel="stylesheet" href="/assets/site-contributions.css?v=3">
   <link rel="stylesheet" href="/assets/saved-trips.css?v=23">
   <link rel="stylesheet" href="/assets/dive-log.css?v=1">
-<link rel="stylesheet" href="assets/liquid-glass.css?v=74">
+<link rel="stylesheet" href="assets/liquid-glass.css?v=75">
 <link rel="stylesheet" href="/assets/site-header.css?v=13">
 <link rel="stylesheet" href="assets/map-welcome.css?v=5">
-<script src="/js/site-header.js?v=14" defer></script>
+<script src="/js/site-header.js?v=15" defer></script>
 <script type="module" src="/js/dive-site-reviewed-thumbnails.js"></script>
 </head>
 
@@ -8225,6 +8121,7 @@ ZSD·2016–2025</span></span>
 <script id="embeddedFishData" type="application/octet-stream" data-encoding="gzip-base64"></script>
 
 <script src="/vendor/leaflet@1.9.4/leaflet.js"></script>
+<script src="/js/attribution.js?v=1"></script>
 <script src="/vendor/maplibre-gl@5.24.1/maplibre-gl.js"></script>
 <script src="/vendor/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
 <script src="js/map-wheel-zoom.js"></script>
@@ -8236,7 +8133,7 @@ ZSD·2016–2025</span></span>
 <script src="js/site-contribution-texts.js?v=1"></script>
 <script src="js/auth-ui.js" defer></script>
 <script src="js/dive-photo-preview.js?v=6"></script>
-<script src="js/liquid-glass-refraction.js?v=43" defer></script>
+<script src="js/liquid-glass-refraction.js?v=44" defer></script>
 <script>
   // Embedders can set this before loading the page; a query override supports controlled local/staging checks.
   window.DIVEATLAS_FEATURE_FLAGS = { ...(window.DIVEATLAS_FEATURE_FLAGS || {}),
@@ -8819,7 +8716,8 @@ ZSD·2016–2025</span></span>
     minZoom: 2,
     maxZoom: 17,
     zoomControl: false,
-    attributionControl: true,
+    // Added below as the shared attribution pill.
+    attributionControl: false,
     preferCanvas: true,
     closePopupOnClick: false,
     maxBounds: MAP_VERTICAL_BOUNDS,
@@ -8833,70 +8731,36 @@ ZSD·2016–2025</span></span>
 
   DiveAtlasWheelZoom.install(map, L);
 
-  const mobileMapCreditsControl = L.control({ position:'bottomright' });
-  mobileMapCreditsControl.onAdd = () => {
-    const container = L.DomUtil.create('div', 'mobile-map-credits-control');
-    const button = L.DomUtil.create('button', 'mobile-map-credits-button', container);
-    const panel = L.DomUtil.create('div', 'mobile-map-credits-panel', container);
-    const closeButton = L.DomUtil.create('button', 'mobile-map-credits-close', panel);
-    const creditsContent = L.DomUtil.create('div', 'mobile-map-credits-content', panel);
-    button.type = 'button';
-    button.textContent = '©';
-    button.setAttribute('aria-label', 'Show map credits');
-    button.setAttribute('aria-expanded', 'false');
-    button.setAttribute('aria-controls', 'mobileMapCreditsPanel');
-    panel.id = 'mobileMapCreditsPanel';
-    panel.setAttribute('role', 'region');
-    panel.setAttribute('aria-label', 'Map data and library credits');
-    panel.hidden = true;
-    closeButton.type = 'button';
-    closeButton.setAttribute('aria-label', 'Hide map credits');
-    closeButton.title = 'Hide map credits';
-    closeButton.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 6 5 5 5-5"/></svg>';
-
-    let syncedAttribution = '';
-    let creditsExpanded = false;
-    let creditsTransitionFrame = 0;
-    let creditsTransitionTimer = 0;
-    const syncAttribution = () => {
-      const source = map.getContainer().querySelector('.leaflet-control-attribution');
-      if (!source || source.innerHTML === syncedAttribution) return;
-      syncedAttribution = source.innerHTML;
-      creditsContent.innerHTML = syncedAttribution;
-    };
-    const observer = new MutationObserver(syncAttribution);
-    observer.observe(map.getContainer(), { childList:true, subtree:true, characterData:true });
-    syncAttribution();
-
-    const setExpanded = expanded => {
-      const nextExpanded = Boolean(expanded);
-      if (nextExpanded === creditsExpanded) return;
-      creditsExpanded = nextExpanded;
-      cancelAnimationFrame(creditsTransitionFrame);
-      clearTimeout(creditsTransitionTimer);
-      button.setAttribute('aria-expanded', String(nextExpanded));
-      button.setAttribute('aria-label', `${nextExpanded ? 'Hide' : 'Show'} map credits`);
-
-      panel.hidden = false;
-      button.hidden = false;
-      creditsTransitionFrame = requestAnimationFrame(() => {
-        container.classList.toggle('is-expanded', nextExpanded);
-      });
-      creditsTransitionTimer = window.setTimeout(() => {
-        if (creditsExpanded === nextExpanded) {
-          if (nextExpanded) button.hidden = true;
-          else panel.hidden = true;
-        }
-      }, 200);
-    };
-    button.addEventListener('click', () => setExpanded(panel.hidden));
-    closeButton.addEventListener('click', () => setExpanded(false));
-    L.DomEvent.disableClickPropagation(container);
-    L.DomEvent.disableScrollPropagation(panel);
-    map.once('unload', () => observer.disconnect());
-    return container;
-  };
-  mobileMapCreditsControl.addTo(map);
+  // Map credits use the site's shared attribution pill (js/attribution.js),
+  // the compact (i) control MapLibre draws on the dive-log map. Leaflet still
+  // collects every layer's attribution; only where it is written changes.
+  const AttributionPillControl = L.Control.Attribution.extend({
+    onAdd(leafletMap) {
+      this._creditsNode = L.Control.Attribution.prototype.onAdd.call(this, leafletMap);
+      this._creditsNode.className = 'attribution-pill__inner';
+      this._update();
+      const pill = window.DiveAtlasAttribution.create({ content: this._creditsNode });
+      L.DomEvent.disableClickPropagation(pill);
+      L.DomEvent.disableScrollPropagation(pill);
+      return pill;
+    },
+    // Leaflet 1.9.4's _update, writing into the pill's credits instead of the
+    // control's outer element.
+    _update() {
+      if (!this._map || !this._creditsNode) return;
+      const attributions = Object.keys(this._attributions).filter(text => this._attributions[text]);
+      const parts = [];
+      if (this.options.prefix) parts.push(this.options.prefix);
+      if (attributions.length) parts.push(attributions.join(', '));
+      this._creditsNode.innerHTML = parts.join(' <span aria-hidden="true">|</span> ');
+    }
+  });
+  const mapAttributionControl = new AttributionPillControl({ position:'bottomright' }).addTo(map);
+  const mapAttributionPill = mapAttributionControl.getContainer();
+  // Narrow maps start with the credits folded; wider ones fold them, as
+  // MapLibre does, the first time the map is dragged.
+  window.DiveAtlasAttribution.fit(mapAttributionPill, map.getContainer(), 720);
+  window.DiveAtlasAttribution.collapseOnce(mapAttributionPill, map, 'dragstart');
 
   const hasSharedViewport = Boolean(
     sharedMapState.center || Number.isFinite(sharedMapState.zoom) ||

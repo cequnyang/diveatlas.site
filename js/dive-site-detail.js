@@ -494,7 +494,7 @@
       <section class="site-hero" aria-labelledby="site-title">
         <div class="site-photo-feature"><figure class="site-photo site-photo-gallery">
           <div class="site-photo-gallery-main${photoUploadLabel ? ' site-photo-gallery-main--photo-upload' : ''}">${photoUrl
-            ? `<button class="site-photo-preview-trigger" type="button" aria-label="Open full-size photo preview"><img src="${escape(photoUrl)}" alt="${escape(photo.alt || site.name)}"${photo?.source_page ? ' loading="eager" fetchpriority="high"' : ''}></button>${photoUploadLabel}${credit ? `<figcaption>${creditMarkup}</figcaption>` : ''}`
+            ? `<button class="site-photo-preview-trigger" type="button" aria-label="Open full-size photo preview"><img src="${escape(photoUrl)}" alt="${escape(photo.alt || site.name)}"${photo?.source_page ? ' loading="eager" fetchpriority="high"' : ''}></button>${photoUploadLabel}${credit ? `<figcaption class="attribution-pill-host">${window.DiveAtlasAttribution.markup(creditMarkup)}</figcaption>` : ''}`
             : '<p>No site photo is available.</p>'}</div>
         </figure><aside class="site-photo-gallery-rail" aria-label="Dive site actions">
           <section class="site-photo-gallery-rating" data-rating-lat="${site.lat}" data-rating-lng="${site.lon}" aria-label="diveAtlas Rating" tabindex="0">
@@ -521,6 +521,8 @@
     const rail = hero.querySelector('.site-photo-gallery-rail');
     rail.classList.add('cinematic-pilot__rail');
     (page.querySelector('.intro-details') || page.querySelector('.facts-section')).before(rail);
+    // Fold the photo credits on phone-width heroes, as on generated pages.
+    window.DiveAtlasAttribution.fitAll(hero);
     page.setAttribute('aria-busy', 'false');
     return renderRecommendations(site);
   }
