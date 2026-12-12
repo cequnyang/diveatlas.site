@@ -26,9 +26,21 @@ test('mobile trips closes once with an exit transition',async({page})=>{
   await page.locator('#savedTripsButton').click();
   await expect(sheet).toBeVisible();
   await expect(sheet).not.toHaveClass(/mobile-sheet-entering/);
+  // The exit class lasts only the 240ms transition; a busy runner can poll
+  // after it is gone. Record it as it is added instead of polling for it.
+  await sheet.evaluate(el=>{
+    window.__tripExitStarts=0;
+    const hasExit=value=>(value||'').split(/\s+/).includes('mobile-sheet-exiting');
+    // Each record holds the class before its change; the next record (or the
+    // live attribute) holds the class after it. Count off-to-on changes.
+    new MutationObserver(records=>records.forEach((record,index)=>{
+      const after=index+1<records.length ? records[index+1].oldValue : el.getAttribute('class');
+      if(!hasExit(record.oldValue)&&hasExit(after)) window.__tripExitStarts++;
+    })).observe(el,{attributes:true,attributeFilter:['class'],attributeOldValue:true});
+  });
   await page.keyboard.press('Escape');
-  await expect(sheet).toHaveClass(/mobile-sheet-exiting/);
   await expect(sheet).toBeHidden();
+  expect(await page.evaluate(()=>window.__tripExitStarts)).toBe(1);
   await page.locator('#savedTripsButton').click();
   await expect(sheet).toBeVisible();
   await expect(sheet).not.toHaveClass(/mobile-sheet-exiting/);
