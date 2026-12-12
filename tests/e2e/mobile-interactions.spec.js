@@ -1358,7 +1358,11 @@ test('pulling up at the search list bottom expands the compact sheet before pagi
   await handle.focus();
   await page.keyboard.press('Enter');
   await expect(handle).toHaveAttribute('aria-expanded', 'false');
-  await expect.poll(async () => sheet.evaluate(el => Math.abs(el.getBoundingClientRect().height - Number(el.dataset.compactSheetHeight)))).toBeLessThanOrEqual(1);
+  // The compact height follows the search box above the sheet, so it can move
+  // by a fraction of a pixel when the sheet re-measures after a pull. Compare
+  // with the sheet's current compact target rather than its first height.
+  const compactOffset = () => sheet.evaluate(el => Math.abs(el.getBoundingClientRect().height - Number(el.dataset.compactSheetHeight)));
+  await expect.poll(compactOffset).toBeLessThanOrEqual(1);
   const compactHeight = (await sheet.boundingBox()).height;
   const before = await list.locator('[role="option"]').count();
   const cdp = await page.context().newCDPSession(page);
@@ -1373,11 +1377,13 @@ test('pulling up at the search list bottom expands the compact sheet before pagi
   await list.evaluate(el => { el.scrollTop = 0; });
   await pullUp(60);
   await expect(handle).toHaveAttribute('aria-expanded', 'false');
-  expect((await sheet.boundingBox()).height).toBeCloseTo(compactHeight, 0);
+  await expect.poll(compactOffset).toBeLessThanOrEqual(1);
+  expect(Math.abs((await sheet.boundingBox()).height - compactHeight)).toBeLessThan(2);
   await list.evaluate(el => { el.scrollTop = el.scrollHeight; });
   await pullUp(25);
   await expect(handle).toHaveAttribute('aria-expanded', 'false');
-  await expect.poll(async () => (await sheet.boundingBox()).height).toBeCloseTo(compactHeight, 0);
+  await expect.poll(compactOffset).toBeLessThanOrEqual(1);
+  expect(Math.abs((await sheet.boundingBox()).height - compactHeight)).toBeLessThan(2);
   await list.evaluate(el => { el.scrollTop = el.scrollHeight; });
   await pullUp(120, async () => {
     expect((await sheet.boundingBox()).height).toBeGreaterThan(compactHeight + 40);
