@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { waitForMapNavigation } = require('./support');
 
 // The glass backdrop: blur(20px) followed by the theme's steps. Where the
 // refraction prototype (js/liquid-glass-refraction.js) runs, its SVG filter,
@@ -938,6 +939,7 @@ test(`grouped ${host} search uses destination and site keyboard actions`, async 
   await input.press('ArrowDown');
   await expect(input).toHaveAttribute('aria-activedescendant',`${prefix}Results-option-1`);
   await input.press('ArrowUp');
+  const destinationNavigation = host === 'map' ? null : waitForMapNavigation(page, /\/\?lat=.*lng=/);
   await input.press('Enter');
   if (host === 'map') {
     await expect(page.locator(`#${prefix}Results`)).toBeHidden();
@@ -946,8 +948,7 @@ test(`grouped ${host} search uses destination and site keyboard actions`, async 
     expect(extent.total).toBeGreaterThan(0);
     expect(extent.outside).toBe(0);
   } else {
-    await expect(page).toHaveURL(/\/\?lat=.*lng=/);
-    expect(new URL(page.url()).searchParams.has('site')).toBe(false);
+    expect(new URL((await destinationNavigation).url()).searchParams.has('site')).toBe(false);
     await page.goto('/plain-page-fixture.html');
     if (!(await input.isVisible())) await page.locator(`#${prefix}Toggle`).click();
   }
@@ -964,9 +965,10 @@ test(`grouped ${host} search uses destination and site keyboard actions`, async 
     await expect(options.first()).toHaveAttribute('data-result-kind','site',{timeout:15000});
   } else await input.focus();
   await input.press('ArrowDown');
+  const siteNavigation = host === 'map' ? null : waitForMapNavigation(page, /\/\?site=.*lat=.*lng=.*z=14/);
   await input.press('Enter');
   if (host === 'map') await expect(page.locator('.leaflet-popup').first()).toBeVisible({timeout:15000});
-  else await expect(page).toHaveURL(/\/\?site=.*lat=.*lng=.*z=14/);
+  else await siteNavigation;
 });
 
 test(`grouped ${host} search announces loading and discards obsolete query results`, async ({ page }) => {
