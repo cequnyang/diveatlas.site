@@ -559,19 +559,25 @@ test('rapidly switching sheet types keeps the outgoing motion continuous and ope
   const sheet = page.locator('.leaflet-popup.diveatlas-mobile-sheet').last();
   await expect(sheet).toBeVisible();
   await expect(sheet).not.toHaveClass(/mobile-sheet-entering/);
-  const positions = await page.evaluate(async () => {
+  const positions = await page.evaluate(() => {
     const api = window.__DIVEATLAS_TEST__;
     const surface = api.map._popup.getElement();
     api.openFixturePopup('rapid-coral');
-    // One frame into the 240ms exit, not a fixed delay: a busy runner can run
-    // a timer late, after the exit has already handed over to the coral sheet.
-    await new Promise(resolve => requestAnimationFrame(resolve));
-    if (!surface.classList.contains('mobile-sheet-exiting')) throw new Error('the outgoing sheet finished its exit before the replacement');
+    // Seek halfway into the 240ms exit within this task instead of waiting for
+    // a frame: on a busy runner one frame can outlast the whole exit, which
+    // then hands over to the coral sheet before the fish request arrives.
+    const exit = surface.getAnimations().find(animation => animation.transitionProperty === 'translate');
+    if (!exit || !surface.isConnected || !surface.classList.contains('mobile-sheet-exiting')) {
+      throw new Error('the outgoing sheet did not start its exit');
+    }
+    const resting = surface.getBoundingClientRect().top;
+    exit.currentTime = 120;
     const before = surface.getBoundingClientRect().top;
     api.openFixturePopup('rapid-fish');
     const after = surface.getBoundingClientRect().top;
-    return {before,after};
+    return {resting,before,after};
   });
+  expect(positions.before).toBeGreaterThan(positions.resting + 1);
   expect(positions.after).toBeGreaterThanOrEqual(positions.before - 1);
   await expect.poll(() => page.evaluate(() => window.__rapidOpens)).toEqual(['dive','fish']);
   await expect(page.locator('.leaflet-popup.diveatlas-mobile-sheet').last()).toBeVisible();
@@ -591,13 +597,16 @@ test('switching back to the current map sheet cancels a pending replacement', as
   });
   const sheet = page.locator('.leaflet-popup.diveatlas-mobile-sheet').last();
   await expect(sheet).not.toHaveClass(/mobile-sheet-entering/);
-  await page.evaluate(async () => {
+  await page.evaluate(() => {
     const api = window.__DIVEATLAS_TEST__;
     const surface = api.map._popup.getElement();
     api.openFixturePopup('return-coral');
-    // One frame into the exit (see the test above).
-    await new Promise(resolve => requestAnimationFrame(resolve));
-    if (!surface.classList.contains('mobile-sheet-exiting')) throw new Error('the outgoing sheet finished its exit before the return');
+    // Partway into the exit, within this task (see the test above).
+    const exit = surface.getAnimations().find(animation => animation.transitionProperty === 'translate');
+    if (!exit || !surface.isConnected || !surface.classList.contains('mobile-sheet-exiting')) {
+      throw new Error('the outgoing sheet did not start its exit');
+    }
+    exit.currentTime = 120;
     api.openFixturePopup('return-site');
   });
   await expect(sheet).not.toHaveClass(/mobile-sheet-exiting/);

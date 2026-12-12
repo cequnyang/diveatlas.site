@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { waitForMapNavigation } = require('./support');
 const {displayURL,mockR2Images}=require('./photo-assets.cjs');
 
 const FIRST = '1a532e42-9890-4ea9-b239-0f5fbb836317';
@@ -320,8 +321,9 @@ test('shared document search groups destinations above filtered dive sites', asy
   await expect(page.locator('#seoSiteSearchResults [data-result-kind="site"]').first()).toBeVisible();
   await expect(page.locator('#seoSiteSearchResults [data-result-kind="destination"]').first()).toContainText('1 dive site');
   await input.press('ArrowDown');
+  const destinationNavigation = waitForMapNavigation(page, /\/?\?lat=.*&lng=.*&z=/);
   await input.press('Enter');
-  await expect(page).toHaveURL(/\/?\?lat=.*&lng=.*&z=/);
+  await destinationNavigation;
 });
 
 test('catalog refresh keeps a keyboard-selected record visible after reordering', async ({ page }) => {

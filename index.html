@@ -16135,7 +16135,7 @@ ZSD·2016–2025</span></span>
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         if (popup !== diveConditionsPopup || !popup.isOpen()) return;
-        popup.update();
+        preserveInfoPopoverAcrossReattach(diveExperiencePopupInfoControl, () => popup.update());
         if (!isMobileMapSheetPopup(popup)) correctMapPopupSafeArea(popup, true);
       });
     });
@@ -16231,6 +16231,12 @@ ZSD·2016–2025</span></span>
     }
   }
   function renderDiveExperienceOutlookPopup(result, sample, monthNumber = diveConditionsMonth) {
+    // The score row takes the shared info control into new content; a late
+    // data or unit re-render must not close a popover the user just opened.
+    preserveInfoPopoverAcrossReattach(diveExperiencePopupInfoControl,
+      () => renderDiveExperienceOutlookPopupContent(result, sample, monthNumber));
+  }
+  function renderDiveExperienceOutlookPopupContent(result, sample, monthNumber) {
     const popup = ensureDiveConditionsPopup();
     const popupAnchor = diveConditionsPopupLocation || diveConditionsLocation;
     diveExperienceMonthComparison.selectedMonth = monthNumber;
@@ -33201,6 +33207,9 @@ function closeShareDialog() {
     const { details } = control;
     details.addEventListener('toggle', () => syncInfoPopover(control));
     details.addEventListener('focusout', event => {
+      // A popup re-render or Leaflet update detaches the focused summary for a
+      // moment; Chrome reports that as focus leaving, but the user never moved.
+      if (control.reattaching) return;
       if (details.open && !isInfoPopoverTarget(control, event.relatedTarget)) details.open = false;
     });
     details.addEventListener('keydown', event => {
@@ -33231,6 +33240,25 @@ function closeShareDialog() {
     infoPopoverControls.push(diveExperiencePopupInfoControl);
     registerInfoPopoverControl(diveExperiencePopupInfoControl);
     return diveExperiencePopupInfoControl;
+  }
+
+  // Keep an open info popover open, and its summary focused, while its popup
+  // content is moved or re-attached (setContent, popup.update).
+  function preserveInfoPopoverAcrossReattach(control, reattach) {
+    const details = control?.details;
+    if (!details?.open) return reattach();
+    const summary = details.querySelector('summary');
+    const summaryFocused = Boolean(summary) && document.activeElement === summary;
+    control.reattaching = true;
+    try {
+      return reattach();
+    } finally {
+      control.reattaching = false;
+      if (summaryFocused && summary.isConnected && document.activeElement !== summary) {
+        summary.focus({ preventScroll:true });
+      }
+      if (details.open) requestAnimationFrame(() => positionInfoPopover(control));
+    }
   }
 
   function positionInfoPopover(control) {

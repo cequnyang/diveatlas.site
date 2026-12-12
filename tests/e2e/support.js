@@ -260,6 +260,14 @@ async function addDiveSiteAtScreenPoint(page, id, x, y) {
   }, { id, x, y });
 }
 
+// The map reads shared lat/lng/site parameters on load and then replaces
+// them with a clean URL, so a page-URL assertion can poll right past them.
+// Wait for the top-level navigation request instead; it keeps the URL as sent.
+function waitForMapNavigation(page, pattern) {
+  return page.waitForRequest(request =>
+    request.isNavigationRequest() && request.frame() === page.mainFrame() && pattern.test(request.url()));
+}
+
 module.exports = {
   MAP_URL,
   dataAssetBaseUrl,
@@ -279,5 +287,6 @@ module.exports = {
   waitForMapInteractionWindow,
   waitForMapMovementToSettle,
   waitForClickResolution,
-  waitForPopupSettled
+  waitForPopupSettled,
+  waitForMapNavigation
 };
