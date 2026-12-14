@@ -1,7 +1,8 @@
 name: Map interaction contracts and Pages deployment
 
+# Runs on main only. Pull requests are merged without waiting for CI, since a
+# PR that passes can still fail once merged; main's run gates deployment.
 on:
-  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
