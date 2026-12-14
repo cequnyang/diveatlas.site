@@ -1,7 +1,8 @@
 name: Map interaction contracts and Pages deployment
 
+# Runs on main only. Pull requests are merged without waiting for CI, since a
+# PR that passes can still fail once merged; main's run gates deployment.
 on:
-  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
@@ -204,6 +205,23 @@ jobs:
 
       - name: Install locked test dependencies
         run: npm ci
+
+      # tools/serve_test_site.js reads the R2 data address from the build's
+      # _site/js/data-assets-config.js. The build runs in its own job, so write
+      # just that file here, as tools/prepare_pages.py would.
+      - name: Point the test server at the R2 data release
+        env:
+          DATA_ASSET_BASE_URL: ${{ vars.DATA_ASSET_BASE_URL }}
+        run: |
+          mkdir -p _site/js
+          python - <<'PY'
+          import json, os, sys
+          sys.path.insert(0, 'tools')
+          from prepare_pages import normalize_data_asset_base_url
+          base = normalize_data_asset_base_url(os.environ['DATA_ASSET_BASE_URL'])
+          with open('_site/js/data-assets-config.js', 'w', encoding='utf-8') as handle:
+              handle.write(f'window.DIVEATLAS_DATA_ASSET_BASE_URL = {json.dumps(base)};\n')
+          PY
 
       # GitHub's hosted Ubuntu image supplies Chromium's runtime libraries.
       # Avoid apt here: extra font downloads can fail when Ubuntu mirrors have DNS outages.
