@@ -14,7 +14,7 @@ test('vendored map libraries match the versions pinned in package.json', () => {
 });
 
 test('pages load the map libraries from vendor/, not a CDN', () => {
-  const pages = ['index.html', 'dive-log/index.html', 'js/dive-log-page.js', 'js/share-poster.js'];
+  const pages = ['index.html', 'js/map-app.js', 'dive-log/index.html', 'js/dive-log-page.js', 'js/share-poster.js'];
   for (const page of pages) {
     const text = fs.readFileSync(path.join(ROOT, page), 'utf8');
     assert.doesNotMatch(text, /https:\/\/(unpkg\.com|cdn\.jsdelivr\.net)\/[^"'\s]*(leaflet|maplibre)/, page);

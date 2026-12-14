@@ -180,7 +180,7 @@ test('Tide visualization withholds color when the conservative coast stencil inc
 });
 
 test('Tide assets use versioned local paths and no remote service URL', async () => {
-  const source = require('node:fs').readFileSync('index.html', 'utf8');
+  const source = require('node:fs').readFileSync('js/map-app.js', 'utf8');
   const loader = require('node:fs').readFileSync('js/tides/model-loader.js', 'utf8');
   const timezone = require('node:fs').readFileSync('js/tides/timezone.js', 'utf8');
   const visualization = require('node:fs').readFileSync('js/tides/visualization.js', 'utf8');

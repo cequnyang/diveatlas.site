@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 
-const html = fs.readFileSync(path.join(__dirname, '../../index.html'), 'utf8').replace(/\r\n/g, '\n');
+const html = fs.readFileSync(path.join(__dirname, '../../js/map-app.js'), 'utf8').replace(/\r\n/g, '\n');
 const source = html.match(/  function zoomIntoAggregate\(cluster, config, type\) \{[\s\S]*?\n  \}\n\n  function activateMapMarker/)[0]
   .replace(/\n\n  function activateMapMarker$/, '');
 
