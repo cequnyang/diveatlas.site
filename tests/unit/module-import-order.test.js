@@ -3,8 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const html = fs.readFileSync(path.join(__dirname, '../../index.html'), 'utf8');
-const regionalCurrentsModule = './js/regional-currents.js';
+const html = fs.readFileSync(path.join(__dirname, '../../js/map-app.js'), 'utf8');
+// js/map-app.js imports relative to js/.
+const regionalCurrentsModule = './regional-currents.js';
 
 test('parallel import groups never initialize Regional Currents before its helpers', () => {
   const groups = [...html.matchAll(/Promise\.all\(\[([\s\S]*?)\]\)/g)];
@@ -32,7 +33,7 @@ test('Dive Conditions loads both current helpers before Regional Currents', () =
 
   const helpers = [...helperBatch[1].matchAll(/import\(['"]([^'"]+)['"]\)/g)]
     .map((match) => match[1].split('?')[0]);
-  assert.ok(helpers.includes('./js/current-math.js'));
-  assert.ok(helpers.includes('./js/current-tile-cache.js'));
+  assert.ok(helpers.includes('./current-math.js'));
+  assert.ok(helpers.includes('./current-tile-cache.js'));
   assert.equal(helperBatch[2].split('?')[0], regionalCurrentsModule);
 });

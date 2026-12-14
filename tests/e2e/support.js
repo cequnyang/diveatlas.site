@@ -26,7 +26,7 @@ function localCdnFile(url) {
   const filePath = path.resolve(packageRoot, file);
   return filePath.startsWith(`${packageRoot}${path.sep}`) && fs.existsSync(filePath) && fs.statSync(filePath).isFile() ? filePath : null;
 }
-for (const [cdnUrl] of fs.readFileSync(path.join(sourceRoot, 'index.html'), 'utf8').matchAll(/https:\/\/(?:unpkg\.com|cdn\.jsdelivr\.net\/npm)\/[^"'\s]+/g)) {
+for (const [cdnUrl] of ['index.html', 'js/map-app.js'].map(file => fs.readFileSync(path.join(sourceRoot, file), 'utf8')).join('\n').matchAll(/https:\/\/(?:unpkg\.com|cdn\.jsdelivr\.net\/npm)\/[^"'\s]+/g)) {
   if (!localCdnFile(new URL(cdnUrl))) {
     throw new Error(`${cdnUrl} has no local copy: pin the same version in package.json devDependencies and run npm ci.`);
   }

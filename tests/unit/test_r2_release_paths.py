@@ -11,9 +11,14 @@ def text(relative: str) -> str:
     return (ROOT / relative).read_text(encoding="utf-8")
 
 
+def map_page() -> str:
+    """The map page and the app script it loads (js/map-app.js)."""
+    return text("index.html") + "\n" + text("js/map-app.js")
+
+
 class R2ReleasePathsTest(unittest.TestCase):
     def test_map_page_loads_the_configured_catalog_versions(self):
-        page = text("index.html")
+        page = map_page()
         for source, release in PATHS["datasets"].items():
             # The full catalog stays on R2 as the source's exact copy; the map
             # loads its slim build (see the slim catalog test below).
@@ -44,8 +49,8 @@ class R2ReleasePathsTest(unittest.TestCase):
         import sys
         sys.path.insert(0, str(ROOT / "tools"))
         from dive_site_slim_catalog import CATALOG, EVIDENCE_DIR
-        self.assertIn(f"'{CATALOG.as_posix()}?v=", text("index.html"))
-        self.assertIn(f"`{EVIDENCE_DIR.as_posix()}/${{key}}.json`", text("index.html"))
+        self.assertIn(f"'{CATALOG.as_posix()}?v=", map_page())
+        self.assertIn(f"`{EVIDENCE_DIR.as_posix()}/${{key}}.json`", map_page())
         self.assertIn(f'MAP_CATALOG_PATH = "{CATALOG.as_posix()}"', text("tools/verify_r2_data_release.py"))
         script = text("tools/upload_r2_data_release.ps1")
         self.assertIn(f"'{CATALOG.as_posix()}'", script)

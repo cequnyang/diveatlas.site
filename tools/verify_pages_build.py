@@ -63,7 +63,8 @@ def verify(output: Path) -> dict:
     if unexpected_seaview_paths:
         raise ValueError(f"Local-only Seaview asset was copied into Pages output: {unexpected_seaview_paths[:5]}")
 
-    index_text = (output / "index.html").read_text(encoding="utf-8")
+    # The map app moved out of index.html into js/map-app.js; check both.
+    index_text = "\n".join((output / name).read_text(encoding="utf-8") for name in ("index.html", "js/map-app.js"))
     if any(local_only_label in index_text for local_only_label in (
             "seaviewHardCoralCoverPct", "seaviewMacroalgaeCoverPct", "Seaview Survey")):
         raise ValueError("Pages index exposes a local-only Seaview metric selector")

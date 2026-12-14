@@ -87,7 +87,7 @@ class R2SourcePolicyTests(unittest.TestCase):
         self.assertIn("data/fish_map_units.json.gz", source)
 
     def test_app_uses_r2_object_paths_without_dataset_path_rewriting(self) -> None:
-        index = (ROOT / "index.html").read_text(encoding="utf-8")
+        index = "\n".join((ROOT / name).read_text(encoding="utf-8") for name in ("index.html", "js/map-app.js"))
         asset_loader = (ROOT / "js/data-assets.js").read_text(encoding="utf-8")
         test_server = (ROOT / "tools/serve_test_site.js").read_text(encoding="utf-8")
 

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -345,6 +346,23 @@ def render_app_version(index_path: Path, version: str, *, required: bool = True)
         index_path.write_text(rendered, encoding="utf-8")
 
 
+# Scripts index.html loads without a hand-kept ?v=: the build names their
+# content, so a new page never runs with an old copy from a cache.
+CONTENT_VERSIONED_SCRIPTS = (Path("js/map-app.js"),)
+
+
+def render_script_versions(index_path: Path, output: Path) -> None:
+    """Append ?v=<content hash> to each content-versioned script in the copy."""
+    index = index_path.read_text(encoding="utf-8")
+    for script in CONTENT_VERSIONED_SCRIPTS:
+        version = hashlib.sha256((output / script).read_bytes()).hexdigest()[:16]
+        tag = f'<script src="{script.as_posix()}"></script>'
+        if index.count(tag) != 1:
+            raise SystemExit(f"Expected exactly one unversioned script tag for {script.as_posix()}")
+        index = index.replace(tag, f'<script src="{script.as_posix()}?v={version}"></script>')
+    index_path.write_text(index, encoding="utf-8")
+
+
 def render_r2_startup_manifests(index_path: Path, data_asset_base_url: str | None) -> None:
     """Point only selected production startup manifests at the matching R2 release."""
     if data_asset_base_url is None:
@@ -496,6 +514,7 @@ def main() -> None:
           "language versions " + ", ".join(f"{language} {count:,}" for language, count in translation_summary["versions"].items()))
 
     render_app_version(output / "index.html", app_version)
+    render_script_versions(output / "index.html", output)
     # Static detail/permalink menus and the JS-created browse header must show
     # the same release as the map, rather than their source-template baseline.
     for relative in paths:

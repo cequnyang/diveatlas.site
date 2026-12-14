@@ -10,7 +10,8 @@ const testFiles = testRoots.flatMap(directory => fs.readdirSync(directory, { wit
   .map(entry => path.join(directory, entry.name)));
 const sources = testFiles.map(file => ({ file, text:fs.readFileSync(file, 'utf8') }));
 const source = sources.map(item => item.text).join('\n');
-const appSource = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+// The map app runs from js/map-app.js, loaded by index.html.
+const appSource = ['index.html', 'js/map-app.js'].map(file => fs.readFileSync(path.join(root, file), 'utf8')).join('\n');
 const { assertTestPolicy } = require('./interaction_test_policy');
 for (const item of sources) {
   assertTestPolicy(item.text, path.relative(root, item.file));
