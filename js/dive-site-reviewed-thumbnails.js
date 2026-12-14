@@ -1,5 +1,6 @@
 import {loadPhotoAssetUrls, photoAssetUrl} from './dive-site-photo-asset-urls.js';
 import {createReviewedPhotoRegistry} from './dive-site-reviewed-photo-records.js';
+import headerVersion from './reviewed-photos-version.js';
 
 // Built from assets/dive-sites/*.json by tools/reviewed_photo_browser_data.py.
 // Startup reads only a small header. Hero rows load in pieces: the map loads
@@ -12,9 +13,9 @@ async function fetchReviewedPhotoData(path) {
   if (!response.ok) throw new Error(`Reviewed photo data ${path}: HTTP ${response.status}`);
   return response.json();
 }
-// The header keeps its name across format changes, so its URL names the format:
-// a cached header of an older format must not reach a newer reader.
-const registry = createReviewedPhotoRegistry(await fetchReviewedPhotoData('index.json?format=2'), fetchReviewedPhotoData);
+// The header keeps its name across builds, and Cloudflare keeps /assets/ files
+// for a month, so its URL carries its content hash (format 2 and later).
+const registry = createReviewedPhotoRegistry(await fetchReviewedPhotoData(`index.json?v=${headerVersion}`), fetchReviewedPhotoData);
 // A detail page can open its preview from several controls; start loading its
 // own site's options now. openPreview waits for them, but the lookup API must
 // not: other page scripts can keep the main thread busy for seconds.

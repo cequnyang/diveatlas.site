@@ -46,5 +46,8 @@ test('cell lookups match the whole boundary files at every dive site', async () 
   // Rounding to 4 decimals (about 11 m) may move a point that sits on a border.
   assert.ok(differ.length <= compared / 500, differ.slice(0, 10).join('\n'));
   assert.ok(!requested.some(name => name.includes('geojson')));
-  assert.ok(requested.filter(name => name === 'index.json').length === 1);
+  // One header request, at the URL named by the header's content hash.
+  const version = require('node:crypto').createHash('sha256')
+    .update(fs.readFileSync(path.join(root, 'assets/boundary-tiles/index.json'))).digest('hex').slice(0, 16);
+  assert.deepEqual(requested.filter(name => name.startsWith('index.json')), [`index.json?v=${version}`]);
 });

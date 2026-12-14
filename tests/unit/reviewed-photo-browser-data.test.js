@@ -78,6 +78,11 @@ test('the startup header is small and lists the map areas with photos', () => {
   assert.equal(index.photos, undefined);
   assert.ok(index.areas.length > 50);
   assert.equal(typeof index.piecesVersion, 'string');
+  // The browser asks for the header by its content hash; /assets/ files stay
+  // at the edge for a month, so a new header needs a new URL.
+  const version = require('node:crypto').createHash('sha256').update(text).digest('hex').slice(0, 16);
+  const module = fs.readFileSync(path.join(root, 'js/reviewed-photos-version.js'), 'utf8');
+  assert.match(module, new RegExp(`^export default '${version}';$`, 'm'));
 });
 
 test('area, site and slug pieces agree with the full records and the map coordinates', async () => {
