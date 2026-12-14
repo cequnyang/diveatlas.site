@@ -14,8 +14,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  interaction-tests:
-    name: Required map interaction suite
+  # Version, data checks, unit tests and the static build. Runs alongside the
+  # browser shards.
+  build:
+    name: Build and unit checks
     runs-on: ubuntu-latest
     outputs:
       app_version: ${{ steps.app_version.outputs.version }}
@@ -156,6 +158,53 @@ jobs:
             --startup-assets-only --require-site-details --require-search-catalogs
           npm run build
 
+      - name: Upload static Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  # The browser suite split by test across parallel runners (about 76 minutes
+  # of tests in one job before). Each shard still runs one worker, because map
+  # rendering is CPU-heavy on GitHub's runners.
+  browser-tests:
+    name: Browser tests (${{ matrix.shard }}/6)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Fail in minutes, with the exact stale files, when a commit changes data
+      # that R2 does not serve yet. Otherwise the browser suite reports it an
+      # hour later as scattered UI timeouts.
+      - name: Check R2 holds this commit's data
+        id: r2_release
+        env:
+          DATA_ASSET_BASE_URL: ${{ vars.DATA_ASSET_BASE_URL }}
+        run: |
+          if [[ -z "$DATA_ASSET_BASE_URL" ]]; then
+            echo "Repository variable DATA_ASSET_BASE_URL is required." >&2
+            exit 1
+          fi
+          python tools/check_r2_release_matches_source.py --asset-base-url "$DATA_ASSET_BASE_URL"
+
+      - name: Install locked test dependencies
+        run: npm ci
+
       # GitHub's hosted Ubuntu image supplies Chromium's runtime libraries.
       # Avoid apt here: extra font downloads can fail when Ubuntu mirrors have DNS outages.
       # Playwright's install and browser tests still fail if required libraries are missing.
@@ -163,12 +212,13 @@ jobs:
         run: npx playwright install chromium
 
       # R2 release objects are immutable, so a cache from an earlier release
-      # stays valid; new objects are added as tests request them.
+      # stays valid; new objects are added as tests request them. Each shard
+      # saves its own entry and restores the newest one.
       - name: Restore cached R2 test data
         uses: actions/cache/restore@v4
         with:
           path: .cache/r2-test-data
-          key: r2-test-data-${{ steps.r2_release.outputs.inventory }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: r2-test-data-${{ steps.r2_release.outputs.inventory }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
           restore-keys: |
             r2-test-data-${{ steps.r2_release.outputs.inventory }}-
             r2-test-data-
@@ -177,11 +227,13 @@ jobs:
         id: r2_cache_before
         run: echo "count=$(find .cache/r2-test-data -name '*.body' 2>/dev/null | wc -l)" >> "$GITHUB_OUTPUT"
 
+      # A test that fails and then passes on its retry is reported as flaky (a
+      # warning on the run and in its summary) but does not block deployment.
       - name: Run desktop and touch browser regressions
         env:
           DIVEATLAS_TEST_FORCE_R2_STARTUP_ASSETS: '1'
           DIVEATLAS_TEST_R2_CACHE_DIR: .cache/r2-test-data
-        run: npm run test:e2e
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/6
 
       - name: Count R2 objects after tests
         id: r2_cache_after
@@ -197,7 +249,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .cache/r2-test-data
-          key: r2-test-data-${{ steps.r2_release.outputs.inventory }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: r2-test-data-${{ steps.r2_release.outputs.inventory }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
 
       # Playwright already captures screenshots, videos, and traces for failures;
       # retain them even when this step fails so mobile-only regressions can be
@@ -206,15 +258,28 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: map-interaction-test-results
+          name: map-interaction-test-results-${{ matrix.shard }}
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7
 
-      - name: Upload static Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
+  # The one check to require: it passes only when the build and every browser
+  # shard passed, and deploy waits on it.
+  interaction-tests:
+    name: Required map interaction suite
+    if: always()
+    needs: [build, browser-tests]
+    runs-on: ubuntu-latest
+    outputs:
+      app_version: ${{ needs.build.outputs.app_version }}
+    steps:
+      - name: Require the build and every browser shard
+        env:
+          BUILD: ${{ needs.build.result }}
+          BROWSER: ${{ needs.browser-tests.result }}
+        run: |
+          echo "Build and unit checks: $BUILD; browser tests: $BROWSER"
+          [[ "$BUILD" == success && "$BROWSER" == success ]]
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

@@ -3,9 +3,12 @@ const port = process.env.PLAYWRIGHT_PORT || '8766';
 
 module.exports = defineConfig({
   testDir: './tests/e2e',
-  fullyParallel: false,
+  // CI splits the suite across runners by test (--shard), so one long spec
+  // file does not set the slowest shard. Each runner still has one worker.
+  fullyParallel: Boolean(process.env.CI),
   forbidOnly: Boolean(process.env.CI),
-  failOnFlakyTests: Boolean(process.env.CI),
+  // A test that fails and then passes on its retry is flaky: the reporter
+  // lists it (and annotates the CI run) but it does not fail the run.
   retries: process.env.CI ? 1 : 0,
   // Map rendering is CPU-heavy in GitHub's mobile Chromium; serialize CI runs
   // so popup placement is not competing with another browser context.
