@@ -86,6 +86,25 @@ python tools/stage_data_release.py --release <current-release-id> --environmenta
 
 Review and verify the generated release before using the existing append procedure. The uploader sends the many small v2 chunks through the AWS transfer manager and writes the release inventory last. The query readers use v2 when its metadata exists and fall back to v1 on HTTP 404, so the application code and the additive R2 assets can be released in either order without making lookups unavailable.
 
+## Slim map catalog
+
+The map loads `data/dive-sites-v8.js`, built from `datasets/dive-sites.js` by
+`tools/dive_site_slim_catalog.py`: field [17] keeps only `{"status": "reviewed"}`
+(with `"evidence": 1` when the site has evidence links), and the evidence strings
+move to `data/dive-site-evidence/v1/<lat>_<lng>.json` (10-degree areas, listed in
+`DIVE_SITE_EVIDENCE_AREAS`). `data/dive-sites-v7.js` stays as the source's exact copy.
+The check below rebuilds these files, so a change to the catalog source needs new
+slim versions too. Stage and upload them with:
+
+```powershell
+python tools/stage_data_release.py --release 2026-10-05-v2 --dive-site-slim-catalog-only `
+  --releases-directory data/.build/r2/slim-catalog-release
+./tools/upload_r2_data_release.ps1 `
+  -ReleaseDirectory data/.build/r2/slim-catalog-release/2026-10-05-v2 `
+  -AssetBaseUrl https://assets.diveatlas.site/releases/2026-10-05-v2/ `
+  -AppOrigin https://diveatlas.site -AppendExisting
+```
+
 ## Keeping R2 in step with a commit
 
 `tools/r2_release_paths.json` names the current versioned R2 keys for the map

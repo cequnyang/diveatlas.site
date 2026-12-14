@@ -14,7 +14,11 @@ def text(relative: str) -> str:
 class R2ReleasePathsTest(unittest.TestCase):
     def test_map_page_loads_the_configured_catalog_versions(self):
         page = text("index.html")
-        for release in PATHS["datasets"].values():
+        for source, release in PATHS["datasets"].items():
+            # The full catalog stays on R2 as the source's exact copy; the map
+            # loads its slim build (see the slim catalog test below).
+            if source == "dive-sites.js":
+                continue
             self.assertIn(f"'{release}?v=", page, release)
 
     def test_detail_pages_remap_to_the_configured_release_directories(self):
@@ -35,6 +39,17 @@ class R2ReleasePathsTest(unittest.TestCase):
         self.assertIn(f'"{PATHS["detailRecommendations"]["release"]}/recommendations.json"', verifier)
         self.assertIn(f'"{PATHS["searchRecommendations"]["release"]}/recommendations.json"', verifier)
         self.assertIn(f'r"{PATHS["detailRecords"]["release"]}/', verifier)
+
+    def test_map_loads_the_slim_catalog_the_verifier_checks(self):
+        import sys
+        sys.path.insert(0, str(ROOT / "tools"))
+        from dive_site_slim_catalog import CATALOG, EVIDENCE_DIR
+        self.assertIn(f"'{CATALOG.as_posix()}?v=", text("index.html"))
+        self.assertIn(f"`{EVIDENCE_DIR.as_posix()}/${{key}}.json`", text("index.html"))
+        self.assertIn(f'MAP_CATALOG_PATH = "{CATALOG.as_posix()}"', text("tools/verify_r2_data_release.py"))
+        script = text("tools/upload_r2_data_release.ps1")
+        self.assertIn(f"'{CATALOG.as_posix()}'", script)
+        self.assertIn(f"'{EVIDENCE_DIR.as_posix()}/*.json'", script)
 
 
 if __name__ == "__main__":

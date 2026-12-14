@@ -127,6 +127,7 @@ def stage(
     dive_site_details_only: bool = False,
     dive_site_recommendations_only: bool = False,
     dive_site_search_catalogs_from: Path | None = None,
+    dive_site_slim_catalog: bool = False,
 ) -> dict:
     if not RELEASE_ID_RE.fullmatch(release_id):
         raise ValueError("Release ID must be 1-64 letters, digits, dots, underscores, or hyphens and start with a letter or digit.")
@@ -135,7 +136,8 @@ def stage(
         raise FileExistsError(f"Refusing to overwrite immutable data release: {destination}")
     if sum((manifests_only, temperature_metadata_only, dive_site_catalog_only,
             dive_site_search_assets_only, dive_site_summary_only, environmental_query_only,
-            dive_site_details_only, dive_site_recommendations_only, dive_site_search_catalogs_from is not None)) > 1:
+            dive_site_details_only, dive_site_recommendations_only, dive_site_search_catalogs_from is not None,
+            dive_site_slim_catalog)) > 1:
         raise ValueError("Choose only one R2 extension mode.")
     files = selected_files(
         manifests_only=manifests_only,
@@ -146,14 +148,24 @@ def stage(
         environmental_query_only=environmental_query_only,
         dive_site_details_only=dive_site_details_only,
         dive_site_recommendations_only=dive_site_recommendations_only,
-    ) if dive_site_search_catalogs_from is None else []
-    if not files and dive_site_search_catalogs_from is None:
+    ) if dive_site_search_catalogs_from is None and not dive_site_slim_catalog else []
+    if not files and dive_site_search_catalogs_from is None and not dive_site_slim_catalog:
         raise ValueError("No external production data files were found to stage.")
 
     destination.mkdir(parents=True)
     entries = []
     try:
-        if dive_site_search_catalogs_from is not None:
+        if dive_site_slim_catalog:
+            # The slim map catalog and its per-area evidence pieces, under new keys.
+            if __package__:
+                from .dive_site_slim_catalog import write as write_slim_catalog
+            else:
+                from dive_site_slim_catalog import write as write_slim_catalog
+            build = destination.parent / f".{release_id}-slim-build"
+            if build.exists():
+                shutil.rmtree(build)
+            sources = [(relative, build / relative) for relative in write_slim_catalog(build)]
+        elif dive_site_search_catalogs_from is not None:
             recommendations = dive_site_search_catalogs_from / "recommendations.json"
             catalog = json.loads(recommendations.read_text(encoding="utf-8"))
             shards = [shard["file"] for shard in catalog["shards"]]
@@ -184,7 +196,8 @@ def stage(
             sources = [(release_path_for_source(relative), ROOT / relative) for relative in files]
         if not any((manifests_only, temperature_metadata_only, dive_site_catalog_only,
                     dive_site_search_assets_only, dive_site_summary_only, environmental_query_only,
-                    dive_site_details_only, dive_site_recommendations_only, dive_site_search_catalogs_from is not None)):
+                    dive_site_details_only, dive_site_recommendations_only, dive_site_search_catalogs_from is not None,
+                    dive_site_slim_catalog)):
             sources.extend(
                 (Path(relative), resolve_r2_source_file(relative, source_data_asset_base_url))
                 for relative in R2_SOURCE_DATA_PATHS
@@ -303,6 +316,10 @@ def main() -> None:
         "--dive-site-search-catalogs-from", type=Path, metavar="RECOMMENDATION_DIRECTORY",
         help="stage the current map catalog and a recommendation export under new R2 keys",
     )
+    parser.add_argument(
+        "--dive-site-slim-catalog-only", action="store_true",
+        help="stage only the slim map catalog (data/dive-sites-v8.js) and its per-area evidence pieces",
+    )
     args = parser.parse_args()
     print(json.dumps(stage(args.release, args.releases_directory, args.source_data_asset_base_url,
                            manifests_only=args.manifests_only,
@@ -313,7 +330,8 @@ def main() -> None:
                            environmental_query_only=args.environmental_query_only,
                            dive_site_details_only=args.dive_site_details_only,
                            dive_site_recommendations_only=args.dive_site_recommendations_only,
-                           dive_site_search_catalogs_from=args.dive_site_search_catalogs_from), indent=2))
+                           dive_site_search_catalogs_from=args.dive_site_search_catalogs_from,
+                           dive_site_slim_catalog=args.dive_site_slim_catalog_only), indent=2))
 
 
 if __name__ == "__main__":

@@ -82,6 +82,13 @@ def expected_files(export_root: Path) -> dict[str, Path]:
     for shard in sorted(recommendations.glob("recommendations*.json")):
         expected[f"{PATHS['detailRecommendations']['release']}/{shard.name}"] = shard
         expected[f"{PATHS['searchRecommendations']['release']}/{shard.name}"] = shard
+    # The slim map catalog and its evidence pieces are derived from
+    # datasets/dive-sites.js; rebuild them so R2 cannot lag the source.
+    sys.path.insert(0, str(ROOT / "tools"))
+    import dive_site_slim_catalog  # noqa: PLC0415
+    slim_root = export_root / "slim-map-catalog"
+    for relative in dive_site_slim_catalog.write(slim_root):
+        expected[relative.as_posix()] = slim_root / relative
     return expected
 
 

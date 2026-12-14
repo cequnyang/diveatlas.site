@@ -29,6 +29,8 @@ DETAIL_RECORD_PATH_RE = re.compile(
 RECOMMENDATIONS_MANIFEST_PATH = "data/dive-site-details/v8/recommendations.json"
 SEARCH_RECOMMENDATIONS_MANIFEST_PATH = "data/dive-site-details/v8/recommendations.json"
 MAP_SEARCH_CATALOG_PATH = "data/dive-sites-v7.js"
+# The map loads this slim copy (tools/dive_site_slim_catalog.py).
+MAP_CATALOG_PATH = "data/dive-sites-v8.js"
 RECOMMENDATION_SHARD_RE = re.compile(r"recommendations-\d{4}\.json")
 # Must match the exporter so oversized shards cannot pass release verification.
 MAX_RECOMMENDATION_SHARD_BYTES = 512 * 1024
@@ -189,15 +191,16 @@ def main() -> None:
             base, origin, by_path, RECOMMENDATIONS_MANIFEST_PATH)
     verified_search_catalogs = []
     if args.require_search_catalogs:
-        item = by_path.get(MAP_SEARCH_CATALOG_PATH)
-        if not item:
-            raise SystemExit(f"Public release inventory omits the map search catalog: {MAP_SEARCH_CATALOG_PATH}")
-        status, headers, payload = get(base + MAP_SEARCH_CATALOG_PATH + "?v=1", origin)
-        if status != 200 or not cors_allows_origin(headers, origin):
-            raise SystemExit("The map search catalog is not browser-readable.")
-        if len(payload) != item["bytes"] or hashlib.sha256(payload).hexdigest() != item["sha256"]:
-            raise SystemExit("The map search catalog differs from its release inventory.")
-        verified_search_catalogs = [MAP_SEARCH_CATALOG_PATH, SEARCH_RECOMMENDATIONS_MANIFEST_PATH]
+        for catalog_path in (MAP_SEARCH_CATALOG_PATH, MAP_CATALOG_PATH):
+            item = by_path.get(catalog_path)
+            if not item:
+                raise SystemExit(f"Public release inventory omits the map catalog: {catalog_path}")
+            status, headers, payload = get(base + catalog_path + "?v=1", origin)
+            if status != 200 or not cors_allows_origin(headers, origin):
+                raise SystemExit(f"The map catalog is not browser-readable: {catalog_path}")
+            if len(payload) != item["bytes"] or hashlib.sha256(payload).hexdigest() != item["sha256"]:
+                raise SystemExit(f"The map catalog differs from its release inventory: {catalog_path}")
+        verified_search_catalogs = [MAP_SEARCH_CATALOG_PATH, MAP_CATALOG_PATH, SEARCH_RECOMMENDATIONS_MANIFEST_PATH]
         verified_search_catalogs.extend(verify_recommendation_catalog(
             base, origin, by_path, SEARCH_RECOMMENDATIONS_MANIFEST_PATH))
     for required in REQUIRED_STARTUP_DATA:
