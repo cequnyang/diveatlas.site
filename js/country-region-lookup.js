@@ -1,10 +1,60 @@
-let boundariesPromise;
+// Boundaries load one 10-degree cell at a time from assets/boundary-tiles/,
+// built by tools/boundary_tiles.py from the country and maritime datasets:
+// a lookup fetches a few KB instead of both whole files (about 2.9 MB).
+const tileRoot = new URL('../assets/boundary-tiles/', import.meta.url);
+const EMPTY_CELL = Object.freeze({
+  countries: { type:'FeatureCollection', features:[] },
+  zones: { type:'FeatureCollection', features:[], countries:{} }
+});
+let indexPromise;
+const cellPromises = new Map();
 
-async function loadBoundaryFile(path) {
-  const response = await fetch(new URL(path, import.meta.url));
+async function fetchJson(name) {
+  const response = await fetch(new URL(name, tileRoot));
   if (!response.ok) throw new Error(`Boundary request failed (${response.status}).`);
-  if (typeof DecompressionStream !== 'function') throw new Error('Gzip decompression is unavailable.');
-  return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
+  return response.json();
+}
+
+function loadIndex() {
+  indexPromise ||= fetchJson('index.json').catch(error => {
+    indexPromise = null;
+    throw error;
+  });
+  return indexPromise;
+}
+
+// Cell features keep only outer rings, clipped to the cell.
+function featureCollection(features) {
+  return {
+    type:'FeatureCollection',
+    features:features.map(feature => ({
+      type:'Feature',
+      properties:feature.properties,
+      geometry:{ type:'MultiPolygon', coordinates:feature.rings.map(ring => [ring]) }
+    }))
+  };
+}
+
+export function boundaryCellKey(point, degrees = 10) {
+  const normalized = normalizedPoint(point);
+  if (!normalized) return null;
+  return `${Math.floor(normalized.latitude / degrees)}_${Math.floor(normalized.longitude / degrees)}`;
+}
+
+async function loadCell(point) {
+  const index = await loadIndex();
+  const key = boundaryCellKey(point, index.degrees);
+  if (!key || !index.cells.includes(key)) return EMPTY_CELL;
+  if (!cellPromises.has(key)) {
+    cellPromises.set(key, fetchJson(`${key}.json?v=${index.version}`).then(cell => ({
+      countries:featureCollection(cell.land),
+      zones:{ ...featureCollection(cell.sea), countries:cell.countries }
+    })).catch(error => {
+      cellPromises.delete(key);
+      throw error;
+    }));
+  }
+  return cellPromises.get(key);
 }
 
 function ringContainsPoint(ring, longitude, latitude) {
@@ -81,14 +131,12 @@ function maritimeResult(zones, countries) {
 }
 
 export async function lookupCountryAtLocation(point) {
-  boundariesPromise ||= Promise.all([
-    loadBoundaryFile('../datasets/country-boundaries.geojson.gz'),
-    loadBoundaryFile('../datasets/maritime-zones-v12.geojson.gz')
-  ]).then(([countries, zones]) => ({ countries, zones })).catch(error => {
-    boundariesPromise = null;
-    throw error;
-  });
-  const { countries, zones } = await boundariesPromise;
+  const { countries, zones } = await loadCell(point);
+  return lookupInBoundaries(point, countries, zones);
+}
+
+// The lookup over given land and maritime collections (whole or one cell).
+export function lookupInBoundaries(point, countries, zones) {
   const land = findCountryAtLocation(point, countries);
   if (land) return { kind:'land', properties:land };
   return maritimeResult(findMaritimeZonesAtLocation(point, zones), zones.countries) || null;

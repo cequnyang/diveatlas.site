@@ -81,7 +81,7 @@ test('stored image bytes have no exact duplicates', () => {
 test('all preview catalog images use the same shared hero as full previews', async () => {
   const {loadReviewedPhotoRegistry} = require('./reviewed-photo-data.cjs');
   const {index, registry} = await loadReviewedPhotoRegistry();
-  assert.equal(index.photos.length, assignments.length);
+  assert.equal(index.heroes, assignments.length);
   assert.equal(new Set(assignments.map(p => p.site_id)).size, assignments.length);
   for (const entry of assignments) {
     const preview = registry.get(entry.site_id);

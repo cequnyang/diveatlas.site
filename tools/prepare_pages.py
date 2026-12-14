@@ -425,6 +425,13 @@ def main() -> None:
     else:
         from reviewed_photo_browser_data import build as build_reviewed_photo_data, generated_files as reviewed_photo_files
     build_reviewed_photo_data(ROOT)
+    # The map's region lookup reads per-cell boundary files built from the two
+    # tracked boundary datasets; also ignored in Git and built here.
+    if __package__:
+        from .boundary_tiles import build as build_boundary_tiles, generated_files as boundary_tile_files
+    else:
+        from boundary_tiles import build as build_boundary_tiles, generated_files as boundary_tile_files
+    build_boundary_tiles(ROOT)
     # Likewise the browser's photo URL resolver, from datasets/dive-site-photo-r2.json.
     write_browser_url_map(ROOT)
     photo_url_files = browser_url_map_files(ROOT)
@@ -436,7 +443,8 @@ def main() -> None:
         externalize_tides=args.skip_external_data or tide_asset_base_url is not None or data_asset_base_url is not None,
         externalize_data=args.skip_external_data or data_asset_base_url is not None,
     )
-    paths.extend(path for path in (*reviewed_photo_files(ROOT), *photo_url_files) if path not in paths)
+    paths.extend(path for path in (*reviewed_photo_files(ROOT), *boundary_tile_files(ROOT), *photo_url_files)
+                 if path not in paths)
     if args.skip_external_data:
         # Keep the map's core catalog and small bathymetry release in this preview;
         # leave large terrain and other environmental payloads out.

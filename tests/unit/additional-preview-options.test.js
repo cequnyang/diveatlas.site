@@ -42,13 +42,16 @@ test('site joins support UUID details while rejecting unknown IDs and mismatched
 test('preview-only registry does not masquerade as hero or thumbnail assignments',()=>{
  const src=fs.readFileSync(path.join(root,'js/dive-site-reviewed-photo-records.js'),'utf8');
  assert(src.includes('additionalForSite: id => (additionalById.get(id) || []).filter'));
- assert(src.includes('new Map(reviewedPhotos.map(photo => [photo.siteId, photo]))'));
+ // Hero maps fill only from hero pieces, never from preview-only options.
+ assert(src.includes('for (const photo of decodeReviewedPhotoPiece(piece, index.assetBase))'));
+ assert.equal(src.match(/byId\.set\(/g).length,1);
  assert(!src.includes('reviewedPhotos.push'));
 });
 test('unknown original hashes keep distinct previews while the hero is shown once',async()=>{
  const {createReviewedPhotoRegistry}=await import(pathToFileURL(path.join(root,'js/dive-site-reviewed-photo-records.js')).href);
  const site='11111111-2222-3333-4444-555555555555';
- const index={format:'diveatlas-reviewed-photos-v1',assetBase:'https://assets.example/',detailsVersion:'test',
+ const index={format:'diveatlas-reviewed-photos-v2',assetBase:'https://assets.example/',detailsVersion:'test',piecesVersion:'p',areas:[]};
+ const piece={format:'diveatlas-reviewed-photos-piece-v1',
   creators:['Creator'],licences:[['CC BY 4.0','https://creativecommons.org/licenses/by/4.0/']],
   photos:[[site,'site','hero.jpg',0,0,'Label',null,'https://source.example/hero',null]]};
  const shard={[site]:{additional:[
@@ -57,11 +60,13 @@ test('unknown original hashes keep distinct previews while the hero is shown onc
   {src:'https://assets.example/reencoded.jpg',originalSha256:null,creditLinks:[{label:'Source',url:'https://source.example/hero'}]},
  ]}};
  const requested=[];
- const registry=createReviewedPhotoRegistry(index,file=>{requested.push(file);return shard;});
+ const registry=createReviewedPhotoRegistry(index,file=>{requested.push(file);return file.startsWith('site/')?piece:shard;});
+ assert.equal(registry.get(site),null,'heroes wait for their piece');
+ await registry.loadSite(site);
  const hero=registry.get(site);
  assert.deepEqual(registry.additionalForSite(site),[],'options wait for the detail shard');
  await registry.loadDetails(site);
- assert.deepEqual(requested,['details/11.json?v=test']);
+ assert.deepEqual(requested,['site/11.json?v=p','details/11.json?v=test']);
  assert.deepEqual(Array.from(registry.additionalForSite(site),photo=>photo.src),['https://assets.example/another.jpg']);
  assert.equal(registry.get(site),hero);
  assert.equal(hero.src,'https://assets.example/hero.jpg');

@@ -10,6 +10,7 @@ const {
   waitForClickResolution,
   waitForMapInteractionWindow
 } = require('./support');
+const { mockR2Images } = require('./photo-assets.cjs');
 
 const depthSampleFixture = gzipSync(Buffer.from(new Int16Array(225 * 225).fill(-500).buffer));
 
@@ -336,6 +337,9 @@ test('mobile dive-site sheet and detail page share a reversible view transition'
   const expectedTheme = testInfo.project.metadata.pullTheme || 'light';
   await expect(page.locator('html')).toHaveAttribute('data-theme', expectedTheme);
   const siteId = '0000adba-c5c9-41f3-9cc0-6b525dcf959b';
+  // The site's reviewed hero replaces the fallback once its photo piece loads;
+  // serve it locally so the photo frame (a transition element) stays.
+  await mockR2Images(page);
   await page.addInitScript(() => {
     new MutationObserver(() => {
       const surface = document.querySelector('.leaflet-popup.diveatlas-mobile-sheet.dive-site-popup.mobile-sheet-entering');

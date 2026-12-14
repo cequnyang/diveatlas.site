@@ -30,6 +30,10 @@ async function loadReviewedPhotoRegistry({allDetails = false} = {}) {
   const records = await import(pathToFileURL(path.join(root, 'js/dive-site-reviewed-photo-records.js')).href);
   const index = readJson('index.json');
   const registry = records.createReviewedPhotoRegistry(index, readJson);
+  // Hero rows live in pieces; load every site piece so get() sees all heroes.
+  for (const file of fs.readdirSync(path.join(dataRoot, 'site'))) {
+    await registry.loadSite(`${file.slice(0, 2)}000000-0000-0000-0000-000000000000`);
+  }
   if (allDetails) {
     for (const file of fs.readdirSync(path.join(dataRoot, 'details'))) {
       // Any UUID in the shard selects it; the shard key is its first two digits.
@@ -56,4 +60,4 @@ function fullCatalogRecords() {
   return structuredClone(fullRecords);
 }
 
-module.exports = {buildReviewedPhotoData, fullCatalogRecords, loadReviewedPhotoRegistry, root};
+module.exports = {buildReviewedPhotoData, dataRoot, fullCatalogRecords, loadReviewedPhotoRegistry, readJson, root};
