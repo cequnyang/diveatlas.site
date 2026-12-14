@@ -2,6 +2,7 @@
 // (data/dive-site-catalog/v1/). Each area lists its rows' catalog positions as
 // gaps, their UUIDs as base64 bytes and the rows with [12] left as 0. Decoding
 // every area gives back the slim catalog's rows in their original order.
+// all.json holds every area, for loading the whole catalog in one request.
 const ROOT = 'data/dive-site-catalog/v1/';
 const FORMAT = 'diveatlas-catalog-areas-v1';
 const ID_FIELD = 12;
@@ -47,16 +48,12 @@ async function fetchJson(path) {
 }
 
 export async function loadDiveSiteCatalog({ load = fetchJson } = {}) {
-  const index = await load(`${ROOT}index.json`);
-  if (index.format !== FORMAT) throw new Error(`Unsupported dive-site catalog format: ${index.format}`);
-  const rows = new Array(index.sites);
-  await Promise.all(Object.entries(index.areas).map(async ([key, count]) => {
-    if (decodeArea(await load(`${ROOT}${key}.json`), rows) !== count) {
-      throw new Error(`Dive-site catalog area ${key} has the wrong number of sites.`);
-    }
-  }));
+  const catalog = await load(`${ROOT}all.json`);
+  if (catalog.format !== FORMAT) throw new Error(`Unsupported dive-site catalog format: ${catalog.format}`);
+  const rows = new Array(catalog.sites);
+  for (const area of Object.values(catalog.areas)) decodeArea(area, rows);
   for (let position = 0; position < rows.length; position += 1) {
     if (rows[position] === undefined) throw new Error('Dive-site catalog is missing sites.');
   }
-  return { rows, evidenceAreas: index.evidenceAreas };
+  return { rows, evidenceAreas: catalog.evidenceAreas };
 }

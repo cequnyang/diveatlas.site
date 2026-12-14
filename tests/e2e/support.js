@@ -277,9 +277,8 @@ async function routeMapCatalog(page, rows) {
     ids: ids.toString('base64'),
     rows: rows.map(row => Object.assign([...row], { 12: 0 }))
   };
-  const index = { format: 'diveatlas-catalog-areas-v1', sites: rows.length, areas: { fixture: rows.length }, evidenceAreas: [] };
-  await page.route('**/data/dive-site-catalog/v1/*.json', route => route.fulfill({
-    json: new URL(route.request().url()).pathname.endsWith('/index.json') ? index : area
+  await page.route('**/data/dive-site-catalog/v1/all.json', route => route.fulfill({
+    json: { format: 'diveatlas-catalog-areas-v1', sites: rows.length, areas: { fixture: area }, evidenceAreas: [] }
   }));
 }
 

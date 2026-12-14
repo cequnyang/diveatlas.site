@@ -31,8 +31,15 @@ test('the area catalog decodes to the slim catalog rows', async () => {
     assert.deepStrictEqual(catalog.rows, JSON.parse(match[1]));
     assert.deepStrictEqual(catalog.evidenceAreas, JSON.parse(match[2]));
     assert.ok(catalog.rows.length > 15000);
-    assert.equal(requested[0], 'data/dive-site-catalog/v1/index.json');
-    assert.equal(new Set(requested).size, requested.length);
+    assert.deepEqual(requested, ['data/dive-site-catalog/v1/all.json']);
+    // The single file holds exactly the per-area files, which stay published.
+    const all = JSON.parse(fs.readFileSync(path.join(output, 'data/dive-site-catalog/v1/all.json'), 'utf8'));
+    const index = JSON.parse(fs.readFileSync(path.join(output, 'data/dive-site-catalog/v1/index.json'), 'utf8'));
+    assert.deepEqual(Object.keys(all.areas), Object.keys(index.areas));
+    for (const [key, area] of Object.entries(all.areas)) {
+      assert.deepEqual(area, JSON.parse(fs.readFileSync(path.join(output, `data/dive-site-catalog/v1/${key}.json`), 'utf8')));
+      assert.equal(area.rows.length, index.areas[key]);
+    }
   } finally {
     fs.rmSync(output, {recursive: true, force: true});
   }

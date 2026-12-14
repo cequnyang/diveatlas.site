@@ -22,6 +22,9 @@ compact form (js/dive-site-catalog-areas.js decodes it):
                                                  "ids": the site UUIDs as
                                                  base64 bytes, "rows": rows with
                                                  [12] as 0}
+    data/dive-site-catalog/v1/all.json           the index fields with every
+                                                 area under "areas", for a
+                                                 whole-catalog load in one request
 
 Random UUIDs barely compress as text; as bytes, and with similar sites side by
 side, the catalog is about a sixth smaller.
@@ -162,6 +165,8 @@ def write(destination: Path, root: Path = ROOT) -> list[Path]:
         written.append(AREAS_DIR / f"{key}.json")
     (destination / AREAS_DIR / "index.json").write_bytes(dumps(index).encode("utf-8"))
     written.append(AREAS_DIR / "index.json")
+    (destination / AREAS_DIR / "all.json").write_bytes(dumps({**index, "areas": packed}).encode("utf-8"))
+    written.append(AREAS_DIR / "all.json")
     return written
 
 

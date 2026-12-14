@@ -94,9 +94,10 @@ from `datasets/dive-sites.js`: field [17] keeps only `{"status": "reviewed"}`
 move to `data/dive-site-evidence/v1/<lat>_<lng>.json` (10-degree areas, listed in
 `DIVE_SITE_EVIDENCE_AREAS`). `data/dive-sites-v7.js` stays as the source's exact copy.
 
-The map loads the same rows from `data/dive-site-catalog/v1/`: an `index.json` and
-one file per 10-degree area, with site UUIDs as base64 bytes and each row's catalog
-position, decoded by `js/dive-site-catalog-areas.js` (about a sixth smaller than v8).
+The map loads the same rows from `data/dive-site-catalog/v1/all.json`, decoded by
+`js/dive-site-catalog-areas.js`: every 10-degree area with its site UUIDs as base64
+bytes and each row's catalog position (about a fifth smaller than v8). The same
+folder holds an `index.json` and one file per area, for loading areas separately.
 Local builds and the test server generate these files under `data/`.
 The check below rebuilds these files, so a change to the catalog source needs new
 slim versions too. Stage and upload them with:
