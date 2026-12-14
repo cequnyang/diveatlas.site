@@ -31,6 +31,8 @@ SEARCH_RECOMMENDATIONS_MANIFEST_PATH = "data/dive-site-details/v8/recommendation
 MAP_SEARCH_CATALOG_PATH = "data/dive-sites-v7.js"
 # The map loads this slim copy (tools/dive_site_slim_catalog.py).
 MAP_CATALOG_PATH = "data/dive-sites-v8.js"
+# The same rows in 10-degree areas, which the map loads.
+MAP_CATALOG_AREAS_INDEX_PATH = "data/dive-site-catalog/v1/index.json"
 RECOMMENDATION_SHARD_RE = re.compile(r"recommendations-\d{4}\.json")
 # Must match the exporter so oversized shards cannot pass release verification.
 MAX_RECOMMENDATION_SHARD_BYTES = 512 * 1024
@@ -191,7 +193,7 @@ def main() -> None:
             base, origin, by_path, RECOMMENDATIONS_MANIFEST_PATH)
     verified_search_catalogs = []
     if args.require_search_catalogs:
-        for catalog_path in (MAP_SEARCH_CATALOG_PATH, MAP_CATALOG_PATH):
+        for catalog_path in (MAP_SEARCH_CATALOG_PATH, MAP_CATALOG_PATH, MAP_CATALOG_AREAS_INDEX_PATH):
             item = by_path.get(catalog_path)
             if not item:
                 raise SystemExit(f"Public release inventory omits the map catalog: {catalog_path}")
@@ -200,7 +202,13 @@ def main() -> None:
                 raise SystemExit(f"The map catalog is not browser-readable: {catalog_path}")
             if len(payload) != item["bytes"] or hashlib.sha256(payload).hexdigest() != item["sha256"]:
                 raise SystemExit(f"The map catalog differs from its release inventory: {catalog_path}")
-        verified_search_catalogs = [MAP_SEARCH_CATALOG_PATH, MAP_CATALOG_PATH, SEARCH_RECOMMENDATIONS_MANIFEST_PATH]
+            if catalog_path == MAP_CATALOG_AREAS_INDEX_PATH:
+                area_root = MAP_CATALOG_AREAS_INDEX_PATH.rsplit("/", 1)[0]
+                missing = [key for key in json.loads(payload)["areas"] if f"{area_root}/{key}.json" not in by_path]
+                if missing:
+                    raise SystemExit(f"The map catalog index lists areas the release lacks: {missing[:5]}")
+        verified_search_catalogs = [MAP_SEARCH_CATALOG_PATH, MAP_CATALOG_PATH, MAP_CATALOG_AREAS_INDEX_PATH,
+                                    SEARCH_RECOMMENDATIONS_MANIFEST_PATH]
         verified_search_catalogs.extend(verify_recommendation_catalog(
             base, origin, by_path, SEARCH_RECOMMENDATIONS_MANIFEST_PATH))
     for required in REQUIRED_STARTUP_DATA:

@@ -268,7 +268,23 @@ function waitForMapNavigation(page, pattern) {
     request.isNavigationRequest() && request.frame() === page.mainFrame() && pattern.test(request.url()));
 }
 
+// Serves rows as the map's whole catalog, in the area format the map loads
+// (js/dive-site-catalog-areas.js), all in one area. Row [12] is the site UUID.
+async function routeMapCatalog(page, rows) {
+  const ids = Buffer.concat(rows.map(row => Buffer.from(String(row[12]).replace(/-/g, ''), 'hex')));
+  const area = {
+    order: rows.map(() => 1),
+    ids: ids.toString('base64'),
+    rows: rows.map(row => Object.assign([...row], { 12: 0 }))
+  };
+  const index = { format: 'diveatlas-catalog-areas-v1', sites: rows.length, areas: { fixture: rows.length }, evidenceAreas: [] };
+  await page.route('**/data/dive-site-catalog/v1/*.json', route => route.fulfill({
+    json: new URL(route.request().url()).pathname.endsWith('/index.json') ? index : area
+  }));
+}
+
 module.exports = {
+  routeMapCatalog,
   MAP_URL,
   dataAssetBaseUrl,
   addDiveSiteAtScreenPoint,

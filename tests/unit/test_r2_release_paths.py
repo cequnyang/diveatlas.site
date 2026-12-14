@@ -48,13 +48,18 @@ class R2ReleasePathsTest(unittest.TestCase):
     def test_map_loads_the_slim_catalog_the_verifier_checks(self):
         import sys
         sys.path.insert(0, str(ROOT / "tools"))
-        from dive_site_slim_catalog import CATALOG, EVIDENCE_DIR
-        self.assertIn(f"'{CATALOG.as_posix()}?v=", map_page())
+        from dive_site_slim_catalog import AREAS_DIR, CATALOG, EVIDENCE_DIR
+        # The map loads the slim rows by area; the single-file v8 stays published.
+        self.assertIn(f"'{AREAS_DIR.as_posix()}/'", text("js/dive-site-catalog-areas.js"))
+        self.assertIn("import('./dive-site-catalog-areas.js", map_page())
         self.assertIn(f"`{EVIDENCE_DIR.as_posix()}/${{key}}.json`", map_page())
-        self.assertIn(f'MAP_CATALOG_PATH = "{CATALOG.as_posix()}"', text("tools/verify_r2_data_release.py"))
+        verifier = text("tools/verify_r2_data_release.py")
+        self.assertIn(f'MAP_CATALOG_PATH = "{CATALOG.as_posix()}"', verifier)
+        self.assertIn(f'MAP_CATALOG_AREAS_INDEX_PATH = "{AREAS_DIR.as_posix()}/index.json"', verifier)
         script = text("tools/upload_r2_data_release.ps1")
         self.assertIn(f"'{CATALOG.as_posix()}'", script)
         self.assertIn(f"'{EVIDENCE_DIR.as_posix()}/*.json'", script)
+        self.assertIn(f"'{AREAS_DIR.as_posix()}/*.json'", script)
 
 
 if __name__ == "__main__":

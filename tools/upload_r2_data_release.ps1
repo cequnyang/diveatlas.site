@@ -104,6 +104,7 @@ try {
             $_ -notlike 'data/dive-site-details/v7/*.json' -and
             $_ -notlike 'data/dive-site-details/v8/*.json' -and
             $_ -notlike 'data/dive-site-evidence/v1/*.json' -and
+            $_ -notlike 'data/dive-site-catalog/v1/*.json' -and
             $_ -notmatch '^data/dive-site-details/v[2345678]/recommendations(?:-\d{4})?\.json$' -and
             $_ -notlike 'data/source/*-v[0-9]*.geojson' -and
             $_ -notlike 'data/water_clarity/query/v2/*'
