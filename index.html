@@ -15155,7 +15155,6 @@ ZSD·2016–2025</span></span>
   let diveExperienceOutlookMapLayer = null;
   let diveExperienceOutlookManifest = null;
   let diveExperienceOutlookOceanMask = null;
-  let diveExperienceOutlookSupport = null;
   let diveExperienceOutlookMonthData = null;
   let diveExperienceOutlookLoadedMonth = null;
   let diveExperienceOutlookCurrentSample = null;
@@ -15573,13 +15572,15 @@ ZSD·2016–2025</span></span>
       monthPromise = diveExperienceOutlookDataStore.loadMonth(month).finally(() => diveExperienceOutlookMonthLoads.delete(month));
       diveExperienceOutlookMonthLoads.set(month, monthPromise);
     }
-    const [manifest, oceanMask, support, monthData] = await Promise.all([
-      diveExperienceOutlookDataStore.loadManifest(), diveExperienceOutlookDataStore.loadMask(),
-      diveExperienceOutlookDataStore.loadStaticSupport(), monthPromise
+    // The map layer draws from the month grid and ocean mask alone. The
+    // spatial-support grid (about 1.2 MB) is needed only to sample a point,
+    // so it stays off the first load and arrives in the background later.
+    const [manifest, oceanMask, monthData] = await Promise.all([
+      diveExperienceOutlookDataStore.loadManifest(), diveExperienceOutlookDataStore.loadMask(), monthPromise
     ]);
     diveExperienceOutlookManifest = manifest;
     diveExperienceOutlookOceanMask = oceanMask;
-    diveExperienceOutlookSupport = support;
+    prefetchDiveExperienceSupportWhenIdle();
     if (month === diveConditionsMonth && environmentalViewController.activeView === 'dive-experience-outlook') {
       diveExperienceOutlookMonthData = monthData;
       diveExperienceOutlookLoadedMonth = month;
@@ -15597,13 +15598,28 @@ ZSD·2016–2025</span></span>
       else if (diveExperienceOutlookMapLayer._diveAtlasRenderedMonth !== month) diveExperienceOutlookMapLayer.redraw();
       diveExperienceOutlookMapLayer._diveAtlasRenderedMonth = month;
     }
-    return Object.freeze({ manifest, oceanMask, support, monthData, elapsedMs:performance.now() - startedAt });
+    return Object.freeze({ manifest, oceanMask, monthData, elapsedMs:performance.now() - startedAt });
   }
   const diveExperienceOutlookMonthLoads = new Map();
+  let diveExperienceSupportPrefetchScheduled = false;
+  function prefetchDiveExperienceSupportWhenIdle() {
+    if (diveExperienceSupportPrefetchScheduled) return;
+    diveExperienceSupportPrefetchScheduled = true;
+    const prefetch = () => {
+      const start = () => diveExperienceOutlookDataStore?.loadStaticSupport().catch(() => {
+        // A failed prefetch is retried by the first sample that needs it.
+      });
+      if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 5000 });
+      else setTimeout(start, 1000);
+    };
+    if (document.readyState === 'complete') prefetch();
+    else window.addEventListener('load', prefetch, { once: true });
+  }
   async function sampleDiveExperienceOutlook(location, month) {
     const loaded = await ensureDiveExperienceOutlookMonth(month);
-    const direct = diveExperienceOutlookMapApi.sampleAt(location, loaded.monthData, loaded.support, loaded.oceanMask, loaded.manifest);
-    return direct?.score != null ? direct : diveExperienceOutlookMapApi.sampleNearestOceanCell(location, loaded.monthData, loaded.support,
+    const support = await diveExperienceOutlookDataStore.loadStaticSupport();
+    const direct = diveExperienceOutlookMapApi.sampleAt(location, loaded.monthData, support, loaded.oceanMask, loaded.manifest);
+    return direct?.score != null ? direct : diveExperienceOutlookMapApi.sampleNearestOceanCell(location, loaded.monthData, support,
       loaded.oceanMask, loaded.manifest);
   }
   function diveExperienceAvailablePhysicalDimensionCount(result) {
