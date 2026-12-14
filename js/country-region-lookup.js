@@ -1,6 +1,10 @@
 // Boundaries load one 10-degree cell at a time from assets/boundary-tiles/,
 // built by tools/boundary_tiles.py from the country and maritime datasets:
 // a lookup fetches a few KB instead of both whole files (about 2.9 MB).
+// The header's URL carries its content hash: Cloudflare keeps /assets/ files for
+// a month, and a new build must not be served an old header.
+import headerVersion from './boundary-tiles-version.js';
+
 const tileRoot = new URL('../assets/boundary-tiles/', import.meta.url);
 const EMPTY_CELL = Object.freeze({
   countries: { type:'FeatureCollection', features:[] },
@@ -16,7 +20,7 @@ async function fetchJson(name) {
 }
 
 function loadIndex() {
-  indexPromise ||= fetchJson('index.json').catch(error => {
+  indexPromise ||= fetchJson(`index.json?v=${headerVersion}`).catch(error => {
     indexPromise = null;
     throw error;
   });
