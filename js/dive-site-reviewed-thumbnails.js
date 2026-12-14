@@ -12,7 +12,9 @@ async function fetchReviewedPhotoData(path) {
   if (!response.ok) throw new Error(`Reviewed photo data ${path}: HTTP ${response.status}`);
   return response.json();
 }
-const registry = createReviewedPhotoRegistry(await fetchReviewedPhotoData('index.json'), fetchReviewedPhotoData);
+// The header keeps its name across format changes, so its URL names the format:
+// a cached header of an older format must not reach a newer reader.
+const registry = createReviewedPhotoRegistry(await fetchReviewedPhotoData('index.json?format=2'), fetchReviewedPhotoData);
 // A detail page can open its preview from several controls; start loading its
 // own site's options now. openPreview waits for them, but the lookup API must
 // not: other page scripts can keep the main thread busy for seconds.
