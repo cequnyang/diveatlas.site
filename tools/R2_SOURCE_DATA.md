@@ -98,6 +98,8 @@ The map loads the same rows from `data/dive-site-catalog/v1/all.json`, decoded b
 `js/dive-site-catalog-areas.js`: every 10-degree area with its site UUIDs as base64
 bytes and each row's catalog position (about a fifth smaller than v8). The same
 folder holds an `index.json` and one file per area, for loading areas separately.
+`--dive-site-catalog-areas-only` stages just this folder, for a release that already
+has v8 and the evidence files.
 Local builds and the test server generate these files under `data/`.
 The check below rebuilds these files, so a change to the catalog source needs new
 slim versions too. Stage and upload them with:
