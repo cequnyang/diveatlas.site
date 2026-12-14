@@ -3344,6 +3344,14 @@
 
   let currentLang = 'en';
   let currentLanguageChoice = 'en';
+  // The DiveAtlas Rating layer (the default view) needs about 320 KB of grid
+  // and masks. On first load it waits until the dive-site catalog has arrived
+  // and the markers have drawn, so on a slow link the two do not compete and
+  // the sites show first. Hiding the dive layer, a zoom that needs no sites,
+  // a failed catalog or 15 seconds also release it.
+  let releaseOutlookStartupGate;
+  const outlookStartupGate = new Promise(resolve => { releaseOutlookStartupGate = resolve; });
+  setTimeout(() => releaseOutlookStartupGate(), 15000);
   let lengthUnit = (() => {
     if (sharedMapState.lengthUnit === 'ft' || sharedMapState.lengthUnit === 'm') return sharedMapState.lengthUnit;
     try { return localStorage.getItem('diveatlas-length-unit') === 'ft' ? 'ft' : 'm'; }
@@ -8439,6 +8447,8 @@
     els.diveExperienceOutlookStatus.textContent = t(diveExperienceOutlookStatusKey);
     const generation = ++diveExperienceOutlookGeneration;
     try {
+      await outlookStartupGate;
+      if (generation !== diveExperienceOutlookGeneration || environmentalViewController.activeView !== 'dive-experience-outlook') return;
       const loaded = await ensureDiveExperienceOutlookMonth(diveConditionsMonth);
       if (generation !== diveExperienceOutlookGeneration || environmentalViewController.activeView !== 'dive-experience-outlook') return;
       const entry = loaded.manifest.months[diveConditionsMonth - 1];
@@ -21441,24 +21451,30 @@ function closeShareDialog() {
     clearTimeout(diveRefreshTimer);
     if (!layerVisibility.dive) {
       setMapDataLoading('dive', false);
+      releaseOutlookStartupGate();
       return;
     }
 
     const shouldLoad =
       pointDisplayModeForZoom(map.getZoom()) !== 'zoomIn';
     setMapDataLoading('dive', shouldLoad);
+    if (!shouldLoad) releaseOutlookStartupGate();
 
     if (!diveSiteDataReady && shouldLoad) {
       void ensureDiveSiteData()
         .then(() => {
           if (layerVisibility.dive) scheduleDiveRefresh(0);
           else setMapDataLoading('dive', false);
+          // Queued after the refresh above, so the markers draw first.
+          setTimeout(() => releaseOutlookStartupGate(), 0);
         })
         .catch(() => {
           if (els.bioLegendNote) els.bioLegendNote.textContent = t('divePartial');
+          releaseOutlookStartupGate();
         });
       return;
     }
+    releaseOutlookStartupGate();
 
     diveRefreshTimer = setTimeout(() => {
       try {
