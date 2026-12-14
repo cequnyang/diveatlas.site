@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { waitForMapNavigation } = require('./support');
+const { routeMapCatalog, waitForMapNavigation } = require('./support');
 
 // The glass backdrop: blur(20px) followed by the theme's steps. Where the
 // refraction prototype (js/liquid-glass-refraction.js) runs, its SVG filter,
@@ -1531,13 +1531,15 @@ test('localized dive names search both shared header and map without merging nam
   await page.route('**/data/dive-site-details/v2/recommendations.json', route => route.fulfill({json:{schema:'dive-site-recommendations-v1',sites}}));
   // Share the small catalog fixture across both entry points so map search does
   // not depend on indexing the entire changing production catalog before timeout.
+  const catalogRows = sites.map(site => [
+    site.name, site.lat, site.lon, null, null, null, null, null, null,
+    site.country, site.region, null, site.site_id
+  ]);
   await page.route('**/datasets/dive-sites.js*', route => route.fulfill({
     contentType:'text/javascript',
-    body:`window.DIVE_SITES_DATA = ${JSON.stringify(sites.map(site => [
-      site.name, site.lat, site.lon, null, null, null, null, null, null,
-      site.country, site.region, null, site.site_id
-    ]))};`
+    body:`window.DIVE_SITES_DATA = ${JSON.stringify(catalogRows)};`
   }));
+  await routeMapCatalog(page, catalogRows);
   const lembeh = '[data-area-key="region:indonesia:lembeh strait"]';
   await page.goto('/compare/', {waitUntil:'domcontentloaded'});
   await expect.poll(() => page.evaluate(() => window.DIVE_ATLAS_SEO_SEARCH_STATUS)).toBe('ready');

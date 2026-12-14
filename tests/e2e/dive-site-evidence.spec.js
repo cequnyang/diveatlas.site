@@ -4,9 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { openMap } = require('./support');
 
-// The R2 map catalog (data/dive-sites-v8.js) is the slim build of
-// datasets/dive-sites.js: evidence links load per area. Serve that build in
-// place of the local catalog and check a popup still lists its evidence.
+// The map catalog is the slim build of datasets/dive-sites.js
+// (tools/dive_site_slim_catalog.py): evidence links load per area. Check a
+// popup still lists its evidence.
 let slimRoot;
 let site;
 
@@ -27,9 +27,6 @@ test.afterAll(() => fs.rmSync(slimRoot, { recursive: true, force: true }));
 
 test('slim map catalog loads a popup\'s evidence links from its area piece', async ({ page }) => {
   expect(site.flag).toEqual({ status: 'reviewed', evidence: 1 });
-  await page.route('**/datasets/dive-sites.js*', route => route.fulfill({
-    contentType: 'application/javascript', body: fs.readFileSync(path.join(slimRoot, 'data/dive-sites-v8.js'))
-  }));
   const pieces = [];
   await page.route('**/data/dive-site-evidence/v1/*.json', route => {
     const name = new URL(route.request().url()).pathname.split('/').pop();

@@ -12296,11 +12296,15 @@
     if (diveSiteDataReady) return Promise.resolve();
     if (diveSiteDataPromise) return diveSiteDataPromise;
 
-    const diveSitesScriptUrl = window.DiveAtlasDataAssets?.external
-      ? window.DiveAtlasDataAssets.url('data/dive-sites-v8.js?v=1')
-      : 'datasets/dive-sites.js?v=2';
     diveSiteDataPromise = Promise.all([
-      loadLocalScript(diveSitesScriptUrl),
+      // The slim catalog in 10-degree areas (js/dive-site-catalog-areas.js),
+      // from the R2 release in production and data/ in local builds.
+      import('./dive-site-catalog-areas.js?v=1')
+        .then(module => module.loadDiveSiteCatalog())
+        .then(({ rows, evidenceAreas }) => {
+          window.DIVE_SITES_DATA = rows;
+          window.DIVE_SITE_EVIDENCE_AREAS = evidenceAreas;
+        }),
       loadLocalScript('datasets/dive-site-depth-overrides.js?v=1'),
       loadLocalScript('datasets/dive-site-depth-range-supplement.js?v=4'),
       loadLocalScript('datasets/dive-site-photos.js?v=2'),

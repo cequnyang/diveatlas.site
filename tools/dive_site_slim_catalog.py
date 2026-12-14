@@ -11,9 +11,27 @@ loads for the areas it draws:
     data/dive-site-evidence/v1/<lat>_<lng>.json {siteId: [source, urlOrId]}
 
 Every other field is unchanged, so rows stay compatible with the full catalog.
+
+The map loads the same rows split into the same 10-degree areas, in a more
+compact form (js/dive-site-catalog-areas.js decodes it):
+
+    data/dive-site-catalog/v1/index.json         format, site count, rows per
+                                                 area, evidence areas
+    data/dive-site-catalog/v1/<lat>_<lng>.json   {"order": gaps between the
+                                                 rows' catalog positions,
+                                                 "ids": the site UUIDs as
+                                                 base64 bytes, "rows": rows with
+                                                 [12] as 0}
+    data/dive-site-catalog/v1/all.json           the index fields with every
+                                                 area under "areas", for a
+                                                 whole-catalog load in one request
+
+Random UUIDs barely compress as text; as bytes, and with similar sites side by
+side, the catalog is about a sixth smaller.
 """
 from __future__ import annotations
 
+import base64
 import json
 import math
 import re
@@ -23,6 +41,10 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = Path("datasets/dive-sites.js")
 CATALOG = Path("data/dive-sites-v8.js")
 EVIDENCE_DIR = Path("data/dive-site-evidence/v1")
+AREAS_DIR = Path("data/dive-site-catalog/v1")
+AREAS_FORMAT = "diveatlas-catalog-areas-v1"
+ID_FIELD = 12
+UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 AREA_DEGREES = 10
 CATEGORY_FIELD = 17
 HEADER = (
@@ -70,6 +92,49 @@ def slim(rows: list) -> tuple[list, dict]:
     return slim_rows, pieces
 
 
+def pack_area(members: list[tuple[int, list]]) -> dict:
+    """Encode one area's rows, given with their catalog positions in order."""
+    order, ids, rows, previous = [], bytearray(), [], -1
+    for position, row in members:
+        if not isinstance(row[ID_FIELD], str) or not UUID_RE.fullmatch(row[ID_FIELD]):
+            raise ValueError(f"Site has no lowercase UUID: {row[0]!r}")
+        order.append(position - previous)
+        previous = position
+        ids += bytes.fromhex(row[ID_FIELD].replace("-", ""))
+        packed = list(row)
+        packed[ID_FIELD] = 0
+        rows.append(packed)
+    return {"order": order, "ids": base64.b64encode(bytes(ids)).decode("ascii"), "rows": rows}
+
+
+def unpack_area(area: dict) -> list[tuple[int, list]]:
+    """The inverse of pack_area, as the browser decodes it."""
+    ids = base64.b64decode(area["ids"])
+    members, position = [], -1
+    for index, (gap, packed) in enumerate(zip(area["order"], area["rows"])):
+        position += gap
+        hexadecimal = ids[index * 16:(index + 1) * 16].hex()
+        row = list(packed)
+        row[ID_FIELD] = "-".join((hexadecimal[:8], hexadecimal[8:12], hexadecimal[12:16], hexadecimal[16:20], hexadecimal[20:]))
+        members.append((position, row))
+    return members
+
+
+def split_areas(rows: list) -> dict[str, dict]:
+    members: dict[str, list] = {}
+    for position, row in enumerate(rows):
+        members.setdefault(area_key(row[1], row[2]), []).append((position, row))
+    areas = {key: pack_area(members[key]) for key in sorted(members)}
+    # Refuse to publish anything the browser would not decode back exactly.
+    decoded = [None] * len(rows)
+    for area in areas.values():
+        for position, row in unpack_area(json.loads(dumps(area))):
+            decoded[position] = row
+    if dumps(decoded) != dumps(rows):
+        raise ValueError("The area catalog does not decode to the slim catalog")
+    return areas
+
+
 def dumps(value) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
@@ -91,6 +156,17 @@ def write(destination: Path, root: Path = ROOT) -> list[Path]:
         relative = EVIDENCE_DIR / f"{key}.json"
         (destination / relative).write_bytes(dumps(dict(sorted(pieces[key].items()))).encode("utf-8"))
         written.append(relative)
+    packed = split_areas(rows)
+    (destination / AREAS_DIR).mkdir(parents=True, exist_ok=True)
+    index = {"format": AREAS_FORMAT, "sites": len(rows),
+             "areas": {key: len(area["rows"]) for key, area in packed.items()}, "evidenceAreas": areas}
+    for key, area in packed.items():
+        (destination / AREAS_DIR / f"{key}.json").write_bytes(dumps(area).encode("utf-8"))
+        written.append(AREAS_DIR / f"{key}.json")
+    (destination / AREAS_DIR / "index.json").write_bytes(dumps(index).encode("utf-8"))
+    written.append(AREAS_DIR / "index.json")
+    (destination / AREAS_DIR / "all.json").write_bytes(dumps({**index, "areas": packed}).encode("utf-8"))
+    written.append(AREAS_DIR / "all.json")
     return written
 
 

@@ -96,7 +96,11 @@ R2_STARTUP_MANIFESTS = (
     Path("datasets/reef_vector_manifest.js"),
     Path("datasets/terrain_manifest.js"),
 )
+# The map catalog in 10-degree areas and its evidence pieces
+# (tools/dive_site_slim_catalog.py): built here for local builds, on R2 in production.
+MAP_CATALOG_PATHS = (Path("data/dive-site-catalog/v1"), Path("data/dive-site-evidence/v1"))
 LOCAL_PREVIEW_ASSET_PATHS = (
+    *MAP_CATALOG_PATHS,
     Path("data/dive-site-details"),
     Path("datasets/dive-sites.js"),
     Path("datasets/dive-site-search-locations.json.gz"),
@@ -108,6 +112,7 @@ R2_STARTUP_DATA_FILES = (
 )
 R2_STARTUP_DATA_ASSETS = R2_STARTUP_MANIFESTS + R2_STARTUP_DATA_FILES
 EXTERNAL_DATA_ROOTS = {
+    *MAP_CATALOG_PATHS,
     Path("data/dive-site-details"),
     Path("data/bathymetry_tiles"),
     # Local builds bundle these ignored working copies; production builds omit
@@ -429,6 +434,11 @@ def main() -> None:
         else:
             from export_dive_site_details import export as export_dive_site_details
         export_dive_site_details(ROOT)
+        if __package__:
+            from .dive_site_slim_catalog import write as write_map_catalog
+        else:
+            from dive_site_slim_catalog import write as write_map_catalog
+        write_map_catalog(ROOT)
     # Cover direct photo/assignment edits too: packaging must not retain an old
     # static hero while the runtime catalog points at a newer photograph.
     if __package__:

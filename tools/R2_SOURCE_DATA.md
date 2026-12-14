@@ -88,11 +88,19 @@ Review and verify the generated release before using the existing append procedu
 
 ## Slim map catalog
 
-The map loads `data/dive-sites-v8.js`, built from `datasets/dive-sites.js` by
-`tools/dive_site_slim_catalog.py`: field [17] keeps only `{"status": "reviewed"}`
+`tools/dive_site_slim_catalog.py` builds the slim map catalog `data/dive-sites-v8.js`
+from `datasets/dive-sites.js`: field [17] keeps only `{"status": "reviewed"}`
 (with `"evidence": 1` when the site has evidence links), and the evidence strings
 move to `data/dive-site-evidence/v1/<lat>_<lng>.json` (10-degree areas, listed in
 `DIVE_SITE_EVIDENCE_AREAS`). `data/dive-sites-v7.js` stays as the source's exact copy.
+
+The map loads the same rows from `data/dive-site-catalog/v1/all.json`, decoded by
+`js/dive-site-catalog-areas.js`: every 10-degree area with its site UUIDs as base64
+bytes and each row's catalog position (about a fifth smaller than v8). The same
+folder holds an `index.json` and one file per area, for loading areas separately.
+`--dive-site-catalog-areas-only` stages just this folder, for a release that already
+has v8 and the evidence files.
+Local builds and the test server generate these files under `data/`.
 The check below rebuilds these files, so a change to the catalog source needs new
 slim versions too. Stage and upload them with:
 
