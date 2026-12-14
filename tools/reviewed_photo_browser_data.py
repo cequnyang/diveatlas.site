@@ -10,8 +10,15 @@ Sources (tracked in Git):
 
 Outputs (ignored; rebuilt by tools/prepare_pages.py and the test server):
   assets/reviewed-photos/index.json
-      One compact row per assigned hero. It carries only what cards, map
-      popups and short credits render synchronously.
+      A small header: format, asset base, versions and the map areas that
+      have photos. No photo rows, so every page can afford it at startup.
+  assets/reviewed-photos/{area,site,slug}/<key>.json
+      The hero rows (only what cards, map popups and short credits render
+      synchronously), written three ways so a page loads only the piece it
+      needs: area/<lat>_<lng>.json holds the sites in one 10-degree map cell
+      (the map loads the cells it shows), site/<xx>.json the sites whose UUID
+      starts with xx (detail pages), and slug/<k>.json maps page slugs to
+      UUIDs (cards that link to /dive-sites/<slug>/).
   assets/reviewed-photos/details/<xx>.json
       Per-site attribution detail, supporting photos and preview-only options,
       sharded by the first two hex digits of the site UUID. Fetched when a
@@ -24,6 +31,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -35,12 +43,16 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from tools.photo_asset_urls import photo_asset_url  # noqa: E402
 
-FORMAT = 'diveatlas-reviewed-photos-v1'
+FORMAT = 'diveatlas-reviewed-photos-v2'
+PIECE_FORMAT = 'diveatlas-reviewed-photos-piece-v1'
 OUTPUT = Path('assets/reviewed-photos')
+DIVE_SITES = Path('datasets/dive-sites.js')
+AREA_DEGREES = 10
+SLUG_SHARDS = 64
 ASSIGNMENTS = Path('assets/dive-sites/assignments.json')
 ADDITIONAL = Path('assets/dive-sites/additional-preview-options.json')
 PHOTO_R2_MAP = Path('datasets/dive-site-photo-r2.json')
-SOURCES = (ASSIGNMENTS, ADDITIONAL, PHOTO_R2_MAP, Path('tools/reviewed_photo_browser_data.py'))
+SOURCES = (ASSIGNMENTS, ADDITIONAL, PHOTO_R2_MAP, DIVE_SITES, Path('tools/reviewed_photo_browser_data.py'))
 ASSET_BASE = 'https://assets.diveatlas.site/site-photos/v1/'
 LOCATION_CONFIDENCE = 'source-supported; not independently verified'
 PUBLICATION = 'NOT_AUTHORIZED'
@@ -178,6 +190,77 @@ def encode(root: Path, assignments: list[dict], additional: list[dict]) -> tuple
     return index, shards
 
 
+def area_key(lat: float, lng: float) -> str:
+    """The 10-degree cell of a point; js/dive-site-reviewed-photo-records.js matches it."""
+    lng = ((lng + 180) % 360) - 180
+    return f'{math.floor(lat / AREA_DEGREES)}_{math.floor(lng / AREA_DEGREES)}'
+
+
+def slug_key(slug: str) -> str:
+    """FNV-1a of the slug's UTF-16 code units, as the browser computes it."""
+    data = slug.encode('utf-16-le')
+    value = 0x811c9dc5
+    for offset in range(0, len(data), 2):
+        value ^= data[offset] | data[offset + 1] << 8
+        value = (value * 0x01000193) & 0xffffffff
+    return f'{value % SLUG_SHARDS:02x}'
+
+
+def site_coordinates(root: Path) -> dict[str, tuple[float, float]]:
+    """UUID -> (lat, lng) from the map's own site dataset (fields 1, 2 and 12)."""
+    path = root / DIVE_SITES
+    if not path.is_file():
+        return {}
+    text = path.read_text(encoding='utf-8')
+    rows = json.loads(text[text.index('=', text.index('DIVE_SITES_DATA')) + 1:].strip().rstrip(';'))
+    return {row[12]: (row[1], row[2]) for row in rows
+            if isinstance(row, list) and len(row) > 12 and isinstance(row[12], str)
+            and isinstance(row[1], (int, float)) and isinstance(row[2], (int, float))}
+
+
+def split_index(index: dict, coordinates: dict[str, tuple[float, float]]) -> tuple[dict, dict[str, bytes]]:
+    """Split the hero rows into area, site and slug pieces.
+
+    Each piece carries its own creator and licence tables, so it decodes on
+    its own. Returns the header fields and {relative path: bytes}.
+    """
+    groups: dict[str, list] = {}
+    slugs: dict[str, dict[str, str]] = {}
+    for row in index['photos']:
+        site_id, slug = row[0], row[1]
+        groups.setdefault(f'site/{shard_key(site_id)}', []).append(row)
+        if site_id in coordinates:
+            groups.setdefault(f'area/{area_key(*coordinates[site_id])}', []).append(row)
+        if slug:
+            slugs.setdefault(f'slug/{slug_key(slug)}', {})[slug] = site_id
+
+    def piece(rows: list) -> dict:
+        creators: dict[int, int] = {}
+        licences: dict[int, int] = {}
+        local = []
+        for row in rows:
+            out = list(row)
+            out[3] = creators.setdefault(row[3], len(creators))
+            out[4] = licences.setdefault(row[4], len(licences))
+            local.append(out)
+        return {'format': PIECE_FORMAT,
+                'creators': [index['creators'][item] for item in creators],
+                'licences': [index['licences'][item] for item in licences],
+                'photos': local}
+
+    files = {f'{key}.json': dumps(piece(rows)) for key, rows in sorted(groups.items())}
+    files.update({f'{key}.json': dumps(dict(sorted(value.items()))) for key, value in sorted(slugs.items())})
+    header = {
+        'format': FORMAT,
+        'assetBase': index['assetBase'],
+        'areaDegrees': AREA_DEGREES,
+        'slugShards': SLUG_SHARDS,
+        'heroes': len(index['photos']),
+        'areas': sorted(key[len('area/'):-len('.json')] for key in files if key.startswith('area/')),
+    }
+    return header, files
+
+
 def dumps(value) -> bytes:
     return json.dumps(value, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
 
@@ -211,12 +294,17 @@ def build(root: Path = ROOT, *, force: bool = False) -> dict:
     # A fixture or fresh tree may have assignments but no preview-only options yet.
     additional_path = root / ADDITIONAL
     additional = json.loads(additional_path.read_text(encoding='utf-8')) if additional_path.is_file() else []
-    index, shards = encode(root, assignments, additional)
+    full_index, shards = encode(root, assignments, additional)
     shard_bytes = {key: dumps(value) for key, value in shards.items()}
     digest = hashlib.sha256()
     for key, payload in shard_bytes.items():
         digest.update(key.encode() + b'\0' + payload)
+    index, pieces = split_index(full_index, site_coordinates(root))
+    pieces_digest = hashlib.sha256()
+    for key, payload in pieces.items():
+        pieces_digest.update(key.encode() + b'\0' + payload)
     index['detailsVersion'] = digest.hexdigest()[:16]
+    index['piecesVersion'] = pieces_digest.hexdigest()[:16]
     index['sources'] = sources
     index_bytes = dumps(index)
 
@@ -227,6 +315,9 @@ def build(root: Path = ROOT, *, force: bool = False) -> dict:
     (staging / 'details').mkdir(parents=True)
     for key, payload in shard_bytes.items():
         (staging / 'details' / f'{key}.json').write_bytes(payload)
+    for key, payload in pieces.items():
+        (staging / key).parent.mkdir(exist_ok=True)
+        (staging / key).write_bytes(payload)
     (staging / 'index.json').write_bytes(index_bytes)
     retired = output.with_name(output.name + f'.old-{os.getpid()}')
     try:
@@ -243,9 +334,11 @@ def build(root: Path = ROOT, *, force: bool = False) -> dict:
     return {
         'built': True,
         'output': OUTPUT.as_posix(),
-        'heroes': len(index['photos']),
+        'heroes': index['heroes'],
         'additional': len(additional),
         'index_bytes': len(index_bytes),
+        'areas': len(index['areas']),
+        'largest_piece_bytes': max(map(len, pieces.values()), default=0),
         'detail_shards': len(shard_bytes),
         'detail_bytes': sum(len(payload) for payload in shard_bytes.values()),
         'largest_shard_bytes': max(map(len, shard_bytes.values()), default=0),

@@ -108,7 +108,7 @@ class SharedHeroTests(unittest.TestCase):
             self.assertEqual(entry['hero'], f'/assets/dive-sites/{SID}/hero.jpg')
             # The builder derives the browser index rather than a tracked JS copy.
             self.assertFalse((root/'js/dive-site-reviewed-photo-catalog.js').exists())
-            catalog=(root/'assets/reviewed-photos/index.json').read_text(encoding='utf-8')
+            catalog=''.join(path.read_text(encoding='utf-8') for path in sorted((root/'assets/reviewed-photos').rglob('*.json')))
             self.assertNotIn('thumbnail.jpg',catalog)
             self.assertIn(entry['hero'],catalog)
             self.assertNotIn('mobile', entry); self.assertNotIn('desktop', entry)

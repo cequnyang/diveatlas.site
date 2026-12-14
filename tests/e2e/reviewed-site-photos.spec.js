@@ -85,13 +85,14 @@ test('reviewed thumbnails follow stable permalinks across initial, dynamic and c
  // 18k photos as cloned DOM cards makes UI coverage grow with catalogue size;
  // exercise that shared renderer on initial, middle, tail and UUID-only rows.
  const joins=photos.map(p=>({id:p.site_id,slug:p.slug,src:displayURL(p.hero)}));
- const failures=await page.evaluate(rows=>{
+ // Hero rows load in pieces; loadLink fetches the slug and site pieces a link needs.
+ const failures=await page.evaluate(async rows=>{
   const failures=[];
   for(const row of rows){
    const links=['/dive-site.html?id=reviewed-'+row.id];
    if(typeof row.slug==='string')links.push('/dive-sites/'+row.slug+'/');
    for(const href of links){
-    const photo=window.DiveAtlasReviewedPhotos.photoForLink(href);
+    const photo=await window.DiveAtlasReviewedPhotos.loadLink(href);
     if(photo?.siteId!==row.id||photo.src!==row.src)failures.push({id:row.id,href});
    }
   }

@@ -28718,7 +28718,9 @@ function closeShareDialog() {
   window.visualViewport?.addEventListener('resize', scheduleMapPopupSafeOptionsRefresh, { passive: true });
   window.visualViewport?.addEventListener('scroll', scheduleMapPopupSafeOptionsRefresh, { passive: true });
 
-  function makeDiveMarker(site, cacheKey) {
+  // existingMarker: rebuild that marker's popup in place (a reviewed hero
+  // arrived after it was drawn) instead of creating a new marker.
+  function makeDiveMarker(site, cacheKey, existingMarker = null) {
     const [
       nameRaw,
       latRaw,
@@ -28756,7 +28758,7 @@ function closeShareDialog() {
     const photo = getDiveSitePhoto(site) || getDiveSiteFallbackPhoto(site);
     const siteSummary = getPublishedDiveSiteSummary(site);
 
-    const marker = L.circleMarker(
+    const marker = existingMarker || L.circleMarker(
       [lat, lng],
       {
         pane: 'diveSitePane',
@@ -28994,16 +28996,27 @@ function closeShareDialog() {
       rows.push(`</div>`);
     }
 
-    bindMapInfoPopup(
-      marker,
-      `<div class="bio-popup">${rows.join('')}</div>`,
-      {
+    const popupHtml = `<div class="bio-popup">${rows.join('')}</div>`;
+    const popupClassName = `dive-site-popup${photo ? ' dive-site-popup--with-photo' : ''}`;
+    if (existingMarker) {
+      const existingPopup = marker.getPopup();
+      existingPopup.options.className = popupClassName;
+      existingPopup.getElement()?.classList.toggle('dive-site-popup--with-photo', Boolean(photo));
+      (marker._diveAtlasPopupOpenHandlers || []).forEach(handler => marker.off('popupopen', handler));
+    } else {
+      bindMapInfoPopup(marker, popupHtml, {
         maxWidth: 280,
         minWidth: 210,
         closeButton: true,
-        className: `dive-site-popup${photo ? ' dive-site-popup--with-photo' : ''}`
-      }
-    );
+        className: popupClassName
+      });
+    }
+    const popupOpenHandlers = [];
+    marker._diveAtlasPopupOpenHandlers = popupOpenHandlers;
+    const onDivePopupOpen = handler => {
+      popupOpenHandlers.push(handler);
+      marker.on('popupopen', handler);
+    };
     marker.getPopup()._diveAtlasSiteId = getDiveSiteStableId(site);
     marker.getPopup()._diveAtlasSiteRecord = site;
     marker.getPopup()._diveAtlasRatingLocation = L.latLng(lat, normalizeBaseLongitude(lng));
@@ -29013,7 +29026,7 @@ function closeShareDialog() {
     renderBrandedDiveLabel(ratingLabel);
     marker.getPopup()._diveAtlasRatingLabel = ratingLabel;
 
-    marker.on('popupopen', event => {
+    onDivePopupOpen(event => {
       const popupRatingLabel = event.popup.getElement()?.querySelector('.dive-popup-rating__label');
       if (popupRatingLabel && !popupRatingLabel.querySelector('.dive-brand-rating-logo')) renderBrandedDiveLabel(popupRatingLabel);
       const popupRatingRow = popupRatingLabel?.closest('.dive-popup-rating');
@@ -29035,7 +29048,7 @@ function closeShareDialog() {
     });
 
     if (photo) {
-      marker.on('popupopen', event => {
+      onDivePopupOpen(event => {
         const popup = event.popup;
         const popupElement = popup.getElement();
         const trigger = popupElement?.querySelector('.dive-popup-photo-trigger');
@@ -29084,7 +29097,32 @@ function closeShareDialog() {
       });
     }
 
+    if (existingMarker) {
+      // Usually the popup is still closed and simply opens with the new
+      // content. If it is open (a shared link or a quick tap), reopen it so the
+      // map's normal open path (mobile sheet, wiring, summary) applies again.
+      const existingPopup = marker.getPopup();
+      const wasOpen = marker.isPopupOpen();
+      if (wasOpen) marker.closePopup();
+      existingPopup._diveAtlasSummaryLoaded = false;
+      existingPopup.setContent(popupHtml);
+      if (wasOpen) marker.openPopup();
+      return marker;
+    }
     attachMarkerInteraction(marker);
+    // A reviewed hero may arrive after the marker is drawn: its map area (or,
+    // away from it, its own site piece) loads on first use. Rebuild the
+    // popup once it has.
+    const reviewedPhotos = window.DiveAtlasReviewedPhotos;
+    const reviewedSiteId = getDiveSiteStableId(site);
+    if (reviewedSiteId && reviewedPhotos?.loadFor && !reviewedPhotos.known(reviewedSiteId)) {
+      reviewedPhotos.loadFor(reviewedSiteId, lat, lng).then(() => {
+        const latest = getDiveSitePhoto(site) || getDiveSiteFallbackPhoto(site);
+        if ((latest?.src || null) === (photo?.src || null)) return;
+        if (diveSiteMarkerCache.get(cacheKey)?.marker !== marker) return;
+        makeDiveMarker(site, cacheKey, marker);
+      }).catch(error => console.warn('Reviewed photo unavailable:', reviewedSiteId, error));
+    }
 
     diveSiteMarkerCache.set(cacheKey, {
       marker,

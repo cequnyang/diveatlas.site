@@ -2,8 +2,10 @@ import {loadPhotoAssetUrls, photoAssetUrl} from './dive-site-photo-asset-urls.js
 import {createReviewedPhotoRegistry} from './dive-site-reviewed-photo-records.js';
 
 // Built from assets/dive-sites/*.json by tools/reviewed_photo_browser_data.py.
-// Startup reads only the compact hero index; attribution detail, supporting
-// photos and preview-only options load per shard when a preview needs them.
+// Startup reads only a small header. Hero rows load in pieces: the map loads
+// the areas it shows, a detail page its own site, cards the sites they link
+// to. Attribution detail, supporting photos and preview-only options load per
+// shard when a preview needs them.
 const dataRoot = new URL('../assets/reviewed-photos/', import.meta.url);
 async function fetchReviewedPhotoData(path) {
   const response = await fetch(new URL(path, dataRoot));
@@ -16,6 +18,8 @@ const registry = createReviewedPhotoRegistry(await fetchReviewedPhotoData('index
 // not: other page scripts can keep the main thread busy for seconds.
 const pageSiteId = document.querySelector('main.detail-page')?.dataset.siteId;
 if (pageSiteId) {
+  // Importers read this page's hero synchronously once the module resolves.
+  await registry.loadSite(pageSiteId).catch(error => console.warn('Reviewed photo unavailable:', pageSiteId, error));
   registry.loadDetails(pageSiteId).catch(error => console.warn('Reviewed photo details unavailable:', pageSiteId, error));
 }
 export function photoForLink(href) {
@@ -36,9 +40,16 @@ window.DiveAtlasReviewedPhotos = {
   loadAssetUrls: loadPhotoAssetUrls,
   additionalForSite: registry.additionalForSite,
   get: registry.get,
+  // Map markers load their hero on first use: known(id) says whether get(id)
+  // already answers, and loadFor(id, lat, lng) fetches the area (or site)
+  // piece that holds it.
+  known: registry.known,
+  loadFor: registry.loadFor,
   // Resolves once the site's attribution detail and extra options are loaded.
   loadDetails: id => registry.loadDetails(id).then(() => registry.get(id)),
   photoForLink,
+  // Like photoForLink, after loading the slug and site pieces the link needs.
+  loadLink: href => registry.loadLink(href, location.origin),
   openPreview(photo, options = {}) {
     if (!photo || !window.DiveAtlasPhotoPreview) return false;
     const show = () => {
@@ -114,8 +125,17 @@ function labelThumbnail(card, image, photo) {
   resize.observe(image);
 }
 async function updateCard(card) {
-  const photo = photoForLink(card.href);
-  if (!photo) return;
+  // Only cards with an image slot can show a photo; skip plain links before
+  // fetching anything.
+  if (!card.querySelector('img, .site-recommendations__image--placeholder')) return;
+  let photo;
+  try {
+    photo = await registry.loadLink(card.href, location.origin);
+  } catch (error) {
+    console.warn('Reviewed thumbnail data unavailable:', card.href, error);
+    return;
+  }
+  if (!photo || !card.isConnected) return;
   const old = card.querySelector('img, .site-recommendations__image--placeholder');
   if (!old || old.classList.contains('reviewed-photo')) return;
   if (old.dataset.reviewedThumbnail === photo.siteId && old.getAttribute('src') === photo.src) {
