@@ -19,12 +19,14 @@ if __package__:
     from .seo_build_extras import StaticSiteIndex, install_analytics, install_social_meta, write_sitemaps
     from .detail_page_extras import MonthlyRatings, NearbyFallback
     from .page_languages import PageLanguages
+    from .card_photos import CardPhotos
     from .site_header_assets import install_shared_header_assets
     from .photo_asset_urls import migrated_photo_paths, rollback_photo_files, write_browser_url_map, browser_url_map_files
 else:
     from seo_build_extras import StaticSiteIndex, install_analytics, install_social_meta, write_sitemaps
     from detail_page_extras import MonthlyRatings, NearbyFallback
     from page_languages import PageLanguages
+    from card_photos import CardPhotos
     from site_header_assets import install_shared_header_assets
     from photo_asset_urls import migrated_photo_paths, rollback_photo_files, write_browser_url_map, browser_url_map_files
 
@@ -532,6 +534,7 @@ def main() -> None:
     monthly_ratings = MonthlyRatings(ROOT)
     nearby_fallback = NearbyFallback(ROOT)
     page_languages = PageLanguages(ROOT)
+    card_photos = CardPhotos(ROOT)
     for relative in paths:
         destination = output / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -539,6 +542,8 @@ def main() -> None:
         if relative.suffix == ".html":
             markup = install_shared_header_assets(destination.read_text(encoding="utf-8"), app_version)
             markup = install_analytics(install_social_meta(markup))
+            # Cards written before a site had its own photo get it here too.
+            markup = card_photos.install(markup)
             if relative.parts[0] == "dive-sites":
                 markup = nearby_fallback.install(monthly_ratings.install(markup))
                 markup = page_languages.install(relative, markup)

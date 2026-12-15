@@ -2560,18 +2560,34 @@
         inset:-8px;
       }
       .dive-conditions-rating-sheet .dive-conditions-popup-close { display:none !important; }
+      /* The sheet's own top row, outside the scrolling content (as for
+         .diveatlas-mobile-sheet-handle), so it never scrolls away. */
       .dive-conditions-rating-sheet .dive-conditions-rating-handle {
         display:grid;
         grid-column:1 / -1;
+        flex:0 0 auto;
         width:100%;
-        height:20px;
+        height:26px;
         place-items:center;
-        margin:-10px 0 0;
+        margin:0;
         padding:0;
         border:0;
         background:transparent;
         cursor:grab;
         touch-action:none;
+      }
+      .dive-conditions-rating-sheet .leaflet-popup-content-wrapper:has(> .dive-conditions-rating-handle) {
+        display:flex;
+        flex-direction:column;
+        max-height:calc(var(--dive-conditions-rating-sheet-max-height) + 12px);
+      }
+      .leaflet-popup.dive-conditions-rating-sheet:has(> .leaflet-popup-content-wrapper > .dive-conditions-rating-handle) {
+        max-height:calc(var(--dive-conditions-rating-sheet-max-height) + 12px) !important;
+      }
+      .dive-conditions-rating-sheet .leaflet-popup-content-wrapper > .dive-conditions-rating-handle + .leaflet-popup-content {
+        flex:1 1 auto;
+        min-height:0;
+        padding-top:0 !important;
       }
       .dive-conditions-rating-sheet .dive-conditions-rating-handle::before {
         content:'';
@@ -2746,6 +2762,26 @@
         background:transparent;
         cursor:grab;
         touch-action:none;
+      }
+      /* The grab handle is the sheet's own top row, outside the scrolling
+         content: the sheet grows by its height and content scrolls below it. */
+      .leaflet-popup.diveatlas-mobile-sheet:not(.dive-conditions-rating-sheet) .leaflet-popup-content-wrapper:has(> .diveatlas-mobile-sheet-handle) {
+        display:flex;
+        flex-direction:column;
+        max-height:calc(min(78dvh, 720px) + 18px);
+      }
+      .leaflet-popup.diveatlas-mobile-sheet:not(.dive-conditions-rating-sheet):has(> .leaflet-popup-content-wrapper > .diveatlas-mobile-sheet-handle) {
+        max-height:calc(min(78dvh, 720px) + 18px) !important;
+      }
+      .leaflet-popup-content-wrapper > .diveatlas-mobile-sheet-handle {
+        flex:0 0 auto;
+        height:28px;
+        margin:0;
+      }
+      .leaflet-popup-content-wrapper > .diveatlas-mobile-sheet-handle + .leaflet-popup-content {
+        flex:1 1 auto;
+        min-height:0;
+        padding-top:2px !important;
       }
       .diveatlas-mobile-sheet-handle::before {
         content:'';
@@ -7205,7 +7241,7 @@
   </style>
   <link rel="stylesheet" href="/assets/share-dialog.css?v=3">
   <link rel="stylesheet" href="/assets/site-contributions.css?v=3">
-  <link rel="stylesheet" href="/assets/saved-trips.css?v=23">
+  <link rel="stylesheet" href="/assets/saved-trips.css?v=24">
   <link rel="stylesheet" href="/assets/dive-log.css?v=5">
 <link rel="stylesheet" href="assets/liquid-glass.css?v=77">
 <link rel="stylesheet" href="/assets/site-header.css?v=15">
@@ -8192,7 +8228,7 @@ ZSD·2016–2025</span></span>
     <script src="js/trip-reminder.js?v=1"></script>
     <script src="js/trip-card.js?v=2"></script>
     <script src="js/dive-log-i18n.js?v=1"></script>
-    <script src="js/dive-log.js?v=6"></script>
+    <script src="js/dive-log.js?v=7"></script>
     <script src="js/saved-trips.js?v=24"></script>
     <script src="js/data-assets-config.js"></script>
     <script src="js/data-assets.js"></script>
