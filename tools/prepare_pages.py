@@ -356,18 +356,22 @@ def render_app_version(index_path: Path, version: str, *, required: bool = True)
 CONTENT_VERSIONED_SCRIPTS = (Path("js/map-language.js"), Path("js/map-app.js"))
 # The map's text per language, loaded by js/map-language.js and setLanguage().
 MAP_LANGUAGE_PACKS = Path("js/i18n/map-app")
+MAP_NAME_PACKS = Path("datasets/dive-site-names")
 MAP_LANGUAGE_LOADER = Path("js/map-language.js")
 
 
 def render_language_pack_versions(output: Path) -> None:
     """Write each map language file's content version into the loader's copy."""
-    versions = {path.stem: hashlib.sha256(path.read_bytes()).hexdigest()[:16]
-                for path in sorted((output / MAP_LANGUAGE_PACKS).glob("*.js"))}
     loader = output / MAP_LANGUAGE_LOADER
     text = loader.read_text(encoding="utf-8")
-    if not versions or text.count("const VERSIONS = {};") != 1:
-        raise SystemExit("Expected the map language files and one empty VERSIONS table in js/map-language.js")
-    loader.write_text(text.replace("const VERSIONS = {};", f"const VERSIONS = {json.dumps(versions)};"), encoding="utf-8")
+    for table, directory in (("VERSIONS", MAP_LANGUAGE_PACKS), ("NAME_VERSIONS", MAP_NAME_PACKS)):
+        versions = {path.stem: hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+                    for path in sorted((output / directory).glob("*.js"))}
+        empty = f"const {table} = {{}};"
+        if not versions or text.count(empty) != 1:
+            raise SystemExit(f"Expected {directory.as_posix()} files and one empty {table} table in js/map-language.js")
+        text = text.replace(empty, f"const {table} = {json.dumps(versions)};")
+    loader.write_text(text, encoding="utf-8")
 
 
 def render_script_versions(index_path: Path, output: Path) -> None:
@@ -477,6 +481,10 @@ def main() -> None:
     # Likewise the browser's photo URL resolver, from datasets/dive-site-photo-r2.json.
     write_browser_url_map(ROOT)
     photo_url_files = browser_url_map_files(ROOT)
+    # The map's per-language dive-site names, split from the whole name file.
+    name_pack_files = [Path(line) for line in subprocess.run(
+        ["node", str(ROOT / "tools" / "dive_site_name_packs.js")], cwd=ROOT, check=True,
+        stdout=subprocess.PIPE, text=True).stdout.split()]
     if output.exists():
         shutil.rmtree(output)
     output.mkdir(parents=True)
@@ -485,7 +493,7 @@ def main() -> None:
         externalize_tides=args.skip_external_data or tide_asset_base_url is not None or data_asset_base_url is not None,
         externalize_data=args.skip_external_data or data_asset_base_url is not None,
     )
-    paths.extend(path for path in (*reviewed_photo_files(ROOT), *boundary_tile_files(ROOT), *photo_url_files)
+    paths.extend(path for path in (*reviewed_photo_files(ROOT), *boundary_tile_files(ROOT), *photo_url_files, *name_pack_files)
                  if path not in paths)
     if args.skip_external_data:
         # Keep the map's core catalog and small bathymetry release in this preview;
