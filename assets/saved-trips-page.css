@@ -1,0 +1,43 @@
+/* The My trips panel on pages without the map (loaded by js/saved-trips-page.js).
+   On the map page these shared dialog and sheet rules come from index.html. */
+.saved-trips-panel .tutorial-title { margin: 0; font-size: 20px; line-height: 1.15; letter-spacing: -.02em; font-weight: 650; }
+.saved-trips-panel .tutorial-close {
+  display: grid; position: relative; z-index: 2; width: 40px; height: 40px; flex: 0 0 40px; place-items: center;
+  margin: 0 0 0 auto; padding: 0; border: 0; border-radius: var(--radius-control, 10px); background: transparent;
+  color: var(--text-secondary, var(--muted)); font-size: 0; line-height: 1; cursor: pointer;
+}
+.saved-trips-panel .tutorial-close::before,
+.saved-trips-panel .tutorial-close::after {
+  content: ""; position: absolute; top: 50%; left: 50%; width: 19px; height: 1.8px; border-radius: 2px;
+  background: currentColor; transform: translate(-50%, -50%) rotate(45deg);
+}
+.saved-trips-panel .tutorial-close::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.saved-trips-panel .tutorial-close:hover { background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); }
+.saved-trips-panel .tutorial-close:focus-visible { outline: 2px solid var(--primary, #2563eb); outline-offset: 2px; }
+.saved-trips-panel .diveatlas-mobile-sheet-handle { display: none; }
+@media (max-width: 720px) {
+  .saved-trips-panel .diveatlas-mobile-sheet-handle {
+    display: grid; width: 100%; height: 20px; place-items: center; margin: -8px 0 6px; padding: 0;
+    border: 0; background: transparent; cursor: grab; touch-action: none;
+  }
+  .saved-trips-panel .diveatlas-mobile-sheet-handle::before { content: ''; width: 36px; height: 4px; border-radius: 999px; background: var(--faint, rgb(127 127 127 / .5)); }
+  .saved-trips-panel .diveatlas-mobile-sheet-handle:active { cursor: grabbing; }
+  /* The map page's top bar is fixed; here the header scrolls, so the sheet
+     sits on the viewport bottom above everything else. */
+  .saved-trips-panel { z-index: 2100; }
+}
+.saved-trips-panel .top-menu-share { width: 36px; height: 36px; flex: 0 0 36px; display: inline-grid; place-items: center; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--text); cursor: pointer; }
+.saved-trips-panel .top-menu-share:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+.saved-trips-panel .top-menu-share:disabled { cursor: default; opacity: .5; }
+.saved-trips-panel .top-menu-share svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.saved-trips-panel .temperature-select-hit-area { position: relative; display: flex; min-height: 44px; align-items: center; cursor: pointer; }
+.saved-trips-panel .temperature-select-hit-area select {
+  appearance: none; -webkit-appearance: none; box-sizing: border-box; width: 100%; min-width: 0; height: 42px; padding: 0 30px 0 12px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft, transparent); color: var(--text); font: inherit; font-size: 14px;
+}
+.saved-trips-panel .temperature-select-hit-area::after {
+  content: ''; position: absolute; top: 50%; right: 14px; width: 8px; height: 8px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor;
+  color: var(--muted); transform: translateY(-70%) rotate(45deg); pointer-events: none;
+}
+.saved-trips-panel .tutorial-button { min-height: 34px; padding: 0 20px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--text); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.saved-trips-panel .tutorial-button.primary.tutorial-cta { height: 40px; padding: 0 16px; border-color: var(--primary, #2563eb); border-radius: var(--radius-control, 10px); background: var(--primary, #2563eb); color: #fff; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }

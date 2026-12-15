@@ -144,7 +144,7 @@
         header.querySelector(selector)?.classList.add(name);
       }
     }
-    stylesheet('/assets/site-header.css?v=15');
+    stylesheet('/assets/site-header.css?v=16');
     window.dispatchEvent(new CustomEvent('diveatlas:header-ready', { detail:{ map } }));
     return header;
   }
@@ -194,6 +194,7 @@
         </div>
       </div>
       <div class="top-menu-controls seo-top-menu-controls" aria-label="Page settings">
+        <button class="top-menu-share saved-trips-trigger" id="savedTripsButton" type="button" aria-label="My trips" title="My trips" aria-controls="savedTripsPanel" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h12v17l-6-4-6 4Z" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg></button>
         <button class="top-menu-share" id="seoShareButton" type="button" aria-label="Share this page" title="Share this page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15V3m0 0L7 8m5-5 5 5M3 14v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/></svg></button>
         <button class="top-menu-theme" id="seoThemeButton" type="button" title="Toggle page theme" aria-label="Toggle page theme" aria-pressed="false"><span class="theme-mode-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.7"/><path d="M8 1.5v1.3M8 13.2v1.3M1.5 8h1.3M13.2 8h1.3M3.4 3.4l.9.9M11.7 11.7l.9.9M12.6 3.4l-.9.9M4.3 11.7l-.9.9"/></svg></span><span class="theme-mode-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M12.8 10.2A5.8 5.8 0 0 1 5.8 3.1a5.8 5.8 0 1 0 7 7.1Z"/></svg></span></button>
         <div class="seo-language-menu"><button class="top-menu-menu-button top-menu-lang-trigger" id="seoLanguageButton" type="button" aria-label="Language" aria-haspopup="menu" aria-expanded="false" aria-controls="seoLanguageDropdown"><span id="seoLanguageLabel">EN</span><svg class="language-chevron-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="language-globe-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.8 10h14.4M10 2.5c2 2 3 4.5 3 7.5s-1 5.5-3 7.5c-2-2-3-4.5-3-7.5s1-5.5 3-7.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="top-menu-dropdown seo-language-dropdown" id="seoLanguageDropdown" role="menu" aria-label="Language" hidden></div>
@@ -219,6 +220,13 @@
     const dialogs = document.createElement('template');
     dialogs.innerHTML = `
       <div class="seo-share-modal" id="seoShareModal" hidden></div>
+      <div class="seo-contact-modal seo-about-modal" id="seoAboutModal" hidden>
+        <div class="seo-modal-backdrop" data-seo-about-close></div>
+        <section class="seo-dialog" role="dialog" aria-modal="true" aria-labelledby="seoAboutTitle" aria-describedby="seoAboutContent">
+          <div class="seo-dialog-header"><div><h2 id="seoAboutTitle">About DiveAtlas</h2></div><button class="seo-dialog-close" id="seoAboutCloseButton" type="button" aria-label="Close" data-seo-about-close>×</button></div>
+          <div class="seo-about-content" id="seoAboutContent"></div>
+        </section>
+      </div>
       <div class="seo-contact-modal" id="seoContactModal" hidden>
         <div class="seo-modal-backdrop" data-seo-contact-close></div>
         <section class="seo-dialog" role="dialog" aria-modal="true" aria-labelledby="seoContactTitle">
@@ -239,7 +247,61 @@
     }
 
     decorate(header);
+    bindAbout(header);
+    loadScript('/js/saved-trips-page.js?v=1').catch(error => console.warn('My trips is unavailable:', error));
     return header;
+  }
+  // About behaves as on the map page: on wider screens its text floats over
+  // the menu below the item; on phones the menu closes and a dialog opens.
+  function bindAbout(header) {
+    const button = header.querySelector('#seoAboutButton');
+    const details = header.querySelector('#seoAboutDetails');
+    const menu = header.querySelector('#seoMenuDropdown');
+    const modal = document.getElementById('seoAboutModal');
+    if (!button || !details || !menu || !modal || button.dataset.aboutBound) return;
+    button.dataset.aboutBound = 'true';
+    const content = modal.querySelector('#seoAboutContent');
+    const fit = () => {
+      if (details.hidden) return;
+      details.style.maxHeight = 'none';
+      details.style.overflowY = 'visible';
+      const available = Math.max(0, innerHeight - details.getBoundingClientRect().top - 12);
+      if (details.scrollHeight > available) { details.style.maxHeight = `${available}px`; details.style.overflowY = 'auto'; }
+    };
+    const setDetails = open => {
+      details.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+      if (open) requestAnimationFrame(fit);
+    };
+    const closeModal = () => {
+      if (modal.hidden) return;
+      modal.hidden = true;
+      document.body.classList.remove('seo-about-modal-open');
+      button.setAttribute('aria-expanded', 'false');
+      document.getElementById('seoMenuButton')?.focus({ preventScroll:true });
+    };
+    // Capture phase, ahead of older page scripts that expanded About inline.
+    button.addEventListener('click', event => {
+      event.stopImmediatePropagation();
+      event.stopPropagation();
+      if (matchMedia('(max-width:720px)').matches) {
+        content.replaceChildren(...Array.from(details.children, child => child.cloneNode(true)));
+        setDetails(false);
+        document.getElementById('seoMenuBackdrop')?.click();
+        modal.hidden = false;
+        document.body.classList.add('seo-about-modal-open');
+        button.setAttribute('aria-expanded', 'true');
+        requestAnimationFrame(() => modal.querySelector('#seoAboutCloseButton')?.focus());
+        return;
+      }
+      setDetails(details.hidden);
+    }, { capture:true });
+    modal.addEventListener('click', event => { if (event.target.closest('[data-seo-about-close]')) closeModal(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); });
+    window.addEventListener('resize', fit);
+    // Closing the menu also closes its About text, as on the map.
+    new MutationObserver(() => { if (menu.hidden || !menu.classList.contains('is-open') && matchMedia('(max-width:720px)').matches) setDetails(false); })
+      .observe(menu, { attributes:true, attributeFilter:['hidden', 'class'] });
   }
   // Shared by geographic hover, pointer and wheel handlers. Optical
   // transparency must never change which surface owns an interaction.
