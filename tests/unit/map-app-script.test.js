@@ -38,21 +38,23 @@ test('the map app imports modules relative to its own folder', () => {
   }
 });
 
-test('the Pages build stamps the app script with its content hash', () => {
+test('the Pages build stamps the app and language loader scripts with their content hashes', () => {
   const output = fs.mkdtempSync(path.join(os.tmpdir(), 'map-app-'));
   try {
     fs.mkdirSync(path.join(output, 'js'));
     fs.writeFileSync(path.join(output, 'index.html'), html);
-    fs.copyFileSync(path.join(root, 'js/map-app.js'), path.join(output, 'js/map-app.js'));
+    for (const name of ['map-app.js', 'map-language.js']) fs.copyFileSync(path.join(root, 'js', name), path.join(output, 'js', name));
     const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
     const result = spawnSync(python, ['-c',
       'import sys; from pathlib import Path; sys.path.insert(0, "tools"); import prepare_pages as p; '
       + 'out = Path(sys.argv[1]); p.render_script_versions(out / "index.html", out)', output],
     {cwd: root, encoding: 'utf8'});
     assert.equal(result.status, 0, result.stderr);
-    const version = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, 'js/map-app.js'))).digest('hex').slice(0, 16);
     const built = fs.readFileSync(path.join(output, 'index.html'), 'utf8');
-    assert.ok(built.includes(`<script src="js/map-app.js?v=${version}"></script>`));
+    for (const name of ['map-language.js', 'map-app.js']) {
+      const version = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, 'js', name))).digest('hex').slice(0, 16);
+      assert.ok(built.includes(`<script src="js/${name}?v=${version}"></script>`), name);
+    }
     assert.ok(!built.includes(tag));
   } finally {
     fs.rmSync(output, {recursive: true, force: true});
