@@ -19,9 +19,9 @@ def site_header_fallback() -> str:
 def shared_header_assets(version: str | None = None) -> str:
     release = f' data-app-version="{escape(version, quote=True)}"' if version else ''
     # Same version site-header.js asks for, so the runtime does not refetch it.
-    return ('<link rel="stylesheet" href="/assets/site-header.css?v=15">\n'
+    return ('<link rel="stylesheet" href="/assets/site-header.css?v=16">\n'
             '<link rel="stylesheet" href="/assets/search-results-menu.css?v=35">\n'
-            f'<script src="/js/site-header.js?v=17"{release} defer></script>\n')
+            f'<script src="/js/site-header.js?v=18"{release} defer></script>\n')
 
 
 # Every page picks its first-paint theme the same way: the visitor's own toggle

@@ -261,3 +261,45 @@ body.has-shared-header #topMenuBar .top-menu-logo { width: 95px; height: 30px; o
 }
 
 body.has-shared-header .shared-site-header .top-menu-divider { flex:0 0 auto; height:1px; margin:3px 6px; border:0; background:var(--line-soft); }
+
+/* About, as on the map: wider screens float the text over the menu below the
+   item (so the menu must not clip it); phones show it in a dialog. */
+@media (min-width: 721px) {
+  body.has-shared-header .seo-menu-dropdown:has(#seoAboutDetails:not([hidden])) { overflow: visible; }
+  body.has-shared-header .seo-menu-about-wrap { position: relative; z-index: 2; }
+  body.has-shared-header #seoAboutDetails {
+    position: absolute; z-index: 1; top: calc(100% + 7px); right: 0; left: 0; box-sizing: border-box;
+    padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-solid);
+    box-shadow: var(--shadow-soft, 0 8px 24px rgb(0 0 0 / .18)); color: var(--muted); font-size: 12px; line-height: 1.45;
+  }
+  body.has-shared-header #seoAboutDetails p { margin: 0; }
+}
+@media (max-width: 720px) {
+  body.has-shared-header #seoAboutDetails { display: none; }
+}
+body.has-shared-header #seoAboutDetails .top-menu-about-copyright { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line-soft); font-size: 11px; }
+body.seo-about-modal-open { overflow: hidden; }
+.seo-about-modal .seo-dialog { width: min(520px, 100%); }
+.seo-about-content { color: var(--text); font-size: 14px; line-height: 1.55; }
+.seo-about-content p { margin: 0; }
+.seo-about-content p + p { margin-top: 12px; }
+.seo-about-content .top-menu-about-copyright { padding-top: 12px; border-top: 1px solid var(--line-soft); color: var(--muted); font-size: 12px; }
+
+/* Save to trip and "I dived here" beside a dive site title's share button. */
+.site-title-actions { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; }
+.site-title-share.site-title-action { margin: 0; padding: 0; border: 1px solid transparent; font: inherit; line-height: 1; }
+.site-title-action svg { display: block; width: 20px; height: 20px; flex: none; }
+.site-title-action.saved-trips-save.is-saved svg path { fill: currentColor; }
+.site-title-action.dive-log-toggle { display: grid; place-items: center; gap: 0; background: transparent; }
+.site-title-action.dive-log-toggle svg { width: 22px; height: 22px; color: currentColor; stroke: currentColor; }
+.site-title-action.dive-log-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.site-title-action.dive-log-toggle.is-logged, html[data-theme='dark'] .site-title-action.dive-log-toggle.is-logged { background: transparent; color: #e0393e; }
+html[data-theme='dark'] .site-title-action.dive-log-toggle.is-logged { color: #ff5c61; }
+html body.cinematic-pilot .hero-copy .site-title-action.dive-log-toggle.is-logged { color: #e0393e; }
+html[data-theme='dark'] body.cinematic-pilot .hero-copy .site-title-action.dive-log-toggle.is-logged { color: #ff5c61; }
+/* On phones the title takes the full width and the icons start the next line,
+   to the left of "Keep exploring". */
+@media (max-width: 720px) {
+  .cinematic-pilot .hero-copy .site-title-row:has(> .site-title-actions) > h1 { flex-basis: 100%; }
+}
+.site-title-action[hidden] { display: none; }
