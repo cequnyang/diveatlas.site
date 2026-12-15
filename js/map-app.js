@@ -4992,8 +4992,18 @@
     const width = Math.min(availableSearchWidth, Math.ceil(Math.max(minWidth, textWidth + chromeWidth) * 1.15));
     section.style.setProperty('--search-content-width', width + 'px');
   }
+  // Measures once in the next frame, with that frame's layout. Measuring at
+  // once while the page is still being built forced extra full style and
+  // layout passes, about 0.5 s each on a mid-range phone.
+  function scheduleDiveSearchWidth() {
+    if (scheduleDiveSearchWidth.frame) return;
+    scheduleDiveSearchWidth.frame = requestAnimationFrame(() => {
+      scheduleDiveSearchWidth.frame = 0;
+      syncDiveSearchWidth();
+    });
+  }
   window.addEventListener('resize', () => {
-    syncDiveSearchWidth();
+    scheduleDiveSearchWidth();
     syncCompactMobileHeaderCopy();
   }, { passive: true });
 
@@ -5104,7 +5114,7 @@
     els.diveSearchToggle.querySelector('.dive-search-launcher-label').textContent = searchLabel[currentLang] || searchLabel.en;
     els.diveSearchToggle.title = t('diveSearchPlaceholder');
     els.diveSearchToggle.setAttribute('aria-label', t('diveSearchPlaceholder'));
-    syncDiveSearchWidth();
+    scheduleDiveSearchWidth();
     els.diveSearchClear.title = t('diveSearchClear');
     els.diveSearchClear.setAttribute('aria-label', t('diveSearchClear'));
     els.diveSearchResultsScroll.setAttribute('aria-label', t('diveSearchResults'));
@@ -8012,6 +8022,20 @@
     }
   }
 
+  // Places the selected-unit indicators in the next frame, with that frame's
+  // layout, rather than forcing a layout right after their labels change.
+  function scheduleUnitSegmentedControl(group) {
+    const pending = scheduleUnitSegmentedControl.pending ||= new Set();
+    if (!group || pending.has(group)) return;
+    pending.add(group);
+    if (pending.size > 1) return;
+    requestAnimationFrame(() => {
+      const groups = [...pending];
+      pending.clear();
+      groups.forEach(syncUnitSegmentedControl);
+    });
+  }
+
   function renderMeasurementUnitSwitch() {
     els.measurementUnitSwitch.setAttribute('aria-label', t('measurementUnitLabel'));
     els.measurementUnitSwitch.querySelectorAll('[data-length-unit]').forEach(button => {
@@ -8021,7 +8045,7 @@
       button.title = label;
       button.setAttribute('aria-pressed', String(unit === lengthUnit));
     });
-    syncUnitSegmentedControl(els.measurementUnitSwitch);
+    scheduleUnitSegmentedControl(els.measurementUnitSwitch);
   }
 
   function refreshRegionalCurrentsDepthOptionLabels() {
@@ -8188,7 +8212,7 @@
       button.title = t(unitKey);
       button.setAttribute('aria-pressed', String(button.dataset.temperatureUnit === temperatureUnit));
     });
-    syncUnitSegmentedControl(els.temperatureUnitSwitch);
+    scheduleUnitSegmentedControl(els.temperatureUnitSwitch);
     renderTemperatureScaleValues();
     if (!els.temperatureStatus.hidden && temperatureStatusKey) {
       els.temperatureStatus.textContent = t(temperatureStatusKey);
@@ -14713,10 +14737,13 @@ function closeShareDialog() {
       els.diveSearchClear.classList.toggle('visible',Boolean(query));
       els.diveSearchBox.classList.toggle('has-query',Boolean(query));
     }
+    const hideResults = !query && !hasActiveDiveSearchFilters() && !diveSearchFiltersOpen && document.activeElement !== currentDiveSearchInput() && !(mobileSearchQuery.matches && currentDiveSearchInput() === els.diveSearchInput && topMenuSearchSlot.classList.contains('is-mobile-expanded'));
     // The clear/filter separator is created by has-query, so measure the anchor after syncing that class.
-    positionDiveSearchFlyout();
+    // A hidden menu that stays hidden (as at startup) needs no position: measuring
+    // it forced a layout while the page was being built.
+    if (!hideResults || els.diveSearchResults.classList.contains('visible')) positionDiveSearchFlyout();
 
-    if (!query && !hasActiveDiveSearchFilters() && !diveSearchFiltersOpen && document.activeElement !== currentDiveSearchInput() && !(mobileSearchQuery.matches && currentDiveSearchInput() === els.diveSearchInput && topMenuSearchSlot.classList.contains('is-mobile-expanded'))) {
+    if (hideResults) {
       els.diveSearchResults.setAttribute('aria-busy', 'false');
       hideDiveSearchResults();
       return;
