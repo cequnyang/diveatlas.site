@@ -1,5 +1,5 @@
-// Loads the map's text for its starting language before js/map-app.js runs,
-// so the map opens in that language. It picks the language as the map does: a
+// Loads the map's text for its starting language before js/map-app.js and the
+// trip scripts run (the file also holds their copy), so the map opens in that language. It picks the language as the map does: a
 // share preview's language (hl) parameter, else the saved choice. English is
 // in js/map-app.js; other languages load when chosen (setLanguage there). It
 // also gives the URL of each language's dive-site names (datasets/dive-site-names/).
