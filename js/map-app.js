@@ -5253,8 +5253,8 @@
     const previousLanguageChoice = currentLanguageChoice;
     currentLanguageChoice = normalizeLanguageChoice(lang);
     currentLang = normalizeLang(lang);
-    if (currentLang !== 'en' && !window.DIVE_SITE_NAME_TRANSLATIONS) {
-      // English starts without the name catalog; redraw once it arrives.
+    if (currentLang !== 'en' && !hasDiveSiteNames(currentLang)) {
+      // English starts without the name catalog; redraw once this language's names arrive.
       const choice = currentLanguageChoice;
       void ensureDiveSiteNameTranslations()
         .then(() => { if (currentLanguageChoice === choice) setLanguage(choice); })
@@ -10923,16 +10923,34 @@
     return diveSiteSearchLocationsPromise;
   }
 
-  let diveSiteNameTranslationsPromise = null;
-  function ensureDiveSiteNameTranslations() {
-    if (window.DIVE_SITE_NAME_TRANSLATIONS) return Promise.resolve();
-    diveSiteNameTranslationsPromise ||= loadLocalScript('datasets/dive-site-name-translations.js?v=4')
-      .then(refreshTranslatedDiveSiteNames)
-      .catch(error => {
-        diveSiteNameTranslationsPromise = null;
-        throw error;
-      });
-    return diveSiteNameTranslationsPromise;
+  // Each language's dive-site names are a separate file (datasets/dive-site-names/,
+  // built by tools/dive_site_name_packs.js) that merges into
+  // DIVE_SITE_NAME_TRANSLATIONS and lists itself in its languages. English holds
+  // only the names search reads in every language.
+  const diveSiteNameLoads = new Map();
+  function hasDiveSiteNames(lang) {
+    const catalog = window.DIVE_SITE_NAME_TRANSLATIONS;
+    return Boolean(catalog) && (!catalog.languages || catalog.languages.includes(lang));
+  }
+  function ensureDiveSiteNameTranslations(lang = currentLang) {
+    if (hasDiveSiteNames(lang)) return Promise.resolve();
+    if (!diveSiteNameLoads.has(lang)) {
+      const url = window.DiveAtlasMapLanguage?.namesUrl?.(lang) || `datasets/dive-site-names/${lang}.js`;
+      diveSiteNameLoads.set(lang, loadLocalScript(url)
+        .then(refreshTranslatedDiveSiteNames)
+        .catch(error => {
+          diveSiteNameLoads.delete(lang);
+          throw error;
+        }));
+    }
+    return diveSiteNameLoads.get(lang);
+  }
+  // Search reads the current language's names file. If that fails, area-search.js
+  // loads the whole name file, as it does on pages without one.
+  function diveSearchReady() {
+    return ensureDiveSiteNameTranslations()
+      .catch(error => console.warn('Dive-site names for search unavailable:', error))
+      .then(() => window.DiveAtlasAreaSearch.ready());
   }
   // Markers drawn before the catalog arrived keep their source names; redraw
   // those the catalog renames in the current language.
@@ -14063,7 +14081,7 @@ function closeShareDialog() {
     let cursor = 0;
     const batchSize = 750;
     // Aliases and name translations load on first search, not with the page.
-    diveSearchIndexPromise = window.DiveAtlasAreaSearch.ready().then(() => new Promise((resolve, reject) => {
+    diveSearchIndexPromise = diveSearchReady().then(() => new Promise((resolve, reject) => {
       const appendBatch = () => {
         try {
           const end = Math.min(cursor + batchSize, DIVE_SITES.length);
@@ -14761,7 +14779,7 @@ function closeShareDialog() {
 
     if (!diveSearchDataReady) {
       showLoading();
-      void window.DiveAtlasAreaSearch.ready()
+      void diveSearchReady()
         .then(() => {
           diveSearchDataReady = true;
           if (renderRequest === diveSearchRenderRequest) renderDiveSearchResults();
@@ -24476,6 +24494,7 @@ function closeShareDialog() {
       parseShareUrl: parseMapState,
       setLanguage: lang => setLanguage(lang),
       currentLanguage: () => currentLang,
+      diveSearchReady: () => diveSearchReady(),
       // Every language table's entry for lang, functions as source text.
       languageSnapshot: lang => JSON.stringify(
         Object.fromEntries([...LANGUAGE_TABLES].map(([name, table]) => [name, table[lang]])),

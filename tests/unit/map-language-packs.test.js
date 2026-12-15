@@ -67,6 +67,7 @@ test('the Pages build writes each language file\'s content version into the load
     fs.mkdirSync(path.join(output, 'js/i18n/map-app'), {recursive: true});
     fs.copyFileSync(path.join(root, 'js/map-language.js'), path.join(output, 'js/map-language.js'));
     for (const name of fs.readdirSync(packDir)) fs.copyFileSync(path.join(packDir, name), path.join(output, 'js/i18n/map-app', name));
+    require('../../tools/dive_site_name_packs.js').build(root, output);
     const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
     const result = spawnSync(python, ['-c',
       'import sys; from pathlib import Path; sys.path.insert(0, "tools"); import prepare_pages as p; '
@@ -77,6 +78,8 @@ test('the Pages build writes each language file\'s content version into the load
     vm.runInNewContext(built, {window, location: {search: ''}, URLSearchParams, localStorage: {getItem: () => null}, document: {write() {}}});
     const version = crypto.createHash('sha256').update(fs.readFileSync(path.join(packDir, 'ko.js'))).digest('hex').slice(0, 16);
     assert.equal(window.DiveAtlasMapLanguage.packUrl('ko'), `js/i18n/map-app/ko.js?v=${version}`);
+    const names = crypto.createHash('sha256').update(fs.readFileSync(path.join(output, 'datasets/dive-site-names/en.js'))).digest('hex').slice(0, 16);
+    assert.equal(window.DiveAtlasMapLanguage.namesUrl('en'), `datasets/dive-site-names/en.js?v=${names}`);
   } finally {
     fs.rmSync(output, {recursive: true, force: true});
   }

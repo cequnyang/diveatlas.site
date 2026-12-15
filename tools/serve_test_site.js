@@ -34,6 +34,8 @@ function enrichmentMedia(siteId) {
   if (result.status !== 0) {
     console.error(`Photo browser data build failed: ${result.error?.message || result.stderr || result.stdout}`);
   }
+  // The map's per-language dive-site names (datasets/dive-site-names/).
+  require('./dive_site_name_packs.js').build(root);
 }
 const configPath = path.join(root, '_site', 'js', 'data-assets-config.js');
 const configText = fs.existsSync(configPath) ? fs.readFileSync(configPath, 'utf8') : '';
