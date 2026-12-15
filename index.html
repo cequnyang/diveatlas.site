@@ -7207,21 +7207,21 @@
   <link rel="stylesheet" href="/assets/site-contributions.css?v=3">
   <link rel="stylesheet" href="/assets/saved-trips.css?v=23">
   <link rel="stylesheet" href="/assets/dive-log.css?v=5">
-<link rel="stylesheet" href="assets/liquid-glass.css?v=76">
-<link rel="stylesheet" href="/assets/site-header.css?v=13">
+<link rel="stylesheet" href="assets/liquid-glass.css?v=77">
+<link rel="stylesheet" href="/assets/site-header.css?v=15">
 <link rel="stylesheet" href="assets/map-welcome.css?v=5">
 <script src="/js/site-header.js?v=17" defer></script>
 <script type="module" src="/js/dive-site-reviewed-thumbnails.js"></script>
 </head>
 
-<body>
+<body class="has-shared-header">
 <div id="app">
   <div id="map"></div>
   <div class="map-boot-status" id="mapBootStatus" role="status" aria-live="polite"><span class="map-boot-status__spinner" aria-hidden="true"></span><span id="mapBootStatusText">Loading map…</span></div>
   <script>try { const t = { zh:'正在加载地图…', 'zh-TW':'正在載入地圖…', ja:'地図を読み込み中…', de:'Karte wird geladen…', fr:'Chargement de la carte…', es:'Cargando el mapa…', ru:'Загрузка карты…', nl:'Kaart laden…', it:'Caricamento mappa…', pt:'A carregar o mapa…', sv:'Laddar kartan…', no:'Laster kart…', ko:'지도 불러오는 중…', id:'Memuat peta…' }[localStorage.getItem('global-coral-map-lang')]; if (t) document.getElementById('mapBootStatusText').textContent = t; } catch (_) {}</script>
 
-  <header class="top-menu-bar" id="topMenuBar" role="banner">
-    <div class="top-menu-brand">
+  <header class="top-menu-bar shared-site-header" id="topMenuBar" role="banner">
+    <div class="top-menu-brand brand">
       <a class="top-menu-home" href="./index.html" aria-label="DiveAtlas home">
         <h1 class="top-menu-title" id="brandTitle" aria-label="DiveAtlas">
           <img class="top-menu-logo" src="assets/diveatlas-logo.svg?v=3" alt="" aria-hidden="true" /><span class="top-menu-brand-suffix"></span>
@@ -7276,7 +7276,7 @@
   </div>
     </div>
 
-    <div class="top-menu-controls" aria-label="Page settings">
+    <div class="top-menu-controls seo-top-menu-controls" aria-label="Page settings">
       <button class="top-menu-share saved-trips-trigger" id="savedTripsButton" type="button" aria-label="My trips" title="My trips" aria-controls="savedTripsPanel" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h12v17l-6-4-6 4Z" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg>
       </button>
@@ -7300,13 +7300,13 @@
         <button type="button" data-temperature-unit="C" aria-pressed="true" aria-label="Celsius" title="Celsius">°C</button>
         <button type="button" data-temperature-unit="F" aria-pressed="false" aria-label="Fahrenheit" title="Fahrenheit">°F</button>
       </div>
-      <div class="top-menu-lang" id="languageMenu">
+      <div class="top-menu-lang seo-language-menu" id="languageMenu">
         <button class="top-menu-menu-button top-menu-lang-trigger" id="languageMenuButton" type="button" aria-label="Language" aria-haspopup="menu" aria-expanded="false" aria-controls="languageDropdown">
           <span id="languageMenuLabel">EN</span>
           <svg class="language-chevron-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.56" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <svg class="language-globe-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.8 10h14.4M10 2.5c2 2 3 4.5 3 7.5s-1 5.5-3 7.5c-2-2-3-4.5-3-7.5s1-5.5 3-7.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <div class="top-menu-dropdown language-dropdown" id="languageDropdown" role="menu" aria-label="Language" hidden>
+        <div class="top-menu-dropdown language-dropdown seo-language-dropdown" id="languageDropdown" role="menu" aria-label="Language" hidden>
           <div class="language-page-header">
             <span>Language</span>
           </div>
@@ -7330,7 +7330,7 @@
           <option value="no">NO</option>
         </select>
       </div>
-      <div class="top-menu-menu">
+      <div class="top-menu-menu seo-menu-wrap">
         <button
           class="top-menu-menu-button"
           id="topMenuButton"
@@ -7340,7 +7340,7 @@
           aria-expanded="false"
           aria-controls="topMenuDropdown"
         ><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" fill="none" stroke="currentColor" stroke-width="1.92" stroke-linecap="round"/></svg></button>
-        <div class="top-menu-dropdown" id="topMenuDropdown" hidden>
+        <div class="top-menu-dropdown seo-menu-dropdown" id="topMenuDropdown" hidden>
           <div class="top-menu-page-header">
             <span id="topMenuPageTitle">Menu</span>
           </div>

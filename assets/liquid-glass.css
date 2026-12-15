@@ -565,7 +565,10 @@ body.has-shared-header .unit-segmented-control > button[aria-pressed="true"] {
   color: var(--primary);
 }
 /* Document headers use a button background instead of the map's indicator. */
-body.has-shared-header .unit-segmented-control:not([data-unit-segmented]) > button[aria-pressed="true"] {
+body.has-shared-header .unit-segmented-control:not([data-unit-segmented]) > button[aria-pressed="true"],
+/* Until map-app.js measures the sliding indicator, the pressed button wears
+   the thumb itself so the first paint already matches the final control. */
+body.has-shared-header .unit-segmented-control[data-unit-segmented]:not([data-indicator-ready="true"]) > button[aria-pressed="true"] {
   border-color: transparent;
   background: var(--seg-thumb);
   box-shadow: var(--seg-thumb-shadow);
