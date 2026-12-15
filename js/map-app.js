@@ -3157,8 +3157,9 @@
   let DIVE_SITE_ITEMS = [];
   let diveSiteDataReady = false;
   let diveSiteDataPromise = null;
-  // The sites in view, drawn from their catalog areas while the whole catalog
-  // downloads: { spatialIndex, lodByZoom }. Cleared once the catalog is ready.
+  // Sites drawn early while the whole catalog downloads, from the areas in view
+  // and the zoom 2-6 overview: { spatialIndex, lodByZoom, overviewZooms }.
+  // Cleared once the catalog is ready.
   let diveSitePreview = null;
   let diveSiteSummariesPromise = null;
   let DIVE_SEARCH_INDEX = null;
@@ -3631,89 +3632,57 @@
     });
   }
 
-  const I18N = {
-    zh: {
-      currentLocation: '当前位置',
-      locationUnavailable: '无法获取位置，请检查设备定位服务。',
-      locationDenied: '位置权限被拒绝，请在浏览器设置中允许定位。',
-      locationTimeout: '定位超时，请重试。',
-      pageTitle: 'DiveAtlas – 去哪潜、何时潜：16,000+ 潜点按月评分',
-      brandTitle: 'DiveAtlas 潜水地图',
-      brandSubtitle: '珊瑚礁分布',
-      themeTitle: '切换地图样式',
-      collapseTitle: '收起',
-      launcherTitle: '展开菜单',
-      diveSearchPlaceholder: '下一次想去哪里潜水？',
-      diveSearchClear: '清除搜索',
-      diveSearchResults: '潜点搜索结果',
-      diveSearchEmpty: '没有找到匹配的潜点',
-      sources: '数据来源',
-      sourceDescription: '地图叠加全球珊瑚礁范围、OBIS 珊瑚记录、IMOS/AODN 标准化鱼类密度调查，以及本地潜点数据；观测数据会按区域持久缓存在浏览器中。',
-      diveLegend: '潜点分布',
-      diveLayerReady: '潜点数据已就绪',
-      diveZoomIn: '放大至 Z3+ 显示潜点',
-      diveLoading: '正在显示当前区域潜点…',
-      diveCached: '当前区域潜点已显示',
-      divePartial: '潜点数据暂不可用',
-      diveHoverDepth: '深度范围',
-      diveRecordedDepth: '记录深度',
-      diveMidpoint: '深度',
-      diveMinDepth: '最浅深度',
-      diveMaxDepth: '最深深度',
-      diveLevel: '难度等级',
-      diveType: '潜点类型',
-      diveReviewedCategories: '已审核分类',
-      diveSetting: '环境',
-      diveAccess: '入水方式',
-      diveFeatures: '水下特征',
-      diveSource: '数据来源',
-      diveSummary: '潜点简介',
-      diveEvidence: '审核参考',
-      legendTitle: '地图数据',
-      layerToggleHint: '显示或隐藏图层',
-      reefLegend: '珊瑚礁范围',
-      bathymetryLegend: '海底地形',
-      contoursLegend: '水深等深线',
-      terrainLegend: '海底坡度',
-      terrainDescription: '根据全球水深数据估算的海底坡度。各地细节程度不同，不可用于导航。',
-      terrainScale: '平缓 → 陡峭',
-      bathymetryDepth: '水深',
-      bathymetrySource: '数据来源',
-      bathymetryGridSpacing: '网格间距约 {spacing} 公里（赤道处）',
-      speciesLegend: '珊瑚记录',
-      fishLegend: '鱼类密度',
-      bioZoomIn: '当前层级隐藏观测图标；放大至 Z3+ 显示数据',
-      bioPersisted: '已加载的数据会保留显示；放大后继续加载新区域',
-      bioLoading: '正在加载当前视野数据…',
-      bioLoaded: '已加载当前视野观测数据',
-      bioLimited: '数据量较大；继续放大可查看更完整的调查点',
-      bioPartial: '部分区域数据加载失败；已保留成功区域，可刷新重试',
-      cacheLoaded: '已从浏览器本地缓存加载当前区域',
-      apiLoaded: '已从远程数据源更新并写入本地缓存',
-      cacheRefreshing: '正在更新当前区域数据…',
-      cacheRefresh: '刷新',
-      cacheRefreshTitle: '忽略本地缓存，重新从 OBIS / AODN 获取当前区域数据',
-      offlineBuild: '⬇ 生成全量离线 HTML',
-      offlineBuildTitle: '一次性抓取全球 OBIS 珊瑚与 AODN/NRMN 鱼类调查数据，并生成内嵌数据的 HTML',
-      offlineReady: '全量内嵌数据已就绪；OBIS / AODN 图层不再请求远程 API',
-      offlineBuildStart: '准备抓取全球数据…',
-      offlineBuildObis: 'OBIS 珊瑚',
-      offlineBuildFish: 'AODN/NRMN 鱼类',
-      offlineBuildPacking: '正在压缩并生成 HTML…',
-      offlineBuildDone: '离线 HTML 已生成并开始下载',
-      offlineBuildError: '生成失败',
-      richnessLabel: '附近记录的珊瑚物种',
-      richnessLoading: '查询中…',
-      richnessNone: '暂无记录',
-      richnessSuffix: '种',
-      richnessError: '暂不可用',
-      fishDensityLabel: '附近鱼类密度',
-      fishDensityLoading: '查询中…',
-      fishDensityNoSurvey: '暂无附近标准化调查',
-      fishDensityError: '暂不可用',
-      fishDensityUnit: '尾 / 100 m²'
-    },
-    en: {
+  // Map text in languages other than English loads per language, from
+  // js/i18n/map-app/<lang>.js; js/map-language.js loads the starting language's
+  // file before this script runs. languageTable() adds the loaded languages to a
+  // table, and forEachLanguage(), languagePatch() and forEachLoadedLanguage()
+  // record each startup merge step, so that a language loaded later
+  // (applyLanguagePack) goes through the same steps in the same order.
+  const LANGUAGE_PACKS = (window.DiveAtlasMapLanguagePacks ||= {});
+  const APPLIED_LANGUAGES = new Set(['en', ...Object.keys(LANGUAGE_PACKS)]);
+  const LANGUAGE_TABLES = new Map();
+  const LANGUAGE_STEPS = [];
+  function languageTable(name, table) {
+    LANGUAGE_TABLES.set(name, table);
+    for (const lang of APPLIED_LANGUAGES) {
+      if (LANGUAGE_PACKS[lang]?.[name] !== undefined) table[lang] = LANGUAGE_PACKS[lang][name];
+    }
+    return table;
+  }
+  function forEachLanguage(table, step) {
+    LANGUAGE_STEPS.push({ table, step });
+    for (const [lang, values] of Object.entries(table)) {
+      if (APPLIED_LANGUAGES.has(lang)) step(lang, values);
+    }
+  }
+  function languagePatch(lang, key, apply) {
+    LANGUAGE_STEPS.push({ lang, key, apply });
+    if (APPLIED_LANGUAGES.has(lang)) apply(LANGUAGE_PACKS[lang][key]);
+  }
+  function forEachLoadedLanguage(step) {
+    LANGUAGE_STEPS.push({ each: step });
+    for (const lang of APPLIED_LANGUAGES) step(lang);
+  }
+  function applyLanguagePack(lang) {
+    if (APPLIED_LANGUAGES.has(lang)) return;
+    const pack = LANGUAGE_PACKS[lang];
+    if (!pack) throw new Error(`Map text for ${lang} is not loaded.`);
+    APPLIED_LANGUAGES.add(lang);
+    for (const [name, table] of LANGUAGE_TABLES) {
+      if (pack[name] !== undefined) table[lang] = pack[name];
+    }
+    for (const entry of LANGUAGE_STEPS) {
+      if (entry.table) {
+        if (Object.hasOwn(entry.table, lang)) entry.step(lang, entry.table[lang]);
+      } else if (entry.apply) {
+        if (entry.lang === lang) entry.apply(pack[entry.key]);
+      } else {
+        entry.each(lang);
+      }
+    }
+  }
+
+  const I18N = languageTable('I18N', { en: {
       currentLocation: 'Current location',
       locationUnavailable: 'Location unavailable. Check your device location services.',
       locationDenied: 'Location permission denied. Allow location access in your browser settings.',
@@ -3794,151 +3763,34 @@
       fishDensityNoSurvey: 'No nearby standardized survey',
       fishDensityError: 'Unavailable',
       fishDensityUnit: 'fish / 100 m²'
-    },
-    ja: {
-      currentLocation: '現在地',
-      locationUnavailable: '位置情報を取得できません。端末の位置情報設定を確認してください。',
-      locationDenied: '位置情報の権限が拒否されました。ブラウザーの設定で許可してください。',
-      locationTimeout: '位置情報の取得がタイムアウトしました。もう一度お試しください。',
-      pageTitle: 'DiveAtlas – いつ・どこで潜る？16,000以上のダイブサイトを評価',
-      brandTitle: 'DiveAtlas ダイブマップ',
-      brandSubtitle: 'サンゴ礁分布',
-      themeTitle: '地図スタイルを切り替え',
-      collapseTitle: '折りたたむ',
-      launcherTitle: 'パネルを開く',
-      diveSearchPlaceholder: '次はどこで潜りますか？',
-      diveSearchClear: '検索をクリア',
-      diveSearchResults: 'ダイブスポット検索結果',
-      diveSearchEmpty: '一致するダイブスポットがありません',
-      sources: 'データソース',
-      sourceDescription: '世界のサンゴ礁範囲、OBIS のサンゴ記録、IMOS/AODN の標準化魚類密度調査、ローカルのダイブスポットを表示し、観測データは範囲ごとにブラウザへ永続キャッシュします。',
-      diveLegend: 'ダイブスポット',
-      diveLayerReady: 'ダイブスポットデータを読み込み済みです',
-      diveZoomIn: 'Z3+ まで拡大するとダイブスポットを表示します',
-      diveLoading: '表示範囲のダイブスポットを表示中…',
-      diveCached: 'この範囲のダイブスポットを表示しています',
-      divePartial: 'ダイブスポットデータを利用できません',
-      diveHoverDepth: '深度範囲',
-      diveRecordedDepth: '記録された深度',
-      diveMidpoint: '深度',
-      diveMinDepth: '最小深度',
-      diveMaxDepth: '最大深度',
-      diveLevel: '難易度',
-      diveType: 'スポットタイプ',
-      diveReviewedCategories: '確認済みカテゴリ',
-      diveSetting: '環境',
-      diveAccess: 'エントリー方法',
-      diveFeatures: '水中の特徴',
-      diveSource: 'データソース',
-      diveSummary: 'スポット概要',
-      diveEvidence: '確認元',
-      legendTitle: '地図データ',
-      layerToggleHint: 'レイヤーの表示・非表示',
-      reefLegend: 'サンゴ礁範囲',
-      speciesLegend: 'サンゴ記録',
-      fishLegend: '魚類密度',
-      bioZoomIn: 'このズームでは観測アイコンを非表示にしています。Z3+ まで拡大すると表示します',
-      bioPersisted: '読み込み済みデータは保持され、拡大すると新しい範囲を追加読み込みします',
-      bioLoading: '表示範囲の観測データを読み込み中…',
-      bioLoaded: '表示範囲の観測データを読み込みました',
-      bioLimited: 'データ量が多いため、さらに拡大すると詳細を確認できます',
-      bioPartial: '一部の範囲を読み込めませんでした。成功した範囲は保持しています。更新して再試行できます',
-      cacheLoaded: 'この範囲をブラウザのローカルキャッシュから読み込みました',
-      apiLoaded: 'リモートデータを更新し、ローカルキャッシュに保存しました',
-      cacheRefreshing: '現在の範囲のデータを更新しています…',
-      cacheRefresh: '更新',
-      cacheRefreshTitle: 'ローカルキャッシュを無視して OBIS / AODN から再取得します',
-      offlineBuild: '⬇ 完全オフライン HTML を生成',
-      offlineBuildTitle: '世界の OBIS サンゴと AODN/NRMN 魚類調査データを一度取得し、データを埋め込んだ HTML を生成',
-      offlineReady: '埋め込みデータの準備完了。OBIS / AODN API へのアクセスは不要です',
-      offlineBuildStart: '世界データの取得を準備中…',
-      offlineBuildObis: 'OBIS サンゴ',
-      offlineBuildFish: 'AODN/NRMN 魚類',
-      offlineBuildPacking: '圧縮して HTML を生成中…',
-      offlineBuildDone: 'オフライン HTML を生成し、ダウンロードを開始しました',
-      offlineBuildError: '生成に失敗しました',
-      richnessLabel: '周辺で記録されたサンゴ種',
-      richnessLoading: '検索中…',
-      richnessNone: '記録なし',
-      richnessSuffix: '種',
-      richnessError: '利用不可',
-      fishDensityLabel: '周辺の魚類密度',
-      fishDensityLoading: '検索中…',
-      fishDensityNoSurvey: '周辺に標準化調査なし',
-      fishDensityError: '利用不可',
-      fishDensityUnit: '尾 / 100 m²'
-    }
-  };
+    } });
 
-  Object.assign(I18N.zh, {"obisCoralSourceSuffix":"合并珊瑚类群","legendZoomIn":"放大至 Z{z}+ 显示","legendGrid":"密度方格","legendCluster":"聚合显示","legendPoint":"单点显示","reefPopupTitle":"珊瑚礁范围","clusterDive":"{count} 个潜点","clusterFish":"{count} 个鱼类调查点","clusterCoral":"{count} 个珊瑚记录点","fishSurveyTitle":"鱼类密度调查","fishSurveyArea":"标准化调查区块：250 m²","obisRecords":"条 OBIS 记录","coralSpecies":"种珊瑚","occurrenceRecords":"{count} 条 occurrence 记录","speciesCount":"{count} 种","moreSpecies":"另有 {count} 种","speciesDetailsLoading":"正在加载物种详情…","speciesDetailsUnavailable":"暂未获取到物种详情","coralDensity":"珊瑚记录密度","diveSiteGeneric":"潜点","meterUnit":"米"});
+  languagePatch('zh', 'I18N#1', values => Object.assign(I18N.zh, values));
   Object.assign(I18N.en, {"obisCoralSourceSuffix":"combined coral taxa","legendZoomIn":"Zoom to Z{z}+ to show","legendGrid":"Density grid","legendCluster":"Clustered","legendPoint":"Individual points","reefPopupTitle":"Coral reef extent","clusterDive":"{count} dive sites","clusterFish":"{count} fish-survey points","clusterCoral":"{count} coral points","fishSurveyTitle":"Reef-fish survey","fishSurveyArea":"Standardized survey block: 250 m²","obisRecords":"OBIS records","coralSpecies":"coral species","occurrenceRecords":"{count} occurrence records","speciesCount":"{count} species","moreSpecies":"+ {count} more species","speciesDetailsLoading":"Loading species details…","speciesDetailsUnavailable":"Species details unavailable","coralDensity":"Coral density","diveSiteGeneric":"Dive site","meterUnit":"m"});
-  Object.assign(I18N.ja, {"obisCoralSourceSuffix":"統合サンゴ分類群","legendZoomIn":"Z{z}+ まで拡大して表示","legendGrid":"密度グリッド","legendCluster":"クラスタ表示","legendPoint":"個別ポイント","reefPopupTitle":"サンゴ礁範囲","clusterDive":"{count} 件のダイブスポット","clusterFish":"{count} 件の魚類調査ポイント","clusterCoral":"{count} 件のサンゴポイント","fishSurveyTitle":"魚類密度調査","fishSurveyArea":"標準化調査ブロック：250 m²","obisRecords":"OBIS 記録","coralSpecies":"サンゴ種","occurrenceRecords":"{count} 件の occurrence 記録","speciesCount":"{count} 種","moreSpecies":"ほか {count} 種","speciesDetailsLoading":"種の詳細を読み込み中…","speciesDetailsUnavailable":"種の詳細を取得できません","coralDensity":"サンゴ密度","diveSiteGeneric":"ダイブスポット","meterUnit":"m"});
-  Object.assign(I18N.zh, {"aggregateMarkerZoomLabel":"{label}，放大查看"});
+  languagePatch('ja', 'I18N#1', values => Object.assign(I18N.ja, values));
+  languagePatch('zh', 'I18N#2', values => Object.assign(I18N.zh, values));
   Object.assign(I18N.en, {"aggregateMarkerZoomLabel":"{label}, zoom in"});
-  Object.assign(I18N.ja, {"aggregateMarkerZoomLabel":"{label}、拡大して確認"});
-  for (const [lang, values] of Object.entries({"fr":{"pageTitle":"DiveAtlas – Où et quand plonger : 16 000+ sites notés","brandTitle":"DiveAtlas – Carte de plongée","brandSubtitle":"Répartition des récifs coralliens","themeTitle":"Changer le style de carte","collapseTitle":"Réduire","launcherTitle":"Ouvrir le panneau","diveSearchPlaceholder":"Où plongerez-vous ensuite ?","diveSearchClear":"Effacer la recherche","diveSearchResults":"Résultats de recherche des sites de plongée","diveSearchEmpty":"Aucun site de plongée correspondant","sources":"Source des données","sourceDescription":"La carte superpose l’étendue mondiale des récifs, les observations de coraux OBIS, les relevés standardisés de densité des poissons IMOS/AODN et les données locales de sites de plongée ; les observations sont mises en cache durablement par zone dans le navigateur.","diveLegend":"Sites de plongée","diveLayerReady":"Données des sites de plongée prêtes","diveZoomIn":"Zoomez jusqu’à Z3+ pour afficher les sites de plongée","diveLoading":"Affichage des sites de plongée de cette zone…","diveCached":"Sites de plongée affichés pour cette zone","divePartial":"Données des sites de plongée indisponibles","diveHoverDepth":"Plage de profondeur","diveMidpoint":"Profondeur","diveMinDepth":"Profondeur minimale","diveMaxDepth":"Profondeur maximale","diveLevel":"Niveau","diveType":"Type de site","diveSource":"Source","legendTitle":"Données cartographiques","layerToggleHint":"Afficher ou masquer la couche","reefLegend":"Étendue des récifs","speciesLegend":"Observations de coraux","fishLegend":"Densité de poissons","bioZoomIn":"Les observations sont masquées à ce niveau ; zoomez jusqu’à Z3+ pour les afficher","bioPersisted":"Les observations chargées restent visibles ; zoomez pour charger de nouvelles zones","bioLoading":"Chargement des observations dans cette vue…","bioLoaded":"Observations de la vue actuelle chargées","bioLimited":"Grand volume de données ; zoomez pour obtenir davantage de détails","bioPartial":"Certaines zones n’ont pas pu être chargées ; les zones réussies sont conservées. Actualisez pour réessayer","cacheLoaded":"Zone chargée depuis le cache local du navigateur","apiLoaded":"Données mises à jour depuis les sources distantes et enregistrées dans le cache local","cacheRefreshing":"Actualisation des données de la zone actuelle…","cacheRefresh":"Actualiser","cacheRefreshTitle":"Ignorer le cache local et récupérer à nouveau cette zone depuis OBIS / AODN","offlineBuild":"⬇ Générer le HTML hors ligne complet","offlineBuildTitle":"Récupérer une fois les données mondiales OBIS sur les coraux et AODN/NRMN sur les poissons, puis générer un HTML avec les données intégrées","offlineReady":"Données intégrées prêtes ; les couches OBIS / AODN n’appellent plus les API distantes","offlineBuildStart":"Préparation de l’instantané mondial…","offlineBuildObis":"Coraux OBIS","offlineBuildFish":"Poissons de récif AODN/NRMN","offlineBuildPacking":"Compression des données et génération du HTML…","offlineBuildDone":"HTML hors ligne généré ; téléchargement démarré","offlineBuildError":"Échec de la génération","richnessLabel":"Espèces de coraux recensées à proximité","richnessLoading":"Chargement…","richnessNone":"Aucune observation","richnessSuffix":"espèces","richnessError":"Indisponible","fishDensityLabel":"Densité de poissons à proximité","fishDensityLoading":"Chargement…","fishDensityNoSurvey":"Aucun relevé standardisé à proximité","fishDensityError":"Indisponible","fishDensityUnit":"poissons / 100 m²","obisCoralSourceSuffix":"taxons coralliens combinés","legendZoomIn":"Zoomez jusqu’à Z{z}+ pour afficher","legendGrid":"Grille de densité","legendCluster":"Regroupé","legendPoint":"Points individuels","reefPopupTitle":"Étendue du récif corallien","clusterDive":"{count} sites de plongée","clusterFish":"{count} points de relevé de poissons","clusterCoral":"{count} points de coraux","fishSurveyTitle":"Relevé des poissons de récif","fishSurveyArea":"Bloc de relevé standardisé : 250 m²","obisRecords":"observations OBIS","coralSpecies":"espèces de coraux","occurrenceRecords":"{count} observations","speciesCount":"{count} espèces","moreSpecies":"+ {count} autres espèces","speciesDetailsLoading":"Chargement des détails des espèces…","speciesDetailsUnavailable":"Détails des espèces indisponibles","coralDensity":"Densité de coraux","diveSiteGeneric":"Site de plongée","meterUnit":"m"},"de":{"pageTitle":"DiveAtlas – Wo und wann tauchen: 16.000+ Tauchplätze bewertet","brandTitle":"DiveAtlas – Tauchkarte","brandSubtitle":"Verbreitung von Korallenriffen","themeTitle":"Kartenstil wechseln","collapseTitle":"Einklappen","launcherTitle":"Panel öffnen","diveSearchPlaceholder":"Wo tauchst du als Nächstes?","diveSearchClear":"Suche löschen","diveSearchResults":"Suchergebnisse für Tauchplätze","diveSearchEmpty":"Keine passenden Tauchplätze","sources":"Datenquelle","sourceDescription":"Die Karte überlagert die weltweite Riffausdehnung, OBIS-Korallenbeobachtungen, standardisierte IMOS/AODN-Erhebungen zur Fischdichte und lokale Tauchplatzdaten; Beobachtungsdaten werden gebietsweise dauerhaft im Browser zwischengespeichert.","diveLegend":"Tauchplätze","diveLayerReady":"Tauchplatzdaten bereit","diveZoomIn":"Auf Z3+ zoomen, um Tauchplätze anzuzeigen","diveLoading":"Tauchplätze in diesem Gebiet werden angezeigt…","diveCached":"Tauchplätze für dieses Gebiet werden angezeigt","divePartial":"Tauchplatzdaten nicht verfügbar","diveHoverDepth":"Tiefenbereich","diveMidpoint":"Tiefe","diveMinDepth":"Minimale Tiefe","diveMaxDepth":"Maximale Tiefe","diveLevel":"Niveau","diveType":"Tauchplatztyp","diveSource":"Quelle","legendTitle":"Kartendaten","layerToggleHint":"Ebene ein- oder ausblenden","reefLegend":"Riffausdehnung","speciesLegend":"Korallenbeobachtungen","fishLegend":"Fischdichte","bioZoomIn":"Beobachtungssymbole sind bei diesem Zoom ausgeblendet; auf Z3+ zoomen, um Daten anzuzeigen","bioPersisted":"Geladene Beobachtungen bleiben sichtbar; hineinzoomen, um neue Gebiete zu laden","bioLoading":"Beobachtungen in dieser Ansicht werden geladen…","bioLoaded":"Beobachtungen der aktuellen Ansicht geladen","bioLimited":"Große Datenmenge; hineinzoomen für detailliertere Erhebungen","bioPartial":"Einige Kartenbereiche konnten nicht geladen werden; erfolgreiche Bereiche wurden beibehalten. Zum Wiederholen aktualisieren","cacheLoaded":"Dieses Gebiet wurde aus dem lokalen Browser-Cache geladen","apiLoaded":"Aus entfernten Quellen aktualisiert und im lokalen Cache gespeichert","cacheRefreshing":"Daten für das aktuelle Gebiet werden aktualisiert…","cacheRefresh":"Aktualisieren","cacheRefreshTitle":"Lokalen Cache ignorieren und dieses Gebiet erneut von OBIS / AODN laden","offlineBuild":"⬇ Vollständiges Offline-HTML erstellen","offlineBuildTitle":"Globale OBIS-Korallen- und AODN/NRMN-Rifffischdaten einmal abrufen und anschließend ein HTML mit eingebetteten Daten erzeugen","offlineReady":"Vollständige eingebettete Daten bereit; OBIS-/AODN-Ebenen greifen nicht mehr auf entfernte APIs zu","offlineBuildStart":"Globalen Snapshot vorbereiten…","offlineBuildObis":"OBIS-Korallen","offlineBuildFish":"AODN/NRMN-Rifffische","offlineBuildPacking":"Daten werden komprimiert und HTML wird erzeugt…","offlineBuildDone":"Offline-HTML erstellt; Download gestartet","offlineBuildError":"Erstellung fehlgeschlagen","richnessLabel":"In der Nähe erfasste Korallenarten","richnessLoading":"Laden…","richnessNone":"Keine Beobachtungen","richnessSuffix":"Arten","richnessError":"Nicht verfügbar","fishDensityLabel":"Fischdichte in der Nähe","fishDensityLoading":"Laden…","fishDensityNoSurvey":"Keine standardisierte Erhebung in der Nähe","fishDensityError":"Nicht verfügbar","fishDensityUnit":"Fische / 100 m²","obisCoralSourceSuffix":"kombinierte Korallentaxa","legendZoomIn":"Auf Z{z}+ zoomen, um anzuzeigen","legendGrid":"Dichteraster","legendCluster":"Gruppiert","legendPoint":"Einzelpunkte","reefPopupTitle":"Korallenriff-Ausdehnung","clusterDive":"{count} Tauchplätze","clusterFish":"{count} Fisch-Erhebungspunkte","clusterCoral":"{count} Korallenpunkte","fishSurveyTitle":"Rifffisch-Erhebung","fishSurveyArea":"Standardisierter Erhebungsblock: 250 m²","obisRecords":"OBIS-Beobachtungen","coralSpecies":"Korallenarten","occurrenceRecords":"{count} Beobachtungen","speciesCount":"{count} Arten","moreSpecies":"+ {count} weitere Arten","speciesDetailsLoading":"Artendetails werden geladen…","speciesDetailsUnavailable":"Artendetails nicht verfügbar","coralDensity":"Korallendichte","diveSiteGeneric":"Tauchplatz","meterUnit":"m"},"nl":{"pageTitle":"DiveAtlas – Waar & wanneer duiken: 16.000+ stekken beoordeeld","brandTitle":"DiveAtlas – Duikkaart","brandSubtitle":"Verspreiding van koraalriffen","themeTitle":"Kaartstijl wisselen","collapseTitle":"Inklappen","launcherTitle":"Paneel openen","diveSearchPlaceholder":"Waar ga je hierna duiken?","diveSearchClear":"Zoekopdracht wissen","diveSearchResults":"Zoekresultaten voor duiklocaties","diveSearchEmpty":"Geen overeenkomende duiklocaties","sources":"Gegevensbron","sourceDescription":"De kaart toont de wereldwijde omvang van riffen, OBIS-koraalwaarnemingen, gestandaardiseerde IMOS/AODN-metingen van visdichtheid en lokale duiklocaties; waarnemingsgegevens worden per gebied blijvend in de browser opgeslagen.","diveLegend":"Duiklocaties","diveLayerReady":"Duiklocatiegegevens gereed","diveZoomIn":"Zoom naar Z3+ om duiklocaties te tonen","diveLoading":"Duiklocaties in dit gebied worden weergegeven…","diveCached":"Duiklocaties voor dit gebied worden weergegeven","divePartial":"Duiklocatiegegevens niet beschikbaar","diveHoverDepth":"Dieptebereik","diveMidpoint":"Diepte","diveMinDepth":"Minimale diepte","diveMaxDepth":"Maximale diepte","diveLevel":"Niveau","diveType":"Locatietype","diveSource":"Bron","legendTitle":"Kaartgegevens","layerToggleHint":"Laag tonen of verbergen","reefLegend":"Rifomvang","speciesLegend":"Koraalwaarnemingen","fishLegend":"Visdichtheid","bioZoomIn":"Waarnemingsiconen zijn op dit zoomniveau verborgen; zoom naar Z3+ om gegevens te tonen","bioPersisted":"Geladen waarnemingen blijven zichtbaar; zoom in om nieuwe gebieden te laden","bioLoading":"Waarnemingen in deze weergave worden geladen…","bioLoaded":"Waarnemingen in de huidige weergave geladen","bioLimited":"Grote hoeveelheid gegevens; zoom in voor meer onderzoeksdetail","bioPartial":"Sommige kaartgebieden konden niet worden geladen; succesvolle gebieden zijn behouden. Vernieuw om opnieuw te proberen","cacheLoaded":"Dit gebied is geladen uit de lokale browsercache","apiLoaded":"Bijgewerkt vanuit externe bronnen en opgeslagen in de lokale cache","cacheRefreshing":"Gegevens voor het huidige gebied worden vernieuwd…","cacheRefresh":"Vernieuwen","cacheRefreshTitle":"Lokale cache negeren en dit gebied opnieuw ophalen van OBIS / AODN","offlineBuild":"⬇ Volledige offline-HTML maken","offlineBuildTitle":"Haal de wereldwijde OBIS-koraal- en AODN/NRMN-rifvisgegevens één keer op en maak daarna een HTML met ingesloten gegevens","offlineReady":"Volledige ingesloten gegevens gereed; OBIS-/AODN-lagen gebruiken geen externe API’s meer","offlineBuildStart":"Wereldwijde momentopname voorbereiden…","offlineBuildObis":"OBIS-koralen","offlineBuildFish":"AODN/NRMN-rifvissen","offlineBuildPacking":"Gegevens comprimeren en HTML genereren…","offlineBuildDone":"Offline-HTML gemaakt; download gestart","offlineBuildError":"Genereren mislukt","richnessLabel":"Koraalsoorten die in de buurt zijn waargenomen","richnessLoading":"Laden…","richnessNone":"Geen waarnemingen","richnessSuffix":"soorten","richnessError":"Niet beschikbaar","fishDensityLabel":"Visdichtheid in de buurt","fishDensityLoading":"Laden…","fishDensityNoSurvey":"Geen gestandaardiseerde meting in de buurt","fishDensityError":"Niet beschikbaar","fishDensityUnit":"vissen / 100 m²","obisCoralSourceSuffix":"gecombineerde koraaltaxa","legendZoomIn":"Zoom naar Z{z}+ om te tonen","legendGrid":"Dichtheidsraster","legendCluster":"Geclusterd","legendPoint":"Afzonderlijke punten","reefPopupTitle":"Omvang van het koraalrif","clusterDive":"{count} duiklocaties","clusterFish":"{count} vismeetpunten","clusterCoral":"{count} koraalpunten","fishSurveyTitle":"Rifvismeting","fishSurveyArea":"Gestandaardiseerd meetblok: 250 m²","obisRecords":"OBIS-waarnemingen","coralSpecies":"koraalsoorten","occurrenceRecords":"{count} waarnemingen","speciesCount":"{count} soorten","moreSpecies":"+ {count} andere soorten","speciesDetailsLoading":"Soortdetails laden…","speciesDetailsUnavailable":"Soortdetails niet beschikbaar","coralDensity":"Koraaldichtheid","diveSiteGeneric":"Duiklocatie","meterUnit":"m"},"it":{"pageTitle":"DiveAtlas – Dove e quando immergersi: 16.000+ siti valutati","brandTitle":"DiveAtlas – Mappa immersioni","brandSubtitle":"Distribuzione delle barriere coralline","themeTitle":"Cambia stile mappa","collapseTitle":"Riduci","launcherTitle":"Apri pannello","diveSearchPlaceholder":"Dove andrai a immergerti?","diveSearchClear":"Cancella ricerca","diveSearchResults":"Risultati ricerca siti di immersione","diveSearchEmpty":"Nessun sito di immersione corrispondente","sources":"Fonte dati","sourceDescription":"La mappa sovrappone l’estensione globale delle barriere, le osservazioni di coralli OBIS, i rilievi standardizzati IMOS/AODN sulla densità dei pesci e i dati locali dei siti di immersione; le osservazioni vengono memorizzate in modo persistente per area nel browser.","diveLegend":"Siti di immersione","diveLayerReady":"Dati dei siti di immersione pronti","diveZoomIn":"Ingrandisci a Z3+ per mostrare i siti di immersione","diveLoading":"Visualizzazione dei siti di immersione in quest’area…","diveCached":"Siti di immersione visualizzati per quest’area","divePartial":"Dati dei siti di immersione non disponibili","diveHoverDepth":"Intervallo di profondità","diveMidpoint":"Profondità","diveMinDepth":"Profondità minima","diveMaxDepth":"Profondità massima","diveLevel":"Livello","diveType":"Tipo di sito","diveSource":"Fonte","legendTitle":"Dati mappa","layerToggleHint":"Mostra o nascondi livello","reefLegend":"Estensione della barriera","speciesLegend":"Osservazioni di coralli","fishLegend":"Densità dei pesci","bioZoomIn":"Le icone delle osservazioni sono nascoste a questo zoom; ingrandisci a Z3+ per mostrare i dati","bioPersisted":"Le osservazioni caricate restano visibili; ingrandisci per caricare nuove aree","bioLoading":"Caricamento delle osservazioni in questa vista…","bioLoaded":"Osservazioni della vista corrente caricate","bioLimited":"Grande quantità di dati; ingrandisci per maggiori dettagli","bioPartial":"Alcune aree non sono state caricate; quelle riuscite sono state mantenute. Aggiorna per riprovare","cacheLoaded":"Area caricata dalla cache locale del browser","apiLoaded":"Aggiornato da fonti remote e salvato nella cache locale","cacheRefreshing":"Aggiornamento dei dati dell’area corrente…","cacheRefresh":"Aggiorna","cacheRefreshTitle":"Ignora la cache locale e recupera di nuovo quest’area da OBIS / AODN","offlineBuild":"⬇ Crea HTML offline completo","offlineBuildTitle":"Scarica una volta i dati globali OBIS sui coralli e AODN/NRMN sui pesci di barriera, quindi genera un HTML con i dati incorporati","offlineReady":"Dati incorporati completi pronti; i livelli OBIS / AODN non chiamano più API remote","offlineBuildStart":"Preparazione dello snapshot globale…","offlineBuildObis":"Coralli OBIS","offlineBuildFish":"Pesci di barriera AODN/NRMN","offlineBuildPacking":"Compressione dati e generazione HTML…","offlineBuildDone":"HTML offline generato; download avviato","offlineBuildError":"Generazione non riuscita","richnessLabel":"Specie di corallo registrate nelle vicinanze","richnessLoading":"Caricamento…","richnessNone":"Nessuna osservazione","richnessSuffix":"specie","richnessError":"Non disponibile","fishDensityLabel":"Densità dei pesci nelle vicinanze","fishDensityLoading":"Caricamento…","fishDensityNoSurvey":"Nessun rilievo standardizzato nelle vicinanze","fishDensityError":"Non disponibile","fishDensityUnit":"pesci / 100 m²","obisCoralSourceSuffix":"taxa corallini combinati","legendZoomIn":"Ingrandisci a Z{z}+ per mostrare","legendGrid":"Griglia di densità","legendCluster":"Raggruppati","legendPoint":"Punti individuali","reefPopupTitle":"Estensione della barriera corallina","clusterDive":"{count} siti di immersione","clusterFish":"{count} punti di rilievo dei pesci","clusterCoral":"{count} punti corallo","fishSurveyTitle":"Rilievo dei pesci di barriera","fishSurveyArea":"Blocco di rilievo standardizzato: 250 m²","obisRecords":"osservazioni OBIS","coralSpecies":"specie di corallo","occurrenceRecords":"{count} osservazioni","speciesCount":"{count} specie","moreSpecies":"+ {count} altre specie","speciesDetailsLoading":"Caricamento dettagli delle specie…","speciesDetailsUnavailable":"Dettagli delle specie non disponibili","coralDensity":"Densità dei coralli","diveSiteGeneric":"Sito di immersione","meterUnit":"m"},"ru":{"pageTitle":"DiveAtlas — Где и когда нырять: 16 000+ мест с оценкой","brandTitle":"DiveAtlas — карта дайвинга","brandSubtitle":"Распространение коралловых рифов","themeTitle":"Сменить стиль карты","collapseTitle":"Свернуть","launcherTitle":"Открыть панель","diveSearchPlaceholder":"Куда нырнуть дальше?","diveSearchClear":"Очистить поиск","diveSearchResults":"Результаты поиска дайв-сайтов","diveSearchEmpty":"Подходящие дайв-сайты не найдены","sources":"Источник данных","sourceDescription":"Карта объединяет глобальные границы рифов, наблюдения кораллов OBIS, стандартизированные исследования плотности рифовых рыб IMOS/AODN и локальные данные дайв-сайтов; наблюдения постоянно кэшируются по районам в браузере.","diveLegend":"Дайв-сайты","diveLayerReady":"Данные дайв-сайтов готовы","diveZoomIn":"Увеличьте до Z3+, чтобы показать дайв-сайты","diveLoading":"Показываем дайв-сайты в этой области…","diveCached":"Дайв-сайты для этой области отображены","divePartial":"Данные дайв-сайтов недоступны","diveHoverDepth":"Диапазон глубин","diveMidpoint":"Глубина","diveMinDepth":"Минимальная глубина","diveMaxDepth":"Максимальная глубина","diveLevel":"Уровень","diveType":"Тип сайта","diveSource":"Источник","legendTitle":"Данные карты","layerToggleHint":"Показать или скрыть слой","reefLegend":"Границы рифов","speciesLegend":"Наблюдения кораллов","fishLegend":"Плотность рыб","bioZoomIn":"На этом масштабе значки наблюдений скрыты; увеличьте до Z3+, чтобы показать данные","bioPersisted":"Загруженные наблюдения остаются видимыми; увеличьте масштаб для загрузки новых областей","bioLoading":"Загрузка наблюдений в текущем виде…","bioLoaded":"Наблюдения текущего вида загружены","bioLimited":"Большой объём данных; увеличьте масштаб для более подробного просмотра","bioPartial":"Некоторые области карты не загрузились; успешно загруженные области сохранены. Обновите, чтобы повторить","cacheLoaded":"Эта область загружена из локального кэша браузера","apiLoaded":"Обновлено из удалённых источников и сохранено в локальном кэше","cacheRefreshing":"Обновление данных текущей области…","cacheRefresh":"Обновить","cacheRefreshTitle":"Игнорировать локальный кэш и заново получить эту область из OBIS / AODN","offlineBuild":"⬇ Создать полный офлайн HTML","offlineBuildTitle":"Один раз загрузить глобальные данные OBIS по кораллам и AODN/NRMN по рифовым рыбам, затем создать HTML со встроенными данными","offlineReady":"Полные встроенные данные готовы; слои OBIS / AODN больше не обращаются к удалённым API","offlineBuildStart":"Подготовка глобального снимка…","offlineBuildObis":"Кораллы OBIS","offlineBuildFish":"Рифовые рыбы AODN/NRMN","offlineBuildPacking":"Сжатие данных и создание HTML…","offlineBuildDone":"Офлайн HTML создан; загрузка началась","offlineBuildError":"Ошибка создания","richnessLabel":"Виды кораллов, отмеченные поблизости","richnessLoading":"Загрузка…","richnessNone":"Нет наблюдений","richnessSuffix":"видов","richnessError":"Недоступно","fishDensityLabel":"Плотность рыб поблизости","fishDensityLoading":"Загрузка…","fishDensityNoSurvey":"Поблизости нет стандартизированных исследований","fishDensityError":"Недоступно","fishDensityUnit":"рыб / 100 м²","obisCoralSourceSuffix":"объединённые таксоны кораллов","legendZoomIn":"Увеличьте до Z{z}+, чтобы показать","legendGrid":"Сетка плотности","legendCluster":"Сгруппировано","legendPoint":"Отдельные точки","reefPopupTitle":"Границы кораллового рифа","clusterDive":"{count} дайв-сайтов","clusterFish":"{count} точек исследования рыб","clusterCoral":"{count} точек кораллов","fishSurveyTitle":"Исследование рифовых рыб","fishSurveyArea":"Стандартизированный блок исследования: 250 м²","obisRecords":"наблюдений OBIS","coralSpecies":"видов кораллов","occurrenceRecords":"{count} наблюдений","speciesCount":"{count} видов","moreSpecies":"+ ещё {count} видов","speciesDetailsLoading":"Загрузка сведений о видах…","speciesDetailsUnavailable":"Сведения о видах недоступны","coralDensity":"Плотность кораллов","diveSiteGeneric":"Дайв-сайт","meterUnit":"м"},"pt":{"pageTitle":"DiveAtlas – Onde e quando mergulhar: 16.000+ locais avaliados","brandTitle":"DiveAtlas – Mapa de mergulho","brandSubtitle":"Distribuição de recifes de coral","themeTitle":"Alternar estilo do mapa","collapseTitle":"Recolher","launcherTitle":"Abrir painel","diveSearchPlaceholder":"Onde mergulhar a seguir?","diveSearchClear":"Limpar pesquisa","diveSearchResults":"Resultados de pontos de mergulho","diveSearchEmpty":"Nenhum ponto de mergulho correspondente","sources":"Fonte de dados","sourceDescription":"O mapa sobrepõe a extensão global dos recifes, registros de corais do OBIS, levantamentos padronizados de densidade de peixes IMOS/AODN e dados locais de pontos de mergulho; as observações são armazenadas de forma persistente por área no navegador.","diveLegend":"Pontos de mergulho","diveLayerReady":"Dados de pontos de mergulho prontos","diveZoomIn":"Amplie para Z3+ para mostrar pontos de mergulho","diveLoading":"Mostrando pontos de mergulho nesta área…","diveCached":"Pontos de mergulho exibidos para esta área","divePartial":"Dados de pontos de mergulho indisponíveis","diveHoverDepth":"Faixa de profundidade","diveMidpoint":"Profundidade","diveMinDepth":"Profundidade mínima","diveMaxDepth":"Profundidade máxima","diveLevel":"Nível","diveType":"Tipo de ponto","diveSource":"Fonte","legendTitle":"Dados do mapa","layerToggleHint":"Mostrar ou ocultar camada","reefLegend":"Extensão do recife","speciesLegend":"Registros de corais","fishLegend":"Densidade de peixes","bioZoomIn":"Os ícones de observação estão ocultos neste zoom; amplie para Z3+ para mostrar os dados","bioPersisted":"As observações carregadas permanecem visíveis; amplie para carregar novas áreas","bioLoading":"Carregando observações nesta visualização…","bioLoaded":"Observações da visualização atual carregadas","bioLimited":"Grande volume de dados; amplie para obter mais detalhes","bioPartial":"Algumas áreas não foram carregadas; as áreas bem-sucedidas foram mantidas. Atualize para tentar novamente","cacheLoaded":"Esta área foi carregada do cache local do navegador","apiLoaded":"Atualizado a partir de fontes remotas e salvo no cache local","cacheRefreshing":"Atualizando dados da área atual…","cacheRefresh":"Atualizar","cacheRefreshTitle":"Ignorar o cache local e buscar novamente esta área no OBIS / AODN","offlineBuild":"⬇ Criar HTML offline completo","offlineBuildTitle":"Buscar uma vez os dados globais de corais OBIS e peixes de recife AODN/NRMN e gerar um HTML com os dados incorporados","offlineReady":"Dados incorporados completos prontos; as camadas OBIS / AODN não acessam mais APIs remotas","offlineBuildStart":"Preparando o snapshot global…","offlineBuildObis":"Corais OBIS","offlineBuildFish":"Peixes de recife AODN/NRMN","offlineBuildPacking":"Compactando dados e gerando HTML…","offlineBuildDone":"HTML offline gerado; download iniciado","offlineBuildError":"Falha na geração","richnessLabel":"Espécies de coral registradas nas proximidades","richnessLoading":"Carregando…","richnessNone":"Sem registros","richnessSuffix":"espécies","richnessError":"Indisponível","fishDensityLabel":"Densidade de peixes nas proximidades","fishDensityLoading":"Carregando…","fishDensityNoSurvey":"Nenhum levantamento padronizado nas proximidades","fishDensityError":"Indisponível","fishDensityUnit":"peixes / 100 m²","obisCoralSourceSuffix":"táxons de coral combinados","legendZoomIn":"Amplie para Z{z}+ para mostrar","legendGrid":"Grade de densidade","legendCluster":"Agrupado","legendPoint":"Pontos individuais","reefPopupTitle":"Extensão do recife de coral","clusterDive":"{count} pontos de mergulho","clusterFish":"{count} pontos de levantamento de peixes","clusterCoral":"{count} pontos de coral","fishSurveyTitle":"Levantamento de peixes de recife","fishSurveyArea":"Bloco de levantamento padronizado: 250 m²","obisRecords":"registros OBIS","coralSpecies":"espécies de coral","occurrenceRecords":"{count} registros","speciesCount":"{count} espécies","moreSpecies":"+ {count} outras espécies","speciesDetailsLoading":"Carregando detalhes das espécies…","speciesDetailsUnavailable":"Detalhes das espécies indisponíveis","coralDensity":"Densidade de corais","diveSiteGeneric":"Ponto de mergulho","meterUnit":"m"},"sv":{"pageTitle":"DiveAtlas – Var och när dyka: 16 000+ dykplatser betygsatta","brandTitle":"DiveAtlas – Dykkarta","brandSubtitle":"Utbredning av korallrev","themeTitle":"Byt kartstil","collapseTitle":"Fäll ihop","launcherTitle":"Öppna panel","diveSearchPlaceholder":"Var dyker du härnäst?","diveSearchClear":"Rensa sökning","diveSearchResults":"Sökresultat för dykplatser","diveSearchEmpty":"Inga matchande dykplatser","sources":"Datakälla","sourceDescription":"Kartan visar global revutbredning, OBIS-korallobservationer, standardiserade IMOS/AODN-mätningar av fiskdensitet och lokala dykplatsdata; observationsdata lagras beständigt per område i webbläsaren.","diveLegend":"Dykplatser","diveLayerReady":"Dykplatsdata klara","diveZoomIn":"Zooma till Z3+ för att visa dykplatser","diveLoading":"Visar dykplatser i det här området…","diveCached":"Dykplatser visas för det här området","divePartial":"Dykplatsdata är inte tillgängliga","diveHoverDepth":"Djupintervall","diveMidpoint":"Djup","diveMinDepth":"Minsta djup","diveMaxDepth":"Största djup","diveLevel":"Nivå","diveType":"Platstyp","diveSource":"Källa","legendTitle":"Kartdata","layerToggleHint":"Visa eller dölj lager","reefLegend":"Revutbredning","speciesLegend":"Korallobservationer","fishLegend":"Fiskdensitet","bioZoomIn":"Observationsikoner är dolda på den här zoomnivån; zooma till Z3+ för att visa data","bioPersisted":"Inlästa observationer förblir synliga; zooma in för att ladda nya områden","bioLoading":"Laddar observationer i den här vyn…","bioLoaded":"Observationer i aktuell vy inlästa","bioLimited":"Stor datamängd; zooma in för mer detaljer","bioPartial":"Vissa kartområden kunde inte laddas; lyckade områden behölls. Uppdatera för att försöka igen","cacheLoaded":"Området laddades från webbläsarens lokala cache","apiLoaded":"Uppdaterat från fjärrkällor och sparat i lokal cache","cacheRefreshing":"Uppdaterar data för aktuellt område…","cacheRefresh":"Uppdatera","cacheRefreshTitle":"Ignorera lokal cache och hämta området igen från OBIS / AODN","offlineBuild":"⬇ Skapa fullständig offline-HTML","offlineBuildTitle":"Hämta globala OBIS-korall- och AODN/NRMN-revfiskdata en gång och skapa sedan en HTML med inbäddade data","offlineReady":"Fullständiga inbäddade data klara; OBIS-/AODN-lager anropar inte längre fjärr-API:er","offlineBuildStart":"Förbereder global ögonblicksbild…","offlineBuildObis":"OBIS-koraller","offlineBuildFish":"AODN/NRMN-revfisk","offlineBuildPacking":"Komprimerar data och skapar HTML…","offlineBuildDone":"Offline-HTML skapad; nedladdning startad","offlineBuildError":"Skapandet misslyckades","richnessLabel":"Korallarter registrerade i närheten","richnessLoading":"Laddar…","richnessNone":"Inga observationer","richnessSuffix":"arter","richnessError":"Inte tillgängligt","fishDensityLabel":"Fiskdensitet i närheten","fishDensityLoading":"Laddar…","fishDensityNoSurvey":"Ingen standardiserad undersökning i närheten","fishDensityError":"Inte tillgängligt","fishDensityUnit":"fiskar / 100 m²","obisCoralSourceSuffix":"kombinerade koralltaxa","legendZoomIn":"Zooma till Z{z}+ för att visa","legendGrid":"Densitetsrutnät","legendCluster":"Grupperat","legendPoint":"Enskilda punkter","reefPopupTitle":"Korallrevets utbredning","clusterDive":"{count} dykplatser","clusterFish":"{count} fiskundersökningspunkter","clusterCoral":"{count} korallpunkter","fishSurveyTitle":"Revfiskundersökning","fishSurveyArea":"Standardiserat undersökningsblock: 250 m²","obisRecords":"OBIS-observationer","coralSpecies":"korallarter","occurrenceRecords":"{count} observationer","speciesCount":"{count} arter","moreSpecies":"+ {count} fler arter","speciesDetailsLoading":"Laddar artdetaljer…","speciesDetailsUnavailable":"Artdetaljer är inte tillgängliga","coralDensity":"Koralltäthet","diveSiteGeneric":"Dykplats","meterUnit":"m"},"no":{"pageTitle":"DiveAtlas – Hvor og når dykke: 16 000+ dykkesteder vurdert","brandTitle":"DiveAtlas – Dykkekart","brandSubtitle":"Utbredelse av korallrev","themeTitle":"Bytt kartstil","collapseTitle":"Slå sammen","launcherTitle":"Åpne panel","diveSearchPlaceholder":"Hvor skal du dykke neste gang?","diveSearchClear":"Tøm søk","diveSearchResults":"Søkeresultater for dykkesteder","diveSearchEmpty":"Ingen matchende dykkesteder","sources":"Datakilde","sourceDescription":"Kartet viser global revutbredelse, OBIS-korallobservasjoner, standardiserte IMOS/AODN-målinger av fisketetthet og lokale dykkestedsdata; observasjonsdata lagres vedvarende per område i nettleseren.","diveLegend":"Dykkesteder","diveLayerReady":"Dykkestedsdata klare","diveZoomIn":"Zoom til Z3+ for å vise dykkesteder","diveLoading":"Viser dykkesteder i dette området…","diveCached":"Dykkesteder vises for dette området","divePartial":"Dykkestedsdata er utilgjengelige","diveHoverDepth":"Dybdeområde","diveMidpoint":"Dybde","diveMinDepth":"Minste dybde","diveMaxDepth":"Største dybde","diveLevel":"Nivå","diveType":"Stedstype","diveSource":"Kilde","legendTitle":"Kartdata","layerToggleHint":"Vis eller skjul lag","reefLegend":"Revutbredelse","speciesLegend":"Korallobservasjoner","fishLegend":"Fisketetthet","bioZoomIn":"Observasjonsikoner er skjult på dette zoomnivået; zoom til Z3+ for å vise data","bioPersisted":"Innlastede observasjoner forblir synlige; zoom inn for å laste nye områder","bioLoading":"Laster observasjoner i denne visningen…","bioLoaded":"Observasjoner i gjeldende visning lastet","bioLimited":"Stor datamengde; zoom inn for flere detaljer","bioPartial":"Noen kartområder kunne ikke lastes; vellykkede områder ble beholdt. Oppdater for å prøve igjen","cacheLoaded":"Området ble lastet fra nettleserens lokale hurtiglager","apiLoaded":"Oppdatert fra eksterne kilder og lagret i lokalt hurtiglager","cacheRefreshing":"Oppdaterer data for gjeldende område…","cacheRefresh":"Oppdater","cacheRefreshTitle":"Ignorer lokalt hurtiglager og hent området på nytt fra OBIS / AODN","offlineBuild":"⬇ Lag fullstendig offline-HTML","offlineBuildTitle":"Hent globale OBIS-koralldata og AODN/NRMN-revfiskdata én gang, og lag deretter en HTML med innebygde data","offlineReady":"Fullstendige innebygde data klare; OBIS-/AODN-lag bruker ikke lenger eksterne API-er","offlineBuildStart":"Forbereder globalt øyeblikksbilde…","offlineBuildObis":"OBIS-koraller","offlineBuildFish":"AODN/NRMN-revfisk","offlineBuildPacking":"Komprimerer data og lager HTML…","offlineBuildDone":"Offline-HTML opprettet; nedlasting startet","offlineBuildError":"Oppretting mislyktes","richnessLabel":"Korallarter registrert i nærheten","richnessLoading":"Laster…","richnessNone":"Ingen observasjoner","richnessSuffix":"arter","richnessError":"Utilgjengelig","fishDensityLabel":"Fisketetthet i nærheten","fishDensityLoading":"Laster…","fishDensityNoSurvey":"Ingen standardisert undersøkelse i nærheten","fishDensityError":"Utilgjengelig","fishDensityUnit":"fisk / 100 m²","obisCoralSourceSuffix":"kombinerte koralltaksa","legendZoomIn":"Zoom til Z{z}+ for å vise","legendGrid":"Tetthetsrutenett","legendCluster":"Gruppert","legendPoint":"Enkeltpunkter","reefPopupTitle":"Korallrevets utbredelse","clusterDive":"{count} dykkesteder","clusterFish":"{count} fiskemålingspunkter","clusterCoral":"{count} korallpunkter","fishSurveyTitle":"Revfiskundersøkelse","fishSurveyArea":"Standardisert undersøkelsesblokk: 250 m²","obisRecords":"OBIS-observasjoner","coralSpecies":"korallarter","occurrenceRecords":"{count} observasjoner","speciesCount":"{count} arter","moreSpecies":"+ {count} flere arter","speciesDetailsLoading":"Laster artsdetaljer…","speciesDetailsUnavailable":"Artsdetaljer er utilgjengelige","coralDensity":"Koralltetthet","diveSiteGeneric":"Dykkested","meterUnit":"m"},"es":{"pageTitle":"DiveAtlas – Dónde y cuándo bucear: 16.000+ sitios valorados","brandTitle":"DiveAtlas – Mapa de buceo","brandSubtitle":"Distribución de arrecifes de coral","themeTitle":"Cambiar estilo del mapa","collapseTitle":"Contraer","launcherTitle":"Abrir panel","diveSearchPlaceholder":"¿Dónde bucearás después?","diveSearchClear":"Borrar búsqueda","diveSearchResults":"Resultados de búsqueda de sitios de buceo","diveSearchEmpty":"No hay sitios de buceo coincidentes","sources":"Fuente de datos","sourceDescription":"El mapa superpone la extensión global de los arrecifes, observaciones de coral de OBIS, estudios estandarizados de densidad de peces IMOS/AODN y datos locales de sitios de buceo; las observaciones se almacenan de forma persistente por zona en el navegador.","diveLegend":"Sitios de buceo","diveLayerReady":"Datos de sitios de buceo listos","diveZoomIn":"Amplía a Z3+ para mostrar sitios de buceo","diveLoading":"Mostrando sitios de buceo en esta zona…","diveCached":"Sitios de buceo mostrados para esta zona","divePartial":"Datos de sitios de buceo no disponibles","diveHoverDepth":"Rango de profundidad","diveMidpoint":"Profundidad","diveMinDepth":"Profundidad mínima","diveMaxDepth":"Profundidad máxima","diveLevel":"Nivel","diveType":"Tipo de sitio","diveSource":"Fuente","legendTitle":"Datos del mapa","layerToggleHint":"Mostrar u ocultar capa","reefLegend":"Extensión del arrecife","speciesLegend":"Observaciones de coral","fishLegend":"Densidad de peces","bioZoomIn":"Los iconos de observación están ocultos a este nivel; amplía a Z3+ para mostrar los datos","bioPersisted":"Las observaciones cargadas permanecen visibles; amplía para cargar nuevas zonas","bioLoading":"Cargando observaciones en esta vista…","bioLoaded":"Observaciones de la vista actual cargadas","bioLimited":"Gran volumen de datos; amplía para obtener más detalle","bioPartial":"Algunas zonas no se pudieron cargar; las zonas correctas se conservaron. Actualiza para reintentar","cacheLoaded":"Esta zona se cargó desde la caché local del navegador","apiLoaded":"Actualizado desde fuentes remotas y guardado en la caché local","cacheRefreshing":"Actualizando datos de la zona actual…","cacheRefresh":"Actualizar","cacheRefreshTitle":"Ignorar la caché local y volver a obtener esta zona de OBIS / AODN","offlineBuild":"⬇ Crear HTML sin conexión completo","offlineBuildTitle":"Descargar una vez los datos globales de coral OBIS y peces de arrecife AODN/NRMN y generar un HTML con los datos integrados","offlineReady":"Datos integrados completos listos; las capas OBIS / AODN ya no usan API remotas","offlineBuildStart":"Preparando la instantánea global…","offlineBuildObis":"Corales OBIS","offlineBuildFish":"Peces de arrecife AODN/NRMN","offlineBuildPacking":"Comprimiendo datos y generando HTML…","offlineBuildDone":"HTML sin conexión generado; descarga iniciada","offlineBuildError":"Error de generación","richnessLabel":"Especies de coral registradas cerca","richnessLoading":"Cargando…","richnessNone":"Sin observaciones","richnessSuffix":"especies","richnessError":"No disponible","fishDensityLabel":"Densidad de peces cercana","fishDensityLoading":"Cargando…","fishDensityNoSurvey":"No hay estudios estandarizados cercanos","fishDensityError":"No disponible","fishDensityUnit":"peces / 100 m²","obisCoralSourceSuffix":"taxones de coral combinados","legendZoomIn":"Amplía a Z{z}+ para mostrar","legendGrid":"Cuadrícula de densidad","legendCluster":"Agrupado","legendPoint":"Puntos individuales","reefPopupTitle":"Extensión del arrecife de coral","clusterDive":"{count} sitios de buceo","clusterFish":"{count} puntos de estudio de peces","clusterCoral":"{count} puntos de coral","fishSurveyTitle":"Estudio de peces de arrecife","fishSurveyArea":"Bloque de estudio estandarizado: 250 m²","obisRecords":"observaciones OBIS","coralSpecies":"especies de coral","occurrenceRecords":"{count} observaciones","speciesCount":"{count} especies","moreSpecies":"+ {count} especies más","speciesDetailsLoading":"Cargando detalles de especies…","speciesDetailsUnavailable":"Detalles de especies no disponibles","coralDensity":"Densidad de coral","diveSiteGeneric":"Sitio de buceo","meterUnit":"m"},"ko":{"pageTitle":"DiveAtlas – 언제, 어디서 다이빙할까? 16,000+ 포인트 평가","brandTitle":"DiveAtlas 다이빙 지도","brandSubtitle":"산호초 분포","themeTitle":"지도 스타일 전환","collapseTitle":"접기","launcherTitle":"패널 열기","diveSearchPlaceholder":"다음엔 어디에서 다이빙할까요?","diveSearchClear":"검색 지우기","diveSearchResults":"다이빙 포인트 검색 결과","diveSearchEmpty":"일치하는 다이빙 포인트가 없습니다","sources":"데이터 출처","sourceDescription":"이 지도는 전 세계 산호초 범위, OBIS 산호 관측 기록, IMOS/AODN 표준화 어류 밀도 조사, 로컬 다이빙 포인트 데이터를 함께 표시하며 관측 데이터는 지역별로 브라우저에 지속적으로 캐시됩니다.","diveLegend":"다이빙 포인트","diveLayerReady":"다이빙 포인트 데이터 준비 완료","diveZoomIn":"Z3+까지 확대하면 다이빙 포인트를 표시합니다","diveLoading":"현재 지역의 다이빙 포인트를 표시하는 중…","diveCached":"현재 지역의 다이빙 포인트를 표시했습니다","divePartial":"다이빙 포인트 데이터를 사용할 수 없습니다","diveHoverDepth":"수심 범위","diveMidpoint":"수심","diveMinDepth":"최소 수심","diveMaxDepth":"최대 수심","diveLevel":"난이도","diveType":"포인트 유형","diveSource":"출처","legendTitle":"지도 데이터","layerToggleHint":"레이어 표시 또는 숨기기","reefLegend":"산호초 범위","speciesLegend":"산호 기록","fishLegend":"어류 밀도","bioZoomIn":"이 확대 수준에서는 관측 아이콘이 숨겨집니다. Z3+까지 확대하면 표시됩니다","bioPersisted":"불러온 관측 데이터는 계속 표시되며 확대하면 새 지역을 추가로 불러옵니다","bioLoading":"현재 화면의 관측 데이터를 불러오는 중…","bioLoaded":"현재 화면의 관측 데이터를 불러왔습니다","bioLimited":"데이터가 많습니다. 더 확대하면 상세 조사 정보를 볼 수 있습니다","bioPartial":"일부 지역을 불러오지 못했습니다. 성공한 지역은 유지됩니다. 새로고침하여 다시 시도하세요","cacheLoaded":"현재 지역을 브라우저 로컬 캐시에서 불러왔습니다","apiLoaded":"원격 데이터에서 업데이트하여 로컬 캐시에 저장했습니다","cacheRefreshing":"현재 지역 데이터를 새로고침하는 중…","cacheRefresh":"새로고침","cacheRefreshTitle":"로컬 캐시를 무시하고 OBIS / AODN에서 현재 지역을 다시 가져옵니다","offlineBuild":"⬇ 전체 오프라인 HTML 생성","offlineBuildTitle":"전 세계 OBIS 산호 및 AODN/NRMN 암초 어류 데이터를 한 번 가져온 뒤 데이터를 포함한 HTML을 생성합니다","offlineReady":"전체 내장 데이터 준비 완료. OBIS / AODN 레이어는 더 이상 원격 API를 호출하지 않습니다","offlineBuildStart":"전 세계 스냅샷 준비 중…","offlineBuildObis":"OBIS 산호","offlineBuildFish":"AODN/NRMN 암초 어류","offlineBuildPacking":"데이터 압축 및 HTML 생성 중…","offlineBuildDone":"오프라인 HTML 생성 완료. 다운로드를 시작했습니다","offlineBuildError":"생성 실패","richnessLabel":"주변에 기록된 산호 종","richnessLoading":"불러오는 중…","richnessNone":"기록 없음","richnessSuffix":"종","richnessError":"사용 불가","fishDensityLabel":"주변 어류 밀도","fishDensityLoading":"불러오는 중…","fishDensityNoSurvey":"주변에 표준화 조사가 없습니다","fishDensityError":"사용 불가","fishDensityUnit":"마리 / 100 m²","obisCoralSourceSuffix":"통합 산호 분류군","legendZoomIn":"Z{z}+까지 확대하여 표시","legendGrid":"밀도 격자","legendCluster":"클러스터","legendPoint":"개별 포인트","reefPopupTitle":"산호초 범위","clusterDive":"다이빙 포인트 {count}개","clusterFish":"어류 조사 포인트 {count}개","clusterCoral":"산호 포인트 {count}개","fishSurveyTitle":"암초 어류 조사","fishSurveyArea":"표준화 조사 블록: 250 m²","obisRecords":"OBIS 기록","coralSpecies":"산호 종","occurrenceRecords":"관측 기록 {count}개","speciesCount":"{count}종","moreSpecies":"그 외 {count}종","speciesDetailsLoading":"종 상세정보를 불러오는 중…","speciesDetailsUnavailable":"종 상세정보를 사용할 수 없습니다","coralDensity":"산호 밀도","diveSiteGeneric":"다이빙 포인트","meterUnit":"m"},"id":{"pageTitle":"DiveAtlas – Di mana & kapan menyelam: 16.000+ titik dinilai","brandTitle":"DiveAtlas – Peta selam","brandSubtitle":"Sebaran terumbu karang","themeTitle":"Ganti gaya peta","collapseTitle":"Ciutkan","launcherTitle":"Buka panel","diveSearchPlaceholder":"Mau menyelam ke mana selanjutnya?","diveSearchClear":"Hapus pencarian","diveSearchResults":"Hasil pencarian lokasi selam","diveSearchEmpty":"Tidak ada lokasi selam yang cocok","sources":"Sumber data","sourceDescription":"Peta menampilkan cakupan terumbu global, catatan karang OBIS, survei standar kepadatan ikan IMOS/AODN, dan data lokasi selam lokal; data observasi disimpan secara persisten per area di browser.","diveLegend":"Lokasi selam","diveLayerReady":"Data lokasi selam siap","diveZoomIn":"Perbesar ke Z3+ untuk menampilkan lokasi selam","diveLoading":"Menampilkan lokasi selam di area ini…","diveCached":"Lokasi selam untuk area ini ditampilkan","divePartial":"Data lokasi selam tidak tersedia","diveHoverDepth":"Rentang kedalaman","diveMidpoint":"Kedalaman","diveMinDepth":"Kedalaman minimum","diveMaxDepth":"Kedalaman maksimum","diveLevel":"Tingkat","diveType":"Jenis lokasi","diveSource":"Sumber","legendTitle":"Data peta","layerToggleHint":"Tampilkan atau sembunyikan layer","reefLegend":"Cakupan terumbu","speciesLegend":"Catatan karang","fishLegend":"Kepadatan ikan","bioZoomIn":"Ikon observasi disembunyikan pada tingkat zoom ini; perbesar ke Z3+ untuk menampilkan data","bioPersisted":"Observasi yang sudah dimuat tetap terlihat; perbesar untuk memuat area baru","bioLoading":"Memuat observasi pada tampilan ini…","bioLoaded":"Observasi pada tampilan saat ini telah dimuat","bioLimited":"Data sangat banyak; perbesar untuk detail survei yang lebih lengkap","bioPartial":"Beberapa area gagal dimuat; area yang berhasil tetap dipertahankan. Muat ulang untuk mencoba lagi","cacheLoaded":"Area ini dimuat dari cache lokal browser","apiLoaded":"Diperbarui dari sumber jarak jauh dan disimpan ke cache lokal","cacheRefreshing":"Memperbarui data area saat ini…","cacheRefresh":"Muat ulang","cacheRefreshTitle":"Abaikan cache lokal dan ambil kembali area ini dari OBIS / AODN","offlineBuild":"⬇ Buat HTML offline lengkap","offlineBuildTitle":"Ambil satu kali data karang global OBIS dan ikan terumbu AODN/NRMN, lalu buat HTML dengan data tertanam","offlineReady":"Data tertanam lengkap siap; layer OBIS / AODN tidak lagi memanggil API jarak jauh","offlineBuildStart":"Menyiapkan snapshot global…","offlineBuildObis":"Karang OBIS","offlineBuildFish":"Ikan terumbu AODN/NRMN","offlineBuildPacking":"Mengompresi data dan membuat HTML…","offlineBuildDone":"HTML offline dibuat; unduhan dimulai","offlineBuildError":"Pembuatan gagal","richnessLabel":"Spesies karang yang tercatat di sekitar","richnessLoading":"Memuat…","richnessNone":"Tidak ada catatan","richnessSuffix":"spesies","richnessError":"Tidak tersedia","fishDensityLabel":"Kepadatan ikan di sekitar","fishDensityLoading":"Memuat…","fishDensityNoSurvey":"Tidak ada survei standar di sekitar","fishDensityError":"Tidak tersedia","fishDensityUnit":"ikan / 100 m²","obisCoralSourceSuffix":"taksa karang gabungan","legendZoomIn":"Perbesar ke Z{z}+ untuk menampilkan","legendGrid":"Grid kepadatan","legendCluster":"Dikelompokkan","legendPoint":"Titik individual","reefPopupTitle":"Cakupan terumbu karang","clusterDive":"{count} lokasi selam","clusterFish":"{count} titik survei ikan","clusterCoral":"{count} titik karang","fishSurveyTitle":"Survei ikan terumbu","fishSurveyArea":"Blok survei standar: 250 m²","obisRecords":"catatan OBIS","coralSpecies":"spesies karang","occurrenceRecords":"{count} catatan","speciesCount":"{count} spesies","moreSpecies":"+ {count} spesies lainnya","speciesDetailsLoading":"Memuat detail spesies…","speciesDetailsUnavailable":"Detail spesies tidak tersedia","coralDensity":"Kepadatan karang","diveSiteGeneric":"Lokasi selam","meterUnit":"m"}})) {
-    I18N[lang] = { ...I18N.en, ...values };
-  }
+  languagePatch('ja', 'I18N#2', values => Object.assign(I18N.ja, values));
+  // A language loaded later starts from English as it stands here.
+  const I18N_EN_FOR_LOCALES = { ...I18N.en };
+  forEachLanguage(languageTable('I18N_LOCALES', {}), (lang, values) => {
+    I18N[lang] = { ...I18N_EN_FOR_LOCALES, ...values };
+  });
 
-  const POPUP_COPY_I18N = {
-    zh: { reefPopupContext: '已绘制的珊瑚礁分布', speciesFieldLabel: '珊瑚种类', fishSurveyBlock: '调查区块', occurrenceRecord: '{count} 条 occurrence 记录' },
-    en: { reefPopupContext: 'Mapped reef distribution', speciesFieldLabel: 'Species', fishSurveyBlock: 'Survey block', occurrenceRecord: '{count} occurrence record' },
-    ja: { reefPopupContext: 'マッピング済みのサンゴ礁分布', speciesFieldLabel: '種', fishSurveyBlock: '調査ブロック', occurrenceRecord: '{count} 件の occurrence 記録' },
-    fr: { reefPopupContext: 'Répartition cartographiée des récifs', speciesFieldLabel: 'Espèce', fishSurveyBlock: 'Bloc d’étude', occurrenceRecord: '{count} observation' },
-    de: { reefPopupContext: 'Kartierte Riffverbreitung', speciesFieldLabel: 'Art', fishSurveyBlock: 'Untersuchungsblock', occurrenceRecord: '{count} Vorkommen' },
-    nl: { reefPopupContext: 'In kaart gebrachte rifverspreiding', speciesFieldLabel: 'Soort', fishSurveyBlock: 'Onderzoeksblok', occurrenceRecord: '{count} waarneming' },
-    it: { reefPopupContext: 'Distribuzione cartografata delle barriere coralline', speciesFieldLabel: 'Specie', fishSurveyBlock: 'Blocco di campionamento', occurrenceRecord: '{count} occorrenza' },
-    ru: { reefPopupContext: 'Отображённое распределение рифов', speciesFieldLabel: 'Вид', fishSurveyBlock: 'Блок обследования', occurrenceRecord: '{count} запись' },
-    pt: { reefPopupContext: 'Distribuição cartografada dos recifes', speciesFieldLabel: 'Espécie', fishSurveyBlock: 'Bloco de amostragem', occurrenceRecord: '{count} ocorrência' },
-    sv: { reefPopupContext: 'Kartlagd revutbredning', speciesFieldLabel: 'Art', fishSurveyBlock: 'Undersökningsblock', occurrenceRecord: '{count} observation' },
-    no: { reefPopupContext: 'Kartlagt revutbredning', speciesFieldLabel: 'Art', fishSurveyBlock: 'Undersøkelsesblokk', occurrenceRecord: '{count} observasjon' },
-    es: { reefPopupContext: 'Distribución cartografiada de arrecifes', speciesFieldLabel: 'Especie', fishSurveyBlock: 'Bloque de muestreo', occurrenceRecord: '{count} registro de presencia' },
-    ko: { reefPopupContext: '지도에 표시된 산호초 분포', speciesFieldLabel: '종', fishSurveyBlock: '조사 블록', occurrenceRecord: '{count}건의 출현 기록' },
-    id: { reefPopupContext: 'Sebaran terumbu yang dipetakan', speciesFieldLabel: 'Spesies', fishSurveyBlock: 'Blok survei', occurrenceRecord: '{count} catatan kemunculan' }
-  };
-  Object.entries(POPUP_COPY_I18N).forEach(([lang, values]) => {
+  const POPUP_COPY_I18N = languageTable('POPUP_COPY_I18N', { en: { reefPopupContext: 'Mapped reef distribution', speciesFieldLabel: 'Species', fishSurveyBlock: 'Survey block', occurrenceRecord: '{count} occurrence record' } });
+  forEachLanguage(POPUP_COPY_I18N, (lang, values) => {
     Object.assign(I18N[lang], values);
   });
 
-  const MAP_LAYER_PANEL_I18N = {
-    zh: { legendTitle: '地图图层', cacheRefresh: '刷新数据', bulkAll: '全部', bulkShowAll: '全部显示', bulkDefault: '默认', bulkShowAllLabel: '显示所有图层', bulkDefaultLabel: '恢复默认图层', bathymetryContext: '基础背景', terrainLegend: '海底坡度', terrainDescription: '根据全球水深数据估算的海底坡度。各地细节程度不同，不可用于导航。', terrainAbout: '关于海底坡度', terrainScale: '坡度：平缓 → 陡峭' },
-    en: { legendTitle: 'Map layers', cacheRefresh: 'Refresh data', bulkAll: 'All', bulkShowAll: 'Show all', bulkDefault: 'Default', bulkShowAllLabel: 'Show all layers', bulkDefaultLabel: 'Restore default layers', bathymetryContext: 'Base context', terrainLegend: 'Terrain', terrainDescription: 'Estimated seafloor slope from global bathymetry. Detail varies by area; not for navigation.', terrainAbout: 'About terrain', terrainScale: 'Slope: gentle → steep' },
-    ja: { legendTitle: '地図レイヤー', cacheRefresh: 'データを更新', bulkAll: 'すべて', bulkShowAll: 'すべて表示', bulkDefault: 'デフォルト', bulkShowAllLabel: 'すべてのレイヤーを表示', bulkDefaultLabel: 'デフォルトのレイヤーに戻す', bathymetryContext: '背景情報', terrainLegend: '海底地形', terrainDescription: '全球水深データから推定した海底の傾斜です。地域によって詳細度が異なります。航行には使用しないでください。', terrainAbout: '海底地形について', terrainScale: '斜度：緩やか → 急' },
-    fr: { legendTitle: 'Couches de carte', cacheRefresh: 'Actualiser les données', bulkAll: 'Tout', bulkShowAll: 'Tout afficher', bulkDefault: 'Par défaut', bulkShowAllLabel: 'Afficher toutes les couches', bulkDefaultLabel: 'Restaurer les couches par défaut', bathymetryContext: 'Contexte de base', terrainLegend: 'Relief sous-marin', terrainDescription: 'Pente estimée des fonds marins à partir de la bathymétrie mondiale. Le niveau de détail varie selon la zone ; ne pas utiliser pour la navigation.', terrainAbout: 'À propos du relief sous-marin', terrainScale: 'Pente : douce → forte' },
-    de: { legendTitle: 'Kartenebenen', cacheRefresh: 'Daten aktualisieren', bulkAll: 'Alle', bulkShowAll: 'Alle anzeigen', bulkDefault: 'Standard', bulkShowAllLabel: 'Alle Ebenen anzeigen', bulkDefaultLabel: 'Standardeinstellungen der Ebenen wiederherstellen', bathymetryContext: 'Basiskontext', terrainLegend: 'Meeresbodenrelief', terrainDescription: 'Geschätzte Meeresboden-Neigung aus globalen Bathymetriedaten. Der Detailgrad variiert je nach Gebiet. Nicht zur Navigation verwenden.', terrainAbout: 'Informationen zum Meeresbodenrelief', terrainScale: 'Neigung: sanft → steil' },
-    nl: { legendTitle: 'Kaartlagen', cacheRefresh: 'Gegevens vernieuwen', bulkAll: 'Alles', bulkShowAll: 'Alles tonen', bulkDefault: 'Standaard', bulkShowAllLabel: 'Alle lagen tonen', bulkDefaultLabel: 'Standaardlagen herstellen', bathymetryContext: 'Basiscontext', terrainLegend: 'Zeebodemreliëf', terrainDescription: 'Geschatte zeebodemhelling op basis van wereldwijde bathymetrie. Het detail verschilt per gebied; niet voor navigatie.', terrainAbout: 'Over zeebodemreliëf', terrainScale: 'Helling: mild → steil' },
-    it: { legendTitle: 'Livelli mappa', cacheRefresh: 'Aggiorna i dati', bulkAll: 'Tutti', bulkShowAll: 'Mostra tutto', bulkDefault: 'Predefinito', bulkShowAllLabel: 'Mostra tutti i livelli', bulkDefaultLabel: 'Ripristina i livelli predefiniti', bathymetryContext: 'Contesto di base', terrainLegend: 'Rilievo sottomarino', terrainDescription: 'Pendenza dei fondali stimata dalla batimetria globale. Il livello di dettaglio varia per area; non usare per la navigazione.', terrainAbout: 'Informazioni sul rilievo sottomarino', terrainScale: 'Pendenza: lieve → ripida' },
-    ru: { legendTitle: 'Слои карты', cacheRefresh: 'Обновить данные', bulkAll: 'Все', bulkShowAll: 'Показать все', bulkDefault: 'По умолчанию', bulkShowAllLabel: 'Показать все слои', bulkDefaultLabel: 'Восстановить слои по умолчанию', bathymetryContext: 'Базовый контекст', terrainLegend: 'Рельеф дна', terrainDescription: 'Оценка уклона дна по глобальным данным батиметрии. Детализация зависит от района; не использовать для навигации.', terrainAbout: 'О рельефе морского дна', terrainScale: 'Уклон: пологий → крутой' },
-    pt: { legendTitle: 'Camadas do mapa', cacheRefresh: 'Atualizar dados', bulkAll: 'Tudo', bulkShowAll: 'Mostrar tudo', bulkDefault: 'Padrão', bulkShowAllLabel: 'Mostrar todas as camadas', bulkDefaultLabel: 'Restaurar camadas padrão', bathymetryContext: 'Contexto base', terrainLegend: 'Relevo submarino', terrainDescription: 'Declive do fundo marinho estimado a partir da batimetria global. O nível de detalhe varia por área; não usar para navegação.', terrainAbout: 'Sobre o relevo submarino', terrainScale: 'Declive: suave → íngreme' },
-    sv: { legendTitle: 'Kartlager', cacheRefresh: 'Uppdatera data', bulkAll: 'Alla', bulkShowAll: 'Visa alla', bulkDefault: 'Standard', bulkShowAllLabel: 'Visa alla lager', bulkDefaultLabel: 'Återställ standardlager', bathymetryContext: 'Grundkontext', terrainLegend: 'Havsbottenrelief', terrainDescription: 'Uppskattad lutning på havsbotten från global batymetri. Detaljnivån varierar mellan områden; inte för navigering.', terrainAbout: 'Om havsbottenrelief', terrainScale: 'Lutning: svag → brant' },
-    no: { legendTitle: 'Kartlag', cacheRefresh: 'Oppdater data', bulkAll: 'Alle', bulkShowAll: 'Vis alle', bulkDefault: 'Standard', bulkShowAllLabel: 'Vis alle lag', bulkDefaultLabel: 'Gjenopprett standardlag', bathymetryContext: 'Grunnkontekst', terrainLegend: 'Havbunnsrelieff', terrainDescription: 'Estimert helning på havbunnen fra global batymetri. Detaljnivået varierer mellom områder; ikke for navigasjon.', terrainAbout: 'Om havbunnsrelieff', terrainScale: 'Helning: slak → bratt' },
-    es: { legendTitle: 'Capas del mapa', cacheRefresh: 'Actualizar datos', bulkAll: 'Todo', bulkShowAll: 'Mostrar todo', bulkDefault: 'Predeterminado', bulkShowAllLabel: 'Mostrar todas las capas', bulkDefaultLabel: 'Restaurar capas predeterminadas', bathymetryContext: 'Contexto base', terrainLegend: 'Relieve submarino', terrainDescription: 'Pendiente del fondo marino estimada a partir de la batimetría mundial. El nivel de detalle varía según la zona; no usar para navegación.', terrainAbout: 'Acerca del relieve submarino', terrainScale: 'Pendiente: suave → pronunciada' },
-    ko: { legendTitle: '지도 레이어', cacheRefresh: '데이터 새로고침', bulkAll: '모두', bulkShowAll: '모두 표시', bulkDefault: '기본값', bulkShowAllLabel: '모든 레이어 표시', bulkDefaultLabel: '기본 레이어 설정으로 복원', bathymetryContext: '기본 배경', terrainLegend: '해저 지형', terrainDescription: '전 세계 수심 자료로 추정한 해저 경사입니다. 지역에 따라 상세도가 다르며 항해용으로 사용할 수 없습니다.', terrainAbout: '해저 지형 정보', terrainScale: '경사: 완만 → 급경사' },
-    id: { legendTitle: 'Lapisan peta', cacheRefresh: 'Muat ulang data', bulkAll: 'Semua', bulkShowAll: 'Tampilkan semua', bulkDefault: 'Bawaan', bulkShowAllLabel: 'Tampilkan semua lapisan', bulkDefaultLabel: 'Pulihkan lapisan bawaan', bathymetryContext: 'Konteks dasar', terrainLegend: 'Relief dasar laut', terrainDescription: 'Kemiringan dasar laut diperkirakan dari batimetri global. Tingkat detail berbeda menurut area; bukan untuk navigasi.', terrainAbout: 'Tentang relief dasar laut', terrainScale: 'Kemiringan: landai → curam' }
-  };
-  for (const [lang, values] of Object.entries(MAP_LAYER_PANEL_I18N)) {
+  const MAP_LAYER_PANEL_I18N = languageTable('MAP_LAYER_PANEL_I18N', { en: { legendTitle: 'Map layers', cacheRefresh: 'Refresh data', bulkAll: 'All', bulkShowAll: 'Show all', bulkDefault: 'Default', bulkShowAllLabel: 'Show all layers', bulkDefaultLabel: 'Restore default layers', bathymetryContext: 'Base context', terrainLegend: 'Terrain', terrainDescription: 'Estimated seafloor slope from global bathymetry. Detail varies by area; not for navigation.', terrainAbout: 'About terrain', terrainScale: 'Slope: gentle → steep' } });
+  forEachLanguage(MAP_LAYER_PANEL_I18N, (lang, values) => {
     Object.assign(I18N[lang], values);
-  }
+  });
 
-  const TEMPERATURE_PANEL_I18N = {
-    zh: { environmentNone: '无', environmentTemperature: '海温', temperatureTitle: '海水温度', temperatureDescription: '典型月气候态', temperatureAbout: '了解典型月气候态', temperatureInfoCopy: '月气候平均值；实际潜水条件可能有所不同。', temperatureSourceLabel: '来源', temperatureResolutionLabel: '分辨率', temperatureMeaningLabel: '含义', temperatureMeaning: '长期月平均值，并非实时海况。', temperatureResolutionGrid: '{resolution}° 气候网格', temperatureResolutionVaries: '不同产品的网格分辨率有所不同', temperatureDepth: '深度', temperatureMonth: '月份', temperatureSurface: '表层', temperatureCoordinatesSample: '坐标取样', temperatureMin: '最低', temperatureMax: '最高', temperatureLoading: '加载中…', temperatureNoShading: '当前区域暂无温度数据', temperatureUnavailable: '温度数据不可用', temperatureCoverageNote: '淡色区域为附近 25 公里内的估算；实色区域为原始网格数据。' },
-    en: { environmentNone: 'None', environmentTemperature: 'Water TEMP', temperatureTitle: 'Water TEMP', temperatureDescription: 'Typical monthly climatology', temperatureAbout: 'About typical climatology', temperatureInfoCopy: 'Monthly climatology; actual dive conditions may differ.', temperatureSourceLabel: 'Source', temperatureResolutionLabel: 'Resolution', temperatureMeaningLabel: 'Meaning', temperatureMeaning: 'Long-term monthly averages, not live ocean conditions.', temperatureResolutionGrid: '{resolution}° climatological grid', temperatureResolutionVaries: 'Grid resolution varies by product', temperatureDepth: 'Depth', temperatureMonth: 'Month', temperatureSurface: 'Surface', temperatureCoordinatesSample: 'Coordinates sample', temperatureMin: 'Min', temperatureMax: 'Max', temperatureLoading: 'Loading…', temperatureNoShading: 'No shading available', temperatureUnavailable: 'Temperature unavailable', temperatureCoverageNote: 'Faded areas are estimates from within 25 km; solid areas show source-grid values.' },
-    ja: { environmentNone: 'なし', environmentTemperature: '水温', temperatureTitle: '水温', temperatureDescription: '月別の平年値', temperatureAbout: '月別平年値について', temperatureInfoCopy: '月別の気候平均値です。実際のダイビング時の水温と異なる場合があります。', temperatureSourceLabel: 'データ提供元', temperatureResolutionLabel: '解像度', temperatureMeaningLabel: '内容', temperatureMeaning: '長期的な月平均値で、現在の海況を示すものではありません。', temperatureResolutionGrid: '{resolution}° 気候値グリッド', temperatureResolutionVaries: '解像度はデータ製品によって異なります', temperatureDepth: '深度', temperatureMonth: '月', temperatureSurface: '表層', temperatureCoordinatesSample: '座標地点の値', temperatureMin: '最低', temperatureMax: '最高', temperatureLoading: '読み込み中…', temperatureNoShading: 'この範囲の水温データはありません', temperatureUnavailable: '水温データを利用できません' },
-    fr: { environmentNone: 'Aucun', environmentTemperature: 'Température', temperatureTitle: 'Température', temperatureDescription: 'Climatologie mensuelle type', temperatureAbout: 'À propos de la climatologie type', temperatureInfoCopy: 'Moyennes climatologiques mensuelles ; les conditions réelles de plongée peuvent différer.', temperatureSourceLabel: 'Source', temperatureResolutionLabel: 'Résolution', temperatureMeaningLabel: 'Signification', temperatureMeaning: 'Moyennes mensuelles à long terme, et non les conditions océaniques en temps réel.', temperatureResolutionGrid: 'Grille climatologique de {resolution}°', temperatureResolutionVaries: 'La résolution varie selon le produit', temperatureDepth: 'Profondeur', temperatureMonth: 'Mois', temperatureSurface: 'Surface', temperatureCoordinatesSample: 'Valeur aux coordonnées', temperatureMin: 'Min', temperatureMax: 'Max', temperatureLoading: 'Chargement…', temperatureNoShading: 'Aucune donnée de température pour cette zone', temperatureUnavailable: 'Température indisponible' },
-    de: { environmentNone: 'Keine', environmentTemperature: 'Temperatur', temperatureTitle: 'Temperatur', temperatureDescription: 'Typische Monatsklimatologie', temperatureAbout: 'Zur typischen Klimatologie', temperatureInfoCopy: 'Monatliche Klimamittelwerte; die tatsächlichen Tauchbedingungen können abweichen.', temperatureSourceLabel: 'Quelle', temperatureResolutionLabel: 'Auflösung', temperatureMeaningLabel: 'Bedeutung', temperatureMeaning: 'Langjährige Monatsmittelwerte, keine aktuellen Meeresbedingungen.', temperatureResolutionGrid: '{resolution}°-Klimaraster', temperatureResolutionVaries: 'Die Rasterauflösung hängt vom Datensatz ab', temperatureDepth: 'Tiefe', temperatureMonth: 'Monat', temperatureSurface: 'Oberfläche', temperatureCoordinatesSample: 'Wert am Kartenpunkt', temperatureMin: 'Min', temperatureMax: 'Max', temperatureLoading: 'Wird geladen…', temperatureNoShading: 'Für dieses Gebiet sind keine Temperaturdaten verfügbar', temperatureUnavailable: 'Temperatur nicht verfügbar' },
-    nl: { environmentNone: 'Geen', environmentTemperature: 'Temperatuur', temperatureTitle: 'Temperatuur', temperatureDescription: 'Typische maandklimatologie', temperatureAbout: 'Over de typische klimatologie', temperatureInfoCopy: 'Maandelijkse klimatologische gemiddelden; de werkelijke duikomstandigheden kunnen afwijken.', temperatureSourceLabel: 'Bron', temperatureResolutionLabel: 'Resolutie', temperatureMeaningLabel: 'Betekenis', temperatureMeaning: 'Langjarige maandgemiddelden, geen actuele oceaanomstandigheden.', temperatureResolutionGrid: 'Klimatologisch raster van {resolution}°', temperatureResolutionVaries: 'De rasterresolutie verschilt per product', temperatureDepth: 'Diepte', temperatureMonth: 'Maand', temperatureSurface: 'Oppervlak', temperatureCoordinatesSample: 'Waarde op coördinaat', temperatureMin: 'Min', temperatureMax: 'Max', temperatureLoading: 'Laden…', temperatureNoShading: 'Geen temperatuurgegevens voor dit gebied', temperatureUnavailable: 'Temperatuur niet beschikbaar' },
-    it: { environmentNone: 'Nessuna', environmentTemperature: 'Temperatura', temperatureTitle: 'Temperatura', temperatureDescription: 'Climatologia mensile tipica', temperatureAbout: 'Informazioni sulla climatologia tipica', temperatureInfoCopy: 'Medie climatiche mensili; le condizioni reali durante l’immersione possono variare.', temperatureSourceLabel: 'Fonte', temperatureResolutionLabel: 'Risoluzione', temperatureMeaningLabel: 'Significato', temperatureMeaning: 'Medie mensili di lungo periodo, non condizioni oceaniche in tempo reale.', temperatureResolutionGrid: 'Griglia climatologica di {resolution}°', temperatureResolutionVaries: 'La risoluzione varia in base al prodotto', temperatureDepth: 'Profondità', temperatureMonth: 'Mese', temperatureSurface: 'Superficie', temperatureCoordinatesSample: 'Valore alle coordinate', temperatureMin: 'Min', temperatureMax: 'Max', temperatureLoading: 'Caricamento…', temperatureNoShading: 'Nessun dato di temperatura per quest’area', temperatureUnavailable: 'Temperatura non disponibile' },
-    ru: { environmentNone: 'Нет', environmentTemperature: 'Температура', temperatureTitle: 'Температура', temperatureDescription: 'Типичные месячные климатические нормы', temperatureAbout: 'О месячных климатических нормах', temperatureInfoCopy: 'Средние климатические значения по месяцам; реальные условия погружения могут отличаться.', temperatureSourceLabel: 'Источник', temperatureResolutionLabel: 'Разрешение', temperatureMeaningLabel: 'Значение', temperatureMeaning: 'Долгосрочные среднемесячные значения, а не текущие условия в океане.', temperatureResolutionGrid: 'Климатическая сетка {resolution}°', temperatureResolutionVaries: 'Разрешение зависит от набора данных', temperatureDepth: 'Глубина', temperatureMonth: 'Месяц', temperatureSurface: 'Поверхность', temperatureCoordinatesSample: 'Значение в точке', temperatureMin: 'Мин', temperatureMax: 'Макс', temperatureLoading: 'Загрузка…', temperatureNoShading: 'Для этой области нет данных о температуре', temperatureUnavailable: 'Данные о температуре недоступны' },
-    pt: { environmentNone: 'Nenhuma', environmentTemperature: 'Temperatura', temperatureTitle: 'Temperatura', temperatureDescription: 'Climatologia mensal típica', temperatureAbout: 'Sobre a climatologia típica', temperatureInfoCopy: 'Médias climatológicas mensais; as condições reais de mergulho podem variar.', temperatureSourceLabel: 'Fonte', temperatureResolutionLabel: 'Resolução', temperatureMeaningLabel: 'Significado', temperatureMeaning: 'Médias mensais de longo prazo, não condições oceânicas em tempo real.', temperatureResolutionGrid: 'Grade climatológica de {resolution}°', temperatureResolutionVaries: 'A resolução varia conforme o produto', temperatureDepth: 'Profundidade', temperatureMonth: 'Mês', temperatureSurface: 'Superfície', temperatureCoordinatesSample: 'Valor nas coordenadas', temperatureMin: 'Mín', temperatureMax: 'Máx', temperatureLoading: 'Carregando…', temperatureNoShading: 'Sem dados de temperatura nesta área', temperatureUnavailable: 'Temperatura indisponível' },
-    sv: { environmentNone: 'Ingen', environmentTemperature: 'Temperatur', temperatureTitle: 'Temperatur', temperatureDescription: 'Typisk månadsklimatologi', temperatureAbout: 'Om typisk klimatologi', temperatureInfoCopy: 'Månatliga klimatmedelvärden; de faktiska dykförhållandena kan skilja sig.', temperatureSourceLabel: 'Källa', temperatureResolutionLabel: 'Upplösning', temperatureMeaningLabel: 'Betydelse', temperatureMeaning: 'Långsiktiga månadsmedelvärden, inte aktuella havsförhållanden.', temperatureResolutionGrid: '{resolution}° klimatologiskt rutnät', temperatureResolutionVaries: 'Rutnätsupplösningen varierar mellan produkter', temperatureDepth: 'Djup', temperatureMonth: 'Månad', temperatureSurface: 'Yta', temperatureCoordinatesSample: 'Värde vid koordinaten', temperatureMin: 'Min', temperatureMax: 'Max', temperatureLoading: 'Läser in…', temperatureNoShading: 'Temperaturdata saknas för området', temperatureUnavailable: 'Temperaturdata är inte tillgängliga' },
-    no: { environmentNone: 'Ingen', environmentTemperature: 'Temperatur', temperatureTitle: 'Temperatur', temperatureDescription: 'Typisk månedsklimatologi', temperatureAbout: 'Om typisk klimatologi', temperatureInfoCopy: 'Månedlige klimamiddelverdier; de faktiske dykke forholdene kan variere.', temperatureSourceLabel: 'Kilde', temperatureResolutionLabel: 'Oppløsning', temperatureMeaningLabel: 'Betydning', temperatureMeaning: 'Langsiktige månedsgjennomsnitt, ikke aktuelle havforhold.', temperatureResolutionGrid: '{resolution}° klimatologisk rutenett', temperatureResolutionVaries: 'Rutenettoppløsningen varierer mellom produkter', temperatureDepth: 'Dybde', temperatureMonth: 'Måned', temperatureSurface: 'Overflate', temperatureCoordinatesSample: 'Verdi ved koordinaten', temperatureMin: 'Min', temperatureMax: 'Maks', temperatureLoading: 'Laster…', temperatureNoShading: 'Ingen temperaturdata for dette området', temperatureUnavailable: 'Temperaturdata er ikke tilgjengelige' },
-    es: { environmentNone: 'Ninguna', environmentTemperature: 'Temperatura', temperatureTitle: 'Temperatura', temperatureDescription: 'Climatología mensual típica', temperatureAbout: 'Acerca de la climatología típica', temperatureInfoCopy: 'Promedios climatológicos mensuales; las condiciones reales de buceo pueden variar.', temperatureSourceLabel: 'Fuente', temperatureResolutionLabel: 'Resolución', temperatureMeaningLabel: 'Significado', temperatureMeaning: 'Promedios mensuales a largo plazo, no condiciones oceánicas en tiempo real.', temperatureResolutionGrid: 'Cuadrícula climatológica de {resolution}°', temperatureResolutionVaries: 'La resolución varía según el producto', temperatureDepth: 'Profundidad', temperatureMonth: 'Mes', temperatureSurface: 'Superficie', temperatureCoordinatesSample: 'Valor en las coordenadas', temperatureMin: 'Mín', temperatureMax: 'Máx', temperatureLoading: 'Cargando…', temperatureNoShading: 'No hay datos de temperatura para esta zona', temperatureUnavailable: 'Temperatura no disponible' },
-    ko: { environmentNone: '없음', environmentTemperature: '수온', temperatureTitle: '수온', temperatureDescription: '월별 대표 기후값', temperatureAbout: '대표 기후값 안내', temperatureInfoCopy: '월별 기후 평균값이며 실제 다이빙 수온과 다를 수 있습니다.', temperatureSourceLabel: '출처', temperatureResolutionLabel: '해상도', temperatureMeaningLabel: '의미', temperatureMeaning: '장기간의 월평균값이며 실시간 해양 상태가 아닙니다.', temperatureResolutionGrid: '{resolution}° 기후 격자', temperatureResolutionVaries: '자료에 따라 격자 해상도가 다릅니다', temperatureDepth: '수심', temperatureMonth: '월', temperatureSurface: '표층', temperatureCoordinatesSample: '좌표 지점 값', temperatureMin: '최저', temperatureMax: '최고', temperatureLoading: '불러오는 중…', temperatureNoShading: '이 지역의 수온 자료가 없습니다', temperatureUnavailable: '수온 자료를 사용할 수 없습니다' },
-    id: { environmentNone: 'Tidak ada', environmentTemperature: 'Suhu', temperatureTitle: 'Suhu', temperatureDescription: 'Klimatologi bulanan umum', temperatureAbout: 'Tentang klimatologi umum', temperatureInfoCopy: 'Rata-rata klimatologi bulanan; kondisi menyelam sebenarnya dapat berbeda.', temperatureSourceLabel: 'Sumber', temperatureResolutionLabel: 'Resolusi', temperatureMeaningLabel: 'Makna', temperatureMeaning: 'Rata-rata bulanan jangka panjang, bukan kondisi laut saat ini.', temperatureResolutionGrid: 'Grid klimatologi {resolution}°', temperatureResolutionVaries: 'Resolusi grid berbeda menurut produk', temperatureDepth: 'Kedalaman', temperatureMonth: 'Bulan', temperatureSurface: 'Permukaan', temperatureCoordinatesSample: 'Nilai pada koordinat', temperatureMin: 'Min', temperatureMax: 'Maks', temperatureLoading: 'Memuat…', temperatureNoShading: 'Data suhu tidak tersedia untuk area ini', temperatureUnavailable: 'Data suhu tidak tersedia' }
-  };
-  for (const [lang, values] of Object.entries(TEMPERATURE_PANEL_I18N)) {
+  const TEMPERATURE_PANEL_I18N = languageTable('TEMPERATURE_PANEL_I18N', { en: { environmentNone: 'None', environmentTemperature: 'Water TEMP', temperatureTitle: 'Water TEMP', temperatureDescription: 'Typical monthly climatology', temperatureAbout: 'About typical climatology', temperatureInfoCopy: 'Monthly climatology; actual dive conditions may differ.', temperatureSourceLabel: 'Source', temperatureResolutionLabel: 'Resolution', temperatureMeaningLabel: 'Meaning', temperatureMeaning: 'Long-term monthly averages, not live ocean conditions.', temperatureResolutionGrid: '{resolution}° climatological grid', temperatureResolutionVaries: 'Grid resolution varies by product', temperatureDepth: 'Depth', temperatureMonth: 'Month', temperatureSurface: 'Surface', temperatureCoordinatesSample: 'Coordinates sample', temperatureMin: 'Min', temperatureMax: 'Max', temperatureLoading: 'Loading…', temperatureNoShading: 'No shading available', temperatureUnavailable: 'Temperature unavailable', temperatureCoverageNote: 'Faded areas are estimates from within 25 km; solid areas show source-grid values.' } });
+  forEachLanguage(TEMPERATURE_PANEL_I18N, (lang, values) => {
     Object.assign(I18N[lang], values);
-  }
+  });
 
   const ENVIRONMENT_TEMPERATURE_TAB_LABELS = Object.freeze({
     zh: '海温', en: 'Water TEMP', ja: '水温', fr: 'Temp.', de: 'Temp.', nl: 'Temp.',
@@ -3952,183 +3804,54 @@
     ko: '해류', id: 'Arus'
   });
 
-  const WATER_CLARITY_I18N = {
-    en: { environmentWaterClarity: 'Water Clarity', waterClarityTitle: 'Water Clarity', waterClarityLevel: 'Clarity Level', waterClarityDescription: 'Satellite-estimated water clarity; actual visibility varies with conditions.', waterClarityAbout: 'About Water Clarity', waterClarityCopy: 'Satellite-estimated water clarity; actual visibility varies with conditions.', waterClaritySource: 'Source', waterClarityResolution: 'Resolution', waterClarityPeriod: 'Period', waterClarityMonth: 'Month', waterClarityLegend: 'Typical transparency · m', waterClarityLoading: 'Updating Water Clarity…', waterClarityUnavailable: 'Water Clarity data is unavailable.', waterClarityNoData: 'No data for this location and month.', waterClarityTypical: 'Typical transparency', waterClarityVeryLow: 'Very low', waterClarityLow: 'Low', waterClarityModerate: 'Moderate', waterClarityHigh: 'High', waterClarityVeryHigh: 'Very high', waterClaritySourceNote: 'Copernicus Marine · ZSD · {period} · ~{resolution} km source resolution', waterClarityPopupSource: 'Copernicus Marine · ZSD' },
-    zh: { environmentWaterClarity: '清澈度', waterClarityTitle: '海水清澈度', waterClarityLevel: '清澈度等级', waterClarityDescription: '月度典型海水透明度', waterClarityAbout: '关于海水清澈度', waterClarityCopy: '卫星反演的海水透明度。浪、雨、泥沙、浮游生物、潮汐、海流及当地条件都会影响实际潜水能见度。', waterClaritySource: '来源', waterClarityResolution: '分辨率', waterClarityPeriod: '时段', waterClarityMonth: '月份', waterClarityLegend: '典型透明度 · 米', waterClarityLoading: '正在更新海水清澈度…', waterClarityUnavailable: '海水清澈度数据暂不可用。', waterClarityNoData: '此地点和月份暂无数据。', waterClarityTypical: '典型透明度', waterClarityVeryLow: '很低', waterClarityLow: '较低', waterClarityModerate: '中等', waterClarityHigh: '较高', waterClarityVeryHigh: '很高', waterClaritySourceNote: 'Copernicus Marine · ZSD · {period} · 源数据分辨率约 {resolution} 公里', waterClarityPopupSource: 'Copernicus Marine · ZSD' },
-    ja: { environmentWaterClarity: '透明度', waterClarityTitle: '水の透明度', waterClarityLevel: '透明度レベル', waterClarityDescription: '月ごとの水の典型的な透明度', waterClarityAbout: '水の透明度について', waterClarityCopy: '衛星由来の水の透明度です。実際の潜水時の視界は波、雨、堆積物、プランクトン、潮汐、海流、現地の状況で異なります。', waterClaritySource: 'データ提供元', waterClarityResolution: '解像度', waterClarityPeriod: '期間', waterClarityMonth: '月', waterClarityLegend: '典型的な透明度 · m', waterClarityLoading: '透明度データを更新中…', waterClarityUnavailable: '透明度データを利用できません。', waterClarityNoData: 'この場所と月のデータはありません。', waterClarityTypical: '典型的な透明度', waterClarityVeryLow: '非常に低い', waterClarityLow: '低い', waterClarityModerate: '中程度', waterClarityHigh: '高い', waterClarityVeryHigh: '非常に高い', waterClaritySourceNote: 'Copernicus Marine · ZSD · {period} · 元データ解像度 約{resolution} km', waterClarityPopupSource: 'Copernicus Marine · ZSD' },
-    fr: { environmentWaterClarity: 'Clarté', waterClarityTitle: 'Clarté de l’eau', waterClarityLevel: 'Niveau de clarté', waterClarityDescription: 'Transparence habituelle par mois', waterClarityAbout: 'À propos de la clarté de l’eau', waterClarityCopy: 'Transparence de l’eau estimée par satellite. La visibilité réelle en plongée peut varier selon les vagues, la pluie, les sédiments, le plancton, les marées, les courants et les conditions locales.', waterClaritySource: 'Source', waterClarityResolution: 'Résolution', waterClarityPeriod: 'Période', waterClarityMonth: 'Mois', waterClarityLegend: 'Transparence habituelle · m', waterClarityLoading: 'Mise à jour de la clarté…', waterClarityUnavailable: 'Données de clarté indisponibles.', waterClarityNoData: 'Aucune donnée pour ce lieu et ce mois.', waterClarityTypical: 'Transparence habituelle', waterClarityVeryLow: 'Très faible', waterClarityLow: 'Faible', waterClarityModerate: 'Modérée', waterClarityHigh: 'Élevée', waterClarityVeryHigh: 'Très élevée', waterClaritySourceNote: 'Copernicus Marine · ZSD · {period} · résolution source ~{resolution} km', waterClarityPopupSource: 'Copernicus Marine · ZSD' },
-    de: { environmentWaterClarity: 'Klarheit', waterClarityTitle: 'Wasserklarheit', waterClarityLevel: 'Klarheitsstufe', waterClarityDescription: 'Typische monatliche Wassertransparenz', waterClarityAbout: 'Über die Wasserklarheit', waterClarityCopy: 'Satellitengestützte Wassertransparenz. Die tatsächliche Sicht beim Tauchen kann durch Wellen, Regen, Sedimente, Plankton, Gezeiten, Strömungen und örtliche Bedingungen abweichen.', waterClaritySource: 'Quelle', waterClarityResolution: 'Auflösung', waterClarityPeriod: 'Zeitraum', waterClarityMonth: 'Monat', waterClarityLegend: 'Typische Transparenz · m', waterClarityLoading: 'Wasserklarheit wird aktualisiert…', waterClarityUnavailable: 'Wasserklarheitsdaten sind nicht verfügbar.', waterClarityNoData: 'Keine Daten für Ort und Monat.', waterClarityTypical: 'Typische Transparenz', waterClarityVeryLow: 'Sehr gering', waterClarityLow: 'Gering', waterClarityModerate: 'Mittel', waterClarityHigh: 'Hoch', waterClarityVeryHigh: 'Sehr hoch', waterClaritySourceNote: 'Copernicus Marine · ZSD · {period} · Quelldatenauflösung ~{resolution} km', waterClarityPopupSource: 'Copernicus Marine · ZSD' },
-    nl: { environmentWaterClarity: 'Helderheid', waterClarityTitle: 'Waterhelderheid', waterClarityLevel: 'Helderheidsniveau', waterClarityDescription: 'Gebruikelijke transparantie per maand', waterClarityAbout: 'Over waterhelderheid', waterClarityCopy: 'Satellietafgeleide watertransparantie. Het zicht tijdens een duik kan afwijken door golven, regen, sediment, plankton, getijden, stromingen en lokale omstandigheden.', waterClaritySource: 'Bron', waterClarityResolution: 'Resolutie', waterClarityPeriod: 'Periode', waterClarityMonth: 'Maand', waterClarityLegend: 'Gebruikelijke transparantie · m', waterClarityLoading: 'Waterhelderheid bijwerken…', waterClarityUnavailable: 'Waterhelderheidsgegevens niet beschikbaar.', waterClarityNoData: 'Geen gegevens voor deze locatie en maand.', waterClarityTypical: 'Gebruikelijke transparantie', waterClarityVeryLow: 'Zeer laag', waterClarityLow: 'Laag', waterClarityModerate: 'Gemiddeld', waterClarityHigh: 'Hoog', waterClarityVeryHigh: 'Zeer hoog', waterClaritySourceNote: 'Copernicus Marine · ZSD · {period} · bronresolutie ~{resolution} km', waterClarityPopupSource: 'Copernicus Marine · ZSD' },
-    it: { environmentWaterClarity: 'Chiarezza', waterClarityTitle: 'Chiarezza dell’acqua', waterClarityLevel: 'Livello di limpidezza', waterClarityDescription: 'Trasparenza tipica mensile', waterClarityAbout: 'Informazioni sulla chiarezza dell’acqua', waterClarityCopy: 'Trasparenza dell’acqua stimata da satellite. La visibilità reale in immersione può variare per onde, pioggia, sedimenti, plancton, maree, correnti e condizioni locali.', waterClaritySource: 'Fonte', waterClarityResolution: 'Risoluzione', waterClarityPeriod: 'Periodo', waterClarityMonth: 'Mese', waterClarityLegend: 'Trasparenza tipica · m', waterClarityLoading: 'Aggiornamento della chiarezza…', waterClarityUnavailable: 'Dati sulla chiarezza non disponibili.', waterClarityNoData: 'Nessun dato per questo luogo e mese.', waterClarityTypical: 'Trasparenza tipica', waterClarityVeryLow: 'Molto bassa', waterClarityLow: 'Bassa', waterClarityModerate: 'Moderata', waterClarityHigh: 'Alta', waterClarityVeryHigh: 'Molto alta', waterClaritySourceNote: 'Copernicus Marine · ZSD · {period} · risoluzione sorgente ~{resolution} km', waterClarityPopupSource: 'Copernicus Marine · ZSD' },
-    ru: { environmentWaterClarity: 'Прозрачность', waterClarityTitle: 'Прозрачность воды', waterClarityLevel: 'Уровень прозрачности', waterClarityDescription: 'Типичная прозрачность воды по месяцам', waterClarityAbout: 'О прозрачности воды', waterClarityCopy: 'Спутниковая оценка прозрачности воды. Реальная видимость при погружении зависит от волн, дождя, осадка, планктона, приливов, течений и местных условий.', waterClaritySource: 'Источник', waterClarityResolution: 'Разрешение', waterClarityPeriod: 'Период', waterClarityMonth: 'Месяц', waterClarityLegend: 'Типичная прозрачность · м', waterClarityLoading: 'Обновление прозрачности…', waterClarityUnavailable: 'Данные о прозрачности недоступны.', waterClarityNoData: 'Нет данных для этого места и месяца.', waterClarityTypical: 'Типичная прозрачность', waterClarityVeryLow: 'Очень низкая', waterClarityLow: 'Низкая', waterClarityModerate: 'Умеренная', waterClarityHigh: 'Высокая', waterClarityVeryHigh: 'Очень высокая', waterClaritySourceNote: 'Copernicus Marine · ZSD · {period} · разрешение источника ~{resolution} км', waterClarityPopupSource: 'Copernicus Marine · ZSD' },
-    pt: { environmentWaterClarity: 'Clareza', waterClarityTitle: 'Clareza da água', waterClarityLevel: 'Nível de clareza', waterClarityDescription: 'Transparência típica por mês', waterClarityAbout: 'Sobre a clareza da água', waterClarityCopy: 'Transparência da água estimada por satélite. A visibilidade real no mergulho pode variar com ondas, chuva, sedimentos, plâncton, marés, correntes e condições locais.', waterClaritySource: 'Fonte', waterClarityResolution: 'Resolução', waterClarityPeriod: 'Período', waterClarityMonth: 'Mês', waterClarityLegend: 'Transparência típica · m', waterClarityLoading: 'Atualizando clareza da água…', waterClarityUnavailable: 'Dados de clareza da água indisponíveis.', waterClarityNoData: 'Sem dados para este local e mês.', waterClarityTypical: 'Transparência típica', waterClarityVeryLow: 'Muito baixa', waterClarityLow: 'Baixa', waterClarityModerate: 'Moderada', waterClarityHigh: 'Alta', waterClarityVeryHigh: 'Muito alta', waterClaritySourceNote: 'Copernicus Marine · ZSD · {period} · resolução da fonte ~{resolution} km', waterClarityPopupSource: 'Copernicus Marine · ZSD' },
-    sv: { environmentWaterClarity: 'Klarhet', waterClarityTitle: 'Vattenklarhet', waterClarityLevel: 'Klarhetsnivå', waterClarityDescription: 'Typisk vattentransparens per månad', waterClarityAbout: 'Om vattenklarhet', waterClarityCopy: 'Satellitbaserad vattentransparens. Den faktiska sikten vid dykning kan variera med vågor, regn, sediment, plankton, tidvatten, strömmar och lokala förhållanden.', waterClaritySource: 'Källa', waterClarityResolution: 'Upplösning', waterClarityPeriod: 'Period', waterClarityMonth: 'Månad', waterClarityLegend: 'Typisk transparens · m', waterClarityLoading: 'Uppdaterar vattenklarhet…', waterClarityUnavailable: 'Data om vattenklarhet är inte tillgängliga.', waterClarityNoData: 'Inga data för platsen och månaden.', waterClarityTypical: 'Typisk transparens', waterClarityVeryLow: 'Mycket låg', waterClarityLow: 'Låg', waterClarityModerate: 'Måttlig', waterClarityHigh: 'Hög', waterClarityVeryHigh: 'Mycket hög', waterClaritySourceNote: 'Copernicus Marine · ZSD · {period} · källupplösning ~{resolution} km', waterClarityPopupSource: 'Copernicus Marine · ZSD' },
-    no: { environmentWaterClarity: 'Klarhet', waterClarityTitle: 'Vannklarhet', waterClarityLevel: 'Klarhetsnivå', waterClarityDescription: 'Typisk vanngjennomsiktighet per måned', waterClarityAbout: 'Om vannklarhet', waterClarityCopy: 'Satellittbasert vanngjennomsiktighet. Faktisk sikt ved dykking kan variere med bølger, regn, sedimenter, plankton, tidevann, strømmer og lokale forhold.', waterClaritySource: 'Kilde', waterClarityResolution: 'Oppløsning', waterClarityPeriod: 'Periode', waterClarityMonth: 'Måned', waterClarityLegend: 'Typisk gjennomsiktighet · m', waterClarityLoading: 'Oppdaterer vannklarhet…', waterClarityUnavailable: 'Data om vannklarhet er ikke tilgjengelige.', waterClarityNoData: 'Ingen data for stedet og måneden.', waterClarityTypical: 'Typisk gjennomsiktighet', waterClarityVeryLow: 'Svært lav', waterClarityLow: 'Lav', waterClarityModerate: 'Moderat', waterClarityHigh: 'Høy', waterClarityVeryHigh: 'Svært høy', waterClaritySourceNote: 'Copernicus Marine · ZSD · {period} · kildeoppløsning ~{resolution} km', waterClarityPopupSource: 'Copernicus Marine · ZSD' },
-    es: { environmentWaterClarity: 'Claridad', waterClarityTitle: 'Claridad del agua', waterClarityLevel: 'Nivel de claridad', waterClarityDescription: 'Transparencia típica mensual', waterClarityAbout: 'Acerca de la claridad del agua', waterClarityCopy: 'Transparencia del agua estimada por satélite. La visibilidad real al bucear puede variar por olas, lluvia, sedimentos, plancton, mareas, corrientes y condiciones locales.', waterClaritySource: 'Fuente', waterClarityResolution: 'Resolución', waterClarityPeriod: 'Periodo', waterClarityMonth: 'Mes', waterClarityLegend: 'Transparencia típica · m', waterClarityLoading: 'Actualizando claridad del agua…', waterClarityUnavailable: 'Datos de claridad del agua no disponibles.', waterClarityNoData: 'Sin datos para este lugar y mes.', waterClarityTypical: 'Transparencia típica', waterClarityVeryLow: 'Muy baja', waterClarityLow: 'Baja', waterClarityModerate: 'Moderada', waterClarityHigh: 'Alta', waterClarityVeryHigh: 'Muy alta', waterClaritySourceNote: 'Copernicus Marine · ZSD · {period} · resolución de origen ~{resolution} km', waterClarityPopupSource: 'Copernicus Marine · ZSD' },
-    ko: { environmentWaterClarity: '투명도', waterClarityTitle: '해수 투명도', waterClarityLevel: '투명도 수준', waterClarityDescription: '월별 일반적인 수중 투명도', waterClarityAbout: '해수 투명도 안내', waterClarityCopy: '위성으로 추정한 해수 투명도입니다. 실제 잠수 시 시야는 파도, 비, 퇴적물, 플랑크톤, 조석, 해류와 현지 조건에 따라 달라질 수 있습니다.', waterClaritySource: '출처', waterClarityResolution: '해상도', waterClarityPeriod: '기간', waterClarityMonth: '월', waterClarityLegend: '일반적인 투명도 · m', waterClarityLoading: '해수 투명도 업데이트 중…', waterClarityUnavailable: '해수 투명도 데이터를 사용할 수 없습니다.', waterClarityNoData: '이 위치와 월의 데이터가 없습니다.', waterClarityTypical: '일반적인 투명도', waterClarityVeryLow: '매우 낮음', waterClarityLow: '낮음', waterClarityModerate: '보통', waterClarityHigh: '높음', waterClarityVeryHigh: '매우 높음', waterClaritySourceNote: 'Copernicus Marine · ZSD · {period} · 원본 해상도 약 {resolution} km', waterClarityPopupSource: 'Copernicus Marine · ZSD' },
-    id: { environmentWaterClarity: 'Kejernihan', waterClarityTitle: 'Kejernihan Air', waterClarityLevel: 'Tingkat kejernihan', waterClarityDescription: 'Transparansi air tipikal per bulan', waterClarityAbout: 'Tentang kejernihan air', waterClarityCopy: 'Transparansi air dari satelit. Jarak pandang saat menyelam dapat berbeda karena ombak, hujan, sedimen, plankton, pasang surut, arus, dan kondisi setempat.', waterClaritySource: 'Sumber', waterClarityResolution: 'Resolusi', waterClarityPeriod: 'Periode', waterClarityMonth: 'Bulan', waterClarityLegend: 'Transparansi tipikal · m', waterClarityLoading: 'Memperbarui kejernihan air…', waterClarityUnavailable: 'Data kejernihan air tidak tersedia.', waterClarityNoData: 'Tidak ada data untuk lokasi dan bulan ini.', waterClarityTypical: 'Transparansi tipikal', waterClarityVeryLow: 'Sangat rendah', waterClarityLow: 'Rendah', waterClarityModerate: 'Sedang', waterClarityHigh: 'Tinggi', waterClarityVeryHigh: 'Sangat tinggi', waterClaritySourceNote: 'Copernicus Marine · ZSD · {period} · resolusi sumber ~{resolution} km', waterClarityPopupSource: 'Copernicus Marine · ZSD' }
-  };
-  for (const [lang, values] of Object.entries(WATER_CLARITY_I18N)) Object.assign(I18N[lang], values);
+  const WATER_CLARITY_I18N = languageTable('WATER_CLARITY_I18N', { en: { environmentWaterClarity: 'Water Clarity', waterClarityTitle: 'Water Clarity', waterClarityLevel: 'Clarity Level', waterClarityDescription: 'Satellite-estimated water clarity; actual visibility varies with conditions.', waterClarityAbout: 'About Water Clarity', waterClarityCopy: 'Satellite-estimated water clarity; actual visibility varies with conditions.', waterClaritySource: 'Source', waterClarityResolution: 'Resolution', waterClarityPeriod: 'Period', waterClarityMonth: 'Month', waterClarityLegend: 'Typical transparency · m', waterClarityLoading: 'Updating Water Clarity…', waterClarityUnavailable: 'Water Clarity data is unavailable.', waterClarityNoData: 'No data for this location and month.', waterClarityTypical: 'Typical transparency', waterClarityVeryLow: 'Very low', waterClarityLow: 'Low', waterClarityModerate: 'Moderate', waterClarityHigh: 'High', waterClarityVeryHigh: 'Very high', waterClaritySourceNote: 'Copernicus Marine · ZSD · {period} · ~{resolution} km source resolution', waterClarityPopupSource: 'Copernicus Marine · ZSD' } });
+  forEachLanguage(WATER_CLARITY_I18N, (lang, values) => { Object.assign(I18N[lang], values); });
 
-  const TEMPERATURE_POPUP_I18N = {
-    zh: { temperaturePopupTitle: '海水温度 {value}°C', temperaturePopupCaption: '此位置的典型水温', temperaturePopupValue: '数值', temperaturePopupYear: '月份', temperaturePopupTabs: '温度详情', temperaturePopupYearDisabled: '目前尚无全部 12 个月的数据', temperaturePopupDepthUnavailable: '暂无水深温度剖面。', temperaturePopupYearUnavailable: '尚无完整的 12 个月数据，暂无法显示全年趋势。', temperaturePopupProfileAria: '不同水深的水温', temperaturePopupYearAria: '12 个月的气候平均水温', temperaturePopupExternalLink: '在 NOAA 官方网站查看 WOA23', temperaturePopupClimatology: '气候平均值', temperaturePopupDevelopment: '开发验证数据' },
-    en: { temperaturePopupTitle: 'Water TEMP {value}°C', temperaturePopupCaption: 'Typical water temperature at this location', temperaturePopupValue: 'Value', temperaturePopupYear: 'Month', temperaturePopupTabs: 'Temperature details', temperaturePopupYearDisabled: 'All 12 monthly values are not available yet', temperaturePopupDepthUnavailable: 'Depth profile unavailable.', temperaturePopupYearUnavailable: 'Annual trend unavailable until all 12 monthly values exist.', temperaturePopupProfileAria: 'Temperature by source depth', temperaturePopupYearAria: 'Twelve monthly climatological temperatures', temperaturePopupExternalLink: 'View WOA23 on the official NOAA website', temperaturePopupClimatology: 'climatology', temperaturePopupDevelopment: 'development' },
-    ja: { temperaturePopupTitle: '水温 {value}°C', temperaturePopupCaption: 'この地点の代表的な水温', temperaturePopupValue: '値', temperaturePopupYear: '月別', temperaturePopupTabs: '水温の詳細', temperaturePopupYearDisabled: '12か月分のデータがまだ揃っていません', temperaturePopupDepthUnavailable: '水深別の水温データはありません。', temperaturePopupYearUnavailable: '12か月分のデータが揃うまで年間推移を表示できません。', temperaturePopupProfileAria: '水深別の水温', temperaturePopupYearAria: '12か月の月別気候水温', temperaturePopupExternalLink: 'NOAA公式サイトでWOA23を表示', temperaturePopupClimatology: '気候値', temperaturePopupDevelopment: '開発検証データ' },
-    fr: { temperaturePopupTitle: 'Température de l’eau {value}°C', temperaturePopupCaption: 'Température habituelle de l’eau à cet endroit', temperaturePopupValue: 'Valeur', temperaturePopupYear: 'Mois', temperaturePopupTabs: 'Détails de la température', temperaturePopupYearDisabled: 'Les 12 valeurs mensuelles ne sont pas encore disponibles', temperaturePopupDepthUnavailable: 'Profil de température selon la profondeur indisponible.', temperaturePopupYearUnavailable: 'Tendance annuelle indisponible tant que les 12 valeurs mensuelles ne sont pas disponibles.', temperaturePopupProfileAria: 'Température selon la profondeur source', temperaturePopupYearAria: 'Températures climatologiques mensuelles sur douze mois', temperaturePopupExternalLink: 'Consulter WOA23 sur le site officiel de la NOAA', temperaturePopupClimatology: 'climatologie', temperaturePopupDevelopment: 'validation de développement' },
-    de: { temperaturePopupTitle: 'Wassertemperatur {value}°C', temperaturePopupCaption: 'Typische Wassertemperatur an diesem Ort', temperaturePopupValue: 'Wert', temperaturePopupYear: 'Monat', temperaturePopupTabs: 'Temperaturdetails', temperaturePopupYearDisabled: 'Noch sind nicht alle 12 Monatswerte verfügbar', temperaturePopupDepthUnavailable: 'Temperaturprofil nach Tiefe nicht verfügbar.', temperaturePopupYearUnavailable: 'Der Jahrestrend ist erst verfügbar, wenn alle 12 Monatswerte vorliegen.', temperaturePopupProfileAria: 'Temperatur nach Datentiefe', temperaturePopupYearAria: 'Klimatologische Temperaturen für zwölf Monate', temperaturePopupExternalLink: 'WOA23 auf der offiziellen NOAA-Website ansehen', temperaturePopupClimatology: 'Klimatologie', temperaturePopupDevelopment: 'Entwicklungsvalidierung' },
-    nl: { temperaturePopupTitle: 'Watertemperatuur {value}°C', temperaturePopupCaption: 'Gebruikelijke watertemperatuur op deze locatie', temperaturePopupValue: 'Waarde', temperaturePopupYear: 'Maand', temperaturePopupTabs: 'Temperatuurgegevens', temperaturePopupYearDisabled: 'Alle 12 maandwaarden zijn nog niet beschikbaar', temperaturePopupDepthUnavailable: 'Temperatuurprofiel per diepte niet beschikbaar.', temperaturePopupYearUnavailable: 'De jaartrend is pas beschikbaar zodra alle 12 maandwaarden aanwezig zijn.', temperaturePopupProfileAria: 'Temperatuur per brondiepte', temperaturePopupYearAria: 'Klimatologische temperaturen voor twaalf maanden', temperaturePopupExternalLink: 'WOA23 bekijken op de officiële NOAA-website', temperaturePopupClimatology: 'klimatologie', temperaturePopupDevelopment: 'ontwikkelvalidatie' },
-    it: { temperaturePopupTitle: 'Temperatura dell’acqua {value}°C', temperaturePopupCaption: 'Temperatura tipica dell’acqua in questo punto', temperaturePopupValue: 'Valore', temperaturePopupYear: 'Mese', temperaturePopupTabs: 'Dettagli della temperatura', temperaturePopupYearDisabled: 'I dati di tutti e 12 i mesi non sono ancora disponibili', temperaturePopupDepthUnavailable: 'Profilo della temperatura in base alla profondità non disponibile.', temperaturePopupYearUnavailable: 'La tendenza annuale sarà disponibile quando saranno presenti tutti i 12 valori mensili.', temperaturePopupProfileAria: 'Temperatura in base alla profondità dei dati', temperaturePopupYearAria: 'Temperature climatologiche mensili dell’anno', temperaturePopupExternalLink: 'Visualizza WOA23 sul sito ufficiale NOAA', temperaturePopupClimatology: 'climatologia', temperaturePopupDevelopment: 'validazione di sviluppo' },
-    ru: { temperaturePopupTitle: 'Температура воды {value}°C', temperaturePopupCaption: 'Типичная температура воды в этом месте', temperaturePopupValue: 'Значение', temperaturePopupYear: 'Месяц', temperaturePopupTabs: 'Сведения о температуре', temperaturePopupYearDisabled: 'Данные за все 12 месяцев пока недоступны', temperaturePopupDepthUnavailable: 'Профиль температуры по глубине недоступен.', temperaturePopupYearUnavailable: 'Годовой график будет доступен, когда появятся данные за все 12 месяцев.', temperaturePopupProfileAria: 'Температура на разных глубинах исходных данных', temperaturePopupYearAria: 'Климатические среднемесячные температуры за 12 месяцев', temperaturePopupExternalLink: 'Открыть WOA23 на официальном сайте NOAA', temperaturePopupClimatology: 'климатология', temperaturePopupDevelopment: 'проверка разработки' },
-    pt: { temperaturePopupTitle: 'Temperatura da água {value}°C', temperaturePopupCaption: 'Temperatura típica da água neste local', temperaturePopupValue: 'Valor', temperaturePopupYear: 'Mês', temperaturePopupTabs: 'Detalhes da temperatura', temperaturePopupYearDisabled: 'Os valores dos 12 meses ainda não estão disponíveis', temperaturePopupDepthUnavailable: 'Perfil de temperatura por profundidade indisponível.', temperaturePopupYearUnavailable: 'A tendência anual ficará disponível quando houver dados para os 12 meses.', temperaturePopupProfileAria: 'Temperatura por profundidade de origem', temperaturePopupYearAria: 'Temperaturas climatológicas mensais dos doze meses', temperaturePopupExternalLink: 'Ver WOA23 no site oficial da NOAA', temperaturePopupClimatology: 'climatologia', temperaturePopupDevelopment: 'validação de desenvolvimento' },
-    sv: { temperaturePopupTitle: 'Vattentemperatur {value}°C', temperaturePopupCaption: 'Typisk vattentemperatur på den här platsen', temperaturePopupValue: 'Värde', temperaturePopupYear: 'Månad', temperaturePopupTabs: 'Temperaturinformation', temperaturePopupYearDisabled: 'Alla 12 månadsvärden är inte tillgängliga ännu', temperaturePopupDepthUnavailable: 'Temperaturprofil efter djup är inte tillgänglig.', temperaturePopupYearUnavailable: 'Årstrenden visas när värden för alla 12 månader finns.', temperaturePopupProfileAria: 'Temperatur efter källdjup', temperaturePopupYearAria: 'Klimatologiska temperaturer för årets tolv månader', temperaturePopupExternalLink: 'Visa WOA23 på NOAA:s officiella webbplats', temperaturePopupClimatology: 'klimatologi', temperaturePopupDevelopment: 'utvecklingsvalidering' },
-    no: { temperaturePopupTitle: 'Vanntemperatur {value}°C', temperaturePopupCaption: 'Typisk vanntemperatur på dette stedet', temperaturePopupValue: 'Verdi', temperaturePopupYear: 'Måned', temperaturePopupTabs: 'Temperaturdetaljer', temperaturePopupYearDisabled: 'Alle 12 månedsverdiene er ikke tilgjengelige ennå', temperaturePopupDepthUnavailable: 'Temperaturprofil etter dybde er ikke tilgjengelig.', temperaturePopupYearUnavailable: 'Årstrenden blir tilgjengelig når alle 12 månedsverdiene finnes.', temperaturePopupProfileAria: 'Temperatur etter kildedybde', temperaturePopupYearAria: 'Klimatologiske temperaturer for årets tolv måneder', temperaturePopupExternalLink: 'Vis WOA23 på NOAAs offisielle nettsted', temperaturePopupClimatology: 'klimatologi', temperaturePopupDevelopment: 'utviklingsvalidering' },
-    es: { temperaturePopupTitle: 'Temperatura del agua {value}°C', temperaturePopupCaption: 'Temperatura habitual del agua en este lugar', temperaturePopupValue: 'Valor', temperaturePopupYear: 'Mes', temperaturePopupTabs: 'Detalles de temperatura', temperaturePopupYearDisabled: 'Aún no están disponibles los valores de los 12 meses', temperaturePopupDepthUnavailable: 'Perfil de temperatura por profundidad no disponible.', temperaturePopupYearUnavailable: 'La tendencia anual estará disponible cuando existan los datos de los 12 meses.', temperaturePopupProfileAria: 'Temperatura según la profundidad de origen', temperaturePopupYearAria: 'Temperaturas climatológicas mensuales de los doce meses', temperaturePopupExternalLink: 'Ver WOA23 en el sitio oficial de la NOAA', temperaturePopupClimatology: 'climatología', temperaturePopupDevelopment: 'validación de desarrollo' },
-    ko: { temperaturePopupTitle: '수온 {value}°C', temperaturePopupCaption: '이 위치의 일반적인 수온', temperaturePopupValue: '값', temperaturePopupYear: '월', temperaturePopupTabs: '수온 상세 정보', temperaturePopupYearDisabled: '아직 12개월 전체 값이 제공되지 않습니다', temperaturePopupDepthUnavailable: '수심별 수온 프로필을 사용할 수 없습니다.', temperaturePopupYearUnavailable: '12개월 전체 값이 제공되면 연간 추이를 표시합니다.', temperaturePopupProfileAria: '수심별 수온', temperaturePopupYearAria: '12개월 월별 기후 수온', temperaturePopupExternalLink: 'NOAA 공식 웹사이트에서 WOA23 보기', temperaturePopupClimatology: '기후 평균', temperaturePopupDevelopment: '개발 검증' },
-    id: { temperaturePopupTitle: 'Suhu air {value}°C', temperaturePopupCaption: 'Suhu air yang umum di lokasi ini', temperaturePopupValue: 'Nilai', temperaturePopupYear: 'Bulan', temperaturePopupTabs: 'Detail suhu', temperaturePopupYearDisabled: 'Data untuk 12 bulan belum tersedia seluruhnya', temperaturePopupDepthUnavailable: 'Profil suhu berdasarkan kedalaman tidak tersedia.', temperaturePopupYearUnavailable: 'Tren tahunan tersedia setelah data 12 bulan lengkap.', temperaturePopupProfileAria: 'Suhu berdasarkan kedalaman sumber', temperaturePopupYearAria: 'Suhu klimatologi bulanan selama dua belas bulan', temperaturePopupExternalLink: 'Lihat WOA23 di situs resmi NOAA', temperaturePopupClimatology: 'klimatologi', temperaturePopupDevelopment: 'validasi pengembangan' }
-  };
-  for (const [lang, values] of Object.entries(TEMPERATURE_POPUP_I18N)) {
+  const TEMPERATURE_POPUP_I18N = languageTable('TEMPERATURE_POPUP_I18N', { en: { temperaturePopupTitle: 'Water TEMP {value}°C', temperaturePopupCaption: 'Typical water temperature at this location', temperaturePopupValue: 'Value', temperaturePopupYear: 'Month', temperaturePopupTabs: 'Temperature details', temperaturePopupYearDisabled: 'All 12 monthly values are not available yet', temperaturePopupDepthUnavailable: 'Depth profile unavailable.', temperaturePopupYearUnavailable: 'Annual trend unavailable until all 12 monthly values exist.', temperaturePopupProfileAria: 'Temperature by source depth', temperaturePopupYearAria: 'Twelve monthly climatological temperatures', temperaturePopupExternalLink: 'View WOA23 on the official NOAA website', temperaturePopupClimatology: 'climatology', temperaturePopupDevelopment: 'development' } });
+  forEachLanguage(TEMPERATURE_POPUP_I18N, (lang, values) => {
     Object.assign(I18N[lang], values);
-  }
+  });
 
-  const TEMPERATURE_UNIT_I18N = {
-    zh: { temperatureUnitLabel: '温度单位', temperatureUnitCelsius: '摄氏度', temperatureUnitFahrenheit: '华氏度' },
-    en: { temperatureUnitLabel: 'Temperature units', temperatureUnitCelsius: 'Celsius', temperatureUnitFahrenheit: 'Fahrenheit' },
-    ja: { temperatureUnitLabel: '温度の単位', temperatureUnitCelsius: '摂氏', temperatureUnitFahrenheit: '華氏' },
-    fr: { temperatureUnitLabel: 'Unités de température', temperatureUnitCelsius: 'Celsius', temperatureUnitFahrenheit: 'Fahrenheit' },
-    de: { temperatureUnitLabel: 'Temperatureinheit', temperatureUnitCelsius: 'Celsius', temperatureUnitFahrenheit: 'Fahrenheit' },
-    nl: { temperatureUnitLabel: 'Temperatuureenheid', temperatureUnitCelsius: 'Celsius', temperatureUnitFahrenheit: 'Fahrenheit' },
-    it: { temperatureUnitLabel: 'Unità di temperatura', temperatureUnitCelsius: 'Celsius', temperatureUnitFahrenheit: 'Fahrenheit' },
-    ru: { temperatureUnitLabel: 'Единицы температуры', temperatureUnitCelsius: 'Цельсий', temperatureUnitFahrenheit: 'Фаренгейт' },
-    pt: { temperatureUnitLabel: 'Unidade de temperatura', temperatureUnitCelsius: 'Celsius', temperatureUnitFahrenheit: 'Fahrenheit' },
-    sv: { temperatureUnitLabel: 'Temperaturenhet', temperatureUnitCelsius: 'Celsius', temperatureUnitFahrenheit: 'Fahrenheit' },
-    no: { temperatureUnitLabel: 'Temperaturenhet', temperatureUnitCelsius: 'Celsius', temperatureUnitFahrenheit: 'Fahrenheit' },
-    es: { temperatureUnitLabel: 'Unidad de temperatura', temperatureUnitCelsius: 'Celsius', temperatureUnitFahrenheit: 'Fahrenheit' },
-    ko: { temperatureUnitLabel: '온도 단위', temperatureUnitCelsius: '섭씨', temperatureUnitFahrenheit: '화씨' },
-    id: { temperatureUnitLabel: 'Satuan suhu', temperatureUnitCelsius: 'Celsius', temperatureUnitFahrenheit: 'Fahrenheit' }
-  };
-  for (const [lang, values] of Object.entries(TEMPERATURE_UNIT_I18N)) {
+  const TEMPERATURE_UNIT_I18N = languageTable('TEMPERATURE_UNIT_I18N', { en: { temperatureUnitLabel: 'Temperature units', temperatureUnitCelsius: 'Celsius', temperatureUnitFahrenheit: 'Fahrenheit' } });
+  forEachLanguage(TEMPERATURE_UNIT_I18N, (lang, values) => {
     Object.assign(I18N[lang], values);
-  }
+  });
 
-  const TEMPERATURE_WHEEL_I18N = {
-    zh: { temperatureWheelDone: '完成' }, en: { temperatureWheelDone: 'Done' },
-    ja: { temperatureWheelDone: '完了' }, fr: { temperatureWheelDone: 'Terminé' },
-    de: { temperatureWheelDone: 'Fertig' }, nl: { temperatureWheelDone: 'Gereed' },
-    it: { temperatureWheelDone: 'Fine' }, ru: { temperatureWheelDone: 'Готово' },
-    pt: { temperatureWheelDone: 'Concluir' }, sv: { temperatureWheelDone: 'Klar' },
-    no: { temperatureWheelDone: 'Ferdig' }, es: { temperatureWheelDone: 'Listo' },
-    ko: { temperatureWheelDone: '완료' }, id: { temperatureWheelDone: 'Selesai' }
-  };
-  for (const [lang, values] of Object.entries(TEMPERATURE_WHEEL_I18N)) {
+  const TEMPERATURE_WHEEL_I18N = languageTable('TEMPERATURE_WHEEL_I18N', { en: { temperatureWheelDone: 'Done' } });
+  forEachLanguage(TEMPERATURE_WHEEL_I18N, (lang, values) => {
     Object.assign(I18N[lang], values);
-  }
+  });
 
-  const TERRAIN_PANEL_I18N = {
-    zh: { terrainGentle: '平缓', terrainSteep: '陡峭', terrainZoomCoverage: '缩放范围', terrainResolutionDetail: 'Z1–Z7 使用 2′ 概览；Z8–Z17 使用 15″ 源数据（Z9–Z17 为放大显示）；细节覆盖范围外回退到 Z7。' },
-    en: { terrainGentle: 'Gentle', terrainSteep: 'Steep', terrainZoomCoverage: 'Zoom range', terrainResolutionDetail: '2′ overview at Z1–Z7; 15″ source at Z8–Z17 (overzoomed at Z9–Z17); Z7 fallback outside detailed coverage.' },
-    ja: { terrainGentle: '緩やか', terrainSteep: '急', terrainZoomCoverage: '表示ズーム', terrainResolutionDetail: 'Z1–Z7 は2′概観、Z8–Z17 は15″データ（Z9–Z17 は拡大表示）。詳細範囲外はZ7に戻ります。' },
-    fr: { terrainGentle: 'Douce', terrainSteep: 'Abrupte', terrainZoomCoverage: 'Niveaux de zoom', terrainResolutionDetail: 'Aperçu 2′ en Z1–Z7 ; source 15″ en Z8–Z17 (agrandie en Z9–Z17). Retour à Z7 hors couverture détaillée.' },
-    de: { terrainGentle: 'Sanft', terrainSteep: 'Steil', terrainZoomCoverage: 'Zoomstufen', terrainResolutionDetail: '2′-Übersicht auf Z1–Z7; 15″-Quelle auf Z8–Z17 (in Z9–Z17 vergrößert). Außerhalb der Detailabdeckung wird Z7 verwendet.' },
-    nl: { terrainGentle: 'Geleidelijk', terrainSteep: 'Steil', terrainZoomCoverage: 'Zoomniveaus', terrainResolutionDetail: '2′-overzicht op Z1–Z7; 15″-bron op Z8–Z17 (vergroot op Z9–Z17). Buiten detaildekking wordt Z7 gebruikt.' },
-    it: { terrainGentle: 'Lieve', terrainSteep: 'Ripida', terrainZoomCoverage: 'Livelli di zoom', terrainResolutionDetail: 'Panoramica 2′ a Z1–Z7; sorgente 15″ a Z8–Z17 (ingrandita a Z9–Z17). Fuori dalla copertura dettagliata si usa Z7.' },
-    ru: { terrainGentle: 'Пологий', terrainSteep: 'Крутой', terrainZoomCoverage: 'Уровни масштаба', terrainResolutionDetail: 'Обзор 2′ на Z1–Z7; источник 15″ на Z8–Z17 (увеличение на Z9–Z17). Вне детального покрытия используется Z7.' },
-    pt: { terrainGentle: 'Suave', terrainSteep: 'Íngreme', terrainZoomCoverage: 'Níveis de zoom', terrainResolutionDetail: 'Visão geral de 2′ em Z1–Z7; fonte de 15″ em Z8–Z17 (ampliada em Z9–Z17). Fora da cobertura detalhada, usa Z7.' },
-    sv: { terrainGentle: 'Svag', terrainSteep: 'Brant', terrainZoomCoverage: 'Zoomnivåer', terrainResolutionDetail: 'Översikt på 2′ vid Z1–Z7; 15″-källa vid Z8–Z17 (förstorad vid Z9–Z17). Utanför detaljtäckningen används Z7.' },
-    no: { terrainGentle: 'Slak', terrainSteep: 'Bratt', terrainZoomCoverage: 'Zoomnivåer', terrainResolutionDetail: 'Oversikt på 2′ ved Z1–Z7; 15″-kilde ved Z8–Z17 (forstørret ved Z9–Z17). Z7 brukes utenfor detaljdekningen.' },
-    es: { terrainGentle: 'Suave', terrainSteep: 'Escarpada', terrainZoomCoverage: 'Niveles de zoom', terrainResolutionDetail: 'Vista general de 2′ en Z1–Z7; fuente de 15″ en Z8–Z17 (ampliada en Z9–Z17). Fuera de la cobertura detallada se usa Z7.' },
-    ko: { terrainGentle: '완만', terrainSteep: '가파름', terrainZoomCoverage: '표시 줌 단계', terrainResolutionDetail: 'Z1–Z7에서는 2′ 개요, Z8–Z17에서는 15″ 원본을 사용합니다(Z9–Z17은 확대 표시). 상세 범위 밖에서는 Z7을 사용합니다.' },
-    id: { terrainGentle: 'Landai', terrainSteep: 'Curam', terrainZoomCoverage: 'Rentang zoom', terrainResolutionDetail: 'Ikhtisar 2′ pada Z1–Z7; sumber 15″ pada Z8–Z17 (diperbesar pada Z9–Z17). Di luar cakupan detail, gunakan Z7.' }
-  };
-  for (const [lang, values] of Object.entries(TERRAIN_PANEL_I18N)) {
+  const TERRAIN_PANEL_I18N = languageTable('TERRAIN_PANEL_I18N', { en: { terrainGentle: 'Gentle', terrainSteep: 'Steep', terrainZoomCoverage: 'Zoom range', terrainResolutionDetail: '2′ overview at Z1–Z7; 15″ source at Z8–Z17 (overzoomed at Z9–Z17); Z7 fallback outside detailed coverage.' } });
+  forEachLanguage(TERRAIN_PANEL_I18N, (lang, values) => {
     Object.assign(I18N[lang], values);
-  }
+  });
 
-  const DIVE_SITE_PHOTO_I18N = {
-    zh: { divePhotoCredit: '照片', divePhotoIllustrative: '示意图片 · 非该潜点实景', divePhotoPreview: '打开照片预览', divePhotoPreviewClose: '关闭照片预览' },
-    en: { divePhotoCredit: 'Photo', divePhotoIllustrative: 'Representative image · not this dive site', divePhotoPreview: 'Open photo preview', divePhotoPreviewClose: 'Close photo preview' },
-    ja: { divePhotoCredit: '写真', divePhotoIllustrative: 'イメージ画像 · このスポットの実景ではありません', divePhotoPreview: '写真をプレビュー', divePhotoPreviewClose: '写真プレビューを閉じる' },
-    fr: { divePhotoCredit: 'Photo', divePhotoIllustrative: 'Image illustrative · pas de ce site', divePhotoPreview: 'Ouvrir l’aperçu de la photo', divePhotoPreviewClose: 'Fermer l’aperçu de la photo' },
-    de: { divePhotoCredit: 'Foto', divePhotoIllustrative: 'Beispielbild · nicht von diesem Tauchplatz', divePhotoPreview: 'Fotovorschau öffnen', divePhotoPreviewClose: 'Fotovorschau schließen' },
-    nl: { divePhotoCredit: 'Foto', divePhotoIllustrative: 'Voorbeeldfoto · niet van deze duiklocatie', divePhotoPreview: 'Fotovoorbeeld openen', divePhotoPreviewClose: 'Fotovoorbeeld sluiten' },
-    it: { divePhotoCredit: 'Foto', divePhotoIllustrative: 'Immagine rappresentativa · non di questo sito', divePhotoPreview: 'Apri anteprima foto', divePhotoPreviewClose: 'Chiudi anteprima foto' },
-    ru: { divePhotoCredit: 'Фото', divePhotoIllustrative: 'Иллюстрация · не фото этого места', divePhotoPreview: 'Открыть предварительный просмотр фото', divePhotoPreviewClose: 'Закрыть предварительный просмотр фото' },
-    pt: { divePhotoCredit: 'Foto', divePhotoIllustrative: 'Imagem ilustrativa · não é deste local', divePhotoPreview: 'Abrir pré-visualização da foto', divePhotoPreviewClose: 'Fechar pré-visualização da foto' },
-    sv: { divePhotoCredit: 'Foto', divePhotoIllustrative: 'Illustrativ bild · inte från platsen', divePhotoPreview: 'Öppna fotoförhandsvisning', divePhotoPreviewClose: 'Stäng fotoförhandsvisning' },
-    no: { divePhotoCredit: 'Foto', divePhotoIllustrative: 'Illustrasjonsbilde · ikke fra stedet', divePhotoPreview: 'Åpne bildeforhåndsvisning', divePhotoPreviewClose: 'Lukk bildeforhåndsvisning' },
-    es: { divePhotoCredit: 'Foto', divePhotoIllustrative: 'Imagen ilustrativa · no es de este sitio', divePhotoPreview: 'Abrir vista previa de la foto', divePhotoPreviewClose: 'Cerrar vista previa de la foto' },
-    ko: { divePhotoCredit: '사진', divePhotoIllustrative: '예시 이미지 · 이 다이빙 장소의 실제 사진이 아닙니다', divePhotoPreview: '사진 미리보기 열기', divePhotoPreviewClose: '사진 미리보기 닫기' },
-    id: { divePhotoCredit: 'Foto', divePhotoIllustrative: 'Gambar ilustrasi · bukan foto lokasi ini', divePhotoPreview: 'Buka pratinjau foto', divePhotoPreviewClose: 'Tutup pratinjau foto' }
-  };
-  for (const [lang, values] of Object.entries(DIVE_SITE_PHOTO_I18N)) {
+  const DIVE_SITE_PHOTO_I18N = languageTable('DIVE_SITE_PHOTO_I18N', { en: { divePhotoCredit: 'Photo', divePhotoIllustrative: 'Representative image · not this dive site', divePhotoPreview: 'Open photo preview', divePhotoPreviewClose: 'Close photo preview' } });
+  forEachLanguage(DIVE_SITE_PHOTO_I18N, (lang, values) => {
     Object.assign(I18N[lang], values);
-  }
+  });
 
   const SITE_PHOTO_UPLOAD_I18N = window.DiveAtlasContributionTexts.photo;
-  for (const [lang, values] of Object.entries(SITE_PHOTO_UPLOAD_I18N)) {
+  forEachLanguage(SITE_PHOTO_UPLOAD_I18N, (lang, values) => {
     Object.assign(I18N[lang], values);
-  }
+  });
 
-  const THEME_ACTION_I18N = {
-    zh: { themeSwitchDark: '切换到深色模式', themeSwitchLight: '切换到浅色模式' },
-    en: { themeSwitchDark: 'Switch to dark mode', themeSwitchLight: 'Switch to light mode' },
-    ja: { themeSwitchDark: 'ダークモードに切り替え', themeSwitchLight: 'ライトモードに切り替え' },
-    fr: { themeSwitchDark: 'Passer en mode sombre', themeSwitchLight: 'Passer en mode clair' },
-    de: { themeSwitchDark: 'Zum Dunkelmodus wechseln', themeSwitchLight: 'Zum Hellmodus wechseln' },
-    nl: { themeSwitchDark: 'Overschakelen naar donkere modus', themeSwitchLight: 'Overschakelen naar lichte modus' },
-    it: { themeSwitchDark: 'Passa alla modalità scura', themeSwitchLight: 'Passa alla modalità chiara' },
-    ru: { themeSwitchDark: 'Переключить на тёмную тему', themeSwitchLight: 'Переключить на светлую тему' },
-    pt: { themeSwitchDark: 'Mudar para o modo escuro', themeSwitchLight: 'Mudar para o modo claro' },
-    sv: { themeSwitchDark: 'Växla till mörkt läge', themeSwitchLight: 'Växla till ljust läge' },
-    no: { themeSwitchDark: 'Bytt til mørk modus', themeSwitchLight: 'Bytt til lys modus' },
-    es: { themeSwitchDark: 'Cambiar al modo oscuro', themeSwitchLight: 'Cambiar al modo claro' },
-    ko: { themeSwitchDark: '다크 모드로 전환', themeSwitchLight: '라이트 모드로 전환' },
-    id: { themeSwitchDark: 'Beralih ke mode gelap', themeSwitchLight: 'Beralih ke mode terang' }
-  };
-  for (const [lang, values] of Object.entries(THEME_ACTION_I18N)) {
+  const THEME_ACTION_I18N = languageTable('THEME_ACTION_I18N', { en: { themeSwitchDark: 'Switch to dark mode', themeSwitchLight: 'Switch to light mode' } });
+  forEachLanguage(THEME_ACTION_I18N, (lang, values) => {
     Object.assign(I18N[lang], values);
-  }
+  });
 
-  const MENU_I18N = {
-    zh: { menuTitle: '菜单', menuAbout: '关于', menuContact: '联系' },
-    en: { menuTitle: 'Menu', menuAbout: 'About', menuContact: 'Contact' },
-    ja: { menuTitle: 'メニュー', menuAbout: '概要', menuContact: 'お問い合わせ' },
-    fr: { menuTitle: 'Menu', menuAbout: 'À propos', menuContact: 'Contact' },
-    de: { menuTitle: 'Menü', menuAbout: 'Über uns', menuContact: 'Kontakt' },
-    nl: { menuTitle: 'Menu', menuAbout: 'Over', menuContact: 'Contact' },
-    it: { menuTitle: 'Menu', menuAbout: 'Informazioni', menuContact: 'Contatti' },
-    ru: { menuTitle: 'Меню', menuAbout: 'О проекте', menuContact: 'Контакты' },
-    pt: { menuTitle: 'Menu', menuAbout: 'Sobre', menuContact: 'Contato' },
-    sv: { menuTitle: 'Meny', menuAbout: 'Om', menuContact: 'Kontakt' },
-    no: { menuTitle: 'Meny', menuAbout: 'Om', menuContact: 'Kontakt' },
-    es: { menuTitle: 'Menú', menuAbout: 'Acerca de', menuContact: 'Contacto' },
-    ko: { menuTitle: '메뉴', menuAbout: '소개', menuContact: '연락처' },
-    id: { menuTitle: 'Menu', menuAbout: 'Tentang', menuContact: 'Kontak' }
-  };
+  const MENU_I18N = languageTable('MENU_I18N', { en: { menuTitle: 'Menu', menuAbout: 'About', menuContact: 'Contact' } });
 
-  for (const [lang, values] of Object.entries(MENU_I18N)) {
+  forEachLanguage(MENU_I18N, (lang, values) => {
     Object.assign(I18N[lang], values);
-  }
+  });
 
-  const MISSING_UI_I18N = {
-    en: { browseDiveSites:'Browse dive sites', browseRegions:'Browse regions', browseDestinations:'Browse destinations', aboutMapData:'About map data', aboutDescription:'DiveAtlas is an interactive map for exploring dive sites and regions alongside reef extent, coral and fish records, bathymetry, and ocean layers for water temperature, clarity, currents, waves, and tides. The historical monthly Dive Experience Outlook summarizes available physical and ecological data with a score, confidence, and source details. Reef Condition provides historical ocean-heat and reef thermal-stress context. These views use climatologies, models, and mapped records—not live dive reports—and the outlook is not a safety rating.', aboutCopyright:'© 2026 DiveAtlas. Original DiveAtlas code, text, and design; third-party materials remain under their own terms.', shareTitle:'Share', shareCopyLink:'Copy link', sourceLabel:'Source', resolutionLabel:'Resolution', loadMore:'Load More', accountUnavailable:'Account sign-in is unavailable' },
-    zh: { browseDiveSites:'浏览潜点', browseRegions:'浏览区域', browseDestinations:'浏览目的地', aboutMapData:'关于地图数据', aboutDescription:'DiveAtlas 是一张交互式地图，可探索潜点和区域，并查看珊瑚礁范围、珊瑚与鱼类记录、海底地形，以及海水温度、清澈度、海流、海浪和潮汐图层。每月潜水体验展望根据可用的物理与生态数据，汇总评分、可信度和数据来源。珊瑚礁状况提供历史海洋高温与珊瑚礁热压力背景。这些视图基于气候态、模型和地图记录，并非实时潜水报告；展望也不是安全评级。', aboutCopyright:'© 2026 DiveAtlas。DiveAtlas 原创代码、文本和设计；第三方材料各自遵循其许可条款。', shareTitle:'分享', shareCopyLink:'复制链接', sourceLabel:'数据来源', resolutionLabel:'分辨率', loadMore:'加载更多', accountUnavailable:'账户登录暂不可用' },
-    ja: { browseDiveSites:'ダイブサイトを見る', browseRegions:'地域を見る', browseDestinations:'目的地を見る', aboutMapData:'地図データについて', aboutDescription:'DiveAtlas は、ダイブサイトや地域を探索できるインタラクティブな地図です。サンゴ礁の範囲、サンゴや魚の記録、海底地形、水温・透明度・海流・波・潮汐のレイヤーを表示します。月ごとのダイブ体験アウトルックは、利用可能な物理・生態データをスコア、信頼度、出典とともにまとめます。リーフコンディションは過去の海洋熱とサンゴ礁の熱ストレスを示します。これらは気候値、モデル、地図上の記録に基づき、リアルタイムのダイビング報告ではありません。安全評価でもありません。', aboutCopyright:'© 2026 DiveAtlas。DiveAtlas のコード、文章、デザインはオリジナルです。第三者の素材には各自の利用条件が適用されます。', shareTitle:'共有', shareCopyLink:'リンクをコピー', sourceLabel:'データ出典', resolutionLabel:'解像度', loadMore:'さらに読み込む', accountUnavailable:'アカウントへのサインインは利用できません' },
-    fr: { browseDiveSites:'Parcourir les sites de plongée', browseRegions:'Parcourir les régions', browseDestinations:'Parcourir les destinations', aboutMapData:'À propos des données cartographiques', aboutDescription:'DiveAtlas est une carte interactive pour explorer les sites de plongée et les régions, avec l’étendue des récifs, les observations de coraux et de poissons, la bathymétrie et les couches océaniques. Les vues s’appuient sur des climatologies, des modèles et des données cartographiées, et non sur des comptes rendus en temps réel. Les perspectives ne constituent pas une évaluation de sécurité.', aboutCopyright:'© 2026 DiveAtlas. Code, textes et design originaux de DiveAtlas ; les contenus tiers restent soumis à leurs propres conditions.', shareTitle:'Partager', shareCopyLink:'Copier le lien', sourceLabel:'Source', resolutionLabel:'Résolution', loadMore:'Charger plus', accountUnavailable:'La connexion au compte est indisponible' },
-    de: { browseDiveSites:'Tauchplätze durchsuchen', browseRegions:'Regionen durchsuchen', browseDestinations:'Tauchziele durchsuchen', aboutMapData:'Über Kartendaten', aboutDescription:'DiveAtlas ist eine interaktive Karte zum Erkunden von Tauchplätzen und Regionen mit Riffausdehnung, Korallen- und Fischbeobachtungen, Bathymetrie und Meeresdaten. Die Ansichten beruhen auf Klimatologien, Modellen und kartierten Beobachtungen, nicht auf aktuellen Tauchberichten. Die Einschätzung ist keine Sicherheitsbewertung.', aboutCopyright:'© 2026 DiveAtlas. Originalcode, Texte und Design von DiveAtlas; für Materialien Dritter gelten deren eigene Bedingungen.', shareTitle:'Teilen', shareCopyLink:'Link kopieren', sourceLabel:'Quelle', resolutionLabel:'Auflösung', loadMore:'Mehr laden', accountUnavailable:'Die Kontoanmeldung ist nicht verfügbar' },
-    nl: { browseDiveSites:'Duikplekken bekijken', browseRegions:'Regio’s bekijken', browseDestinations:'Duikbestemmingen bekijken', aboutMapData:'Over kaartgegevens', aboutDescription:'DiveAtlas is een interactieve kaart om duikplekken en regio’s te verkennen, met rifomvang, koraal- en viswaarnemingen, bathymetrie en oceaanlagen. De overzichten zijn gebaseerd op klimaatgemiddelden, modellen en kaartgegevens, niet op actuele duikverslagen. De vooruitblik is geen veiligheidsbeoordeling.', aboutCopyright:'© 2026 DiveAtlas. Originele DiveAtlas-code, tekst en vormgeving; voor materiaal van derden gelden hun eigen voorwaarden.', shareTitle:'Delen', shareCopyLink:'Link kopiëren', sourceLabel:'Bron', resolutionLabel:'Resolutie', loadMore:'Meer laden', accountUnavailable:'Inloggen op het account is niet beschikbaar' },
-    it: { browseDiveSites:'Esplora i siti d’immersione', browseRegions:'Esplora le regioni', browseDestinations:'Esplora le destinazioni subacquee', aboutMapData:'Informazioni sui dati cartografici', aboutDescription:'DiveAtlas è una mappa interattiva per esplorare siti d’immersione e regioni, con estensione delle barriere, osservazioni di coralli e pesci, batimetria e livelli oceanici. Le viste si basano su climatologie, modelli e dati cartografici, non su resoconti in tempo reale. La panoramica non è una valutazione di sicurezza.', aboutCopyright:'© 2026 DiveAtlas. Codice, testi e design originali di DiveAtlas; i materiali di terzi restano soggetti ai rispettivi termini.', shareTitle:'Condividi', shareCopyLink:'Copia link', sourceLabel:'Fonte', resolutionLabel:'Risoluzione', loadMore:'Carica altro', accountUnavailable:'Accesso all’account non disponibile' },
-    ru: { browseDiveSites:'Список мест для дайвинга', browseRegions:'Список регионов', browseDestinations:'Направления для дайвинга', aboutMapData:'О картографических данных', aboutDescription:'DiveAtlas — интерактивная карта для изучения мест для дайвинга и регионов с данными о рифах, кораллах и рыбах, батиметрией и океаническими слоями. Представления основаны на климатологиях, моделях и картографических записях, а не на актуальных отчётах о погружениях. Обзор не является оценкой безопасности.', aboutCopyright:'© 2026 DiveAtlas. Оригинальные код, текст и дизайн DiveAtlas; на сторонние материалы распространяются их собственные условия.', shareTitle:'Поделиться', shareCopyLink:'Копировать ссылку', sourceLabel:'Источник', resolutionLabel:'Разрешение', loadMore:'Загрузить ещё', accountUnavailable:'Вход в аккаунт недоступен' },
-    pt: { browseDiveSites:'Explorar locais de mergulho', browseRegions:'Explorar regiões', browseDestinations:'Explorar destinos de mergulho', aboutMapData:'Sobre os dados do mapa', aboutDescription:'DiveAtlas é um mapa interativo para explorar locais de mergulho e regiões, com extensão de recifes, registros de corais e peixes, batimetria e camadas oceânicas. As visualizações usam climatologias, modelos e registros cartográficos, não relatos de mergulho em tempo real. A perspectiva não é uma avaliação de segurança.', aboutCopyright:'© 2026 DiveAtlas. Código, texto e design originais do DiveAtlas; materiais de terceiros seguem seus próprios termos.', shareTitle:'Compartilhar', shareCopyLink:'Copiar link', sourceLabel:'Fonte', resolutionLabel:'Resolução', loadMore:'Carregar mais', accountUnavailable:'O acesso à conta está indisponível' },
-    sv: { browseDiveSites:'Bläddra bland dykplatser', browseRegions:'Bläddra bland regioner', browseDestinations:'Bläddra bland dykdestinationer', aboutMapData:'Om kartdata', aboutDescription:'DiveAtlas är en interaktiv karta för att utforska dykplatser och regioner med revutbredning, korall- och fiskobservationer, batymetri och havslager. Vyerna bygger på klimatologier, modeller och kartlagda observationer, inte aktuella dykrapporter. Översikten är ingen säkerhetsbedömning.', aboutCopyright:'© 2026 DiveAtlas. DiveAtlas originalkod, text och design; material från tredje part omfattas av sina egna villkor.', shareTitle:'Dela', shareCopyLink:'Kopiera länk', sourceLabel:'Källa', resolutionLabel:'Upplösning', loadMore:'Läs in fler', accountUnavailable:'Det går inte att logga in på kontot' },
-    no: { browseDiveSites:'Bla gjennom dykkesteder', browseRegions:'Bla gjennom regioner', browseDestinations:'Bla gjennom dykkedestinasjoner', aboutMapData:'Om kartdata', aboutDescription:'DiveAtlas er et interaktivt kart for å utforske dykkesteder og regioner med revutbredelse, korall- og fiskeregistreringer, batymetri og havlag. Visningene bygger på klimatologier, modeller og kartlagte registreringer, ikke sanntidsrapporter fra dykk. Oversikten er ingen sikkerhetsvurdering.', aboutCopyright:'© 2026 DiveAtlas. DiveAtlas’ originale kode, tekst og design; tredjepartsmateriale følger egne vilkår.', shareTitle:'Del', shareCopyLink:'Kopier lenke', sourceLabel:'Kilde', resolutionLabel:'Oppløsning', loadMore:'Last inn flere', accountUnavailable:'Innlogging på kontoen er utilgjengelig' },
-    es: { browseDiveSites:'Ver sitios de buceo', browseRegions:'Ver regiones', browseDestinations:'Ver destinos de buceo', aboutMapData:'Acerca de los datos del mapa', aboutDescription:'DiveAtlas es un mapa interactivo para explorar sitios de buceo y regiones, con extensión de arrecifes, registros de corales y peces, batimetría y capas oceánicas. Las vistas usan climatologías, modelos y registros cartográficos, no informes de buceo en tiempo real. La perspectiva no es una clasificación de seguridad.', aboutCopyright:'© 2026 DiveAtlas. Código, textos y diseño originales de DiveAtlas; los materiales de terceros mantienen sus propias condiciones.', shareTitle:'Compartir', shareCopyLink:'Copiar enlace', sourceLabel:'Fuente', resolutionLabel:'Resolución', loadMore:'Cargar más', accountUnavailable:'El inicio de sesión no está disponible' },
-    ko: { browseDiveSites:'다이빙 장소 둘러보기', browseRegions:'지역 둘러보기', browseDestinations:'다이빙 여행지 둘러보기', aboutMapData:'지도 데이터 정보', aboutDescription:'DiveAtlas는 다이빙 장소와 지역을 탐색하는 인터랙티브 지도입니다. 산호초 범위, 산호와 어류 기록, 수심 지형, 해양 레이어를 제공합니다. 이 정보는 기후 평년값, 모델, 지도 기록을 바탕으로 하며 실시간 다이빙 보고가 아닙니다. 전망은 안전 등급이 아닙니다.', aboutCopyright:'© 2026 DiveAtlas. DiveAtlas의 코드, 텍스트, 디자인은 원본이며 제3자 자료에는 각자의 이용 약관이 적용됩니다.', shareTitle:'공유', shareCopyLink:'링크 복사', sourceLabel:'출처', resolutionLabel:'해상도', loadMore:'더 불러오기', accountUnavailable:'계정 로그인을 사용할 수 없습니다' },
-    id: { browseDiveSites:'Jelajahi lokasi selam', browseRegions:'Jelajahi wilayah', browseDestinations:'Jelajahi destinasi selam', aboutMapData:'Tentang data peta', aboutDescription:'DiveAtlas adalah peta interaktif untuk menjelajahi lokasi selam dan wilayah, termasuk bentang terumbu, catatan karang dan ikan, batimetri, serta lapisan laut. Tampilan menggunakan klimatologi, model, dan catatan peta, bukan laporan selam langsung. Outlook bukan penilaian keselamatan.', aboutCopyright:'© 2026 DiveAtlas. Kode, teks, dan desain DiveAtlas asli; materi pihak ketiga tunduk pada ketentuannya masing-masing.', shareTitle:'Bagikan', shareCopyLink:'Salin tautan', sourceLabel:'Sumber', resolutionLabel:'Resolusi', loadMore:'Muat lainnya', accountUnavailable:'Login akun tidak tersedia' }
-  };
-  for (const [lang, values] of Object.entries(MISSING_UI_I18N)) Object.assign(I18N[lang], values);
+  const MISSING_UI_I18N = languageTable('MISSING_UI_I18N', { en: { browseDiveSites:'Browse dive sites', browseRegions:'Browse regions', browseDestinations:'Browse destinations', aboutMapData:'About map data', aboutDescription:'DiveAtlas is an interactive map for exploring dive sites and regions alongside reef extent, coral and fish records, bathymetry, and ocean layers for water temperature, clarity, currents, waves, and tides. The historical monthly Dive Experience Outlook summarizes available physical and ecological data with a score, confidence, and source details. Reef Condition provides historical ocean-heat and reef thermal-stress context. These views use climatologies, models, and mapped records—not live dive reports—and the outlook is not a safety rating.', aboutCopyright:'© 2026 DiveAtlas. Original DiveAtlas code, text, and design; third-party materials remain under their own terms.', shareTitle:'Share', shareCopyLink:'Copy link', sourceLabel:'Source', resolutionLabel:'Resolution', loadMore:'Load More', accountUnavailable:'Account sign-in is unavailable' } });
+  forEachLanguage(MISSING_UI_I18N, (lang, values) => { Object.assign(I18N[lang], values); });
 
-  const CONTACT_I18N = {
-    en: {
+  const CONTACT_I18N = languageTable('CONTACT_I18N', { en: {
       contactTitle: "Contact DiveAtlas",
       contactCopy: "Send a message to the DiveAtlas maintainer.",
       contactClose: "Close",
@@ -4150,353 +3873,25 @@
       contactEmailRequired: "Please enter your email address.",
       contactEmailInvalid: "Please enter a valid email address.",
       contactMessageRequired: "Please enter a message."
-    },
-    zh: {
-      contactTitle: "联系 DiveAtlas",
-      contactCopy: "向 DiveAtlas 维护者发送消息。",
-      contactClose: "关闭",
-      contactName: "姓名",
-      contactEmail: "邮箱",
-      contactSubject: "主题",
-      contactMessage: "消息",
-      contactOptional: "可选",
-      contactCancel: "取消",
-      contactSend: "发送消息",
-      contactSending: "发送中…",
-      contactVerificationNotConfigured: "验证功能尚未配置。",
-      contactVerificationExpired: "验证已过期，请重新验证。",
-      contactVerificationFailed: "验证加载失败，请重试。",
-      contactCompleteVerification: "请完成验证。",
-      contactSendingMessage: "正在发送消息…",
-      contactSendFailed: "消息发送失败，请重试。",
-      contactSent: "消息发送成功。",
-      contactEmailRequired: "请输入邮箱地址。",
-      contactEmailInvalid: "请输入有效的邮箱地址。",
-      contactMessageRequired: "请输入消息内容。"
-    },
-    ja: {
-      contactTitle: "DiveAtlas に連絡",
-      contactCopy: "DiveAtlas の管理者にメッセージを送信します。",
-      contactClose: "閉じる",
-      contactName: "名前",
-      contactEmail: "メールアドレス",
-      contactSubject: "件名",
-      contactMessage: "メッセージ",
-      contactOptional: "任意",
-      contactCancel: "キャンセル",
-      contactSend: "メッセージを送信",
-      contactSending: "送信中…",
-      contactVerificationNotConfigured: "認証はまだ設定されていません。",
-      contactVerificationExpired: "認証の有効期限が切れました。もう一度認証してください。",
-      contactVerificationFailed: "認証を読み込めませんでした。もう一度お試しください。",
-      contactCompleteVerification: "認証を完了してください。",
-      contactSendingMessage: "メッセージを送信しています…",
-      contactSendFailed: "メッセージを送信できませんでした。もう一度お試しください。",
-      contactSent: "メッセージを送信しました。",
-      contactEmailRequired: "メールアドレスを入力してください。",
-      contactEmailInvalid: "有効なメールアドレスを入力してください。",
-      contactMessageRequired: "メッセージを入力してください。"
-    },
-    fr: {
-      contactTitle: "Contacter DiveAtlas",
-      contactCopy: "Envoyez un message au responsable de DiveAtlas.",
-      contactClose: "Fermer",
-      contactName: "Nom",
-      contactEmail: "E-mail",
-      contactSubject: "Objet",
-      contactMessage: "Message",
-      contactOptional: "facultatif",
-      contactCancel: "Annuler",
-      contactSend: "Envoyer",
-      contactSending: "Envoi…",
-      contactVerificationNotConfigured: "La vérification n’est pas encore configurée.",
-      contactVerificationExpired: "La vérification a expiré. Veuillez recommencer.",
-      contactVerificationFailed: "Impossible de charger la vérification. Veuillez réessayer.",
-      contactCompleteVerification: "Veuillez terminer la vérification.",
-      contactSendingMessage: "Envoi de votre message…",
-      contactSendFailed: "Impossible d’envoyer votre message. Veuillez réessayer.",
-      contactSent: "Message envoyé.",
-      contactEmailRequired: "Veuillez saisir votre adresse e-mail.",
-      contactEmailInvalid: "Veuillez saisir une adresse e-mail valide.",
-      contactMessageRequired: "Veuillez saisir un message."
-    },
-    de: {
-      contactTitle: "DiveAtlas kontaktieren",
-      contactCopy: "Senden Sie eine Nachricht an den Betreiber von DiveAtlas.",
-      contactClose: "Schließen",
-      contactName: "Name",
-      contactEmail: "E-Mail",
-      contactSubject: "Betreff",
-      contactMessage: "Nachricht",
-      contactOptional: "optional",
-      contactCancel: "Abbrechen",
-      contactSend: "Nachricht senden",
-      contactSending: "Wird gesendet…",
-      contactVerificationNotConfigured: "Die Verifizierung ist noch nicht konfiguriert.",
-      contactVerificationExpired: "Die Verifizierung ist abgelaufen. Bitte erneut bestätigen.",
-      contactVerificationFailed: "Die Verifizierung konnte nicht geladen werden. Bitte erneut versuchen.",
-      contactCompleteVerification: "Bitte schließen Sie die Verifizierung ab.",
-      contactSendingMessage: "Ihre Nachricht wird gesendet…",
-      contactSendFailed: "Die Nachricht konnte nicht gesendet werden. Bitte erneut versuchen.",
-      contactSent: "Nachricht wurde gesendet.",
-      contactEmailRequired: "Bitte geben Sie Ihre E-Mail-Adresse ein.",
-      contactEmailInvalid: "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
-      contactMessageRequired: "Bitte geben Sie eine Nachricht ein."
-    },
-    nl: {
-      contactTitle: "Contact opnemen met DiveAtlas",
-      contactCopy: "Stuur een bericht naar de beheerder van DiveAtlas.",
-      contactClose: "Sluiten",
-      contactName: "Naam",
-      contactEmail: "E-mail",
-      contactSubject: "Onderwerp",
-      contactMessage: "Bericht",
-      contactOptional: "optioneel",
-      contactCancel: "Annuleren",
-      contactSend: "Bericht verzenden",
-      contactSending: "Verzenden…",
-      contactVerificationNotConfigured: "Verificatie is nog niet ingesteld.",
-      contactVerificationExpired: "Verificatie is verlopen. Verifieer opnieuw.",
-      contactVerificationFailed: "Verificatie kon niet worden geladen. Probeer het opnieuw.",
-      contactCompleteVerification: "Voltooi de verificatie.",
-      contactSendingMessage: "Je bericht wordt verzonden…",
-      contactSendFailed: "Je bericht kon niet worden verzonden. Probeer het opnieuw.",
-      contactSent: "Bericht verzonden.",
-      contactEmailRequired: "Vul je e-mailadres in.",
-      contactEmailInvalid: "Vul een geldig e-mailadres in.",
-      contactMessageRequired: "Vul een bericht in."
-    },
-    it: {
-      contactTitle: "Contatta DiveAtlas",
-      contactCopy: "Invia un messaggio al responsabile di DiveAtlas.",
-      contactClose: "Chiudi",
-      contactName: "Nome",
-      contactEmail: "Email",
-      contactSubject: "Oggetto",
-      contactMessage: "Messaggio",
-      contactOptional: "facoltativo",
-      contactCancel: "Annulla",
-      contactSend: "Invia messaggio",
-      contactSending: "Invio…",
-      contactVerificationNotConfigured: "La verifica non è ancora configurata.",
-      contactVerificationExpired: "La verifica è scaduta. Verifica di nuovo.",
-      contactVerificationFailed: "Impossibile caricare la verifica. Riprova.",
-      contactCompleteVerification: "Completa la verifica.",
-      contactSendingMessage: "Invio del messaggio…",
-      contactSendFailed: "Impossibile inviare il messaggio. Riprova.",
-      contactSent: "Messaggio inviato.",
-      contactEmailRequired: "Inserisci il tuo indirizzo email.",
-      contactEmailInvalid: "Inserisci un indirizzo email valido.",
-      contactMessageRequired: "Inserisci un messaggio."
-    },
-    ru: {
-      contactTitle: "Связаться с DiveAtlas",
-      contactCopy: "Отправьте сообщение администратору DiveAtlas.",
-      contactClose: "Закрыть",
-      contactName: "Имя",
-      contactEmail: "Электронная почта",
-      contactSubject: "Тема",
-      contactMessage: "Сообщение",
-      contactOptional: "необязательно",
-      contactCancel: "Отмена",
-      contactSend: "Отправить сообщение",
-      contactSending: "Отправка…",
-      contactVerificationNotConfigured: "Проверка пока не настроена.",
-      contactVerificationExpired: "Срок действия проверки истёк. Пройдите её снова.",
-      contactVerificationFailed: "Не удалось загрузить проверку. Попробуйте ещё раз.",
-      contactCompleteVerification: "Пожалуйста, пройдите проверку.",
-      contactSendingMessage: "Отправка сообщения…",
-      contactSendFailed: "Не удалось отправить сообщение. Попробуйте ещё раз.",
-      contactSent: "Сообщение отправлено.",
-      contactEmailRequired: "Введите адрес электронной почты.",
-      contactEmailInvalid: "Введите корректный адрес электронной почты.",
-      contactMessageRequired: "Введите сообщение."
-    },
-    pt: {
-      contactTitle: "Entrar em contato com o DiveAtlas",
-      contactCopy: "Envie uma mensagem ao responsável pelo DiveAtlas.",
-      contactClose: "Fechar",
-      contactName: "Nome",
-      contactEmail: "Email",
-      contactSubject: "Assunto",
-      contactMessage: "Mensagem",
-      contactOptional: "opcional",
-      contactCancel: "Cancelar",
-      contactSend: "Enviar mensagem",
-      contactSending: "Enviando…",
-      contactVerificationNotConfigured: "A verificação ainda não está configurada.",
-      contactVerificationExpired: "A verificação expirou. Verifique novamente.",
-      contactVerificationFailed: "Não foi possível carregar a verificação. Tente novamente.",
-      contactCompleteVerification: "Conclua a verificação.",
-      contactSendingMessage: "Enviando sua mensagem…",
-      contactSendFailed: "Não foi possível enviar sua mensagem. Tente novamente.",
-      contactSent: "Mensagem enviada.",
-      contactEmailRequired: "Digite seu endereço de email.",
-      contactEmailInvalid: "Digite um endereço de email válido.",
-      contactMessageRequired: "Digite uma mensagem."
-    },
-    sv: {
-      contactTitle: "Kontakta DiveAtlas",
-      contactCopy: "Skicka ett meddelande till den ansvarige för DiveAtlas.",
-      contactClose: "Stäng",
-      contactName: "Namn",
-      contactEmail: "E-post",
-      contactSubject: "Ämne",
-      contactMessage: "Meddelande",
-      contactOptional: "valfritt",
-      contactCancel: "Avbryt",
-      contactSend: "Skicka meddelande",
-      contactSending: "Skickar…",
-      contactVerificationNotConfigured: "Verifieringen är inte konfigurerad ännu.",
-      contactVerificationExpired: "Verifieringen har gått ut. Verifiera igen.",
-      contactVerificationFailed: "Verifieringen kunde inte laddas. Försök igen.",
-      contactCompleteVerification: "Slutför verifieringen.",
-      contactSendingMessage: "Skickar ditt meddelande…",
-      contactSendFailed: "Det gick inte att skicka meddelandet. Försök igen.",
-      contactSent: "Meddelandet har skickats.",
-      contactEmailRequired: "Ange din e-postadress.",
-      contactEmailInvalid: "Ange en giltig e-postadress.",
-      contactMessageRequired: "Ange ett meddelande."
-    },
-    no: {
-      contactTitle: "Kontakt DiveAtlas",
-      contactCopy: "Send en melding til den ansvarlige for DiveAtlas.",
-      contactClose: "Lukk",
-      contactName: "Navn",
-      contactEmail: "E-post",
-      contactSubject: "Emne",
-      contactMessage: "Melding",
-      contactOptional: "valgfritt",
-      contactCancel: "Avbryt",
-      contactSend: "Send melding",
-      contactSending: "Sender…",
-      contactVerificationNotConfigured: "Verifisering er ikke konfigurert ennå.",
-      contactVerificationExpired: "Verifiseringen er utløpt. Bekreft på nytt.",
-      contactVerificationFailed: "Verifiseringen kunne ikke lastes. Prøv igjen.",
-      contactCompleteVerification: "Fullfør verifiseringen.",
-      contactSendingMessage: "Sender meldingen din…",
-      contactSendFailed: "Kunne ikke sende meldingen. Prøv igjen.",
-      contactSent: "Meldingen er sendt.",
-      contactEmailRequired: "Skriv inn e-postadressen din.",
-      contactEmailInvalid: "Skriv inn en gyldig e-postadresse.",
-      contactMessageRequired: "Skriv inn en melding."
-    },
-    es: {
-      contactTitle: "Contactar con DiveAtlas",
-      contactCopy: "Envía un mensaje al responsable de DiveAtlas.",
-      contactClose: "Cerrar",
-      contactName: "Nombre",
-      contactEmail: "Correo electrónico",
-      contactSubject: "Asunto",
-      contactMessage: "Mensaje",
-      contactOptional: "opcional",
-      contactCancel: "Cancelar",
-      contactSend: "Enviar mensaje",
-      contactSending: "Enviando…",
-      contactVerificationNotConfigured: "La verificación aún no está configurada.",
-      contactVerificationExpired: "La verificación ha caducado. Verifica de nuevo.",
-      contactVerificationFailed: "No se pudo cargar la verificación. Inténtalo de nuevo.",
-      contactCompleteVerification: "Completa la verificación.",
-      contactSendingMessage: "Enviando tu mensaje…",
-      contactSendFailed: "No se pudo enviar tu mensaje. Inténtalo de nuevo.",
-      contactSent: "Mensaje enviado.",
-      contactEmailRequired: "Introduce tu correo electrónico.",
-      contactEmailInvalid: "Introduce una dirección de correo válida.",
-      contactMessageRequired: "Introduce un mensaje."
-    },
-    ko: {
-      contactTitle: "DiveAtlas 문의",
-      contactCopy: "DiveAtlas 관리자에게 메시지를 보냅니다.",
-      contactClose: "닫기",
-      contactName: "이름",
-      contactEmail: "이메일",
-      contactSubject: "제목",
-      contactMessage: "메시지",
-      contactOptional: "선택 사항",
-      contactCancel: "취소",
-      contactSend: "메시지 보내기",
-      contactSending: "전송 중…",
-      contactVerificationNotConfigured: "인증이 아직 설정되지 않았습니다.",
-      contactVerificationExpired: "인증이 만료되었습니다. 다시 인증해 주세요.",
-      contactVerificationFailed: "인증을 불러오지 못했습니다. 다시 시도해 주세요.",
-      contactCompleteVerification: "인증을 완료해 주세요.",
-      contactSendingMessage: "메시지를 보내는 중…",
-      contactSendFailed: "메시지를 보내지 못했습니다. 다시 시도해 주세요.",
-      contactSent: "메시지를 보냈습니다.",
-      contactEmailRequired: "이메일 주소를 입력해 주세요.",
-      contactEmailInvalid: "올바른 이메일 주소를 입력해 주세요.",
-      contactMessageRequired: "메시지를 입력해 주세요."
-    },
-    id: {
-      contactTitle: "Hubungi DiveAtlas",
-      contactCopy: "Kirim pesan kepada pengelola DiveAtlas.",
-      contactClose: "Tutup",
-      contactName: "Nama",
-      contactEmail: "Email",
-      contactSubject: "Subjek",
-      contactMessage: "Pesan",
-      contactOptional: "opsional",
-      contactCancel: "Batal",
-      contactSend: "Kirim pesan",
-      contactSending: "Mengirim…",
-      contactVerificationNotConfigured: "Verifikasi belum dikonfigurasi.",
-      contactVerificationExpired: "Verifikasi kedaluwarsa. Silakan verifikasi lagi.",
-      contactVerificationFailed: "Verifikasi gagal dimuat. Silakan coba lagi.",
-      contactCompleteVerification: "Selesaikan verifikasi.",
-      contactSendingMessage: "Mengirim pesan Anda…",
-      contactSendFailed: "Pesan tidak dapat dikirim. Silakan coba lagi.",
-      contactSent: "Pesan berhasil dikirim.",
-      contactEmailRequired: "Masukkan alamat email Anda.",
-      contactEmailInvalid: "Masukkan alamat email yang valid.",
-      contactMessageRequired: "Masukkan pesan."
-    }
-  };
+    } });
 
-  for (const [lang, values] of Object.entries(CONTACT_I18N)) {
+  forEachLanguage(CONTACT_I18N, (lang, values) => {
     Object.assign(I18N[lang], values);
-  }
+  });
 
   const SUPPORTED_LANGS = new Set([
     'zh','en','ja','fr','de','nl','it','ru','pt','sv','no','es','ko','id'
   ]);
 
-  const BATHYMETRY_I18N = {
-    ja: { bathymetryLegend: '海底地形', contoursLegend: '水深等深線', bathymetryDepth: '水深', bathymetrySource: 'データソース', bathymetryGridSpacing: '格子間隔 ≈ {spacing} km（赤道付近）' },
-    fr: { bathymetryLegend: 'Bathymétrie', contoursLegend: 'Courbes bathymétriques', bathymetryDepth: 'Profondeur', bathymetrySource: 'Source', bathymetryGridSpacing: 'Espacement de grille ≈ {spacing} km à l’équateur' },
-    de: { bathymetryLegend: 'Bathymetrie', contoursLegend: 'Tiefenlinien', bathymetryDepth: 'Tiefe', bathymetrySource: 'Quelle', bathymetryGridSpacing: 'Rasterabstand ≈ {spacing} km am Äquator' },
-    nl: { bathymetryLegend: 'Bathymetrie', contoursLegend: 'Dieptelijnen', bathymetryDepth: 'Diepte', bathymetrySource: 'Bron', bathymetryGridSpacing: 'Rasterafstand ≈ {spacing} km bij de evenaar' },
-    it: { bathymetryLegend: 'Batimetria', contoursLegend: 'Isobate', bathymetryDepth: 'Profondità', bathymetrySource: 'Fonte', bathymetryGridSpacing: 'Risoluzione della griglia ≈ {spacing} km all’equatore' },
-    ru: { bathymetryLegend: 'Батиметрия', contoursLegend: 'Изобаты', bathymetryDepth: 'Глубина', bathymetrySource: 'Источник', bathymetryGridSpacing: 'Шаг сетки ≈ {spacing} км на экваторе' },
-    pt: { bathymetryLegend: 'Batimetria', contoursLegend: 'Isóbatas', bathymetryDepth: 'Profundidade', bathymetrySource: 'Fonte', bathymetryGridSpacing: 'Espaçamento da grade ≈ {spacing} km no equador' },
-    sv: { bathymetryLegend: 'Batymetri', contoursLegend: 'Djupkurvor', bathymetryDepth: 'Djup', bathymetrySource: 'Källa', bathymetryGridSpacing: 'Rutnätsavstånd ≈ {spacing} km vid ekvatorn' },
-    no: { bathymetryLegend: 'Batymetri', contoursLegend: 'Dybdekurver', bathymetryDepth: 'Dybde', bathymetrySource: 'Kilde', bathymetryGridSpacing: 'Rutenettavstand ≈ {spacing} km ved ekvatorn' },
-    es: { bathymetryLegend: 'Batimetría', contoursLegend: 'Curvas batimétricas', bathymetryDepth: 'Profundidad', bathymetrySource: 'Fuente', bathymetryGridSpacing: 'Espaciado de cuadrícula ≈ {spacing} km en el ecuador' },
-    ko: { bathymetryLegend: '해저 지형', contoursLegend: '수심 등심선', bathymetryDepth: '수심', bathymetrySource: '출처', bathymetryGridSpacing: '격자 간격 약 {spacing} km (적도 기준)' },
-    id: { bathymetryLegend: 'Batimetri', contoursLegend: 'Garis kontur kedalaman', bathymetryDepth: 'Kedalaman', bathymetrySource: 'Sumber', bathymetryGridSpacing: 'Jarak grid ≈ {spacing} km di khatulistiwa' }
-  };
-  for (const [lang, values] of Object.entries(BATHYMETRY_I18N)) {
+  const BATHYMETRY_I18N = languageTable('BATHYMETRY_I18N', {});
+  forEachLanguage(BATHYMETRY_I18N, (lang, values) => {
     if (I18N[lang]) Object.assign(I18N[lang], values);
-  }
+  });
 
-  const MEASUREMENT_UNIT_I18N = {
-    zh: { measurementUnitLabel: '长度单位', measurementUnitMeters: '米', measurementUnitFeet: '英尺', bathymetryGridSpacingImperial: '网格间距约 {spacing} 英里（赤道处）' },
-    en: { measurementUnitLabel: 'Length units', measurementUnitMeters: 'Meters', measurementUnitFeet: 'Feet', bathymetryGridSpacingImperial: 'Grid spacing ≈ {spacing} mi at the equator' },
-    ja: { measurementUnitLabel: '長さの単位', measurementUnitMeters: 'メートル', measurementUnitFeet: 'フィート', bathymetryGridSpacingImperial: '格子間隔 ≈ {spacing} mi（赤道付近）' },
-    fr: { measurementUnitLabel: 'Unités de longueur', measurementUnitMeters: 'Mètres', measurementUnitFeet: 'Pieds', bathymetryGridSpacingImperial: 'Espacement de grille ≈ {spacing} mi à l’équateur' },
-    de: { measurementUnitLabel: 'Längeneinheiten', measurementUnitMeters: 'Meter', measurementUnitFeet: 'Fuß', bathymetryGridSpacingImperial: 'Rasterabstand ≈ {spacing} mi am Äquator' },
-    nl: { measurementUnitLabel: 'Lengte-eenheden', measurementUnitMeters: 'Meter', measurementUnitFeet: 'Voet', bathymetryGridSpacingImperial: 'Rasterafstand ≈ {spacing} mi bij de evenaar' },
-    it: { measurementUnitLabel: 'Unità di lunghezza', measurementUnitMeters: 'Metri', measurementUnitFeet: 'Piedi', bathymetryGridSpacingImperial: 'Risoluzione della griglia ≈ {spacing} mi all’equatore' },
-    ru: { measurementUnitLabel: 'Единицы длины', measurementUnitMeters: 'Метры', measurementUnitFeet: 'Футы', bathymetryGridSpacingImperial: 'Шаг сетки ≈ {spacing} mi на экваторе' },
-    pt: { measurementUnitLabel: 'Unidades de comprimento', measurementUnitMeters: 'Metros', measurementUnitFeet: 'Pés', bathymetryGridSpacingImperial: 'Espaçamento da grade ≈ {spacing} mi no equador' },
-    sv: { measurementUnitLabel: 'Längdenheter', measurementUnitMeters: 'Meter', measurementUnitFeet: 'Fot', bathymetryGridSpacingImperial: 'Rutnätsavstånd ≈ {spacing} mi vid ekvatorn' },
-    no: { measurementUnitLabel: 'Lengdeenheter', measurementUnitMeters: 'Meter', measurementUnitFeet: 'Fot', bathymetryGridSpacingImperial: 'Rutenettavstand ≈ {spacing} mi ved ekvatorn' },
-    es: { measurementUnitLabel: 'Unidades de longitud', measurementUnitMeters: 'Metros', measurementUnitFeet: 'Pies', bathymetryGridSpacingImperial: 'Espaciado de cuadrícula ≈ {spacing} mi en el ecuador' },
-    ko: { measurementUnitLabel: '길이 단위', measurementUnitMeters: '미터', measurementUnitFeet: '피트', bathymetryGridSpacingImperial: '격자 간격 약 {spacing} mi (적도 기준)' },
-    id: { measurementUnitLabel: 'Satuan panjang', measurementUnitMeters: 'Meter', measurementUnitFeet: 'Kaki', bathymetryGridSpacingImperial: 'Jarak grid ≈ {spacing} mi di khatulistiwa' }
-  };
-  for (const [lang, values] of Object.entries(MEASUREMENT_UNIT_I18N)) {
+  const MEASUREMENT_UNIT_I18N = languageTable('MEASUREMENT_UNIT_I18N', { en: { measurementUnitLabel: 'Length units', measurementUnitMeters: 'Meters', measurementUnitFeet: 'Feet', bathymetryGridSpacingImperial: 'Grid spacing ≈ {spacing} mi at the equator' } });
+  forEachLanguage(MEASUREMENT_UNIT_I18N, (lang, values) => {
     Object.assign(I18N[lang], values);
-  }
+  });
 
   const HTML_LANG_CODES = {
     zh: 'zh-CN',
@@ -4515,60 +3910,22 @@
     id: 'id'
   };
 
-  const SHARE_I18N = {
-    en: { shareMap: 'Share map', shareCopyMap: 'Share map info', shareCopySite: 'Share dive site info', shareCopyPopupNamed: 'Share {name} info', shareCopied: 'Copied', shareCopyFailed: 'Copy failed', shareCopyForInstagram: 'Copy link for Instagram', shareInstagramCopied: 'Link copied. Paste it into Instagram.', shareInstagramCopyFailed: 'Copy failed. Copy the link manually for Instagram.' },
-    zh: { shareMap: '分享地图', shareCopyMap: '分享地图信息', shareCopySite: '分享潜点信息', shareCopyPopupNamed: '分享{name}信息', shareCopied: '已复制', shareCopyFailed: '复制失败', shareCopyForInstagram: '复制链接以分享到 Instagram', shareInstagramCopied: '链接已复制，请粘贴到 Instagram 分享。', shareInstagramCopyFailed: '复制失败，请手动复制链接分享到 Instagram。' },
-    ja: { shareMap: '地図を共有', shareCopyMap: '地図情報を共有', shareCopySite: 'ダイブサイト情報を共有', shareCopyPopupNamed: '{name}の情報を共有', shareCopied: 'コピーしました', shareCopyFailed: 'コピーできませんでした', shareCopyForInstagram: 'Instagram用のリンクをコピー', shareInstagramCopied: 'リンクをコピーしました。Instagramに貼り付けて共有してください。', shareInstagramCopyFailed: 'コピーできませんでした。リンクを手動でコピーしてInstagramに貼り付けてください。' },
-    fr: { shareMap: 'Partager la carte', shareCopyMap: 'Partager les infos de la carte', shareCopySite: 'Partager les infos du site de plongée', shareCopyPopupNamed: 'Partager les infos de « {name} »', shareCopied: 'Copié', shareCopyFailed: 'Échec de la copie', shareCopyForInstagram: 'Copier le lien pour Instagram', shareInstagramCopied: 'Lien copié. Collez-le dans Instagram.', shareInstagramCopyFailed: 'Échec de la copie. Copiez le lien manuellement pour Instagram.' },
-    de: { shareMap: 'Karte teilen', shareCopyMap: 'Karteninfos teilen', shareCopySite: 'Tauchplatzinfos teilen', shareCopyPopupNamed: 'Infos zu „{name}“ teilen', shareCopied: 'Kopiert', shareCopyFailed: 'Kopieren fehlgeschlagen', shareCopyForInstagram: 'Link für Instagram kopieren', shareInstagramCopied: 'Link kopiert. Füge ihn in Instagram ein.', shareInstagramCopyFailed: 'Kopieren fehlgeschlagen. Kopiere den Link manuell für Instagram.' },
-    nl: { shareMap: 'Kaart delen', shareCopyMap: 'Kaartinfo delen', shareCopySite: 'Duikstekinfo delen', shareCopyPopupNamed: 'Info over {name} delen', shareCopied: 'Gekopieerd', shareCopyFailed: 'Kopiëren mislukt', shareCopyForInstagram: 'Link kopiëren voor Instagram', shareInstagramCopied: 'Link gekopieerd. Plak deze in Instagram.', shareInstagramCopyFailed: 'Kopiëren mislukt. Kopieer de link handmatig voor Instagram.' },
-    it: { shareMap: 'Condividi mappa', shareCopyMap: 'Condividi info mappa', shareCopySite: 'Condividi info sito di immersione', shareCopyPopupNamed: 'Condividi info {name}', shareCopied: 'Copiato', shareCopyFailed: 'Copia non riuscita', shareCopyForInstagram: 'Copia il link per Instagram', shareInstagramCopied: 'Link copiato. Incollalo su Instagram.', shareInstagramCopyFailed: 'Copia non riuscita. Copia manualmente il link per Instagram.' },
-    ru: { shareMap: 'Поделиться картой', shareCopyMap: 'Поделиться данными карты', shareCopySite: 'Поделиться данными дайв-сайта', shareCopyPopupNamed: 'Поделиться данными: {name}', shareCopied: 'Скопировано', shareCopyFailed: 'Не удалось скопировать', shareCopyForInstagram: 'Скопировать ссылку для Instagram', shareInstagramCopied: 'Ссылка скопирована. Вставьте её в Instagram.', shareInstagramCopyFailed: 'Не удалось скопировать. Скопируйте ссылку вручную для Instagram.' },
-    pt: { shareMap: 'Compartilhar mapa', shareCopyMap: 'Compartilhar informações do mapa', shareCopySite: 'Compartilhar informações do ponto de mergulho', shareCopyPopupNamed: 'Compartilhar informações de {name}', shareCopied: 'Copiado', shareCopyFailed: 'Falha ao copiar', shareCopyForInstagram: 'Copiar link para o Instagram', shareInstagramCopied: 'Link copiado. Cole-o no Instagram.', shareInstagramCopyFailed: 'Falha ao copiar. Copie o link manualmente para o Instagram.' },
-    sv: { shareMap: 'Dela karta', shareCopyMap: 'Dela kartinformation', shareCopySite: 'Dela information om dykplatsen', shareCopyPopupNamed: 'Dela information om {name}', shareCopied: 'Kopierad', shareCopyFailed: 'Kopieringen misslyckades', shareCopyForInstagram: 'Kopiera länk för Instagram', shareInstagramCopied: 'Länken har kopierats. Klistra in den på Instagram.', shareInstagramCopyFailed: 'Kopieringen misslyckades. Kopiera länken manuellt för Instagram.' },
-    no: { shareMap: 'Del kart', shareCopyMap: 'Del kartinformasjon', shareCopySite: 'Del informasjon om dykkestedet', shareCopyPopupNamed: 'Del informasjon om {name}', shareCopied: 'Kopiert', shareCopyFailed: 'Kopieringen mislyktes', shareCopyForInstagram: 'Kopier lenke for Instagram', shareInstagramCopied: 'Lenken er kopiert. Lim den inn på Instagram.', shareInstagramCopyFailed: 'Kopieringen mislyktes. Kopier lenken manuelt for Instagram.' },
-    es: { shareMap: 'Compartir mapa', shareCopyMap: 'Compartir información del mapa', shareCopySite: 'Compartir información del sitio de buceo', shareCopyPopupNamed: 'Compartir información de {name}', shareCopied: 'Copiado', shareCopyFailed: 'Error al copiar', shareCopyForInstagram: 'Copiar enlace para Instagram', shareInstagramCopied: 'Enlace copiado. Pégalo en Instagram.', shareInstagramCopyFailed: 'Error al copiar. Copia el enlace manualmente para Instagram.' },
-    ko: { shareMap: '지도 공유', shareCopyMap: '지도 정보 공유', shareCopySite: '다이빙 사이트 정보 공유', shareCopyPopupNamed: '{name} 정보 공유', shareCopied: '복사됨', shareCopyFailed: '복사 실패', shareCopyForInstagram: 'Instagram에 공유할 링크 복사', shareInstagramCopied: '링크를 복사했습니다. Instagram에 붙여넣어 공유하세요.', shareInstagramCopyFailed: '복사하지 못했습니다. 링크를 직접 복사해 Instagram에 붙여넣으세요.' },
-    id: { shareMap: 'Bagikan peta', shareCopyMap: 'Bagikan info peta', shareCopySite: 'Bagikan info lokasi selam', shareCopyPopupNamed: 'Bagikan info {name}', shareCopied: 'Disalin', shareCopyFailed: 'Gagal menyalin', shareCopyForInstagram: 'Salin tautan untuk Instagram', shareInstagramCopied: 'Tautan disalin. Tempelkan di Instagram.', shareInstagramCopyFailed: 'Gagal menyalin. Salin tautan secara manual untuk Instagram.' }
-  };
+  const SHARE_I18N = languageTable('SHARE_I18N', { en: { shareMap: 'Share map', shareCopyMap: 'Share map info', shareCopySite: 'Share dive site info', shareCopyPopupNamed: 'Share {name} info', shareCopied: 'Copied', shareCopyFailed: 'Copy failed', shareCopyForInstagram: 'Copy link for Instagram', shareInstagramCopied: 'Link copied. Paste it into Instagram.', shareInstagramCopyFailed: 'Copy failed. Copy the link manually for Instagram.' } });
 
-  const SHARE_PREVIEW_BACKGROUND_I18N = {
-    en: { sharePreviewBackground: 'Preview background', sharePreviewMap: 'Map', sharePreviewSiteImage: 'Dive site image', sharePreviewMapAria: 'Preview of the shared map', sharePreviewSiteImageAria: 'Preview using the dive site image', sharePreviewImageUnavailable: 'Dive site image unavailable. Choose Map instead.' },
-    zh: { sharePreviewBackground: '预览背景', sharePreviewMap: '地图', sharePreviewSiteImage: '潜点图片', sharePreviewMapAria: '地图分享预览', sharePreviewSiteImageAria: '使用潜点图片的分享预览', sharePreviewImageUnavailable: '无法加载潜点图片，请改选地图。' },
-    ja: { sharePreviewBackground: 'プレビューの背景', sharePreviewMap: '地図', sharePreviewSiteImage: 'ダイブスポットの画像', sharePreviewMapAria: '地図の共有プレビュー', sharePreviewSiteImageAria: 'ダイブスポット画像を使った共有プレビュー', sharePreviewImageUnavailable: '画像を読み込めません。地図を選択してください。' },
-    fr: { sharePreviewBackground: 'Arrière-plan de l’aperçu', sharePreviewMap: 'Carte', sharePreviewSiteImage: 'Image du site', sharePreviewMapAria: 'Aperçu de la carte à partager', sharePreviewSiteImageAria: 'Aperçu avec l’image du site de plongée', sharePreviewImageUnavailable: 'Image du site indisponible. Choisissez la carte.' },
-    de: { sharePreviewBackground: 'Vorschauhintergrund', sharePreviewMap: 'Karte', sharePreviewSiteImage: 'Tauchplatzbild', sharePreviewMapAria: 'Vorschau der geteilten Karte', sharePreviewSiteImageAria: 'Vorschau mit dem Tauchplatzbild', sharePreviewImageUnavailable: 'Tauchplatzbild nicht verfügbar. Wähle die Karte.' },
-    nl: { sharePreviewBackground: 'Achtergrond van voorbeeld', sharePreviewMap: 'Kaart', sharePreviewSiteImage: 'Afbeelding van duikplek', sharePreviewMapAria: 'Voorbeeld van de gedeelde kaart', sharePreviewSiteImageAria: 'Voorbeeld met de afbeelding van de duikplek', sharePreviewImageUnavailable: 'Afbeelding niet beschikbaar. Kies de kaart.' },
-    it: { sharePreviewBackground: 'Sfondo anteprima', sharePreviewMap: 'Mappa', sharePreviewSiteImage: 'Immagine del sito', sharePreviewMapAria: 'Anteprima della mappa da condividere', sharePreviewSiteImageAria: 'Anteprima con l’immagine del sito d’immersione', sharePreviewImageUnavailable: 'Immagine del sito non disponibile. Scegli la mappa.' },
-    ru: { sharePreviewBackground: 'Фон предпросмотра', sharePreviewMap: 'Карта', sharePreviewSiteImage: 'Фото дайв-сайта', sharePreviewMapAria: 'Предпросмотр карты для публикации', sharePreviewSiteImageAria: 'Предпросмотр с фото дайв-сайта', sharePreviewImageUnavailable: 'Фото дайв-сайта недоступно. Выберите карту.' },
-    pt: { sharePreviewBackground: 'Fundo da pré-visualização', sharePreviewMap: 'Mapa', sharePreviewSiteImage: 'Imagem do local', sharePreviewMapAria: 'Pré-visualização do mapa para compartilhar', sharePreviewSiteImageAria: 'Pré-visualização com a imagem do local de mergulho', sharePreviewImageUnavailable: 'Imagem do local indisponível. Escolha o mapa.' },
-    sv: { sharePreviewBackground: 'Förhandsvisningens bakgrund', sharePreviewMap: 'Karta', sharePreviewSiteImage: 'Bild av dykplatsen', sharePreviewMapAria: 'Förhandsvisning av kartan som delas', sharePreviewSiteImageAria: 'Förhandsvisning med bilden av dykplatsen', sharePreviewImageUnavailable: 'Bilden är inte tillgänglig. Välj kartan.' },
-    no: { sharePreviewBackground: 'Forhåndsvisningsbakgrunn', sharePreviewMap: 'Kart', sharePreviewSiteImage: 'Bilde av dykkestedet', sharePreviewMapAria: 'Forhåndsvisning av kartet som deles', sharePreviewSiteImageAria: 'Forhåndsvisning med bildet av dykkestedet', sharePreviewImageUnavailable: 'Bildet er ikke tilgjengelig. Velg kartet.' },
-    es: { sharePreviewBackground: 'Fondo de vista previa', sharePreviewMap: 'Mapa', sharePreviewSiteImage: 'Imagen del sitio', sharePreviewMapAria: 'Vista previa del mapa para compartir', sharePreviewSiteImageAria: 'Vista previa con la imagen del sitio de buceo', sharePreviewImageUnavailable: 'Imagen del sitio no disponible. Elige el mapa.' },
-    ko: { sharePreviewBackground: '미리보기 배경', sharePreviewMap: '지도', sharePreviewSiteImage: '다이빙 장소 이미지', sharePreviewMapAria: '공유할 지도 미리보기', sharePreviewSiteImageAria: '다이빙 장소 이미지를 사용한 미리보기', sharePreviewImageUnavailable: '다이빙 장소 이미지를 불러올 수 없습니다. 지도를 선택하세요.' },
-    id: { sharePreviewBackground: 'Latar pratinjau', sharePreviewMap: 'Peta', sharePreviewSiteImage: 'Gambar lokasi selam', sharePreviewMapAria: 'Pratinjau peta yang dibagikan', sharePreviewSiteImageAria: 'Pratinjau dengan gambar lokasi selam', sharePreviewImageUnavailable: 'Gambar lokasi tidak tersedia. Pilih peta.' }
-  };
-  for (const [lang, values] of Object.entries(SHARE_PREVIEW_BACKGROUND_I18N)) {
+  const SHARE_PREVIEW_BACKGROUND_I18N = languageTable('SHARE_PREVIEW_BACKGROUND_I18N', { en: { sharePreviewBackground: 'Preview background', sharePreviewMap: 'Map', sharePreviewSiteImage: 'Dive site image', sharePreviewMapAria: 'Preview of the shared map', sharePreviewSiteImageAria: 'Preview using the dive site image', sharePreviewImageUnavailable: 'Dive site image unavailable. Choose Map instead.' } });
+  forEachLanguage(SHARE_PREVIEW_BACKGROUND_I18N, (lang, values) => {
     Object.assign(SHARE_I18N[lang], values);
-  }
+  });
 
   Object.assign(SHARE_I18N.en, {
     shareCopyLink: 'Copy link',
     sharePreviewBackground: 'Preview image',
     sharePasteCopied: 'Link copied. Paste it into {platform}.'
   });
-  Object.assign(SHARE_I18N.zh, {
-    shareCopyLink: '复制链接',
-    sharePreviewBackground: '预览图片',
-    sharePasteCopied: '链接已复制，请粘贴到{platform}。'
-  });
+  languagePatch('zh', 'SHARE_I18N#1', values => Object.assign(SHARE_I18N.zh, values));
 
   const SITE_SUGGESTION_I18N = window.DiveAtlasContributionTexts.suggestion;
-  const SITE_SUGGESTION_OPTIONAL_I18N = {
-    en: 'optional', zh: '可选', ja: '任意', fr: 'facultatif', de: 'optional', nl: 'optioneel',
-    it: 'facoltativo', ru: 'необязательно', pt: 'opcional', sv: 'valfritt', no: 'valgfritt',
-    es: 'opcional', ko: '선택 사항', id: 'opsional'
-  };
+  const SITE_SUGGESTION_OPTIONAL_I18N = languageTable('SITE_SUGGESTION_OPTIONAL_I18N', { en: 'optional' });
 
   const TURNSTILE_LANG_CODES = {
     zh: 'zh-cn',
@@ -4721,26 +4078,11 @@
 
   // Keep gesture copy in the map's selected-language dictionaries, including
   // its existing Traditional Chinese conversion and English fallback.
-  for (const [language, messages] of Object.entries({
-    en: ['Pull up to open details', 'Release to open details'],
-    zh: ['上拉查看详情', '松开查看详情'],
-    es: ['Desliza hacia arriba para ver los detalles', 'Suelta para ver los detalles'],
-    de: ['Nach oben ziehen, um Details zu öffnen', 'Loslassen, um Details zu öffnen'],
-    fr: ['Tirez vers le haut pour voir les détails', 'Relâchez pour voir les détails'],
-    ja: ['上に引いて詳細を表示', '指を離して詳細を表示'],
-    pt: ['Puxe para cima para ver os detalhes', 'Solte para ver os detalhes'],
-    it: ['Trascina verso l’alto per vedere i dettagli', 'Rilascia per vedere i dettagli'],
-    ru: ['Потяните вверх, чтобы открыть подробности', 'Отпустите, чтобы открыть подробности'],
-    ko: ['위로 당겨 상세 정보 보기', '손을 놓아 상세 정보 보기'],
-    nl: ['Trek omhoog om details te openen', 'Laat los om details te openen'],
-    id: ['Tarik ke atas untuk membuka detail', 'Lepaskan untuk membuka detail'],
-    sv: ['Dra uppåt för att öppna detaljer', 'Släpp för att öppna detaljer'],
-    no: ['Trekk opp for å åpne detaljer', 'Slipp for å åpne detaljer']
-  })) {
+  forEachLanguage(languageTable('SHEET_PULL_I18N', { en: ['Pull up to open details', 'Release to open details'] }), (language, messages) => {
     if (I18N[language]) Object.assign(I18N[language], {
       sheetPullUpDetails: messages[0], sheetReleaseDetails: messages[1]
     });
-  }
+  });
 
   Object.assign(I18N.en, {
     currentsTitle: 'Regional Currents',
@@ -4826,264 +4168,37 @@
     coralHeatStressAlert4: 'Alert Level 4', coralHeatStressAlert5: 'Alert Level 5'
   });
 
-  const ENVIRONMENT_FEATURE_I18N = {
-    zh: { environmentTide: '潮汐', tideTitle: '潮汐', tideAbout: '关于天文潮汐预测', tideInfoCopy: 'EOT20 谐波模型提供的全球天文潮汐预测。潮位不能直接表示当地海流速度。', tideCoverage: '预测位置覆盖情况', tideTime: '时间', tideLegend: '预测潮位 · 米', tideLegendAria: '预测潮位范围：−2 至 +2 米', tideDisclaimer: '潮位不能直接表示当地海流速度。', tideLocalTime: '当地时间', tidePredictedLevel: '预测潮位', tideTrend: '趋势', tideRising: '涨潮', tideFalling: '落潮', tideHigh: '下一次高潮', tideLow: '下一次低潮', tideRangeToday: '今日潮差', tideLoading: '正在加载当地潮汐模型…', tideNoCoverage: '此位置没有可靠的潮汐预测。请选择模型覆盖范围内的近海位置。', tideCaption: '天文潮汐预测 · EOT20', tideChartAria: '24 小时预测潮位，从当前潮位开始', tideNow: '现在', tideForecastTime: '潮汐预报时间', tideResolutionDetail: '0.125° 模型；地图显示网格为 1°', tideResolutionValue: '1° 显示网格', tideCoverageLabel: '覆盖范围', tideChartAt: '在 {time} 的预测潮位：{value}', tideHighAria: '高潮', tideLowAria: '低潮', tideSurfaceLoading: '正在加载 EOT20 潮汐图层。', tideSurfaceUnavailable: '无法使用潮汐图层。', tideSurfaceReady: '潮汐图层已就绪。', tideCheckingCoverage: '正在检查 EOT20 覆盖范围…', tidePredictionUnavailable: '此位置没有可靠的潮汐预测。', tidePredictionReady: 'EOT20 潮汐估算已就绪。', tideConfidenceModerate: '中等', tideConfidenceLimited: '有限', coralHeatStressLegend: '7 日漂白热应激状态', coralHeatStressNoStress: '无热应激', coralHeatStressWatch: '观察', coralHeatStressWarning: '警告', coralHeatStressAlert1: '警报等级 1', coralHeatStressAlert2: '警报等级 2', coralHeatStressAlert3: '警报等级 3', coralHeatStressAlert4: '警报等级 4', coralHeatStressAlert5: '警报等级 5' },
-    en: { environmentTide: 'Tide', tideAbout: 'About predicted astronomical tide', tideInfoCopy: 'Global astronomical tide predictions from the EOT20 harmonic model. Tide height does not directly indicate local current speed.', tideCoverage: 'Predicted location coverage', tideTime: 'Time', tideLegend: 'Predicted tidal level · m', tideDisclaimer: 'Tide level does not directly indicate local current speed.', tideLocalTime: 'Local time', tidePredictedLevel: 'Predicted level', tideTrend: 'Trend', tideRising: 'Rising', tideFalling: 'Falling', tideHigh: 'Next high', tideLow: 'Next low', tideRangeToday: 'Range today', tideLoading: 'Loading the local tide model…', tideNoCoverage: 'A reliable prediction is not available at this location. Choose an offshore point with valid model coverage.', tideCaption: 'Predicted astronomical tide · EOT20', tideChartAria: 'Predicted tide level over 24 hours, starting now', coralHeatStressLegend: '7-day bleaching heat-stress status', coralHeatStressNoStress: 'No Stress', coralHeatStressWatch: 'Watch', coralHeatStressWarning: 'Warning', coralHeatStressAlert1: 'Alert Level 1', coralHeatStressAlert2: 'Alert Level 2', coralHeatStressAlert3: 'Alert Level 3', coralHeatStressAlert4: 'Alert Level 4', coralHeatStressAlert5: 'Alert Level 5' },
-    ja: { environmentTide: '潮汐', tideTitle: '潮汐', tideAbout: '天文潮汐予測について', tideInfoCopy: 'EOT20調和定数モデルによる全球の天文潮汐予測です。潮位は現地の潮流速度を直接示すものではありません。', tideCoverage: '予測地点のモデル範囲', tideTime: '時刻', tideLegend: '予測潮位 · m', tideLegendAria: '予測潮位の範囲：−2 m から +2 m', tideDisclaimer: '潮位は現地の潮流速度を直接示すものではありません。', tideLocalTime: '現地時間', tidePredictedLevel: '予測潮位', tideTrend: '傾向', tideRising: '上昇中', tideFalling: '下降中', tideHigh: '次の満潮', tideLow: '次の干潮', tideRangeToday: '本日の潮差', tideLoading: '地点の潮汐モデルを読み込み中…', tideNoCoverage: 'この地点では信頼できる潮汐予測を利用できません。モデルの対象範囲内にある沖合の地点を選択してください。', tideCaption: '天文潮汐予測 · EOT20', tideChartAria: '現在から24時間の予測潮位', tideNow: '現在', tideForecastTime: '潮汐予報の時刻', tideResolutionDetail: 'モデル：0.125°、地図表示グリッド：1°', tideResolutionValue: '地図表示グリッド 1°', tideCoverageLabel: '範囲', tideChartAt: '{time} の予測潮位：{value}', tideHighAria: '満潮', tideLowAria: '干潮', tideSurfaceLoading: 'EOT20 潮汐レイヤーを読み込み中です。', tideSurfaceUnavailable: '潮汐レイヤーを利用できません。', tideSurfaceReady: '潮汐レイヤーを表示しました。', tideCheckingCoverage: 'EOT20 の予測範囲を確認中…', tidePredictionUnavailable: 'この地点では信頼できる潮汐予測を利用できません。', tidePredictionReady: 'EOT20 の潮汐予測を表示しました。', tideConfidenceModerate: '中程度', tideConfidenceLimited: '限定的', coralHeatStressLegend: '7日間のサンゴ白化熱ストレス状況', coralHeatStressNoStress: 'ストレスなし', coralHeatStressWatch: '注意', coralHeatStressWarning: '警戒', coralHeatStressAlert1: '警報レベル1', coralHeatStressAlert2: '警報レベル2', coralHeatStressAlert3: '警報レベル3', coralHeatStressAlert4: '警報レベル4', coralHeatStressAlert5: '警報レベル5' },
-    fr: { environmentTide: 'Marées', tideAbout: 'À propos des marées astronomiques prévues', tideInfoCopy: 'Prévisions mondiales de marée astronomique selon le modèle harmonique EOT20. La hauteur de marée n’indique pas directement la vitesse du courant local.', tideCoverage: 'Couverture du modèle au lieu choisi', tideTime: 'Heure', tideLegend: 'Niveau de marée prévu · m', tideDisclaimer: 'Le niveau de marée n’indique pas directement la vitesse du courant local.', tideLocalTime: 'Heure locale', tidePredictedLevel: 'Niveau prévu', tideTrend: 'Tendance', tideRising: 'Montante', tideFalling: 'Descendante', tideHigh: 'Prochaine marée haute', tideLow: 'Prochaine marée basse', tideRangeToday: 'Amplitude du jour', tideLoading: 'Chargement du modèle de marée local…', tideNoCoverage: 'Aucune prévision fiable à cet endroit. Choisissez un point au large couvert par le modèle.', tideCaption: 'Marée astronomique prévue · EOT20', tideChartAria: 'Niveau de marée prévu sur 24 heures à partir de maintenant', coralHeatStressLegend: 'Stress thermique de blanchissement maximal sur 7 jours', coralHeatStressNoStress: 'Aucun stress', coralHeatStressWatch: 'Veille', coralHeatStressWarning: 'Avertissement', coralHeatStressAlert1: 'Alerte niveau 1', coralHeatStressAlert2: 'Alerte niveau 2', coralHeatStressAlert3: 'Alerte niveau 3', coralHeatStressAlert4: 'Alerte niveau 4', coralHeatStressAlert5: 'Alerte niveau 5' },
-    de: { environmentTide: 'Gezeiten', tideAbout: 'Über astronomische Gezeitenprognosen', tideInfoCopy: 'Globale astronomische Gezeitenprognosen des harmonischen EOT20-Modells. Der Tidenstand zeigt die örtliche Strömungsgeschwindigkeit nicht direkt an.', tideCoverage: 'Modellabdeckung am gewählten Ort', tideTime: 'Zeit', tideLegend: 'Vorhergesagter Tidenstand · m', tideDisclaimer: 'Der Tidenstand zeigt die örtliche Strömungsgeschwindigkeit nicht direkt an.', tideLocalTime: 'Ortszeit', tidePredictedLevel: 'Vorhergesagter Stand', tideTrend: 'Tendenz', tideRising: 'Steigend', tideFalling: 'Fallend', tideHigh: 'Nächstes Hochwasser', tideLow: 'Nächstes Niedrigwasser', tideRangeToday: 'Tidenhub heute', tideLoading: 'Örtliches Gezeitenmodell wird geladen…', tideNoCoverage: 'Für diesen Ort ist keine zuverlässige Vorhersage verfügbar. Wähle einen küstennahen Punkt mit Modellabdeckung.', tideCaption: 'Astronomische Gezeitenprognose · EOT20', tideChartAria: 'Vorhergesagter Tidenstand für die nächsten 24 Stunden ab jetzt', coralHeatStressLegend: '7-Tage-Maximum des Bleichungs-Hitzestresses', coralHeatStressNoStress: 'Kein Stress', coralHeatStressWatch: 'Beobachtung', coralHeatStressWarning: 'Warnung', coralHeatStressAlert1: 'Alarmstufe 1', coralHeatStressAlert2: 'Alarmstufe 2', coralHeatStressAlert3: 'Alarmstufe 3', coralHeatStressAlert4: 'Alarmstufe 4', coralHeatStressAlert5: 'Alarmstufe 5' },
-    nl: { environmentTide: 'Getij', tideAbout: 'Over voorspelde astronomische getijden', tideInfoCopy: 'Wereldwijde astronomische getijvoorspellingen van het harmonische EOT20-model. De waterstand geeft de lokale stroomsnelheid niet rechtstreeks aan.', tideCoverage: 'Modeldekking op de gekozen locatie', tideTime: 'Tijd', tideLegend: 'Voorspelde waterstand · m', tideDisclaimer: 'De waterstand geeft de lokale stroomsnelheid niet rechtstreeks aan.', tideLocalTime: 'Lokale tijd', tidePredictedLevel: 'Voorspelde waterstand', tideTrend: 'Trend', tideRising: 'Stijgend', tideFalling: 'Dalend', tideHigh: 'Volgend hoogwater', tideLow: 'Volgend laagwater', tideRangeToday: 'Getijverschil vandaag', tideLoading: 'Lokaal getijmodel laden…', tideNoCoverage: 'Hier is geen betrouwbare voorspelling beschikbaar. Kies een offshore locatie binnen het modelgebied.', tideCaption: 'Voorspeld astronomisch getij · EOT20', tideChartAria: 'Voorspelde waterstand voor de komende 24 uur vanaf nu', coralHeatStressLegend: 'Maximale hittestress voor verbleking over 7 dagen', coralHeatStressNoStress: 'Geen stress', coralHeatStressWatch: 'Waakzaamheid', coralHeatStressWarning: 'Waarschuwing', coralHeatStressAlert1: 'Alarmniveau 1', coralHeatStressAlert2: 'Alarmniveau 2', coralHeatStressAlert3: 'Alarmniveau 3', coralHeatStressAlert4: 'Alarmniveau 4', coralHeatStressAlert5: 'Alarmniveau 5' },
-    it: { environmentTide: 'Maree', tideAbout: 'Informazioni sulle maree astronomiche previste', tideInfoCopy: 'Previsioni globali delle maree astronomiche dal modello armonico EOT20. Il livello della marea non indica direttamente la velocità della corrente locale.', tideCoverage: 'Copertura del modello nel luogo scelto', tideTime: 'Ora', tideLegend: 'Livello di marea previsto · m', tideDisclaimer: 'Il livello della marea non indica direttamente la velocità della corrente locale.', tideLocalTime: 'Ora locale', tidePredictedLevel: 'Livello previsto', tideTrend: 'Tendenza', tideRising: 'Crescente', tideFalling: 'Calante', tideHigh: 'Prossima alta marea', tideLow: 'Prossima bassa marea', tideRangeToday: 'Escursione odierna', tideLoading: 'Caricamento del modello locale delle maree…', tideNoCoverage: 'Previsione affidabile non disponibile qui. Scegli un punto al largo coperto dal modello.', tideCaption: 'Marea astronomica prevista · EOT20', tideChartAria: 'Livello di marea previsto nelle prossime 24 ore da adesso', coralHeatStressLegend: 'Massimo stress termico da sbiancamento in 7 giorni', coralHeatStressNoStress: 'Nessuno stress', coralHeatStressWatch: 'Attenzione', coralHeatStressWarning: 'Avviso', coralHeatStressAlert1: 'Allerta livello 1', coralHeatStressAlert2: 'Allerta livello 2', coralHeatStressAlert3: 'Allerta livello 3', coralHeatStressAlert4: 'Allerta livello 4', coralHeatStressAlert5: 'Allerta livello 5' },
-    ru: { environmentTide: 'Приливы', tideAbout: 'Об астрономическом прогнозе приливов', tideInfoCopy: 'Глобальный прогноз астрономических приливов по гармонической модели EOT20. Уровень прилива не показывает напрямую скорость местного течения.', tideCoverage: 'Покрытие модели в выбранном месте', tideTime: 'Время', tideLegend: 'Прогноз уровня прилива · м', tideDisclaimer: 'Уровень прилива не показывает напрямую скорость местного течения.', tideLocalTime: 'Местное время', tidePredictedLevel: 'Прогноз уровня', tideTrend: 'Тенденция', tideRising: 'Подъём', tideFalling: 'Спад', tideHigh: 'Следующий прилив', tideLow: 'Следующий отлив', tideRangeToday: 'Размах прилива сегодня', tideLoading: 'Загрузка местной модели приливов…', tideNoCoverage: 'Для этого места нет надёжного прогноза. Выберите морскую точку в зоне покрытия модели.', tideCaption: 'Прогноз астрономического прилива · EOT20', tideChartAria: 'Прогноз уровня прилива на ближайшие 24 часа', coralHeatStressLegend: 'Максимальный тепловой стресс обесцвечивания за 7 дней', coralHeatStressNoStress: 'Нет стресса', coralHeatStressWatch: 'Наблюдение', coralHeatStressWarning: 'Предупреждение', coralHeatStressAlert1: 'Уровень тревоги 1', coralHeatStressAlert2: 'Уровень тревоги 2', coralHeatStressAlert3: 'Уровень тревоги 3', coralHeatStressAlert4: 'Уровень тревоги 4', coralHeatStressAlert5: 'Уровень тревоги 5' },
-    pt: { environmentTide: 'Marés', tideAbout: 'Sobre a previsão astronómica das marés', tideInfoCopy: 'Previsões globais de marés astronómicas do modelo harmónico EOT20. O nível da maré não indica diretamente a velocidade da corrente local.', tideCoverage: 'Cobertura do modelo no local escolhido', tideTime: 'Hora', tideLegend: 'Nível de maré previsto · m', tideDisclaimer: 'O nível da maré não indica diretamente a velocidade da corrente local.', tideLocalTime: 'Hora local', tidePredictedLevel: 'Nível previsto', tideTrend: 'Tendência', tideRising: 'A subir', tideFalling: 'A descer', tideHigh: 'Próxima preia-mar', tideLow: 'Próxima baixa-mar', tideRangeToday: 'Amplitude de hoje', tideLoading: 'A carregar o modelo local de marés…', tideNoCoverage: 'Não há previsão fiável neste local. Escolha um ponto ao largo abrangido pelo modelo.', tideCaption: 'Previsão astronómica da maré · EOT20', tideChartAria: 'Nível previsto da maré nas próximas 24 horas', coralHeatStressLegend: 'Máximo de stress térmico de branqueamento em 7 dias', coralHeatStressNoStress: 'Sem stress', coralHeatStressWatch: 'Vigilância', coralHeatStressWarning: 'Aviso', coralHeatStressAlert1: 'Alerta nível 1', coralHeatStressAlert2: 'Alerta nível 2', coralHeatStressAlert3: 'Alerta nível 3', coralHeatStressAlert4: 'Alerta nível 4', coralHeatStressAlert5: 'Alerta nível 5' },
-    sv: { environmentTide: 'Tidvatten', tideAbout: 'Om astronomiska tidvattenprognoser', tideInfoCopy: 'Globala astronomiska tidvattenprognoser från den harmoniska EOT20-modellen. Vattenståndet visar inte den lokala strömhastigheten direkt.', tideCoverage: 'Modelltäckning på vald plats', tideTime: 'Tid', tideLegend: 'Prognostiserad tidvattennivå · m', tideDisclaimer: 'Vattenståndet visar inte den lokala strömhastigheten direkt.', tideLocalTime: 'Lokal tid', tidePredictedLevel: 'Prognostiserad nivå', tideTrend: 'Trend', tideRising: 'Stigande', tideFalling: 'Fallande', tideHigh: 'Nästa högvatten', tideLow: 'Nästa lågvatten', tideRangeToday: 'Tidvattenvariation idag', tideLoading: 'Laddar den lokala tidvattenmodellen…', tideNoCoverage: 'Ingen tillförlitlig prognos finns här. Välj en plats till havs som täcks av modellen.', tideCaption: 'Astronomisk tidvattenprognos · EOT20', tideChartAria: 'Prognostiserad tidvattennivå under de kommande 24 timmarna', coralHeatStressLegend: '7-dagarsmaximum för värmestress och korallblekning', coralHeatStressNoStress: 'Ingen stress', coralHeatStressWatch: 'Bevakning', coralHeatStressWarning: 'Varning', coralHeatStressAlert1: 'Varningsnivå 1', coralHeatStressAlert2: 'Varningsnivå 2', coralHeatStressAlert3: 'Varningsnivå 3', coralHeatStressAlert4: 'Varningsnivå 4', coralHeatStressAlert5: 'Varningsnivå 5' },
-    no: { environmentTide: 'Tidevann', tideAbout: 'Om astronomiske tidevannsvarsler', tideInfoCopy: 'Globale astronomiske tidevannsvarsler fra den harmoniske EOT20-modellen. Vannstanden viser ikke den lokale strømhastigheten direkte.', tideCoverage: 'Modellens dekning på valgt sted', tideTime: 'Tid', tideLegend: 'Beregnet tidevannsnivå · m', tideDisclaimer: 'Vannstanden viser ikke den lokale strømhastigheten direkte.', tideLocalTime: 'Lokal tid', tidePredictedLevel: 'Beregnet nivå', tideTrend: 'Trend', tideRising: 'Stigende', tideFalling: 'Fallende', tideHigh: 'Neste flo', tideLow: 'Neste fjære', tideRangeToday: 'Tidevannsforskjell i dag', tideLoading: 'Laster den lokale tidevannsmodellen…', tideNoCoverage: 'Et pålitelig varsel er ikke tilgjengelig her. Velg et punkt til havs som dekkes av modellen.', tideCaption: 'Astronomisk tidevannsvarsel · EOT20', tideChartAria: 'Beregnet tidevannsnivå de neste 24 timene', coralHeatStressLegend: 'Maksimal varmestress for korallbleking over 7 dager', coralHeatStressNoStress: 'Ingen stress', coralHeatStressWatch: 'Følg med', coralHeatStressWarning: 'Advarsel', coralHeatStressAlert1: 'Varselnivå 1', coralHeatStressAlert2: 'Varselnivå 2', coralHeatStressAlert3: 'Varselnivå 3', coralHeatStressAlert4: 'Varselnivå 4', coralHeatStressAlert5: 'Varselnivå 5' },
-    es: { environmentTide: 'Mareas', tideAbout: 'Sobre la predicción astronómica de mareas', tideInfoCopy: 'Predicciones globales de mareas astronómicas del modelo armónico EOT20. La altura de la marea no indica directamente la velocidad de la corriente local.', tideCoverage: 'Cobertura del modelo en el lugar elegido', tideTime: 'Hora', tideLegend: 'Nivel de marea previsto · m', tideDisclaimer: 'La altura de la marea no indica directamente la velocidad de la corriente local.', tideLocalTime: 'Hora local', tidePredictedLevel: 'Nivel previsto', tideTrend: 'Tendencia', tideRising: 'Ascendente', tideFalling: 'Descendente', tideHigh: 'Próxima pleamar', tideLow: 'Próxima bajamar', tideRangeToday: 'Rango de hoy', tideLoading: 'Cargando el modelo local de mareas…', tideNoCoverage: 'No hay una predicción fiable en este lugar. Elige un punto mar adentro cubierto por el modelo.', tideCaption: 'Predicción astronómica de mareas · EOT20', tideChartAria: 'Nivel de marea previsto durante las próximas 24 horas', coralHeatStressLegend: 'Máximo de estrés térmico de blanqueamiento en 7 días', coralHeatStressNoStress: 'Sin estrés', coralHeatStressWatch: 'Vigilancia', coralHeatStressWarning: 'Aviso', coralHeatStressAlert1: 'Alerta nivel 1', coralHeatStressAlert2: 'Alerta nivel 2', coralHeatStressAlert3: 'Alerta nivel 3', coralHeatStressAlert4: 'Alerta nivel 4', coralHeatStressAlert5: 'Alerta nivel 5' },
-    ko: { environmentTide: '조석', tideAbout: '천문 조석 예측 안내', tideInfoCopy: 'EOT20 조화 모델을 이용한 전 세계 천문 조석 예측입니다. 조위는 현지 해류 속도를 직접 나타내지 않습니다.', tideCoverage: '선택 위치의 모델 범위', tideTime: '시간', tideLegend: '예측 조위 · m', tideDisclaimer: '조위는 현지 해류 속도를 직접 나타내지 않습니다.', tideLocalTime: '현지 시간', tidePredictedLevel: '예측 조위', tideTrend: '추세', tideRising: '상승', tideFalling: '하강', tideHigh: '다음 만조', tideLow: '다음 간조', tideRangeToday: '오늘의 조차', tideLoading: '현지 조석 모델을 불러오는 중…', tideNoCoverage: '이 위치에서는 신뢰할 수 있는 예측을 제공하지 않습니다. 모델 범위 내의 먼바다 지점을 선택하세요.', tideCaption: '천문 조석 예측 · EOT20', tideChartAria: '현재부터 24시간 동안의 예측 조위', coralHeatStressLegend: '7일 최대 산호 백화 열 스트레스', coralHeatStressNoStress: '스트레스 없음', coralHeatStressWatch: '주의 관찰', coralHeatStressWarning: '경고', coralHeatStressAlert1: '경보 단계 1', coralHeatStressAlert2: '경보 단계 2', coralHeatStressAlert3: '경보 단계 3', coralHeatStressAlert4: '경보 단계 4', coralHeatStressAlert5: '경보 단계 5' },
-    id: { environmentTide: 'Pasang surut', tideAbout: 'Tentang prediksi pasang surut astronomis', tideInfoCopy: 'Prediksi pasang surut astronomis global dari model harmonik EOT20. Ketinggian pasang tidak menunjukkan kecepatan arus setempat secara langsung.', tideCoverage: 'Cakupan model di lokasi terpilih', tideTime: 'Waktu', tideLegend: 'Ketinggian pasang yang diprediksi · m', tideDisclaimer: 'Ketinggian pasang tidak menunjukkan kecepatan arus setempat secara langsung.', tideLocalTime: 'Waktu setempat', tidePredictedLevel: 'Ketinggian prediksi', tideTrend: 'Tren', tideRising: 'Naik', tideFalling: 'Turun', tideHigh: 'Pasang berikutnya', tideLow: 'Surut berikutnya', tideRangeToday: 'Rentang hari ini', tideLoading: 'Memuat model pasang surut setempat…', tideNoCoverage: 'Prediksi yang andal tidak tersedia di lokasi ini. Pilih titik lepas pantai yang tercakup model.', tideCaption: 'Prediksi pasang surut astronomis · EOT20', tideChartAria: 'Prediksi ketinggian pasang surut untuk 24 jam ke depan', coralHeatStressLegend: 'Maksimum stres panas pemutihan selama 7 hari', coralHeatStressNoStress: 'Tanpa stres', coralHeatStressWatch: 'Pantau', coralHeatStressWarning: 'Peringatan', coralHeatStressAlert1: 'Tingkat siaga 1', coralHeatStressAlert2: 'Tingkat siaga 2', coralHeatStressAlert3: 'Tingkat siaga 3', coralHeatStressAlert4: 'Tingkat siaga 4', coralHeatStressAlert5: 'Tingkat siaga 5' }
-  };
-  for (const [lang, values] of Object.entries(ENVIRONMENT_FEATURE_I18N)) {
+  const ENVIRONMENT_FEATURE_I18N = languageTable('ENVIRONMENT_FEATURE_I18N', { en: { environmentTide: 'Tide', tideAbout: 'About predicted astronomical tide', tideInfoCopy: 'Global astronomical tide predictions from the EOT20 harmonic model. Tide height does not directly indicate local current speed.', tideCoverage: 'Predicted location coverage', tideTime: 'Time', tideLegend: 'Predicted tidal level · m', tideDisclaimer: 'Tide level does not directly indicate local current speed.', tideLocalTime: 'Local time', tidePredictedLevel: 'Predicted level', tideTrend: 'Trend', tideRising: 'Rising', tideFalling: 'Falling', tideHigh: 'Next high', tideLow: 'Next low', tideRangeToday: 'Range today', tideLoading: 'Loading the local tide model…', tideNoCoverage: 'A reliable prediction is not available at this location. Choose an offshore point with valid model coverage.', tideCaption: 'Predicted astronomical tide · EOT20', tideChartAria: 'Predicted tide level over 24 hours, starting now', coralHeatStressLegend: '7-day bleaching heat-stress status', coralHeatStressNoStress: 'No Stress', coralHeatStressWatch: 'Watch', coralHeatStressWarning: 'Warning', coralHeatStressAlert1: 'Alert Level 1', coralHeatStressAlert2: 'Alert Level 2', coralHeatStressAlert3: 'Alert Level 3', coralHeatStressAlert4: 'Alert Level 4', coralHeatStressAlert5: 'Alert Level 5' } });
+  forEachLanguage(ENVIRONMENT_FEATURE_I18N, (lang, values) => {
     Object.assign(I18N[lang], values, { tideTitle: values.environmentTide });
-  }
-  Object.assign(I18N.ja, {
-    tideNow: '現在', tideForecastTime: '潮汐予報の時刻', tideResolutionDetail: 'モデル：0.125°、地図表示グリッド：1°',
-    tideResolutionValue: '地図表示グリッド 1°', tideCoverageLabel: '範囲', tideChartAt: '{time} の予測潮位：{value}',
-    tideHighAria: '満潮', tideLowAria: '干潮', tideSurfaceLoading: 'EOT20 潮汐レイヤーを読み込み中です。',
-    tideSurfaceUnavailable: '潮汐レイヤーを利用できません。', tideSurfaceReady: '潮汐レイヤーを表示しました。',
-    tideCheckingCoverage: 'EOT20 の予測範囲を確認中…', tidePredictionUnavailable: 'この地点では信頼できる潮汐予測を利用できません。',
-    tidePredictionReady: 'EOT20 の潮汐予測を表示しました。', tideConfidenceModerate: '中程度', tideConfidenceLimited: '限定的',
-    tideSpatialCoverage: '空間カバレッジ', tideModel: 'EOT20モデル'
   });
-  const TIDE_AUXILIARY_I18N = {
-    zh: { tideNow: '现在', tideForecastTime: '潮汐预报时间', tideResolutionDetail: '0.125° 模型；地图显示网格为 1°', tideResolutionValue: '1° 显示网格', tideCoverageLabel: '覆盖范围', tideSpatialCoverage: '空间覆盖', tideConfidenceModerate: '中等', tideConfidenceLimited: '有限', tideChartAt: '{time} 的预测潮位：{value}', tideHighAria: '高潮', tideLowAria: '低潮' },
-    fr: { tideNow: 'Maintenant', tideForecastTime: 'Heure de prévision des marées', tideResolutionDetail: 'Modèle à 0,125° ; grille cartographique à 1°', tideResolutionValue: 'Grille cartographique 1°', tideCoverageLabel: 'Couverture', tideSpatialCoverage: 'couverture spatiale', tideConfidenceModerate: 'Modérée', tideConfidenceLimited: 'Limitée', tideChartAt: 'Niveau prévu à {time} : {value}', tideHighAria: 'Marée haute', tideLowAria: 'Marée basse' },
-    de: { tideNow: 'Jetzt', tideForecastTime: 'Gezeitenprognosezeit', tideResolutionDetail: 'Modell mit 0,125°; Kartenraster mit 1°', tideResolutionValue: 'Kartenraster 1°', tideCoverageLabel: 'Abdeckung', tideSpatialCoverage: 'räumliche Abdeckung', tideConfidenceModerate: 'Mittel', tideConfidenceLimited: 'Begrenzt', tideChartAt: 'Vorhergesagter Tidenstand um {time}: {value}', tideHighAria: 'Hochwasser', tideLowAria: 'Niedrigwasser' },
-    nl: { tideNow: 'Nu', tideForecastTime: 'Getijvoorspellingstijd', tideResolutionDetail: 'Model van 0,125°; kaartgrid van 1°', tideResolutionValue: 'Kaartgrid 1°', tideCoverageLabel: 'Dekking', tideSpatialCoverage: 'ruimtelijke dekking', tideConfidenceModerate: 'Matig', tideConfidenceLimited: 'Beperkt', tideChartAt: 'Voorspelde waterstand om {time}: {value}', tideHighAria: 'Hoogwater', tideLowAria: 'Laagwater' },
-    it: { tideNow: 'Adesso', tideForecastTime: 'Orario della previsione di marea', tideResolutionDetail: 'Modello a 0,125°; griglia mappa a 1°', tideResolutionValue: 'Griglia mappa 1°', tideCoverageLabel: 'Copertura', tideSpatialCoverage: 'copertura spaziale', tideConfidenceModerate: 'Moderata', tideConfidenceLimited: 'Limitata', tideChartAt: 'Livello previsto alle {time}: {value}', tideHighAria: 'Alta marea', tideLowAria: 'Bassa marea' },
-    ru: { tideNow: 'Сейчас', tideForecastTime: 'Время прогноза прилива', tideResolutionDetail: 'Модель 0,125°; сетка карты 1°', tideResolutionValue: 'Сетка карты 1°', tideCoverageLabel: 'Покрытие', tideSpatialCoverage: 'пространственное покрытие', tideConfidenceModerate: 'Среднее', tideConfidenceLimited: 'Ограниченное', tideChartAt: 'Прогноз уровня на {time}: {value}', tideHighAria: 'Прилив', tideLowAria: 'Отлив' },
-    pt: { tideNow: 'Agora', tideForecastTime: 'Hora da previsão das marés', tideResolutionDetail: 'Modelo de 0,125°; grelha do mapa de 1°', tideResolutionValue: 'Grelha do mapa 1°', tideCoverageLabel: 'Cobertura', tideSpatialCoverage: 'cobertura espacial', tideConfidenceModerate: 'Moderada', tideConfidenceLimited: 'Limitada', tideChartAt: 'Nível previsto às {time}: {value}', tideHighAria: 'Preia-mar', tideLowAria: 'Baixa-mar' },
-    sv: { tideNow: 'Nu', tideForecastTime: 'Tid för tidvattenprognos', tideResolutionDetail: 'Modell på 0,125°; kartnät på 1°', tideResolutionValue: 'Kartnät 1°', tideCoverageLabel: 'Täckning', tideSpatialCoverage: 'rumslig täckning', tideConfidenceModerate: 'Måttlig', tideConfidenceLimited: 'Begränsad', tideChartAt: 'Prognostiserad nivå kl. {time}: {value}', tideHighAria: 'Högvatten', tideLowAria: 'Lågvatten' },
-    no: { tideNow: 'Nå', tideForecastTime: 'Tid for tidevannsvarsel', tideResolutionDetail: 'Modell på 0,125°; kartnett på 1°', tideResolutionValue: 'Kartnett 1°', tideCoverageLabel: 'Dekning', tideSpatialCoverage: 'romlig dekning', tideConfidenceModerate: 'Moderat', tideConfidenceLimited: 'Begrenset', tideChartAt: 'Beregnet nivå kl. {time}: {value}', tideHighAria: 'Flo', tideLowAria: 'Fjære' },
-    es: { tideNow: 'Ahora', tideForecastTime: 'Hora de la predicción de mareas', tideResolutionDetail: 'Modelo de 0,125°; cuadrícula del mapa de 1°', tideResolutionValue: 'Cuadrícula del mapa 1°', tideCoverageLabel: 'Cobertura', tideSpatialCoverage: 'cobertura espacial', tideConfidenceModerate: 'Moderada', tideConfidenceLimited: 'Limitada', tideChartAt: 'Nivel previsto a las {time}: {value}', tideHighAria: 'Pleamar', tideLowAria: 'Bajamar' },
-    ko: { tideNow: '현재', tideForecastTime: '조석 예보 시각', tideResolutionDetail: '0.125° 모델, 1° 지도 표시 격자', tideResolutionValue: '1° 지도 표시 격자', tideCoverageLabel: '범위', tideSpatialCoverage: '공간 범위', tideConfidenceModerate: '보통', tideConfidenceLimited: '제한적', tideChartAt: '{time} 예측 조위: {value}', tideHighAria: '만조', tideLowAria: '간조' },
-    id: { tideNow: 'Sekarang', tideForecastTime: 'Waktu prediksi pasang surut', tideResolutionDetail: 'Model 0,125°; grid tampilan peta 1°', tideResolutionValue: 'Grid tampilan peta 1°', tideCoverageLabel: 'Cakupan', tideSpatialCoverage: 'cakupan spasial', tideConfidenceModerate: 'Sedang', tideConfidenceLimited: 'Terbatas', tideChartAt: 'Ketinggian prediksi pukul {time}: {value}', tideHighAria: 'Pasang', tideLowAria: 'Surut' }
-  };
-  for (const [lang, values] of Object.entries(TIDE_AUXILIARY_I18N)) Object.assign(I18N[lang], values);
-  const TIDE_NATIVE_GRID_I18N = {
-    zh: ['EOT20 原生网格 0.125°', '近景使用 EOT20 原生 0.125° 网格；全球概览使用 1° 网格'],
-    ja: ['EOT20 ネイティブ格子 0.125°', '拡大時は 0.125° の EOT20 格子、全球表示では 1° 格子'],
-    fr: ['Grille EOT20 0,125°', 'Grille source EOT20 de 0,125° ; valeurs interpolées à l’affichage'],
-    de: ['EOT20-Raster 0,125°', 'EOT20-Quelldatenraster 0,125°; Werte werden für die Anzeige interpoliert'],
-    nl: ['EOT20-raster 0,125°', 'EOT20-bronraster 0,125°; waarden worden voor weergave geïnterpoleerd'],
-    it: ['Griglia EOT20 0,125°', 'Griglia sorgente EOT20 di 0,125°; valori interpolati per la visualizzazione'],
-    ru: ['Сетка EOT20 0,125°', 'Исходная сетка EOT20 0,125°; значения интерполируются для отображения'],
-    pt: ['Grelha EOT20 de 0,125°', 'Grelha de origem EOT20 de 0,125°; valores interpolados para apresentação'],
-    sv: ['EOT20-rutnät 0,125°', 'EOT20-källrutnät 0,125°; värden interpoleras för visning'],
-    no: ['EOT20-rutenett 0,125°', 'EOT20-kilderutenett 0,125°; verdier interpoleres for visning'],
-    es: ['Cuadrícula EOT20 de 0,125°', 'Cuadrícula de origen EOT20 de 0,125°; valores interpolados para mostrar'],
-    ko: ['EOT20 원본 격자 0.125°', 'EOT20 원본 격자 0.125°; 지도 표시 시 보간'],
-    id: ['Grid EOT20 0,125°', 'Grid sumber EOT20 0,125°; nilai diinterpolasi untuk tampilan']
-  };
+  languagePatch('ja', 'I18N#3', values => Object.assign(I18N.ja, values));
+  const TIDE_AUXILIARY_I18N = languageTable('TIDE_AUXILIARY_I18N', {});
+  forEachLanguage(TIDE_AUXILIARY_I18N, (lang, values) => { Object.assign(I18N[lang], values); });
+  const TIDE_NATIVE_GRID_I18N = languageTable('TIDE_NATIVE_GRID_I18N', {});
   Object.assign(I18N.en, { tideResolutionDetail: '0.125° close-up grid; 1° overview at world zoom', tideResolutionValue: '0.125°' });
-  for (const [lang, [, detail]] of Object.entries(TIDE_NATIVE_GRID_I18N)) {
+  forEachLanguage(TIDE_NATIVE_GRID_I18N, (lang, [, detail]) => {
     Object.assign(I18N[lang], { tideResolutionValue: '0.125°', tideResolutionDetail: detail });
-  }
-  const TIDE_STATUS_I18N = {
-    fr: { tideLegendAria: 'Échelle du niveau de marée prévu de −2 à +2 mètres', tideSurfaceLoading: 'Chargement de la surface de marée EOT20.', tideSurfaceUnavailable: 'La surface de marée est indisponible.', tideSurfaceReady: 'Surface de marée chargée.', tideCheckingCoverage: 'Vérification de la couverture EOT20…', tidePredictionUnavailable: 'Aucune prévision fiable à cet endroit.', tidePredictionReady: 'Estimation de marée EOT20 prête.', tideModel: 'Modèle EOT20' },
-    de: { tideLegendAria: 'Skala des vorhergesagten Tidenstands von −2 bis +2 Metern', tideSurfaceLoading: 'EOT20-Gezeitenoberfläche wird geladen.', tideSurfaceUnavailable: 'Gezeitenoberfläche ist nicht verfügbar.', tideSurfaceReady: 'Gezeitenoberfläche geladen.', tideCheckingCoverage: 'EOT20-Abdeckung wird geprüft…', tidePredictionUnavailable: 'Für diesen Ort ist keine zuverlässige Vorhersage verfügbar.', tidePredictionReady: 'EOT20-Gezeitenschätzung bereit.', tideModel: 'EOT20-Modell' },
-    nl: { tideLegendAria: 'Schaal van voorspelde waterstand van −2 tot +2 meter', tideSurfaceLoading: 'EOT20-getijoppervlak laden.', tideSurfaceUnavailable: 'Getijoppervlak is niet beschikbaar.', tideSurfaceReady: 'Getijoppervlak geladen.', tideCheckingCoverage: 'EOT20-dekking controleren…', tidePredictionUnavailable: 'Hier is geen betrouwbare voorspelling beschikbaar.', tidePredictionReady: 'EOT20-getijschatting gereed.', tideModel: 'EOT20-model' },
-    it: { tideLegendAria: 'Scala del livello di marea previsto da −2 a +2 metri', tideSurfaceLoading: 'Caricamento della superficie di marea EOT20.', tideSurfaceUnavailable: 'La superficie di marea non è disponibile.', tideSurfaceReady: 'Superficie di marea caricata.', tideCheckingCoverage: 'Verifica della copertura EOT20…', tidePredictionUnavailable: 'Previsione affidabile non disponibile in questo luogo.', tidePredictionReady: 'Stima di marea EOT20 pronta.', tideModel: 'Modello EOT20' },
-    ru: { tideLegendAria: 'Шкала прогнозируемого уровня прилива от −2 до +2 метров', tideSurfaceLoading: 'Загрузка карты приливов EOT20.', tideSurfaceUnavailable: 'Карта приливов недоступна.', tideSurfaceReady: 'Карта приливов загружена.', tideCheckingCoverage: 'Проверка покрытия EOT20…', tidePredictionUnavailable: 'Для этого места нет надёжного прогноза.', tidePredictionReady: 'Прогноз прилива EOT20 готов.', tideModel: 'Модель EOT20' },
-    pt: { tideLegendAria: 'Escala do nível previsto da maré de −2 a +2 metros', tideSurfaceLoading: 'A carregar a superfície de marés EOT20.', tideSurfaceUnavailable: 'A superfície de marés está indisponível.', tideSurfaceReady: 'Superfície de marés carregada.', tideCheckingCoverage: 'A verificar a cobertura EOT20…', tidePredictionUnavailable: 'Não há previsão fiável neste local.', tidePredictionReady: 'Estimativa de maré EOT20 pronta.', tideModel: 'Modelo EOT20' },
-    sv: { tideLegendAria: 'Skala för prognostiserad tidvattennivå från −2 till +2 meter', tideSurfaceLoading: 'Laddar EOT20:s tidvattenyta.', tideSurfaceUnavailable: 'Tidvattenytan är inte tillgänglig.', tideSurfaceReady: 'Tidvattenytan har lästs in.', tideCheckingCoverage: 'Kontrollerar EOT20:s täckning…', tidePredictionUnavailable: 'Ingen tillförlitlig prognos finns för den här platsen.', tidePredictionReady: 'EOT20:s tidvattenprognos är klar.', tideModel: 'EOT20-modell' },
-    no: { tideLegendAria: 'Skala for beregnet tidevannsnivå fra −2 til +2 meter', tideSurfaceLoading: 'Laster EOT20-tidevannskartet.', tideSurfaceUnavailable: 'Tidevannskartet er utilgjengelig.', tideSurfaceReady: 'Tidevannskartet er klart.', tideCheckingCoverage: 'Kontrollerer EOT20-dekning…', tidePredictionUnavailable: 'Et pålitelig varsel er ikke tilgjengelig for dette stedet.', tidePredictionReady: 'EOT20-tidevannsvarsel er klart.', tideModel: 'EOT20-modell' },
-    es: { tideLegendAria: 'Escala del nivel previsto de marea de −2 a +2 metros', tideSurfaceLoading: 'Cargando la capa de mareas EOT20.', tideSurfaceUnavailable: 'La capa de mareas no está disponible.', tideSurfaceReady: 'Capa de mareas cargada.', tideCheckingCoverage: 'Comprobando la cobertura EOT20…', tidePredictionUnavailable: 'No hay una predicción fiable en este lugar.', tidePredictionReady: 'Predicción de mareas EOT20 lista.', tideModel: 'Modelo EOT20' },
-    ko: { tideLegendAria: '예측 조위 범위 −2~+2 m', tideSurfaceLoading: 'EOT20 조석 레이어를 불러오는 중입니다.', tideSurfaceUnavailable: '조석 레이어를 사용할 수 없습니다.', tideSurfaceReady: '조석 레이어를 불러왔습니다.', tideCheckingCoverage: 'EOT20 범위를 확인하는 중…', tidePredictionUnavailable: '이 위치에서는 신뢰할 수 있는 예측을 제공하지 않습니다.', tidePredictionReady: 'EOT20 조석 예측이 준비되었습니다.', tideModel: 'EOT20 모델' },
-    id: { tideLegendAria: 'Skala ketinggian pasang yang diprediksi dari −2 hingga +2 meter', tideSurfaceLoading: 'Memuat lapisan pasang surut EOT20.', tideSurfaceUnavailable: 'Lapisan pasang surut tidak tersedia.', tideSurfaceReady: 'Lapisan pasang surut dimuat.', tideCheckingCoverage: 'Memeriksa cakupan EOT20…', tidePredictionUnavailable: 'Prediksi yang andal tidak tersedia di lokasi ini.', tidePredictionReady: 'Prediksi pasang surut EOT20 siap.', tideModel: 'Model EOT20' }
-  };
-  for (const [lang, values] of Object.entries(TIDE_STATUS_I18N)) Object.assign(I18N[lang], values);
-  const HEAT_STRESS_LABEL_I18N = {
-    zh: { environmentHeatStress: '热应激', coralHeatStressTitle: '珊瑚热应激', coralHeatStressCurrent: '当前', coralHeatStressHistory: '历史', coralHeatStressMetric: '珊瑚白化警报区域 · 7 日最大值', coralHeatStressDataPeriod: '数据时段', coralHeatStressSevenDay: '7 日最大值', coralHeatStressUpdated: '更新于', coralHeatStressResolution: '约 5 公里', coralHeatStressAbout: '关于珊瑚热应激', coralHeatStressInfo: '热应激数据来自卫星海表温度，用于反映与珊瑚白化风险相关的海况，不代表珊瑚白化或珊瑚礁整体健康状况的直接观测。' },
-    ja: { environmentHeatStress: '高水温ストレス', coralHeatStressTitle: 'サンゴの高水温ストレス', coralHeatStressCurrent: '現在', coralHeatStressHistory: '履歴', coralHeatStressMetric: 'サンゴ白化警報域 · 7日間最大', coralHeatStressDataPeriod: 'データ期間', coralHeatStressSevenDay: '7日間最大', coralHeatStressUpdated: '更新', coralHeatStressResolution: '約5 km', coralHeatStressAbout: 'サンゴの高水温ストレスについて', coralHeatStressInfo: '衛星による海面水温から、サンゴの白化リスクに関連する高水温ストレスを示します。サンゴの白化やサンゴ礁全体の健全性を直接観測したデータではありません。' },
-    fr: { environmentHeatStress: 'Stress thermique', coralHeatStressTitle: 'Stress thermique des coraux', coralHeatStressCurrent: 'Actuel', coralHeatStressHistory: 'Historique', coralHeatStressMetric: 'Zone d’alerte de blanchissement · maximum sur 7 jours', coralHeatStressDataPeriod: 'Période des données', coralHeatStressSevenDay: 'Maximum sur 7 jours', coralHeatStressUpdated: 'Mis à jour', coralHeatStressResolution: 'Environ 5 km', coralHeatStressAbout: 'À propos du stress thermique des coraux', coralHeatStressInfo: 'Le stress thermique est calculé à partir de la température de surface de la mer observée par satellite. Il signale des conditions associées au risque de blanchissement, sans observer directement le blanchissement ni l’état général du récif.' },
-    de: { environmentHeatStress: 'Hitzestress', coralHeatStressTitle: 'Hitzestress für Korallen', coralHeatStressCurrent: 'Aktuell', coralHeatStressHistory: 'Verlauf', coralHeatStressMetric: 'Bleichungswarngebiet · 7-Tage-Maximum', coralHeatStressDataPeriod: 'Datenzeitraum', coralHeatStressSevenDay: '7-Tage-Maximum', coralHeatStressUpdated: 'Aktualisiert', coralHeatStressResolution: 'Ca. 5 km', coralHeatStressAbout: 'Über Hitzestress für Korallen', coralHeatStressInfo: 'Der Hitzestress wird aus satellitengestützten Meeresoberflächentemperaturen abgeleitet und zeigt Bedingungen an, die mit einem Bleichungsrisiko verbunden sind. Er ist keine direkte Beobachtung der Korallenbleiche oder des allgemeinen Riffzustands.' },
-    nl: { environmentHeatStress: 'Hittestress', coralHeatStressTitle: 'Hittestress bij koralen', coralHeatStressCurrent: 'Huidig', coralHeatStressHistory: 'Geschiedenis', coralHeatStressMetric: 'Waarschuwingsgebied voor verbleking · maximum 7 dagen', coralHeatStressDataPeriod: 'Gegevensperiode', coralHeatStressSevenDay: 'Maximum 7 dagen', coralHeatStressUpdated: 'Bijgewerkt', coralHeatStressResolution: 'Ca. 5 km', coralHeatStressAbout: 'Over hittestress bij koralen', coralHeatStressInfo: 'Hittestress wordt afgeleid uit satellietmetingen van de zeewatertemperatuur en wijst op omstandigheden die samenhangen met verblekingsrisico. Het is geen directe waarneming van verbleking of de algemene gezondheid van het rif.' },
-    it: { environmentHeatStress: 'Stress termico', coralHeatStressTitle: 'Stress termico dei coralli', coralHeatStressCurrent: 'Attuale', coralHeatStressHistory: 'Storico', coralHeatStressMetric: 'Area di allerta sbiancamento · massimo 7 giorni', coralHeatStressDataPeriod: 'Periodo dei dati', coralHeatStressSevenDay: 'Massimo 7 giorni', coralHeatStressUpdated: 'Aggiornato', coralHeatStressResolution: 'Circa 5 km', coralHeatStressAbout: 'Informazioni sullo stress termico dei coralli', coralHeatStressInfo: 'Lo stress termico deriva dalla temperatura della superficie marina rilevata dai satelliti e indica condizioni associate al rischio di sbiancamento. Non è un’osservazione diretta dello sbiancamento o della salute complessiva della barriera.' },
-    ru: { environmentHeatStress: 'Тепловой стресс', coralHeatStressTitle: 'Тепловой стресс кораллов', coralHeatStressCurrent: 'Текущие данные', coralHeatStressHistory: 'История', coralHeatStressMetric: 'Зона предупреждения об обесцвечивании · максимум за 7 дней', coralHeatStressDataPeriod: 'Период данных', coralHeatStressSevenDay: 'Максимум за 7 дней', coralHeatStressUpdated: 'Обновлено', coralHeatStressResolution: 'Около 5 км', coralHeatStressAbout: 'О тепловом стрессе кораллов', coralHeatStressInfo: 'Тепловой стресс рассчитывается по спутниковой температуре поверхности моря и указывает на условия, связанные с риском обесцвечивания. Это не прямые наблюдения за обесцвечиванием или общим состоянием рифа.' },
-    pt: { environmentHeatStress: 'Stress térmico', coralHeatStressTitle: 'Stress térmico dos corais', coralHeatStressCurrent: 'Atual', coralHeatStressHistory: 'Histórico', coralHeatStressMetric: 'Área de alerta de branqueamento · máximo de 7 dias', coralHeatStressDataPeriod: 'Período dos dados', coralHeatStressSevenDay: 'Máximo de 7 dias', coralHeatStressUpdated: 'Atualizado', coralHeatStressResolution: 'Cerca de 5 km', coralHeatStressAbout: 'Sobre o stress térmico dos corais', coralHeatStressInfo: 'O stress térmico é calculado a partir da temperatura da superfície do mar observada por satélite e indica condições associadas ao risco de branqueamento. Não é uma observação direta do branqueamento nem da saúde geral do recife.' },
-    sv: { environmentHeatStress: 'Värmestress', coralHeatStressTitle: 'Värmestress hos koraller', coralHeatStressCurrent: 'Aktuellt', coralHeatStressHistory: 'Historik', coralHeatStressMetric: 'Varningsområde för blekning · högsta värde på 7 dagar', coralHeatStressDataPeriod: 'Dataperiod', coralHeatStressSevenDay: 'Högsta värde på 7 dagar', coralHeatStressUpdated: 'Uppdaterad', coralHeatStressResolution: 'Cirka 5 km', coralHeatStressAbout: 'Om värmestress hos koraller', coralHeatStressInfo: 'Värmestressen beräknas utifrån satellitbaserad havsytetemperatur och visar förhållanden kopplade till risk för korallblekning. Den är ingen direkt observation av blekning eller revets allmänna hälsa.' },
-    no: { environmentHeatStress: 'Varmestress', coralHeatStressTitle: 'Varmestress hos koraller', coralHeatStressCurrent: 'Nåværende', coralHeatStressHistory: 'Historikk', coralHeatStressMetric: 'Varslingsområde for bleking · maksimum 7 dager', coralHeatStressDataPeriod: 'Dataperiode', coralHeatStressSevenDay: 'Maksimum 7 dager', coralHeatStressUpdated: 'Oppdatert', coralHeatStressResolution: 'Ca. 5 km', coralHeatStressAbout: 'Om varmestress hos koraller', coralHeatStressInfo: 'Varmestress beregnes fra satellittmålt havoverflatetemperatur og viser forhold knyttet til risiko for korallbleking. Det er ikke en direkte observasjon av bleking eller revets generelle helse.' },
-    es: { environmentHeatStress: 'Estrés térmico', coralHeatStressTitle: 'Estrés térmico de los corales', coralHeatStressCurrent: 'Actual', coralHeatStressHistory: 'Historial', coralHeatStressMetric: 'Área de alerta de blanqueamiento · máximo de 7 días', coralHeatStressDataPeriod: 'Periodo de datos', coralHeatStressSevenDay: 'Máximo de 7 días', coralHeatStressUpdated: 'Actualizado', coralHeatStressResolution: 'Aprox. 5 km', coralHeatStressAbout: 'Sobre el estrés térmico de los corales', coralHeatStressInfo: 'El estrés térmico se calcula a partir de la temperatura superficial del mar observada por satélite e indica condiciones asociadas al riesgo de blanqueamiento. No es una observación directa del blanqueamiento ni de la salud general del arrecife.' },
-    ko: { environmentHeatStress: '고수온 스트레스', coralHeatStressTitle: '산호 고수온 스트레스', coralHeatStressCurrent: '현재', coralHeatStressHistory: '기록', coralHeatStressMetric: '백화 경보 구역 · 7일 최대', coralHeatStressDataPeriod: '데이터 기간', coralHeatStressSevenDay: '7일 최대', coralHeatStressUpdated: '업데이트', coralHeatStressResolution: '약 5 km', coralHeatStressAbout: '산호 고수온 스트레스 안내', coralHeatStressInfo: '위성 해수면 온도를 바탕으로 산호 백화 위험과 관련된 고수온 스트레스를 나타냅니다. 산호 백화나 산호초 전반의 건강 상태를 직접 관측한 자료는 아닙니다.' },
-    id: { environmentHeatStress: 'Stres panas', coralHeatStressTitle: 'Stres panas karang', coralHeatStressCurrent: 'Terkini', coralHeatStressHistory: 'Riwayat', coralHeatStressMetric: 'Area peringatan pemutihan · maksimum 7 hari', coralHeatStressDataPeriod: 'Periode data', coralHeatStressSevenDay: 'Maksimum 7 hari', coralHeatStressUpdated: 'Diperbarui', coralHeatStressResolution: 'Sekitar 5 km', coralHeatStressAbout: 'Tentang stres panas karang', coralHeatStressInfo: 'Stres panas dihitung dari suhu permukaan laut berbasis satelit dan menunjukkan kondisi yang berkaitan dengan risiko pemutihan karang. Ini bukan pengamatan langsung terhadap pemutihan atau kesehatan terumbu secara keseluruhan.' }
-  };
-  for (const [lang, values] of Object.entries(HEAT_STRESS_LABEL_I18N)) Object.assign(I18N[lang], values);
+  });
+  const TIDE_STATUS_I18N = languageTable('TIDE_STATUS_I18N', {});
+  forEachLanguage(TIDE_STATUS_I18N, (lang, values) => { Object.assign(I18N[lang], values); });
+  const HEAT_STRESS_LABEL_I18N = languageTable('HEAT_STRESS_LABEL_I18N', {});
+  forEachLanguage(HEAT_STRESS_LABEL_I18N, (lang, values) => { Object.assign(I18N[lang], values); });
 
-  const HEAT_STRESS_HISTORY_I18N = {
-    en: { coralHeatStressYearLabel: 'Thermal history year', coralHeatStressAnnualDhw: 'Annual maximum accumulated heat stress', coralHeatStressSelectHistory: 'Select a map location for thermal history.', coralHeatStressNoHistory: 'No historical data at this location.', coralHeatStressHistoryTitle: 'Historical Heat Stress', coralHeatStressSelectedYear: 'Selected year', coralHeatStressPeak: 'Peak annual DHW', coralHeatStressYears: 'Years', coralHeatStressRecentMedian: 'Recent 10-year median', coralHeatStressFullMedian: 'Full-period median', coralHeatStressLoadingHistory: 'Loading thermal history…', coralHeatStressUnavailableHistory: 'Historical heat-stress data is temporarily unavailable.', coralHeatStressHistoryLegendAria: 'Annual maximum DHW ranges', coralHeatStressHistoryModeAria: 'Coral Heat Stress mode', coralHeatStressCountSummary: 'Years with annual DHW ≥4: {ge4} · ≥8: {ge8} · ≥12: {ge12} · ≥16: {ge16} · ≥20: {ge20}', coralHeatStressHistoryChartAria: 'Annual maximum DHW from {first} to {last}. Selected {year}: {value}. Peak {peak} in {peakYear}. Years at or above 4: {ge4}; 8: {ge8}; 12: {ge12}; 16: {ge16}; 20: {ge20}.' },
-    zh: { coralHeatStressYearLabel: '热应激历史年份', coralHeatStressAnnualDhw: '年度累积热应激最大值', coralHeatStressSelectHistory: '请选择地图位置以查看热应激历史。', coralHeatStressNoHistory: '此位置没有历史数据。', coralHeatStressHistoryTitle: '历史热应激', coralHeatStressSelectedYear: '所选年份', coralHeatStressPeak: '年度 DHW 峰值', coralHeatStressYears: '年份', coralHeatStressRecentMedian: '最近 10 年中位数', coralHeatStressFullMedian: '全时期中位数', coralHeatStressLoadingHistory: '正在加载热应激历史…', coralHeatStressUnavailableHistory: '热应激历史数据暂时不可用。', coralHeatStressHistoryLegendAria: '年度最大 DHW 范围', coralHeatStressHistoryModeAria: '珊瑚热应激模式', coralHeatStressCountSummary: '年度 DHW 达到 ≥4：{ge4} 年 · ≥8：{ge8} 年 · ≥12：{ge12} 年 · ≥16：{ge16} 年 · ≥20：{ge20} 年', coralHeatStressHistoryChartAria: '{first} 至 {last} 年度最大 DHW。所选年份 {year}：{value}。峰值 {peak}，年份 {peakYear}。达到 4、8、12、16、20 的年份数分别为 {ge4}、{ge8}、{ge12}、{ge16}、{ge20}。' },
-    ja: { coralHeatStressYearLabel: '高水温ストレスの履歴年', coralHeatStressAnnualDhw: '年間累積熱ストレス最大値', coralHeatStressSelectHistory: '地図上の地点を選択すると高水温ストレスの履歴を表示します。', coralHeatStressNoHistory: 'この地点の履歴データはありません。', coralHeatStressHistoryTitle: '高水温ストレスの履歴', coralHeatStressSelectedYear: '選択した年', coralHeatStressPeak: '年間 DHW のピーク', coralHeatStressYears: '対象年', coralHeatStressRecentMedian: '直近10年間の中央値', coralHeatStressFullMedian: '全期間の中央値', coralHeatStressLoadingHistory: '高水温ストレスの履歴を読み込み中…', coralHeatStressUnavailableHistory: '高水温ストレスの履歴データを一時的に利用できません。', coralHeatStressHistoryLegendAria: '年間最大 DHW の範囲', coralHeatStressHistoryModeAria: 'サンゴの高水温ストレス表示モード', coralHeatStressCountSummary: '年間 DHW が ≥4：{ge4} 年 · ≥8：{ge8} 年 · ≥12：{ge12} 年 · ≥16：{ge16} 年 · ≥20：{ge20} 年', coralHeatStressHistoryChartAria: '{first}～{last}年の年間最大 DHW。選択年 {year}：{value}。ピーク {peak}（{peakYear}年）。4、8、12、16、20以上の年数：{ge4}、{ge8}、{ge12}、{ge16}、{ge20}。' },
-    fr: { coralHeatStressYearLabel: 'Année de l’historique thermique', coralHeatStressAnnualDhw: 'Stress thermique annuel cumulé maximal', coralHeatStressSelectHistory: 'Sélectionnez un lieu sur la carte pour consulter l’historique thermique.', coralHeatStressNoHistory: 'Aucune donnée historique pour ce lieu.', coralHeatStressHistoryTitle: 'Historique du stress thermique', coralHeatStressSelectedYear: 'Année sélectionnée', coralHeatStressPeak: 'Pic annuel de DHW', coralHeatStressYears: 'Années', coralHeatStressRecentMedian: 'Médiane des 10 dernières années', coralHeatStressFullMedian: 'Médiane sur toute la période', coralHeatStressLoadingHistory: 'Chargement de l’historique thermique…', coralHeatStressUnavailableHistory: 'L’historique du stress thermique est temporairement indisponible.', coralHeatStressHistoryLegendAria: 'Plages maximales annuelles de DHW', coralHeatStressHistoryModeAria: 'Mode de stress thermique des coraux', coralHeatStressCountSummary: 'Années avec DHW annuel ≥4 : {ge4} · ≥8 : {ge8} · ≥12 : {ge12} · ≥16 : {ge16} · ≥20 : {ge20}', coralHeatStressHistoryChartAria: 'DHW annuel maximal de {first} à {last}. Année sélectionnée {year} : {value}. Pic de {peak} en {peakYear}. Années avec au moins 4, 8, 12, 16 et 20 : {ge4}, {ge8}, {ge12}, {ge16}, {ge20}.' },
-    de: { coralHeatStressYearLabel: 'Jahr des Hitzestressverlaufs', coralHeatStressAnnualDhw: 'Jährliches Maximum des kumulierten Hitzestresses', coralHeatStressSelectHistory: 'Wähle einen Ort auf der Karte, um den Hitzestressverlauf anzuzeigen.', coralHeatStressNoHistory: 'Für diesen Ort liegen keine historischen Daten vor.', coralHeatStressHistoryTitle: 'Hitzestressverlauf', coralHeatStressSelectedYear: 'Ausgewähltes Jahr', coralHeatStressPeak: 'Jährlicher DHW-Höchstwert', coralHeatStressYears: 'Jahre', coralHeatStressRecentMedian: 'Median der letzten 10 Jahre', coralHeatStressFullMedian: 'Median des Gesamtzeitraums', coralHeatStressLoadingHistory: 'Hitzestressverlauf wird geladen…', coralHeatStressUnavailableHistory: 'Der Hitzestressverlauf ist vorübergehend nicht verfügbar.', coralHeatStressHistoryLegendAria: 'Jährliche DHW-Höchstwertbereiche', coralHeatStressHistoryModeAria: 'Hitzestressmodus für Korallen', coralHeatStressCountSummary: 'Jahre mit jährlichem DHW ≥4: {ge4} · ≥8: {ge8} · ≥12: {ge12} · ≥16: {ge16} · ≥20: {ge20}', coralHeatStressHistoryChartAria: 'Jährliches DHW-Maximum von {first} bis {last}. Ausgewähltes Jahr {year}: {value}. Höchstwert {peak} im Jahr {peakYear}. Jahre mit mindestens 4, 8, 12, 16 und 20: {ge4}, {ge8}, {ge12}, {ge16}, {ge20}.' },
-    nl: { coralHeatStressYearLabel: 'Jaar van de hittestressgeschiedenis', coralHeatStressAnnualDhw: 'Jaarlijks maximum van opgetelde hittestress', coralHeatStressSelectHistory: 'Selecteer een locatie op de kaart voor de hittestressgeschiedenis.', coralHeatStressNoHistory: 'Geen historische gegevens op deze locatie.', coralHeatStressHistoryTitle: 'Hittestressgeschiedenis', coralHeatStressSelectedYear: 'Geselecteerd jaar', coralHeatStressPeak: 'Jaarlijkse DHW-piek', coralHeatStressYears: 'Jaren', coralHeatStressRecentMedian: 'Mediaan van de laatste 10 jaar', coralHeatStressFullMedian: 'Mediaan over de hele periode', coralHeatStressLoadingHistory: 'Hittestressgeschiedenis laden…', coralHeatStressUnavailableHistory: 'De hittestressgeschiedenis is tijdelijk niet beschikbaar.', coralHeatStressHistoryLegendAria: 'Jaarlijkse maximale DHW-bereiken', coralHeatStressHistoryModeAria: 'Modus voor hittestress bij koralen', coralHeatStressCountSummary: 'Jaren met jaarlijkse DHW ≥4: {ge4} · ≥8: {ge8} · ≥12: {ge12} · ≥16: {ge16} · ≥20: {ge20}', coralHeatStressHistoryChartAria: 'Jaarlijkse maximale DHW van {first} tot {last}. Geselecteerd jaar {year}: {value}. Piek {peak} in {peakYear}. Jaren met ten minste 4, 8, 12, 16 en 20: {ge4}, {ge8}, {ge12}, {ge16}, {ge20}.' },
-    it: { coralHeatStressYearLabel: 'Anno dello storico dello stress termico', coralHeatStressAnnualDhw: 'Massimo annuale dello stress termico accumulato', coralHeatStressSelectHistory: 'Seleziona una località sulla mappa per visualizzare lo storico dello stress termico.', coralHeatStressNoHistory: 'Nessun dato storico disponibile in questa località.', coralHeatStressHistoryTitle: 'Storico dello stress termico', coralHeatStressSelectedYear: 'Anno selezionato', coralHeatStressPeak: 'Picco annuale DHW', coralHeatStressYears: 'Anni', coralHeatStressRecentMedian: 'Mediana degli ultimi 10 anni', coralHeatStressFullMedian: 'Mediana dell’intero periodo', coralHeatStressLoadingHistory: 'Caricamento dello storico dello stress termico…', coralHeatStressUnavailableHistory: 'Lo storico dello stress termico non è temporaneamente disponibile.', coralHeatStressHistoryLegendAria: 'Intervalli del DHW massimo annuale', coralHeatStressHistoryModeAria: 'Modalità stress termico dei coralli', coralHeatStressCountSummary: 'Anni con DHW annuale ≥4: {ge4} · ≥8: {ge8} · ≥12: {ge12} · ≥16: {ge16} · ≥20: {ge20}', coralHeatStressHistoryChartAria: 'DHW massimo annuale dal {first} al {last}. Anno selezionato {year}: {value}. Picco {peak} nel {peakYear}. Anni con valori almeno pari a 4, 8, 12, 16 e 20: {ge4}, {ge8}, {ge12}, {ge16}, {ge20}.' },
-    ru: { coralHeatStressYearLabel: 'Год в истории теплового стресса', coralHeatStressAnnualDhw: 'Годовой максимум накопленного теплового стресса', coralHeatStressSelectHistory: 'Выберите место на карте, чтобы посмотреть историю теплового стресса.', coralHeatStressNoHistory: 'Для этого места нет исторических данных.', coralHeatStressHistoryTitle: 'История теплового стресса', coralHeatStressSelectedYear: 'Выбранный год', coralHeatStressPeak: 'Годовой пик DHW', coralHeatStressYears: 'Годы', coralHeatStressRecentMedian: 'Медиана за последние 10 лет', coralHeatStressFullMedian: 'Медиана за весь период', coralHeatStressLoadingHistory: 'Загрузка истории теплового стресса…', coralHeatStressUnavailableHistory: 'История теплового стресса временно недоступна.', coralHeatStressHistoryLegendAria: 'Диапазоны годового максимума DHW', coralHeatStressHistoryModeAria: 'Режим теплового стресса кораллов', coralHeatStressCountSummary: 'Годы с годовым DHW ≥4: {ge4} · ≥8: {ge8} · ≥12: {ge12} · ≥16: {ge16} · ≥20: {ge20}', coralHeatStressHistoryChartAria: 'Годовой максимум DHW с {first} по {last}. Выбранный год {year}: {value}. Пик {peak} в {peakYear} году. Число лет со значением не ниже 4, 8, 12, 16 и 20: {ge4}, {ge8}, {ge12}, {ge16}, {ge20}.' },
-    pt: { coralHeatStressYearLabel: 'Ano do histórico de stress térmico', coralHeatStressAnnualDhw: 'Máximo anual de stress térmico acumulado', coralHeatStressSelectHistory: 'Selecione um local no mapa para consultar o histórico de stress térmico.', coralHeatStressNoHistory: 'Não há dados históricos neste local.', coralHeatStressHistoryTitle: 'Histórico de stress térmico', coralHeatStressSelectedYear: 'Ano selecionado', coralHeatStressPeak: 'Pico anual de DHW', coralHeatStressYears: 'Anos', coralHeatStressRecentMedian: 'Mediana dos últimos 10 anos', coralHeatStressFullMedian: 'Mediana de todo o período', coralHeatStressLoadingHistory: 'A carregar o histórico de stress térmico…', coralHeatStressUnavailableHistory: 'O histórico de stress térmico está temporariamente indisponível.', coralHeatStressHistoryLegendAria: 'Intervalos do máximo anual de DHW', coralHeatStressHistoryModeAria: 'Modo de stress térmico dos corais', coralHeatStressCountSummary: 'Anos com DHW anual ≥4: {ge4} · ≥8: {ge8} · ≥12: {ge12} · ≥16: {ge16} · ≥20: {ge20}', coralHeatStressHistoryChartAria: 'Máximo anual de DHW de {first} a {last}. Ano selecionado {year}: {value}. Pico de {peak} em {peakYear}. Anos com pelo menos 4, 8, 12, 16 e 20: {ge4}, {ge8}, {ge12}, {ge16}, {ge20}.' },
-    sv: { coralHeatStressYearLabel: 'År för värmestresshistorik', coralHeatStressAnnualDhw: 'Årligt maximum för ackumulerad värmestress', coralHeatStressSelectHistory: 'Välj en plats på kartan för att visa värmestresshistorik.', coralHeatStressNoHistory: 'Det finns ingen historik för den här platsen.', coralHeatStressHistoryTitle: 'Historik över värmestress', coralHeatStressSelectedYear: 'Valt år', coralHeatStressPeak: 'Årlig DHW-topp', coralHeatStressYears: 'År', coralHeatStressRecentMedian: 'Median för de senaste 10 åren', coralHeatStressFullMedian: 'Median för hela perioden', coralHeatStressLoadingHistory: 'Läser in värmestresshistorik…', coralHeatStressUnavailableHistory: 'Värmestresshistoriken är tillfälligt otillgänglig.', coralHeatStressHistoryLegendAria: 'Intervall för årligt maximalt DHW', coralHeatStressHistoryModeAria: 'Läge för korallvärmestress', coralHeatStressCountSummary: 'År med årligt DHW ≥4: {ge4} · ≥8: {ge8} · ≥12: {ge12} · ≥16: {ge16} · ≥20: {ge20}', coralHeatStressHistoryChartAria: 'Årligt maximalt DHW från {first} till {last}. Valt år {year}: {value}. Topp {peak} år {peakYear}. Antal år med minst 4, 8, 12, 16 och 20: {ge4}, {ge8}, {ge12}, {ge16}, {ge20}.' },
-    no: { coralHeatStressYearLabel: 'År for varmestresshistorikk', coralHeatStressAnnualDhw: 'Årlig maksimumsverdi for akkumulert varmestress', coralHeatStressSelectHistory: 'Velg et sted på kartet for å vise varmestresshistorikken.', coralHeatStressNoHistory: 'Ingen historiske data for dette stedet.', coralHeatStressHistoryTitle: 'Historikk for varmestress', coralHeatStressSelectedYear: 'Valgt år', coralHeatStressPeak: 'Årlig DHW-topp', coralHeatStressYears: 'År', coralHeatStressRecentMedian: 'Median for de siste 10 årene', coralHeatStressFullMedian: 'Median for hele perioden', coralHeatStressLoadingHistory: 'Laster varmestresshistorikk…', coralHeatStressUnavailableHistory: 'Varmestresshistorikken er midlertidig utilgjengelig.', coralHeatStressHistoryLegendAria: 'Intervaller for årlig maksimal DHW', coralHeatStressHistoryModeAria: 'Modus for varmestress hos koraller', coralHeatStressCountSummary: 'År med årlig DHW ≥4: {ge4} · ≥8: {ge8} · ≥12: {ge12} · ≥16: {ge16} · ≥20: {ge20}', coralHeatStressHistoryChartAria: 'Årlig maksimal DHW fra {first} til {last}. Valgt år {year}: {value}. Topp {peak} i {peakYear}. Antall år med minst 4, 8, 12, 16 og 20: {ge4}, {ge8}, {ge12}, {ge16}, {ge20}.' },
-    es: { coralHeatStressYearLabel: 'Año del historial de estrés térmico', coralHeatStressAnnualDhw: 'Máximo anual de estrés térmico acumulado', coralHeatStressSelectHistory: 'Selecciona una ubicación del mapa para consultar el historial de estrés térmico.', coralHeatStressNoHistory: 'No hay datos históricos en esta ubicación.', coralHeatStressHistoryTitle: 'Historial de estrés térmico', coralHeatStressSelectedYear: 'Año seleccionado', coralHeatStressPeak: 'Pico anual de DHW', coralHeatStressYears: 'Años', coralHeatStressRecentMedian: 'Mediana de los últimos 10 años', coralHeatStressFullMedian: 'Mediana de todo el periodo', coralHeatStressLoadingHistory: 'Cargando el historial de estrés térmico…', coralHeatStressUnavailableHistory: 'El historial de estrés térmico no está disponible temporalmente.', coralHeatStressHistoryLegendAria: 'Intervalos del máximo anual de DHW', coralHeatStressHistoryModeAria: 'Modo de estrés térmico de los corales', coralHeatStressCountSummary: 'Años con DHW anual ≥4: {ge4} · ≥8: {ge8} · ≥12: {ge12} · ≥16: {ge16} · ≥20: {ge20}', coralHeatStressHistoryChartAria: 'Máximo anual de DHW de {first} a {last}. Año seleccionado {year}: {value}. Pico de {peak} en {peakYear}. Años con al menos 4, 8, 12, 16 y 20: {ge4}, {ge8}, {ge12}, {ge16}, {ge20}.' },
-    ko: { coralHeatStressYearLabel: '고수온 스트레스 이력 연도', coralHeatStressAnnualDhw: '연간 누적 열 스트레스 최대값', coralHeatStressSelectHistory: '고수온 스트레스 이력을 보려면 지도에서 위치를 선택하세요.', coralHeatStressNoHistory: '이 위치에는 과거 데이터가 없습니다.', coralHeatStressHistoryTitle: '고수온 스트레스 이력', coralHeatStressSelectedYear: '선택한 연도', coralHeatStressPeak: '연간 DHW 최고값', coralHeatStressYears: '기간', coralHeatStressRecentMedian: '최근 10년 중앙값', coralHeatStressFullMedian: '전체 기간 중앙값', coralHeatStressLoadingHistory: '고수온 스트레스 이력을 불러오는 중…', coralHeatStressUnavailableHistory: '고수온 스트레스 이력을 일시적으로 사용할 수 없습니다.', coralHeatStressHistoryLegendAria: '연간 최대 DHW 범위', coralHeatStressHistoryModeAria: '산호 고수온 스트레스 모드', coralHeatStressCountSummary: '연간 DHW ≥4: {ge4}년 · ≥8: {ge8}년 · ≥12: {ge12}년 · ≥16: {ge16}년 · ≥20: {ge20}년', coralHeatStressHistoryChartAria: '{first}~{last}년 연간 최대 DHW. 선택 연도 {year}: {value}. 최고값 {peak}({peakYear}년). 4, 8, 12, 16, 20 이상인 연도 수: {ge4}, {ge8}, {ge12}, {ge16}, {ge20}.' },
-    id: { coralHeatStressYearLabel: 'Tahun riwayat stres panas', coralHeatStressAnnualDhw: 'Maksimum tahunan stres panas terakumulasi', coralHeatStressSelectHistory: 'Pilih lokasi pada peta untuk melihat riwayat stres panas.', coralHeatStressNoHistory: 'Tidak ada data historis di lokasi ini.', coralHeatStressHistoryTitle: 'Riwayat Stres Panas', coralHeatStressSelectedYear: 'Tahun yang dipilih', coralHeatStressPeak: 'Puncak DHW tahunan', coralHeatStressYears: 'Tahun', coralHeatStressRecentMedian: 'Median 10 tahun terakhir', coralHeatStressFullMedian: 'Median seluruh periode', coralHeatStressLoadingHistory: 'Memuat riwayat stres panas…', coralHeatStressUnavailableHistory: 'Riwayat stres panas sementara tidak tersedia.', coralHeatStressHistoryLegendAria: 'Rentang DHW maksimum tahunan', coralHeatStressHistoryModeAria: 'Mode stres panas karang', coralHeatStressCountSummary: 'Tahun dengan DHW tahunan ≥4: {ge4} · ≥8: {ge8} · ≥12: {ge12} · ≥16: {ge16} · ≥20: {ge20}', coralHeatStressHistoryChartAria: 'DHW maksimum tahunan dari {first} hingga {last}. Tahun terpilih {year}: {value}. Puncak {peak} pada {peakYear}. Jumlah tahun dengan nilai setidaknya 4, 8, 12, 16, dan 20: {ge4}, {ge8}, {ge12}, {ge16}, {ge20}.' }
-  };
-  for (const [lang, values] of Object.entries(HEAT_STRESS_HISTORY_I18N)) Object.assign(I18N[lang], values);
-  const HEAT_STRESS_GLOBAL_HISTORY_I18N = {
-    en: { coralHeatStressGlobalHistoryTitle: 'Global Annual Heat Stress', coralHeatStressGlobalProductLabel: 'Annual maximum DHW · global product', coralHeatStressReefSeriesUnavailable: 'No reef-focused value is available here for this year. Showing the NOAA global annual product instead.', coralHeatStressGlobalSource: 'NOAA Coral Reef Watch · Global 5 km v3.1', coralHeatStressGlobalPartialYears: 'Some years could not be loaded: {years}. Chart gaps may also indicate years with no NOAA value.', coralHeatStressGlobalNoData: 'No NOAA global annual value is available at this location for {year}.', coralHeatStressGlobalLoadError: 'The NOAA global annual value could not be loaded for {year}. Try again later.' },
-    zh: { coralHeatStressGlobalHistoryTitle: '全球年度热应激', coralHeatStressGlobalProductLabel: '年度 DHW 最大值 · 全球产品', coralHeatStressReefSeriesUnavailable: '此位置今年没有珊瑚礁专用数据，现显示 NOAA 全球年度产品。', coralHeatStressGlobalSource: 'NOAA 珊瑚礁观察 · 全球 5 公里 v3.1' },
-    ja: { coralHeatStressGlobalHistoryTitle: '全球の年間高水温ストレス', coralHeatStressGlobalProductLabel: '年間最大 DHW · 全球データ', coralHeatStressReefSeriesUnavailable: 'この地点では対象年のサンゴ礁向けデータがないため、NOAA の全球年間データを表示しています。', coralHeatStressGlobalSource: 'NOAA Coral Reef Watch · 全球 5 km v3.1' },
-    fr: { coralHeatStressGlobalHistoryTitle: 'Stress thermique annuel mondial', coralHeatStressGlobalProductLabel: 'DHW annuel maximal · produit mondial', coralHeatStressReefSeriesUnavailable: 'Aucune valeur ciblée sur le récif n’est disponible ici pour cette année. Le produit annuel mondial de la NOAA est affiché.', coralHeatStressGlobalSource: 'NOAA Coral Reef Watch · Global 5 km v3.1' },
-    de: { coralHeatStressGlobalHistoryTitle: 'Globaler jährlicher Hitzestress', coralHeatStressGlobalProductLabel: 'Jährliches DHW-Maximum · globales Produkt', coralHeatStressReefSeriesUnavailable: 'Für dieses Jahr ist hier kein riffbezogener Wert verfügbar. Stattdessen wird das globale Jahresprodukt der NOAA angezeigt.', coralHeatStressGlobalSource: 'NOAA Coral Reef Watch · Global 5 km v3.1' },
-    nl: { coralHeatStressGlobalHistoryTitle: 'Wereldwijde jaarlijkse hittestress', coralHeatStressGlobalProductLabel: 'Jaarlijks DHW-maximum · wereldwijd product', coralHeatStressReefSeriesUnavailable: 'Voor dit jaar is hier geen rifgerichte waarde beschikbaar. Daarom wordt het wereldwijde jaarproduct van NOAA getoond.', coralHeatStressGlobalSource: 'NOAA Coral Reef Watch · Wereldwijd 5 km v3.1' },
-    it: { coralHeatStressGlobalHistoryTitle: 'Stress termico annuale globale', coralHeatStressGlobalProductLabel: 'DHW massimo annuale · prodotto globale', coralHeatStressReefSeriesUnavailable: 'Per quest’anno non è disponibile un valore specifico per la barriera. Viene mostrato il prodotto annuale globale NOAA.', coralHeatStressGlobalSource: 'NOAA Coral Reef Watch · Globale 5 km v3.1' },
-    ru: { coralHeatStressGlobalHistoryTitle: 'Глобальный годовой тепловой стресс', coralHeatStressGlobalProductLabel: 'Годовой максимум DHW · глобальный продукт', coralHeatStressReefSeriesUnavailable: 'Для этого места нет данных по рифу за выбранный год. Показан глобальный годовой продукт NOAA.', coralHeatStressGlobalSource: 'NOAA Coral Reef Watch · глобальный продукт 5 км v3.1' },
-    pt: { coralHeatStressGlobalHistoryTitle: 'Stress térmico anual global', coralHeatStressGlobalProductLabel: 'DHW máximo anual · produto global', coralHeatStressReefSeriesUnavailable: 'Não há um valor específico para o recife neste local e ano. É apresentado o produto anual global da NOAA.', coralHeatStressGlobalSource: 'NOAA Coral Reef Watch · Global 5 km v3.1' },
-    sv: { coralHeatStressGlobalHistoryTitle: 'Global årlig värmestress', coralHeatStressGlobalProductLabel: 'Årligt maximalt DHW · global produkt', coralHeatStressReefSeriesUnavailable: 'Inget revspecifikt värde finns för platsen och året. NOAA:s globala årsprodukt visas i stället.', coralHeatStressGlobalSource: 'NOAA Coral Reef Watch · Global 5 km v3.1' },
-    no: { coralHeatStressGlobalHistoryTitle: 'Global årlig varmestress', coralHeatStressGlobalProductLabel: 'Årlig maksimal DHW · globalt produkt', coralHeatStressReefSeriesUnavailable: 'Ingen revspesifikk verdi er tilgjengelig her for dette året. NOAA sitt globale årsprodukt vises i stedet.', coralHeatStressGlobalSource: 'NOAA Coral Reef Watch · Globalt 5 km v3.1' },
-    es: { coralHeatStressGlobalHistoryTitle: 'Estrés térmico anual global', coralHeatStressGlobalProductLabel: 'DHW máximo anual · producto global', coralHeatStressReefSeriesUnavailable: 'No hay un valor específico del arrecife para este año. Se muestra el producto anual global de NOAA.', coralHeatStressGlobalSource: 'NOAA Coral Reef Watch · Global 5 km v3.1' },
-    ko: { coralHeatStressGlobalHistoryTitle: '전 세계 연간 열 스트레스', coralHeatStressGlobalProductLabel: '연간 최대 DHW · 전 세계 제품', coralHeatStressReefSeriesUnavailable: '이 위치와 연도의 산호초 전용 값이 없어 NOAA 전 세계 연간 제품을 대신 표시합니다.', coralHeatStressGlobalSource: 'NOAA Coral Reef Watch · 전 세계 5 km v3.1' },
-    id: { coralHeatStressGlobalHistoryTitle: 'Stres Panas Tahunan Global', coralHeatStressGlobalProductLabel: 'DHW maksimum tahunan · produk global', coralHeatStressReefSeriesUnavailable: 'Nilai khusus terumbu tidak tersedia di sini untuk tahun ini. Produk tahunan global NOAA ditampilkan sebagai gantinya.', coralHeatStressGlobalSource: 'NOAA Coral Reef Watch · Global 5 km v3.1' }
-  };
-  for (const [lang, values] of Object.entries(HEAT_STRESS_GLOBAL_HISTORY_I18N)) Object.assign(I18N[lang], values);
+  const HEAT_STRESS_HISTORY_I18N = languageTable('HEAT_STRESS_HISTORY_I18N', { en: { coralHeatStressYearLabel: 'Thermal history year', coralHeatStressAnnualDhw: 'Annual maximum accumulated heat stress', coralHeatStressSelectHistory: 'Select a map location for thermal history.', coralHeatStressNoHistory: 'No historical data at this location.', coralHeatStressHistoryTitle: 'Historical Heat Stress', coralHeatStressSelectedYear: 'Selected year', coralHeatStressPeak: 'Peak annual DHW', coralHeatStressYears: 'Years', coralHeatStressRecentMedian: 'Recent 10-year median', coralHeatStressFullMedian: 'Full-period median', coralHeatStressLoadingHistory: 'Loading thermal history…', coralHeatStressUnavailableHistory: 'Historical heat-stress data is temporarily unavailable.', coralHeatStressHistoryLegendAria: 'Annual maximum DHW ranges', coralHeatStressHistoryModeAria: 'Coral Heat Stress mode', coralHeatStressCountSummary: 'Years with annual DHW ≥4: {ge4} · ≥8: {ge8} · ≥12: {ge12} · ≥16: {ge16} · ≥20: {ge20}', coralHeatStressHistoryChartAria: 'Annual maximum DHW from {first} to {last}. Selected {year}: {value}. Peak {peak} in {peakYear}. Years at or above 4: {ge4}; 8: {ge8}; 12: {ge12}; 16: {ge16}; 20: {ge20}.' } });
+  forEachLanguage(HEAT_STRESS_HISTORY_I18N, (lang, values) => { Object.assign(I18N[lang], values); });
+  const HEAT_STRESS_GLOBAL_HISTORY_I18N = languageTable('HEAT_STRESS_GLOBAL_HISTORY_I18N', { en: { coralHeatStressGlobalHistoryTitle: 'Global Annual Heat Stress', coralHeatStressGlobalProductLabel: 'Annual maximum DHW · global product', coralHeatStressReefSeriesUnavailable: 'No reef-focused value is available here for this year. Showing the NOAA global annual product instead.', coralHeatStressGlobalSource: 'NOAA Coral Reef Watch · Global 5 km v3.1', coralHeatStressGlobalPartialYears: 'Some years could not be loaded: {years}. Chart gaps may also indicate years with no NOAA value.', coralHeatStressGlobalNoData: 'No NOAA global annual value is available at this location for {year}.', coralHeatStressGlobalLoadError: 'The NOAA global annual value could not be loaded for {year}. Try again later.' } });
+  forEachLanguage(HEAT_STRESS_GLOBAL_HISTORY_I18N, (lang, values) => { Object.assign(I18N[lang], values); });
 
-  const WAVES_I18N = {
-    zh: {
-      environmentWaves: '海浪', wavesTitle: '海浪', wavesDescription: '典型月度区域海况', wavesAbout: '关于波浪高度',
-      wavesInfoCopy: 'Copernicus Marine 提供的区域月度波浪估算。有效波高是最高三分之一波浪的平均高度，单个波浪可能更高。当地海况可能不同。数据并非实时数据，不适用于航行或潜水安全判断。',
-      wavesLegend: '显著波高 · 米', wavesLoading: '正在加载区域波浪数据…', wavesUnavailable: '无法加载波浪数据，请重试。', wavesRetry: '重试加载',
-      wavesNoData: '此地点和月份没有有效的波浪数据。', wavesHeight: '显著波高', wavesPeriod: '平均波周期（Tm02）', wavesBaseline: '气候基准期',
-      wavesSeasonalOpen: '比较全年各月', wavesSeasonalLoading: '正在加载月度气候平均值…', wavesSeasonalLabel: '月度气候平均值',
-      wavesSeasonalAria: '月度显著波高气候平均值图表', wavesSeasonalClose: '收起月度对比'
-    },
-    ja: {
-      environmentWaves: '波浪', wavesTitle: '波浪', wavesDescription: '地域の月ごとの代表的な海況', wavesAbout: '波高について',
-      wavesInfoCopy: 'Copernicus Marine による月ごとの地域波浪推定値です。有義波高は高い方から3分の1の波の平均波高で、個々の波はそれより高い場合があります。現地の状況は異なることがあります。リアルタイム情報ではなく、航行や潜水の安全判断には使用できません。',
-      wavesLegend: '有義波高 · m', wavesLoading: '地域の波浪データを読み込み中…', wavesUnavailable: '波浪データを読み込めませんでした。再試行してください。', wavesRetry: '再読み込み',
-      wavesNoData: 'この場所と月の有効な波浪データはありません。', wavesHeight: '有義波高', wavesPeriod: '平均波周期（Tm02）', wavesBaseline: '気候値の期間',
-      wavesSeasonalOpen: '全月を比較', wavesSeasonalLoading: '月別の気候平均値を読み込み中…', wavesSeasonalLabel: '月別の気候平均値',
-      wavesSeasonalAria: '月別有義波高の気候平均グラフ', wavesSeasonalClose: '月別比較を閉じる'
-    },
-    fr: {
-      environmentWaves: 'Vagues', wavesTitle: 'Vagues', wavesDescription: 'Conditions régionales mensuelles habituelles', wavesAbout: 'À propos de la hauteur des vagues',
-      wavesInfoCopy: 'Estimations mensuelles régionales des vagues par Copernicus Marine. La hauteur significative correspond à la moyenne du tiers des vagues les plus hautes ; certaines vagues peuvent être plus hautes. Les conditions locales varient. Ces données ne sont pas en temps réel et ne conviennent pas à la navigation ni à la sécurité en plongée.',
-      wavesLegend: 'Hauteur significative des vagues · m', wavesLoading: 'Chargement des données régionales de vagues…', wavesUnavailable: 'Impossible de charger les données de vagues. Réessayez.', wavesRetry: 'Réessayer le chargement',
-      wavesNoData: 'Aucune donnée valide pour ce lieu et ce mois.', wavesHeight: 'Hauteur significative des vagues', wavesPeriod: 'Période moyenne des vagues (Tm02)', wavesBaseline: 'Période de climatologie',
-      wavesSeasonalOpen: 'Comparer tous les mois', wavesSeasonalLoading: 'Chargement des moyennes climatologiques mensuelles…', wavesSeasonalLabel: 'Moyenne climatologique mensuelle',
-      wavesSeasonalAria: 'Climatologie mensuelle de la hauteur significative des vagues', wavesSeasonalClose: 'Masquer la comparaison mensuelle'
-    },
-    de: {
-      environmentWaves: 'Wellen', wavesTitle: 'Wellen', wavesDescription: 'Typische monatliche regionale Bedingungen', wavesAbout: 'Über die Wellenhöhe',
-      wavesInfoCopy: 'Monatliche regionale Wellenschätzungen von Copernicus Marine. Die signifikante Wellenhöhe ist die mittlere Höhe des höchsten Wellendrittels; einzelne Wellen können höher sein. Die örtlichen Bedingungen können abweichen. Die Daten sind nicht in Echtzeit und eignen sich nicht für Navigation oder Tauchsicherheit.',
-      wavesLegend: 'Signifikante Wellenhöhe · m', wavesLoading: 'Regionale Wellendaten werden geladen…', wavesUnavailable: 'Wellendaten konnten nicht geladen werden. Bitte erneut versuchen.', wavesRetry: 'Erneut laden',
-      wavesNoData: 'Für diesen Ort und Monat sind keine gültigen Wellendaten verfügbar.', wavesHeight: 'Signifikante Wellenhöhe', wavesPeriod: 'Mittlere Wellenperiode (Tm02)', wavesBaseline: 'Klimatologischer Zeitraum',
-      wavesSeasonalOpen: 'Alle Monate vergleichen', wavesSeasonalLoading: 'Monatliche Klimamittelwerte werden geladen…', wavesSeasonalLabel: 'Monatlicher Klimamittelwert',
-      wavesSeasonalAria: 'Monatliche Klimatologie der signifikanten Wellenhöhe', wavesSeasonalClose: 'Monatsvergleich ausblenden'
-    },
-    nl: {
-      environmentWaves: 'Golven', wavesTitle: 'Golven', wavesDescription: 'Typische maandelijkse regionale omstandigheden', wavesAbout: 'Over golfhoogte',
-      wavesInfoCopy: 'Maandelijkse regionale golfschattingen van Copernicus Marine. De significante golfhoogte is de gemiddelde hoogte van het hoogste derde deel van de golven; losse golven kunnen hoger zijn. Lokale omstandigheden kunnen afwijken. Dit zijn geen realtimegegevens en ze zijn niet geschikt voor navigatie of duikveiligheid.',
-      wavesLegend: 'Significante golfhoogte · m', wavesLoading: 'Regionale golfgegevens laden…', wavesUnavailable: 'Golfgegevens konden niet worden geladen. Probeer het opnieuw.', wavesRetry: 'Opnieuw laden',
-      wavesNoData: 'Geen geldige golfgegevens voor deze locatie en maand.', wavesHeight: 'Significante golfhoogte', wavesPeriod: 'Gemiddelde golfperiode (Tm02)', wavesBaseline: 'Klimatologische periode',
-      wavesSeasonalOpen: 'Alle maanden vergelijken', wavesSeasonalLoading: 'Maandelijkse klimaatgemiddelden laden…', wavesSeasonalLabel: 'Maandelijks klimaatgemiddelde',
-      wavesSeasonalAria: 'Maandelijkse klimatologie van significante golfhoogte', wavesSeasonalClose: 'Maandvergelijking verbergen'
-    },
-    it: {
-      environmentWaves: 'Onde', wavesTitle: 'Onde', wavesDescription: 'Condizioni regionali mensili tipiche', wavesAbout: 'Informazioni sull’altezza delle onde',
-      wavesInfoCopy: 'Stime mensili regionali delle onde da Copernicus Marine. L’altezza significativa è la media dell’altezza del terzo più alto delle onde; singole onde possono essere più alte. Le condizioni locali possono variare. I dati non sono in tempo reale e non sono adatti alla navigazione o alla sicurezza subacquea.',
-      wavesLegend: 'Altezza significativa delle onde · m', wavesLoading: 'Caricamento dei dati regionali sulle onde…', wavesUnavailable: 'Impossibile caricare i dati sulle onde. Riprova.', wavesRetry: 'Riprova a caricare',
-      wavesNoData: 'Nessun dato valido per questo luogo e mese.', wavesHeight: 'Altezza significativa delle onde', wavesPeriod: 'Periodo medio delle onde (Tm02)', wavesBaseline: 'Periodo climatologico',
-      wavesSeasonalOpen: 'Confronta tutti i mesi', wavesSeasonalLoading: 'Caricamento delle medie climatologiche mensili…', wavesSeasonalLabel: 'Media climatologica mensile',
-      wavesSeasonalAria: 'Climatologia mensile dell’altezza significativa delle onde', wavesSeasonalClose: 'Nascondi il confronto mensile'
-    },
-    ru: {
-      environmentWaves: 'Волны', wavesTitle: 'Волны', wavesDescription: 'Типичные месячные условия в регионе', wavesAbout: 'О высоте волн',
-      wavesInfoCopy: 'Ежемесячные оценки регионального волнения от Copernicus Marine. Значительная высота волн — это средняя высота самой высокой трети волн; отдельные волны могут быть выше. Местные условия могут отличаться. Данные не обновляются в реальном времени и не предназначены для навигации или безопасности дайвинга.',
-      wavesLegend: 'Значительная высота волн · м', wavesLoading: 'Загрузка региональных данных о волнах…', wavesUnavailable: 'Не удалось загрузить данные о волнах. Попробуйте ещё раз.', wavesRetry: 'Повторить загрузку',
-      wavesNoData: 'Для этого места и месяца нет достоверных данных о волнах.', wavesHeight: 'Значительная высота волн', wavesPeriod: 'Средний период волн (Tm02)', wavesBaseline: 'Климатический период',
-      wavesSeasonalOpen: 'Сравнить все месяцы', wavesSeasonalLoading: 'Загрузка месячных климатических средних…', wavesSeasonalLabel: 'Месячное климатическое среднее',
-      wavesSeasonalAria: 'Месячная климатология значительной высоты волн', wavesSeasonalClose: 'Скрыть сравнение по месяцам'
-    },
-    pt: {
-      environmentWaves: 'Ondas', wavesTitle: 'Ondas', wavesDescription: 'Condições regionais mensais típicas', wavesAbout: 'Sobre a altura das ondas',
-      wavesInfoCopy: 'Estimativas mensais regionais de ondas da Copernicus Marine. A altura significativa é a média da altura do terço mais alto das ondas; ondas individuais podem ser maiores. As condições locais podem variar. Os dados não são em tempo real e não servem para navegação nem para decisões de segurança em mergulho.',
-      wavesLegend: 'Altura significativa das ondas · m', wavesLoading: 'Carregando dados regionais de ondas…', wavesUnavailable: 'Não foi possível carregar os dados de ondas. Tente novamente.', wavesRetry: 'Tentar carregar novamente',
-      wavesNoData: 'Não há dados válidos para este local e mês.', wavesHeight: 'Altura significativa das ondas', wavesPeriod: 'Período médio das ondas (Tm02)', wavesBaseline: 'Período climatológico',
-      wavesSeasonalOpen: 'Comparar todos os meses', wavesSeasonalLoading: 'Carregando médias climatológicas mensais…', wavesSeasonalLabel: 'Média climatológica mensal',
-      wavesSeasonalAria: 'Climatologia mensal da altura significativa das ondas', wavesSeasonalClose: 'Ocultar comparação mensal'
-    },
-    sv: {
-      environmentWaves: 'Vågor', wavesTitle: 'Vågor', wavesDescription: 'Typiska månatliga regionala förhållanden', wavesAbout: 'Om våghöjd',
-      wavesInfoCopy: 'Månatliga regionala vågskattningar från Copernicus Marine. Signifikant våghöjd är medelhöjden för den högsta tredjedelen av vågorna; enskilda vågor kan vara högre. Lokala förhållanden kan skilja sig. Uppgifterna är inte i realtid och lämpar sig inte för navigering eller dyksäkerhet.',
-      wavesLegend: 'Signifikant våghöjd · m', wavesLoading: 'Läser in regionala vågdata…', wavesUnavailable: 'Det gick inte att läsa in vågdata. Försök igen.', wavesRetry: 'Försök läsa in igen',
-      wavesNoData: 'Inga giltiga vågdata finns för platsen och månaden.', wavesHeight: 'Signifikant våghöjd', wavesPeriod: 'Medelvågperiod (Tm02)', wavesBaseline: 'Klimatologisk period',
-      wavesSeasonalOpen: 'Jämför alla månader', wavesSeasonalLoading: 'Läser in månatliga klimatmedelvärden…', wavesSeasonalLabel: 'Månatligt klimatmedelvärde',
-      wavesSeasonalAria: 'Månatlig klimatologi för signifikant våghöjd', wavesSeasonalClose: 'Dölj månadsjämförelsen'
-    },
-    no: {
-      environmentWaves: 'Bølger', wavesTitle: 'Bølger', wavesDescription: 'Typiske månedlige regionale forhold', wavesAbout: 'Om bølgehøyde',
-      wavesInfoCopy: 'Månedlige regionale bølgeestimater fra Copernicus Marine. Signifikant bølgehøyde er gjennomsnittshøyden til den høyeste tredjedelen av bølgene; enkeltbølger kan være høyere. Lokale forhold kan variere. Dataene er ikke sanntidsdata og egner seg ikke for navigasjon eller dykkesikkerhet.',
-      wavesLegend: 'Signifikant bølgehøyde · m', wavesLoading: 'Laster regionale bølgedata…', wavesUnavailable: 'Kunne ikke laste bølgedata. Prøv igjen.', wavesRetry: 'Prøv å laste inn på nytt',
-      wavesNoData: 'Ingen gyldige bølgedata for dette stedet og denne måneden.', wavesHeight: 'Signifikant bølgehøyde', wavesPeriod: 'Gjennomsnittlig bølgeperiode (Tm02)', wavesBaseline: 'Klimatologisk periode',
-      wavesSeasonalOpen: 'Sammenlign alle måneder', wavesSeasonalLoading: 'Laster månedlige klimatologiske gjennomsnitt…', wavesSeasonalLabel: 'Månedlig klimatologisk gjennomsnitt',
-      wavesSeasonalAria: 'Månedlig klimatologi for signifikant bølgehøyde', wavesSeasonalClose: 'Skjul månedssammenligning'
-    },
-    es: {
-      environmentWaves: 'Oleaje', wavesTitle: 'Oleaje', wavesDescription: 'Condiciones regionales mensuales habituales', wavesAbout: 'Acerca de la altura del oleaje',
-      wavesInfoCopy: 'Estimaciones mensuales regionales del oleaje de Copernicus Marine. La altura significativa es la media de la altura del tercio de olas más altas; algunas olas pueden ser mayores. Las condiciones locales pueden variar. No son datos en tiempo real ni sirven para navegación o seguridad en el buceo.',
-      wavesLegend: 'Altura significativa del oleaje · m', wavesLoading: 'Cargando datos regionales del oleaje…', wavesUnavailable: 'No se pudieron cargar los datos del oleaje. Inténtalo de nuevo.', wavesRetry: 'Reintentar carga',
-      wavesNoData: 'No hay datos válidos para este lugar y este mes.', wavesHeight: 'Altura significativa del oleaje', wavesPeriod: 'Periodo medio de las olas (Tm02)', wavesBaseline: 'Periodo climatológico',
-      wavesSeasonalOpen: 'Comparar todos los meses', wavesSeasonalLoading: 'Cargando promedios climatológicos mensuales…', wavesSeasonalLabel: 'Promedio climatológico mensual',
-      wavesSeasonalAria: 'Climatología mensual de la altura significativa del oleaje', wavesSeasonalClose: 'Ocultar comparación mensual'
-    },
-    ko: {
-      environmentWaves: '파도', wavesTitle: '파도', wavesDescription: '일반적인 월별 지역 해상 상태', wavesAbout: '파고 정보',
-      wavesInfoCopy: 'Copernicus Marine의 월별 지역 파랑 추정치입니다. 유의파고는 가장 높은 3분의 1 파도의 평균 높이이며 개별 파도는 더 높을 수 있습니다. 현지 해상 상태는 다를 수 있습니다. 실시간 정보가 아니며 항해나 다이빙 안전 판단에 사용할 수 없습니다.',
-      wavesLegend: '유의파고 · m', wavesLoading: '지역 파랑 자료를 불러오는 중…', wavesUnavailable: '파랑 자료를 불러오지 못했습니다. 다시 시도하세요.', wavesRetry: '다시 불러오기',
-      wavesNoData: '이 위치와 월에 유효한 파랑 자료가 없습니다.', wavesHeight: '유의파고', wavesPeriod: '평균 파주기 (Tm02)', wavesBaseline: '기후 기준 기간',
-      wavesSeasonalOpen: '모든 월 비교', wavesSeasonalLoading: '월별 기후 평균을 불러오는 중…', wavesSeasonalLabel: '월별 기후 평균',
-      wavesSeasonalAria: '월별 유의파고 기후 평균 그래프', wavesSeasonalClose: '월별 비교 숨기기'
-    },
-    id: {
-      environmentWaves: 'Gelombang', wavesTitle: 'Gelombang', wavesDescription: 'Kondisi regional bulanan yang umum', wavesAbout: 'Tentang tinggi gelombang',
-      wavesInfoCopy: 'Perkiraan gelombang regional bulanan dari Copernicus Marine. Tinggi gelombang signifikan adalah rata-rata tinggi sepertiga gelombang tertinggi; gelombang tertentu dapat lebih tinggi. Kondisi setempat dapat berbeda. Data ini bukan data waktu nyata dan tidak cocok untuk navigasi atau keselamatan menyelam.',
-      wavesLegend: 'Tinggi gelombang signifikan · m', wavesLoading: 'Memuat data gelombang regional…', wavesUnavailable: 'Data gelombang tidak dapat dimuat. Coba lagi.', wavesRetry: 'Coba muat ulang',
-      wavesNoData: 'Tidak ada data gelombang yang valid untuk lokasi dan bulan ini.', wavesHeight: 'Tinggi gelombang signifikan', wavesPeriod: 'Periode rata-rata gelombang (Tm02)', wavesBaseline: 'Periode klimatologi',
-      wavesSeasonalOpen: 'Bandingkan semua bulan', wavesSeasonalLoading: 'Memuat rata-rata klimatologi bulanan…', wavesSeasonalLabel: 'Rata-rata klimatologi bulanan',
-      wavesSeasonalAria: 'Klimatologi bulanan tinggi gelombang signifikan', wavesSeasonalClose: 'Sembunyikan perbandingan bulanan'
-    }
-  };
+  const WAVES_I18N = languageTable('WAVES_I18N', {});
 
-  const REGIONAL_CURRENTS_I18N = {
-    en: { currentsTitle: 'Regional Currents', currentsInfoCopy: 'Monthly regional ocean-current estimates from Copernicus Marine. Local conditions vary; not real-time or suitable for navigation or dive safety.', currentsSource: 'Source', currentsResolution: 'Resolution', currentsPeriod: 'Period', currentsLegend: 'Typical regional current · m/s', currentsDirectionExplanation: 'Direction shows where the water flows', currentsSpeedExplanation: 'Speed shows how fast it typically moves', currentsSpeedTint: 'Speed tint', currentsWeak: 'Weak', currentsModerate: 'Moderate', currentsStrong: 'Strong' },
-    zh: { currentsTitle: '区域海流', currentsInfoCopy: 'Copernicus Marine 提供的区域海流月度估算。当地情况各异；数据并非实时数据，不适用于航行或潜水安全判断。', currentsSource: '来源', currentsResolution: '分辨率', currentsPeriod: '时段', currentsLegend: '典型区域海流 · 米/秒', currentsDirectionExplanation: '方向表示水流流向', currentsSpeedExplanation: '速度表示典型流速', currentsSpeedTint: '流速着色', currentsWeak: '较弱', currentsModerate: '中等', currentsStrong: '较强' },
-    ja: { currentsTitle: '地域海流', currentsInfoCopy: 'Copernicus Marine による月ごとの地域海流推定値です。現地の状況は異なります。リアルタイム情報ではなく、航行や潜水の安全判断には使用できません。', currentsSource: 'データ提供元', currentsResolution: '解像度', currentsPeriod: '期間', currentsLegend: '地域海流の典型値 · m/s', currentsDirectionExplanation: '矢印は水の流れる方向を示します', currentsSpeedExplanation: '速度は一般的な流れの速さを示します', currentsSpeedTint: '流速の色分け', currentsWeak: '弱い', currentsModerate: '中程度', currentsStrong: '強い' },
-    fr: { currentsTitle: 'Courants régionaux', currentsInfoCopy: 'Estimations mensuelles des courants régionaux fournies par Copernicus Marine. Les conditions locales varient. Ces données ne sont pas en temps réel et ne conviennent pas à la navigation ni à la sécurité en plongée.', currentsSource: 'Source', currentsResolution: 'Résolution', currentsPeriod: 'Période', currentsLegend: 'Courant régional typique · m/s', currentsDirectionExplanation: 'La direction indique où l’eau s’écoule', currentsSpeedExplanation: 'La vitesse indique la rapidité habituelle du courant', currentsSpeedTint: 'Coloration selon la vitesse', currentsWeak: 'Faible', currentsModerate: 'Modéré', currentsStrong: 'Fort' },
-    de: { currentsTitle: 'Regionale Strömungen', currentsInfoCopy: 'Monatliche Schätzungen regionaler Meeresströmungen von Copernicus Marine. Die lokalen Bedingungen variieren. Die Daten sind nicht in Echtzeit und eignen sich nicht für Navigation oder Tauchsicherheit.', currentsSource: 'Quelle', currentsResolution: 'Auflösung', currentsPeriod: 'Zeitraum', currentsLegend: 'Typische regionale Strömung · m/s', currentsDirectionExplanation: 'Die Richtung zeigt, wohin das Wasser fließt', currentsSpeedExplanation: 'Die Geschwindigkeit zeigt die typische Strömungsstärke', currentsSpeedTint: 'Geschwindigkeitsfärbung', currentsWeak: 'Schwach', currentsModerate: 'Mäßig', currentsStrong: 'Stark' },
-    nl: { currentsTitle: 'Regionale stromingen', currentsInfoCopy: 'Maandelijkse schattingen van regionale zeestromingen van Copernicus Marine. Lokale omstandigheden verschillen. Dit zijn geen realtime gegevens en ze zijn niet geschikt voor navigatie of duikveiligheid.', currentsSource: 'Bron', currentsResolution: 'Resolutie', currentsPeriod: 'Periode', currentsLegend: 'Typische regionale stroming · m/s', currentsDirectionExplanation: 'De richting geeft aan waar het water naartoe stroomt', currentsSpeedExplanation: 'De snelheid geeft aan hoe snel het doorgaans stroomt', currentsSpeedTint: 'Snelheidskleur', currentsWeak: 'Zwak', currentsModerate: 'Matig', currentsStrong: 'Sterk' },
-    it: { currentsTitle: 'Correnti regionali', currentsInfoCopy: 'Stime mensili delle correnti oceaniche regionali fornite da Copernicus Marine. Le condizioni locali variano. I dati non sono in tempo reale e non sono adatti alla navigazione o alla sicurezza subacquea.', currentsSource: 'Fonte', currentsResolution: 'Risoluzione', currentsPeriod: 'Periodo', currentsLegend: 'Corrente regionale tipica · m/s', currentsDirectionExplanation: 'La direzione indica dove scorre l’acqua', currentsSpeedExplanation: 'La velocità indica quanto scorre rapidamente in genere', currentsSpeedTint: 'Colore della velocità', currentsWeak: 'Debole', currentsModerate: 'Moderata', currentsStrong: 'Forte' },
-    ru: { currentsTitle: 'Региональные течения', currentsInfoCopy: 'Ежемесячные оценки региональных океанических течений от Copernicus Marine. Местные условия различаются. Данные не обновляются в реальном времени и не предназначены для навигации или обеспечения безопасности дайвинга.', currentsSource: 'Источник', currentsResolution: 'Разрешение', currentsPeriod: 'Период', currentsLegend: 'Типичное региональное течение · м/с', currentsDirectionExplanation: 'Направление показывает, куда движется вода', currentsSpeedExplanation: 'Скорость показывает типичную быстроту течения', currentsSpeedTint: 'Окраска по скорости', currentsWeak: 'Слабое', currentsModerate: 'Умеренное', currentsStrong: 'Сильное' },
-    pt: { currentsTitle: 'Correntes regionais', currentsInfoCopy: 'Estimativas mensais das correntes oceânicas regionais da Copernicus Marine. As condições locais variam. Os dados não são em tempo real e não são adequados para navegação nem para segurança em mergulho.', currentsSource: 'Fonte', currentsResolution: 'Resolução', currentsPeriod: 'Período', currentsLegend: 'Corrente regional típica · m/s', currentsDirectionExplanation: 'A direção mostra para onde a água flui', currentsSpeedExplanation: 'A velocidade mostra o quão rápido ela costuma fluir', currentsSpeedTint: 'Cor da velocidade', currentsWeak: 'Fraca', currentsModerate: 'Moderada', currentsStrong: 'Forte' },
-    sv: { currentsTitle: 'Regionalströmmar', currentsInfoCopy: 'Månadsvisa uppskattningar av regionala havsströmmar från Copernicus Marine. Lokala förhållanden varierar. Uppgifterna är inte i realtid och lämpar sig inte för navigering eller dyksäkerhet.', currentsSource: 'Källa', currentsResolution: 'Upplösning', currentsPeriod: 'Period', currentsLegend: 'Typisk regional ström · m/s', currentsDirectionExplanation: 'Riktningen visar vart vattnet strömmar', currentsSpeedExplanation: 'Hastigheten visar hur snabbt det vanligtvis strömmar', currentsSpeedTint: 'Hastighetsfärg', currentsWeak: 'Svag', currentsModerate: 'Måttlig', currentsStrong: 'Stark' },
-    no: { currentsTitle: 'Regionale havsstrømmer', currentsInfoCopy: 'Månedlige estimater av regionale havsstrømmer fra Copernicus Marine. Lokale forhold varierer. Dataene er ikke sanntidsdata og egner seg ikke for navigasjon eller dykkesikkerhet.', currentsSource: 'Kilde', currentsResolution: 'Oppløsning', currentsPeriod: 'Periode', currentsLegend: 'Typisk regional strøm · m/s', currentsDirectionExplanation: 'Retningen viser hvor vannet strømmer', currentsSpeedExplanation: 'Hastigheten viser hvor raskt det vanligvis strømmer', currentsSpeedTint: 'Hastighetsfarge', currentsWeak: 'Svak', currentsModerate: 'Moderat', currentsStrong: 'Sterk' },
-    es: { currentsTitle: 'Corrientes regionales', currentsInfoCopy: 'Estimaciones mensuales de las corrientes oceánicas regionales de Copernicus Marine. Las condiciones locales varían. No son datos en tiempo real ni sirven para navegación o seguridad en el buceo.', currentsSource: 'Fuente', currentsResolution: 'Resolución', currentsPeriod: 'Periodo', currentsLegend: 'Corriente regional típica · m/s', currentsDirectionExplanation: 'La dirección indica hacia dónde fluye el agua', currentsSpeedExplanation: 'La velocidad indica lo rápido que suele fluir', currentsSpeedTint: 'Tinte de velocidad', currentsWeak: 'Débil', currentsModerate: 'Moderada', currentsStrong: 'Fuerte' },
-    ko: { currentsTitle: '지역 해류', currentsInfoCopy: 'Copernicus Marine의 월별 지역 해류 추정치입니다. 현지 상황은 다를 수 있습니다. 실시간 정보가 아니며 항해나 다이빙 안전 판단에 사용할 수 없습니다.', currentsSource: '출처', currentsResolution: '해상도', currentsPeriod: '기간', currentsLegend: '일반적인 지역 해류 · m/s', currentsDirectionExplanation: '방향은 물이 흐르는 곳을 나타냅니다', currentsSpeedExplanation: '속도는 일반적인 흐름의 빠르기를 나타냅니다', currentsSpeedTint: '속도 색상', currentsWeak: '약함', currentsModerate: '보통', currentsStrong: '강함' },
-    id: { currentsTitle: 'Arus Regional', currentsInfoCopy: 'Perkiraan bulanan arus laut regional dari Copernicus Marine. Kondisi setempat dapat berbeda. Data ini bukan data waktu nyata dan tidak cocok untuk navigasi atau keselamatan menyelam.', currentsSource: 'Sumber', currentsResolution: 'Resolusi', currentsPeriod: 'Periode', currentsLegend: 'Arus regional tipikal · m/s', currentsDirectionExplanation: 'Arah menunjukkan ke mana air mengalir', currentsSpeedExplanation: 'Kecepatan menunjukkan seberapa cepat arus biasanya mengalir', currentsSpeedTint: 'Warna kecepatan', currentsWeak: 'Lemah', currentsModerate: 'Sedang', currentsStrong: 'Kuat' }
-  };
+  const REGIONAL_CURRENTS_I18N = languageTable('REGIONAL_CURRENTS_I18N', { en: { currentsTitle: 'Regional Currents', currentsInfoCopy: 'Monthly regional ocean-current estimates from Copernicus Marine. Local conditions vary; not real-time or suitable for navigation or dive safety.', currentsSource: 'Source', currentsResolution: 'Resolution', currentsPeriod: 'Period', currentsLegend: 'Typical regional current · m/s', currentsDirectionExplanation: 'Direction shows where the water flows', currentsSpeedExplanation: 'Speed shows how fast it typically moves', currentsSpeedTint: 'Speed tint', currentsWeak: 'Weak', currentsModerate: 'Moderate', currentsStrong: 'Strong' } });
 
-  for (const [lang, values] of Object.entries(REGIONAL_CURRENTS_I18N)) {
+  forEachLanguage(REGIONAL_CURRENTS_I18N, (lang, values) => {
     Object.assign(I18N[lang], values);
-  }
+  });
 
-  const TUTORIAL_I18N = {
-    en: {
+  const TUTORIAL_I18N = languageTable('TUTORIAL_I18N', { en: {
       tutorialEyebrow: 'DiveAtlas guide', tutorialTitle: 'Welcome to DiveAtlas',
       tutorialIntro: 'Explore coral reefs, marine observations and dive sites around the world.',
       tutorialReefCopy: 'Mapped reef distribution, not reef health.',
@@ -5096,190 +4211,7 @@
       tutorialTipDesktop: 'Drag to explore · Scroll to zoom · Toggle layers · Right-click for depth',
       tutorialTipMobile: 'Tap a location · Drag to explore · Pinch to zoom · Toggle layers · Press and hold for depth',
       tutorialStart: 'Start exploring →', tutorialClose: 'Close tutorial'
-    },
-    zh: {
-      tutorialEyebrow: 'DiveAtlas 使用指南', tutorialTitle: '探索 DiveAtlas',
-      tutorialIntro: '探索全球珊瑚礁、海洋观测记录与潜水点。',
-      tutorialReefCopy: '已测绘的珊瑚礁分布范围，不代表健康状况。',
-      tutorialCoralCopy: '海洋生物多样性珊瑚记录；部分缩放级别会以紫色方格表示密度。',
-      tutorialFishCopy: '珊瑚礁鱼类调查地点与观测密度。',
-      tutorialDiveCopy: '全球已知的休闲潜水点。',
-      tutorialLayerGuide: '图层指南 →',
-      tutorialLegendTitle: '地图图例',
-      tutorialMapContextTitle: '地图背景', tutorialTerrainTitle: '地形', tutorialTerrainCopy: '海底起伏与水下地形结构。', tutorialDepthContoursTitle: '深度等深线', tutorialDepthContoursCopy: '海底深度线。仅在支持的缩放级别显示。',
-      tutorialTipDesktop: '拖动探索 · 滚动缩放 · 切换图层 · 右键查看水深',
-      tutorialTipMobile: '点按地点 · 拖动探索 · 双指缩放 · 切换图层 · 长按查看水深',
-      tutorialStart: '开始探索　→', tutorialClose: '关闭教程'
-    },
-    ja: {
-      tutorialEyebrow: 'DiveAtlas ガイド', tutorialTitle: 'DiveAtlas を探索',
-      tutorialIntro: '世界のサンゴ礁、海洋観測記録、ダイビングスポットを探索できます。',
-      tutorialReefCopy: '地図化されたサンゴ礁の分布です。健康状態は示しません。',
-      tutorialCoralCopy: '海洋生物多様性のサンゴ記録です。一部のズームでは紫色の格子で密度を示します。',
-      tutorialFishCopy: 'サンゴ礁魚類の調査地点と観測密度です。',
-      tutorialDiveCopy: '世界各地のレジャーダイビングスポットです。',
-      tutorialLayerGuide: 'レイヤーガイド →',
-      tutorialLegendTitle: '地図の凡例',
-      tutorialMapContextTitle: '地図の背景', tutorialTerrainTitle: '地形', tutorialTerrainCopy: '海底の起伏と水中の地形構造です。', tutorialDepthContoursTitle: '水深等深線', tutorialDepthContoursCopy: '海底の水深線です。対応するズームレベルでのみ表示されます。',
-      tutorialTipDesktop: 'ドラッグで探索 · スクロールで拡大 · レイヤー切替 · 右クリックで水深を確認',
-      tutorialTipMobile: '場所をタップ · ドラッグで探索 · ピンチで拡大 · レイヤー切替 · 長押しで水深を確認',
-      tutorialStart: '探索を始める　→', tutorialClose: 'チュートリアルを閉じる'
-    },
-    fr: {
-      tutorialEyebrow: 'Guide DiveAtlas', tutorialTitle: 'Explorer DiveAtlas',
-      tutorialIntro: 'Explorez les récifs coralliens, les observations marines et les sites de plongée du monde entier.',
-      tutorialReefCopy: 'Répartition des récifs cartographiés, pas leur état de santé.',
-      tutorialCoralCopy: 'Observations de coraux issues de la biodiversité marine. Une grille violette résume leur densité à certains niveaux de zoom.',
-      tutorialFishCopy: 'Sites d’étude des poissons et densité observée.',
-      tutorialDiveCopy: 'Sites de plongée loisir connus dans le monde.',
-      tutorialLayerGuide: 'Guide des couches →',
-      tutorialLegendTitle: 'Légende',
-      tutorialMapContextTitle: 'Contexte cartographique', tutorialTerrainTitle: 'Terrain', tutorialTerrainCopy: 'Relief des fonds marins et structure sous-marine.', tutorialDepthContoursTitle: 'Courbes bathymétriques', tutorialDepthContoursCopy: 'Lignes de profondeur des fonds marins. Visibles uniquement aux niveaux de zoom pris en charge.',
-      tutorialTipDesktop: 'Glissez pour explorer · Défilez pour zoomer · Couches · Clic droit pour la profondeur',
-      tutorialTipMobile: 'Touchez un lieu · Glissez pour explorer · Pincez pour zoomer · Couches · Maintenez pour voir la profondeur',
-      tutorialStart: 'Commencer à explorer　→', tutorialClose: 'Fermer le tutoriel'
-    },
-    de: {
-      tutorialEyebrow: 'DiveAtlas Leitfaden', tutorialTitle: 'DiveAtlas erkunden',
-      tutorialIntro: 'Entdecke Korallenriffe, Meeresbeobachtungen und Tauchplätze weltweit.',
-      tutorialReefCopy: 'Kartierte Riffverbreitung, nicht ihr Gesundheitszustand.',
-      tutorialCoralCopy: 'Korallenfunde aus marinen Biodiversitätsbeobachtungen. Ein violettes Raster fasst ihre Dichte auf manchen Zoomstufen zusammen.',
-      tutorialFishCopy: 'Riff-Fisch-Erhebungsorte und beobachtete Dichte.',
-      tutorialDiveCopy: 'Bekannte Freizeittauchplätze weltweit.',
-      tutorialLayerGuide: 'Ebenenhilfe →',
-      tutorialLegendTitle: 'Kartenlegende',
-      tutorialMapContextTitle: 'Kartenkontext', tutorialTerrainTitle: 'Gelände', tutorialTerrainCopy: 'Relief des Meeresbodens und Unterwasserstruktur.', tutorialDepthContoursTitle: 'Tiefenlinien', tutorialDepthContoursCopy: 'Tiefenlinien des Meeresbodens. Nur in unterstützten Zoomstufen sichtbar.',
-      tutorialTipDesktop: 'Ziehen zum Erkunden · Scrollen zum Zoomen · Ebenen · Rechtsklick für die Wassertiefe',
-      tutorialTipMobile: 'Ort antippen · Ziehen zum Erkunden · Zum Zoomen auseinanderziehen · Ebenen · Gedrückt halten für die Wassertiefe',
-      tutorialStart: 'Jetzt entdecken　→', tutorialClose: 'Einführung schließen'
-    },
-    es: {
-      tutorialEyebrow: 'Guía de DiveAtlas', tutorialTitle: 'Explora DiveAtlas',
-      tutorialIntro: 'Explora arrecifes de coral, observaciones marinas y sitios de buceo de todo el mundo.',
-      tutorialReefCopy: 'Distribución de arrecifes cartografiados, no su salud.',
-      tutorialCoralCopy: 'Registros de coral de la biodiversidad marina. Una cuadrícula morada resume su densidad en algunos niveles de zoom.',
-      tutorialFishCopy: 'Lugares de estudio y densidad de peces de arrecife.',
-      tutorialDiveCopy: 'Sitios de buceo recreativo conocidos en todo el mundo.',
-      tutorialLayerGuide: 'Guía de capas →',
-      tutorialLegendTitle: 'Leyenda del mapa',
-      tutorialMapContextTitle: 'Contexto del mapa', tutorialTerrainTitle: 'Terreno', tutorialTerrainCopy: 'Relieve del fondo marino y estructura submarina.', tutorialDepthContoursTitle: 'Curvas de profundidad', tutorialDepthContoursCopy: 'Líneas de profundidad del fondo marino. Solo visibles en los niveles de zoom compatibles.',
-      tutorialTipDesktop: 'Arrastra para explorar · Desplázate para ampliar · Capas · Clic derecho para ver la profundidad',
-      tutorialTipMobile: 'Toca un lugar · Arrastra para explorar · Pellizca para ampliar · Capas · Mantén pulsado para ver la profundidad',
-      tutorialStart: 'Empezar a explorar　→', tutorialClose: 'Cerrar tutorial'
-    },
-    it: {
-      tutorialEyebrow: 'Guida DiveAtlas', tutorialTitle: 'Esplora DiveAtlas',
-      tutorialIntro: 'Esplora le barriere coralline, le osservazioni marine e i siti di immersione in tutto il mondo.',
-      tutorialReefCopy: 'Distribuzione delle barriere mappate, non il loro stato di salute.',
-      tutorialCoralCopy: 'Dati sui coralli da osservazioni marine. Una griglia viola ne riassume la densità ad alcuni livelli di zoom.',
-      tutorialFishCopy: 'Siti di rilevamento e densità dei pesci di barriera.',
-      tutorialDiveCopy: 'Siti di immersione ricreativa noti nel mondo.',
-      tutorialLayerGuide: 'Guida ai livelli →',
-      tutorialLegendTitle: 'Legenda della mappa',
-      tutorialMapContextTitle: 'Contesto della mappa', tutorialTerrainTitle: 'Terreno', tutorialTerrainCopy: 'Rilievo dei fondali e struttura del paesaggio sottomarino.', tutorialDepthContoursTitle: 'Isobate', tutorialDepthContoursCopy: 'Linee di profondità dei fondali. Visibili solo ai livelli di zoom supportati.',
-      tutorialTipDesktop: 'Trascina per esplorare · Scorri per zoomare · Livelli · Clic destro per la profondità',
-      tutorialTipMobile: 'Tocca un luogo · Trascina per esplorare · Pizzica per zoomare · Livelli · Tieni premuto per la profondità',
-      tutorialStart: 'Inizia a esplorare　→', tutorialClose: 'Chiudi il tutorial'
-    },
-    pt: {
-      tutorialEyebrow: 'Guia DiveAtlas', tutorialTitle: 'Explore o DiveAtlas',
-      tutorialIntro: 'Explore recifes de coral, observações marinhas e locais de mergulho em todo o mundo.',
-      tutorialReefCopy: 'Distribuição dos recifes mapeados, não sua saúde.',
-      tutorialCoralCopy: 'Registros de corais da biodiversidade marinha. Uma grade roxa resume a densidade em alguns níveis de zoom.',
-      tutorialFishCopy: 'Locais de pesquisa e densidade de peixes de recife.',
-      tutorialDiveCopy: 'Locais de mergulho recreativo conhecidos no mundo.',
-      tutorialLayerGuide: 'Guia de camadas →',
-      tutorialLegendTitle: 'Legenda do mapa',
-      tutorialMapContextTitle: 'Contexto do mapa', tutorialTerrainTitle: 'Terreno', tutorialTerrainCopy: 'Relevo do fundo do mar e estrutura do terreno subaquático.', tutorialDepthContoursTitle: 'Curvas de profundidade', tutorialDepthContoursCopy: 'Linhas de profundidade do fundo do mar. Visíveis apenas nos níveis de zoom compatíveis.',
-      tutorialTipDesktop: 'Arraste para explorar · Role para ampliar · Camadas · Clique direito para ver a profundidade',
-      tutorialTipMobile: 'Toque em um local · Arraste para explorar · Belisque para ampliar · Camadas · Toque e segure para ver a profundidade',
-      tutorialStart: 'Começar a explorar　→', tutorialClose: 'Fechar tutorial'
-    },
-    ru: {
-      tutorialEyebrow: 'Гид DiveAtlas', tutorialTitle: 'Исследуйте DiveAtlas',
-      tutorialIntro: 'Изучайте коралловые рифы, морские наблюдения и места для дайвинга по всему миру.',
-      tutorialReefCopy: 'Картированные рифы: распространение, а не состояние.',
-      tutorialCoralCopy: 'Морские наблюдения кораллов. На некоторых масштабах плотность показана фиолетовой сеткой.',
-      tutorialFishCopy: 'Места учёта рифовых рыб и наблюдаемая плотность.',
-      tutorialDiveCopy: 'Известные места для любительского дайвинга в мире.',
-      tutorialLayerGuide: 'Гид по слоям →',
-      tutorialLegendTitle: 'Условные обозначения',
-      tutorialMapContextTitle: 'Контекст карты', tutorialTerrainTitle: 'Рельеф', tutorialTerrainCopy: 'Рельеф морского дна и структура подводного ландшафта.', tutorialDepthContoursTitle: 'Линии глубин', tutorialDepthContoursCopy: 'Линии глубин морского дна. Видны только на поддерживаемых уровнях масштаба.',
-      tutorialTipDesktop: 'Перемещайте карту · Масштабируйте колёсиком · Слои · Щёлкните правой кнопкой для глубины',
-      tutorialTipMobile: 'Нажмите на место · Перемещайте карту · Масштабируйте щипком · Слои · Нажмите и удерживайте для просмотра глубины',
-      tutorialStart: 'Начать исследование　→', tutorialClose: 'Закрыть обучение'
-    },
-    ko: {
-      tutorialEyebrow: 'DiveAtlas 안내', tutorialTitle: 'DiveAtlas 둘러보기',
-      tutorialIntro: '전 세계 산호초, 해양 관측 기록, 다이빙 포인트를 살펴보세요.',
-      tutorialReefCopy: '지도에 표시된 산호초 분포입니다. 건강 상태는 나타내지 않습니다.',
-      tutorialCoralCopy: '해양 생물다양성 산호 관측 기록입니다. 일부 확대 수준에서는 보라색 격자로 밀도를 요약합니다.',
-      tutorialFishCopy: '암초 어류 조사 위치와 관측 밀도입니다.',
-      tutorialDiveCopy: '전 세계의 레크리에이션 다이빙 장소입니다.',
-      tutorialLayerGuide: '레이어 안내 →',
-      tutorialLegendTitle: '지도 범례',
-      tutorialMapContextTitle: '지도 맥락', tutorialTerrainTitle: '지형', tutorialTerrainCopy: '해저 기복과 수중 지형 구조입니다.', tutorialDepthContoursTitle: '수심 등고선', tutorialDepthContoursCopy: '해저 수심선입니다. 지원되는 확대 수준에서만 표시됩니다.',
-      tutorialTipDesktop: '드래그하여 탐색 · 스크롤하여 확대 · 레이어 전환 · 우클릭하여 수심 확인',
-      tutorialTipMobile: '위치 탭하기 · 드래그하여 탐색 · 핀치하여 확대 · 레이어 전환 · 길게 눌러 수심 확인',
-      tutorialStart: '탐색 시작　→', tutorialClose: '튜토리얼 닫기'
-    },
-    nl: {
-      tutorialEyebrow: 'DiveAtlas-gids', tutorialTitle: 'Ontdek DiveAtlas',
-      tutorialIntro: 'Ontdek koraalriffen, mariene waarnemingen en duiklocaties wereldwijd.',
-      tutorialReefCopy: 'Verspreiding van gekarteerde riffen, niet hun gezondheid.',
-      tutorialCoralCopy: 'Koraalwaarnemingen uit mariene biodiversiteitsdata. Een paars raster vat de dichtheid op sommige zoomniveaus samen.',
-      tutorialFishCopy: 'Onderzoekslocaties en dichtheid van rifvissen.',
-      tutorialDiveCopy: 'Bekende recreatieve duiklocaties wereldwijd.',
-      tutorialLayerGuide: 'Laaggids →',
-      tutorialLegendTitle: 'Kaartlegenda',
-      tutorialMapContextTitle: 'Kaartcontext', tutorialTerrainTitle: 'Terrein', tutorialTerrainCopy: 'Reliëf van de zeebodem en structuur van het onderwaterlandschap.', tutorialDepthContoursTitle: 'Dieptelijnen', tutorialDepthContoursCopy: 'Dieptelijnen van de zeebodem. Alleen zichtbaar op ondersteunde zoomniveaus.',
-      tutorialTipDesktop: 'Sleep om te verkennen · Scroll om te zoomen · Lagen · Rechtsklik voor diepte',
-      tutorialTipMobile: 'Tik op een locatie · Sleep om te verkennen · Knijp om te zoomen · Lagen · Houd ingedrukt voor diepte',
-      tutorialStart: 'Begin met verkennen　→', tutorialClose: 'Tutorial sluiten'
-    },
-    sv: {
-      tutorialEyebrow: 'DiveAtlas-guide', tutorialTitle: 'Utforska DiveAtlas',
-      tutorialIntro: 'Utforska korallrev, marina observationer och dykplatser världen över.',
-      tutorialReefCopy: 'Kartlagda revområden, inte revens hälsotillstånd.',
-      tutorialCoralCopy: 'Marina korallobservationer. Ett lila rutnät sammanfattar tätheten vid vissa zoomnivåer.',
-      tutorialFishCopy: 'Platser för fiskundersökningar och observerad täthet.',
-      tutorialDiveCopy: 'Kända platser för fritidsdykning världen över.',
-      tutorialLayerGuide: 'Lagerguide →',
-      tutorialLegendTitle: 'Kartförklaring',
-      tutorialMapContextTitle: 'Kartkontext', tutorialTerrainTitle: 'Terräng', tutorialTerrainCopy: 'Havsbottnens relief och undervattensstruktur.', tutorialDepthContoursTitle: 'Djupkurvor', tutorialDepthContoursCopy: 'Djupkurvor på havsbotten. Visas endast vid zoomnivåer som stöds.',
-      tutorialTipDesktop: 'Dra för att utforska · Scrolla för att zooma · Lager · Högerklicka för djup',
-      tutorialTipMobile: 'Tryck på en plats · Dra för att utforska · Nyp för att zooma · Lager · Håll ned för djup',
-      tutorialStart: 'Börja utforska　→', tutorialClose: 'Stäng guiden'
-    },
-    no: {
-      tutorialEyebrow: 'DiveAtlas-veiledning', tutorialTitle: 'Utforsk DiveAtlas',
-      tutorialIntro: 'Utforsk korallrev, marine observasjoner og dykkesteder over hele verden.',
-      tutorialReefCopy: 'Kartlagte revområder, ikke revenes helsetilstand.',
-      tutorialCoralCopy: 'Marine korallobservasjoner. Et lilla rutenett viser tettheten ved enkelte zoomnivåer.',
-      tutorialFishCopy: 'Steder for fiskeundersøkelser og observert tetthet.',
-      tutorialDiveCopy: 'Kjente steder for fritidsdykking verden over.',
-      tutorialLayerGuide: 'Lagguide →',
-      tutorialLegendTitle: 'Kartforklaring',
-      tutorialMapContextTitle: 'Kartkontekst', tutorialTerrainTitle: 'Terreng', tutorialTerrainCopy: 'Havbunnens relieff og undervannsstruktur.', tutorialDepthContoursTitle: 'Dybdekoter', tutorialDepthContoursCopy: 'Dybdelinjer på havbunnen. Vises bare ved zoomnivåer som støttes.',
-      tutorialTipDesktop: 'Dra for å utforske · Rull for å zoome · Lag · Høyreklikk for dybde',
-      tutorialTipMobile: 'Trykk på et sted · Dra for å utforske · Knip for å zoome · Lag · Trykk og hold for dybde',
-      tutorialStart: 'Begynn å utforske　→', tutorialClose: 'Lukk veiledningen'
-    },
-    id: {
-      tutorialEyebrow: 'Panduan DiveAtlas', tutorialTitle: 'Jelajahi DiveAtlas',
-      tutorialIntro: 'Jelajahi terumbu karang, pengamatan laut, dan lokasi menyelam di seluruh dunia.',
-      tutorialReefCopy: 'Sebaran terumbu karang terpetakan, bukan kondisi kesehatannya.',
-      tutorialCoralCopy: 'Catatan karang dari pengamatan biodiversitas laut. Kisi ungu merangkum kepadatan pada tingkat zoom tertentu.',
-      tutorialFishCopy: 'Lokasi survei ikan karang dan kepadatan teramati.',
-      tutorialDiveCopy: 'Lokasi menyelam rekreasi yang dikenal di dunia.',
-      tutorialLayerGuide: 'Panduan lapisan →',
-      tutorialLegendTitle: 'Legenda peta',
-      tutorialMapContextTitle: 'Konteks peta', tutorialTerrainTitle: 'Medan', tutorialTerrainCopy: 'Relief dasar laut dan struktur medan bawah air.', tutorialDepthContoursTitle: 'Garis kontur kedalaman', tutorialDepthContoursCopy: 'Garis kedalaman dasar laut. Hanya terlihat pada tingkat zoom yang didukung.',
-      tutorialTipDesktop: 'Seret untuk menjelajah · Gulir untuk memperbesar · Lapisan · Klik kanan untuk melihat kedalaman',
-      tutorialTipMobile: 'Ketuk lokasi · Seret untuk menjelajah · Cubit untuk memperbesar · Lapisan · Tekan dan tahan untuk melihat kedalaman',
-      tutorialStart: 'Mulai menjelajah　→', tutorialClose: 'Tutup tutorial'
-    }
-  };
+    } });
 
   function tutorialText(key) {
     return TUTORIAL_I18N[currentLang]?.[key] ?? TUTORIAL_I18N.en[key];
@@ -6288,7 +5220,36 @@
     updateLegendZoomState();
   }
 
-  function setLanguage(lang, { persist = false } = {}) {
+  // Text for a language not yet loaded is fetched on first use; while it loads
+  // the map stays in its current language, and the newest choice wins.
+  let languagePackRequest = 0;
+  const languagePackLoads = new Map();
+  function loadLanguagePack(lang) {
+    if (APPLIED_LANGUAGES.has(lang)) return Promise.resolve();
+    if (!languagePackLoads.has(lang)) {
+      const url = window.DiveAtlasMapLanguage?.packUrl?.(lang) || `js/i18n/map-app/${lang}.js`;
+      languagePackLoads.set(lang, (LANGUAGE_PACKS[lang] ? Promise.resolve() : loadLocalScript(url))
+        .then(() => applyLanguagePack(lang))
+        .catch(error => {
+          languagePackLoads.delete(lang);
+          throw error;
+        }));
+    }
+    return languagePackLoads.get(lang);
+  }
+
+  function setLanguage(lang, options = {}) {
+    const request = ++languagePackRequest;
+    const packLang = normalizeLang(lang);
+    if (!APPLIED_LANGUAGES.has(packLang)) {
+      void loadLanguagePack(packLang)
+        .then(() => {
+          if (request === languagePackRequest) setLanguage(lang, options);
+        })
+        .catch(error => console.warn(`Map text for ${packLang} did not load:`, error));
+      return;
+    }
+    const { persist = false } = options;
     const previousLanguageChoice = currentLanguageChoice;
     currentLanguageChoice = normalizeLanguageChoice(lang);
     currentLang = normalizeLang(lang);
@@ -6691,8 +5652,7 @@
   map.on('zoomstart zoomend', syncTerrainVisibility);
 
   // Keep this view's copy together, then expose it through the shared t() lookup and fallback behavior.
-  const DIVE_CONDITIONS_I18N = {
-    en: {
+  const DIVE_CONDITIONS_I18N = languageTable('DIVE_CONDITIONS_I18N', { en: {
       environmentDiveConditions: 'Dive Conditions', diveConditionsPanelTitle: 'Typical Dive Conditions', diveConditionsAbout: 'About dive conditions',
       diveConditionsInfoClimate: 'Temperature and waves are historical monthly averages. Clarity is satellite-derived optical water clarity; current is a regional ocean-model estimate.',
       diveConditionsInfoLocal: 'Local weather, tides and reef features can affect actual conditions. These estimates are not a forecast or a measure of dive safety.',
@@ -6704,325 +5664,36 @@
       diveConditionsDataUnavailable: '{metric} data unavailable', diveConditionsFromSelection: 'from selection', diveConditionsSourceCell: 'source cell', diveConditionsListSeparator: '; ',
       diveConditionsLevels: { Cool: 'Cool', Mild: 'Mild', Warm: 'Warm', 'Very warm': 'Very warm', Low: 'Low', Moderate: 'Moderate', High: 'High', Light: 'Light', Strong: 'Strong', 'Very strong': 'Very strong', 'Low wave height': 'Low wave height', 'Moderate wave height': 'Moderate wave height', 'Higher wave height': 'Higher wave height' },
       diveConditionsConfidenceLevels: { High: 'High', Moderate: 'Moderate', Limited: 'Limited', Unavailable: 'Unavailable' }
-    },
-    zh: {
-      environmentDiveConditions: '潜水环境', diveConditionsPanelTitle: '典型潜水环境', diveConditionsAbout: '关于潜水环境',
-      diveConditionsInfoClimate: '水温和波高为历史月平均值。水体清澈度来自卫星光学估算；海流为区域海洋模型估值。',
-      diveConditionsInfoLocal: '当地天气、潮汐和礁体地形会影响实际环境。这些估值不是实时预报，也不代表潜水安全判断。',
-      diveConditionsPopupTitle: '潜水环境', diveConditionsHistorical: '历史月平均值', diveConditionsTemperature: '水温', diveConditionsClarity: '水体清澈度', diveConditionsCurrent: '区域海流', diveConditionsWaves: '典型波高',
-      diveConditionsConfidence: '数据可信度', diveConditionsAllFour: '四项数据均可用；海流和波高为区域模型估值。', diveConditionsSources: '数据来源与方法',
-      diveConditionsMethodology: '水温和波高为历史月平均值。清澈度来自卫星光学估算；海流和波高为区域模型估值。',
-      diveConditionsDisclaimer: '此处显示的是典型历史环境，并非实时预报。数值为区域平均值。', diveConditionsLoading: '正在加载 {month} 的典型潜水环境…',
-      diveConditionsError: '无法加载此位置的部分数据。请尝试选择其他海域。', diveConditionsUnavailable: '不可用', diveConditionsNoOceanSamples: '此位置没有有效的海洋样本数据。',
-      diveConditionsDataUnavailable: '{metric}数据不可用', diveConditionsFromSelection: '距所选位置', diveConditionsSourceCell: '来源网格', diveConditionsListSeparator: '；',
-      diveConditionsLevels: { Cool: '偏凉', Mild: '温和', Warm: '温暖', 'Very warm': '很暖', Low: '低', Moderate: '中等', High: '高', Light: '弱', Strong: '强', 'Very strong': '很强', 'Low wave height': '低波高', 'Moderate wave height': '中等波高', 'Higher wave height': '较高波高' },
-      diveConditionsConfidenceLevels: { High: '高', Moderate: '中', Limited: '有限', Unavailable: '不可用' }
-    },
-    ja: {
-      environmentDiveConditions: 'ダイビング環境', diveConditionsPanelTitle: '典型的なダイビング環境', diveConditionsAbout: 'ダイビング環境について',
-      diveConditionsInfoClimate: '水温と波高は過去の月平均値です。透明度は衛星による光学推定値で、海流は地域海洋モデルの推定値です。',
-      diveConditionsInfoLocal: '実際の状況は現地の天候、潮汐、サンゴ礁の地形などで変わります。安全判断やリアルタイム予報には使用できません。',
-      diveConditionsPopupTitle: 'ダイビング環境', diveConditionsHistorical: '過去の月平均', diveConditionsTemperature: '水温', diveConditionsClarity: '水の透明度', diveConditionsCurrent: '地域海流', diveConditionsWaves: '典型的な波高',
-      diveConditionsConfidence: 'データの信頼度', diveConditionsAllFour: '4項目すべてのデータを利用できます。海流と波高は地域モデルの推定値です。', diveConditionsSources: 'データソースと方法',
-      diveConditionsMethodology: '水温と波高は過去の月平均値です。透明度は衛星による光学推定値で、海流と波高は地域モデルの推定値です。',
-      diveConditionsDisclaimer: '過去の典型的な環境であり、リアルタイム予報ではありません。値は地域平均です。', diveConditionsLoading: '{month}の典型的なダイビング環境を読み込み中…',
-      diveConditionsError: 'この地点の一部のデータを読み込めませんでした。別の海域を選んでください。', diveConditionsUnavailable: '利用不可', diveConditionsNoOceanSamples: 'この地点に有効な海洋サンプルはありません。',
-      diveConditionsDataUnavailable: '{metric}データなし', diveConditionsFromSelection: '選択地点から', diveConditionsSourceCell: '元データセル', diveConditionsListSeparator: '、',
-      diveConditionsLevels: { Cool: '涼しい', Mild: '穏やか', Warm: '暖かい', 'Very warm': 'とても暖かい', Low: '低い', Moderate: '中程度', High: '高い', Light: '弱い', Strong: '強い', 'Very strong': '非常に強い', 'Low wave height': '低い波高', 'Moderate wave height': '中程度の波高', 'Higher wave height': '高い波高' },
-      diveConditionsConfidenceLevels: { High: '高', Moderate: '中', Limited: '限定的', Unavailable: '利用不可' }
-    },
-    fr: {
-      environmentDiveConditions: 'Conditions de plongée', diveConditionsPanelTitle: 'Conditions habituelles de plongée', diveConditionsAbout: 'À propos des conditions de plongée',
-      diveConditionsInfoClimate: 'La température et les vagues sont des moyennes mensuelles historiques. La clarté est estimée par satellite ; le courant provient d’un modèle océanique régional.',
-      diveConditionsInfoLocal: 'La météo, les marées et le relief du récif peuvent modifier les conditions réelles. Ces estimations ne sont ni une prévision ni un indicateur de sécurité.',
-      diveConditionsPopupTitle: 'Conditions de plongée', diveConditionsHistorical: 'Moyenne mensuelle historique', diveConditionsTemperature: 'Température de l’eau', diveConditionsClarity: 'Clarté de l’eau', diveConditionsCurrent: 'Courant régional', diveConditionsWaves: 'Hauteur habituelle des vagues',
-      diveConditionsConfidence: 'Fiabilité des données', diveConditionsAllFour: 'Les quatre mesures sont disponibles ; courant et vagues sont estimés par des modèles régionaux.', diveConditionsSources: 'Sources et méthodologie',
-      diveConditionsMethodology: 'Température et vagues : moyennes mensuelles historiques. Clarté : estimation optique par satellite ; courant et vagues : estimations de modèles régionaux.',
-      diveConditionsDisclaimer: 'Conditions historiques habituelles, pas une prévision en direct. Valeurs moyennes régionales.', diveConditionsLoading: 'Chargement des conditions habituelles pour {month}…',
-      diveConditionsError: 'Certaines données locales n’ont pas pu être chargées. Essayez un autre point en mer.', diveConditionsUnavailable: 'Indisponible', diveConditionsNoOceanSamples: 'Aucune donnée océanique valide à cet endroit.',
-      diveConditionsDataUnavailable: 'Données {metric} indisponibles', diveConditionsFromSelection: 'du point sélectionné', diveConditionsSourceCell: 'cellule source', diveConditionsListSeparator: ' ; ',
-      diveConditionsLevels: { Cool: 'Fraîche', Mild: 'Douce', Warm: 'Chaude', 'Very warm': 'Très chaude', Low: 'Faible', Moderate: 'Modérée', High: 'Élevée', Light: 'Faible', Strong: 'Fort', 'Very strong': 'Très fort', 'Low wave height': 'Vagues basses', 'Moderate wave height': 'Vagues modérées', 'Higher wave height': 'Vagues plus hautes' },
-      diveConditionsConfidenceLevels: { High: 'Élevée', Moderate: 'Modérée', Limited: 'Limitée', Unavailable: 'Indisponible' }
-    },
-    de: {
-      environmentDiveConditions: 'Tauchbedingungen', diveConditionsPanelTitle: 'Typische Tauchbedingungen', diveConditionsAbout: 'Über die Tauchbedingungen',
-      diveConditionsInfoClimate: 'Temperatur und Wellen sind historische Monatsmittel. Die Sichtweite wird optisch per Satellit geschätzt; die Strömung stammt aus einem regionalen Ozeanmodell.',
-      diveConditionsInfoLocal: 'Wetter, Gezeiten und Riffstruktur beeinflussen die tatsächlichen Bedingungen. Die Schätzungen sind weder Vorhersage noch Sicherheitsbewertung.',
-      diveConditionsPopupTitle: 'Tauchbedingungen', diveConditionsHistorical: 'Historischer Monatsmittelwert', diveConditionsTemperature: 'Wassertemperatur', diveConditionsClarity: 'Wassersicht', diveConditionsCurrent: 'Regionale Strömung', diveConditionsWaves: 'Typische Wellenhöhe',
-      diveConditionsConfidence: 'Datenqualität', diveConditionsAllFour: 'Alle vier Messwerte sind verfügbar; Strömung und Wellen sind regionale Modellschätzungen.', diveConditionsSources: 'Quellen und Methodik',
-      diveConditionsMethodology: 'Temperatur und Wellen sind historische Monatsmittel. Die Sichtweite wird optisch per Satellit geschätzt; Strömung und Wellen stammen aus regionalen Modellen.',
-      diveConditionsDisclaimer: 'Typische historische Bedingungen, keine Live-Vorhersage. Die Werte sind regionale Mittelwerte.', diveConditionsLoading: 'Typische Tauchbedingungen für {month} werden geladen…',
-      diveConditionsError: 'Einige lokale Daten konnten nicht geladen werden. Wähle einen anderen Punkt im Meer.', diveConditionsUnavailable: 'Nicht verfügbar', diveConditionsNoOceanSamples: 'Für diesen Ort sind keine gültigen Meeresdaten verfügbar.',
-      diveConditionsDataUnavailable: '{metric}-Daten nicht verfügbar', diveConditionsFromSelection: 'vom Auswahlpunkt', diveConditionsSourceCell: 'Quellzelle', diveConditionsListSeparator: '; ',
-      diveConditionsLevels: { Cool: 'Kühl', Mild: 'Mild', Warm: 'Warm', 'Very warm': 'Sehr warm', Low: 'Niedrig', Moderate: 'Mäßig', High: 'Hoch', Light: 'Leicht', Strong: 'Stark', 'Very strong': 'Sehr stark', 'Low wave height': 'Niedrige Wellen', 'Moderate wave height': 'Mäßige Wellen', 'Higher wave height': 'Höhere Wellen' },
-      diveConditionsConfidenceLevels: { High: 'Hoch', Moderate: 'Mittel', Limited: 'Begrenzt', Unavailable: 'Nicht verfügbar' }
-    },
-    nl: {
-      environmentDiveConditions: 'Duikomstandigheden', diveConditionsPanelTitle: 'Typische duikomstandigheden', diveConditionsAbout: 'Over duikomstandigheden',
-      diveConditionsInfoClimate: 'Temperatuur en golven zijn historische maandgemiddelden. Helderheid wordt optisch via satelliet geschat; stroming komt uit een regionaal oceaanmodel.',
-      diveConditionsInfoLocal: 'Het weer, getijden en rifvorm beïnvloeden de werkelijke omstandigheden. Dit zijn geen voorspellingen of veiligheidsbeoordelingen.',
-      diveConditionsPopupTitle: 'Duikomstandigheden', diveConditionsHistorical: 'Historisch maandgemiddelde', diveConditionsTemperature: 'Watertemperatuur', diveConditionsClarity: 'Waterhelderheid', diveConditionsCurrent: 'Regionale stroming', diveConditionsWaves: 'Typische golfhoogte',
-      diveConditionsConfidence: 'Betrouwbaarheid van data', diveConditionsAllFour: 'Alle vier metingen zijn beschikbaar; stroming en golven zijn regionale modelramingen.', diveConditionsSources: 'Bronnen en methode',
-      diveConditionsMethodology: 'Temperatuur en golven zijn historische maandgemiddelden. Helderheid is een optische satellietschatting; stroming en golven zijn regionale modelramingen.',
-      diveConditionsDisclaimer: 'Typische historische omstandigheden, geen livevoorspelling. Waarden zijn regionale gemiddelden.', diveConditionsLoading: 'Typische duikomstandigheden voor {month} laden…',
-      diveConditionsError: 'Sommige lokale gegevens konden niet worden geladen. Probeer een andere plek op zee.', diveConditionsUnavailable: 'Niet beschikbaar', diveConditionsNoOceanSamples: 'Geen geldige oceaangegevens beschikbaar op deze locatie.',
-      diveConditionsDataUnavailable: 'Gegevens voor {metric} niet beschikbaar', diveConditionsFromSelection: 'vanaf selectie', diveConditionsSourceCell: 'broncel', diveConditionsListSeparator: '; ',
-      diveConditionsLevels: { Cool: 'Koel', Mild: 'Gematigd', Warm: 'Warm', 'Very warm': 'Zeer warm', Low: 'Laag', Moderate: 'Matig', High: 'Hoog', Light: 'Licht', Strong: 'Sterk', 'Very strong': 'Zeer sterk', 'Low wave height': 'Lage golven', 'Moderate wave height': 'Matige golven', 'Higher wave height': 'Hogere golven' },
-      diveConditionsConfidenceLevels: { High: 'Hoog', Moderate: 'Gemiddeld', Limited: 'Beperkt', Unavailable: 'Niet beschikbaar' }
-    },
-    it: {
-      environmentDiveConditions: 'Condizioni di immersione', diveConditionsPanelTitle: 'Condizioni tipiche per le immersioni', diveConditionsAbout: 'Informazioni sulle condizioni di immersione',
-      diveConditionsInfoClimate: 'Temperatura e onde sono medie mensili storiche. La limpidezza è stimata otticamente via satellite; la corrente deriva da un modello oceanico regionale.',
-      diveConditionsInfoLocal: 'Meteo, maree e conformazione della barriera possono modificare le condizioni reali. Non sono previsioni né valutazioni di sicurezza.',
-      diveConditionsPopupTitle: 'Condizioni di immersione', diveConditionsHistorical: 'Media mensile storica', diveConditionsTemperature: 'Temperatura dell’acqua', diveConditionsClarity: 'Limpidezza dell’acqua', diveConditionsCurrent: 'Corrente regionale', diveConditionsWaves: 'Altezza tipica delle onde',
-      diveConditionsConfidence: 'Affidabilità dei dati', diveConditionsAllFour: 'Tutte e quattro le misure sono disponibili; corrente e onde sono stime di modelli regionali.', diveConditionsSources: 'Fonti e metodologia',
-      diveConditionsMethodology: 'Temperatura e onde sono medie mensili storiche. La limpidezza è una stima ottica satellitare; corrente e onde derivano da modelli regionali.',
-      diveConditionsDisclaimer: 'Condizioni storiche tipiche, non una previsione in tempo reale. Valori medi regionali.', diveConditionsLoading: 'Caricamento delle condizioni tipiche per {month}…',
-      diveConditionsError: 'Impossibile caricare alcuni dati locali. Prova un altro punto in mare.', diveConditionsUnavailable: 'Non disponibile', diveConditionsNoOceanSamples: 'Nessun campione oceanico valido disponibile in questo punto.',
-      diveConditionsDataUnavailable: 'Dati {metric} non disponibili', diveConditionsFromSelection: 'dalla selezione', diveConditionsSourceCell: 'cella sorgente', diveConditionsListSeparator: '; ',
-      diveConditionsLevels: { Cool: 'Fresca', Mild: 'Mite', Warm: 'Calda', 'Very warm': 'Molto calda', Low: 'Bassa', Moderate: 'Moderata', High: 'Alta', Light: 'Debole', Strong: 'Forte', 'Very strong': 'Molto forte', 'Low wave height': 'Onde basse', 'Moderate wave height': 'Onde moderate', 'Higher wave height': 'Onde più alte' },
-      diveConditionsConfidenceLevels: { High: 'Alta', Moderate: 'Media', Limited: 'Limitata', Unavailable: 'Non disponibile' }
-    },
-    ru: {
-      environmentDiveConditions: 'Условия для дайвинга', diveConditionsPanelTitle: 'Типичные условия для дайвинга', diveConditionsAbout: 'Об условиях для дайвинга',
-      diveConditionsInfoClimate: 'Температура и волны — исторические среднемесячные значения. Прозрачность оценивается по спутниковым данным; течение рассчитано региональной океанической моделью.',
-      diveConditionsInfoLocal: 'Погода, приливы и форма рифа влияют на реальные условия. Это не прогноз и не оценка безопасности погружения.',
-      diveConditionsPopupTitle: 'Условия для дайвинга', diveConditionsHistorical: 'Историческое среднемесячное значение', diveConditionsTemperature: 'Температура воды', diveConditionsClarity: 'Прозрачность воды', diveConditionsCurrent: 'Региональное течение', diveConditionsWaves: 'Типичная высота волн',
-      diveConditionsConfidence: 'Надёжность данных', diveConditionsAllFour: 'Доступны все четыре показателя; течение и волны оценены региональными моделями.', diveConditionsSources: 'Источники и методика',
-      diveConditionsMethodology: 'Температура и волны — исторические среднемесячные значения. Прозрачность оценена по спутнику; течение и волны — по региональным моделям.',
-      diveConditionsDisclaimer: 'Типичные исторические условия, не прогноз в реальном времени. Значения — региональные средние.', diveConditionsLoading: 'Загрузка типичных условий для {month}…',
-      diveConditionsError: 'Не удалось загрузить часть местных данных. Выберите другую точку в океане.', diveConditionsUnavailable: 'Нет данных', diveConditionsNoOceanSamples: 'В этой точке нет достоверных океанических данных.',
-      diveConditionsDataUnavailable: 'Нет данных: {metric}', diveConditionsFromSelection: 'от выбранной точки', diveConditionsSourceCell: 'исходная ячейка', diveConditionsListSeparator: '; ',
-      diveConditionsLevels: { Cool: 'Прохладная', Mild: 'Умеренная', Warm: 'Тёплая', 'Very warm': 'Очень тёплая', Low: 'Низкая', Moderate: 'Умеренная', High: 'Высокая', Light: 'Слабое', Strong: 'Сильное', 'Very strong': 'Очень сильное', 'Low wave height': 'Низкие волны', 'Moderate wave height': 'Умеренные волны', 'Higher wave height': 'Высокие волны' },
-      diveConditionsConfidenceLevels: { High: 'Высокая', Moderate: 'Средняя', Limited: 'Ограниченная', Unavailable: 'Нет данных' }
-    },
-    pt: {
-      environmentDiveConditions: 'Condições de mergulho', diveConditionsPanelTitle: 'Condições típicas de mergulho', diveConditionsAbout: 'Sobre as condições de mergulho',
-      diveConditionsInfoClimate: 'Temperatura e ondas são médias mensais históricas. A transparência é estimada por satélite; a corrente vem de um modelo oceânico regional.',
-      diveConditionsInfoLocal: 'Clima, marés e relevo do recife podem alterar as condições reais. Estas estimativas não são previsões nem avaliações de segurança.',
-      diveConditionsPopupTitle: 'Condições de mergulho', diveConditionsHistorical: 'Média mensal histórica', diveConditionsTemperature: 'Temperatura da água', diveConditionsClarity: 'Transparência da água', diveConditionsCurrent: 'Corrente regional', diveConditionsWaves: 'Altura típica das ondas',
-      diveConditionsConfidence: 'Confiança dos dados', diveConditionsAllFour: 'As quatro medidas estão disponíveis; corrente e ondas são estimativas de modelos regionais.', diveConditionsSources: 'Fontes e metodologia',
-      diveConditionsMethodology: 'Temperatura e ondas são médias mensais históricas. A transparência é estimada por satélite; corrente e ondas vêm de modelos regionais.',
-      diveConditionsDisclaimer: 'Condições históricas típicas, não uma previsão em tempo real. Valores médios regionais.', diveConditionsLoading: 'Carregando condições típicas para {month}…',
-      diveConditionsError: 'Não foi possível carregar alguns dados locais. Tente outro ponto no oceano.', diveConditionsUnavailable: 'Indisponível', diveConditionsNoOceanSamples: 'Não há amostras oceânicas válidas neste local.',
-      diveConditionsDataUnavailable: 'Dados de {metric} indisponíveis', diveConditionsFromSelection: 'da seleção', diveConditionsSourceCell: 'célula de origem', diveConditionsListSeparator: '; ',
-      diveConditionsLevels: { Cool: 'Fria', Mild: 'Amena', Warm: 'Quente', 'Very warm': 'Muito quente', Low: 'Baixa', Moderate: 'Moderada', High: 'Alta', Light: 'Fraca', Strong: 'Forte', 'Very strong': 'Muito forte', 'Low wave height': 'Ondas baixas', 'Moderate wave height': 'Ondas moderadas', 'Higher wave height': 'Ondas mais altas' },
-      diveConditionsConfidenceLevels: { High: 'Alta', Moderate: 'Média', Limited: 'Limitada', Unavailable: 'Indisponível' }
-    },
-    sv: {
-      environmentDiveConditions: 'Dykförhållanden', diveConditionsPanelTitle: 'Typiska dykförhållanden', diveConditionsAbout: 'Om dykförhållanden',
-      diveConditionsInfoClimate: 'Temperatur och vågor är historiska månadsmedelvärden. Sikt uppskattas optiskt från satellit; ström kommer från en regional havsmodell.',
-      diveConditionsInfoLocal: 'Väder, tidvatten och revets form påverkar de faktiska förhållandena. Detta är ingen prognos eller säkerhetsbedömning.',
-      diveConditionsPopupTitle: 'Dykförhållanden', diveConditionsHistorical: 'Historiskt månadsmedelvärde', diveConditionsTemperature: 'Vattentemperatur', diveConditionsClarity: 'Vattensikt', diveConditionsCurrent: 'Regional ström', diveConditionsWaves: 'Typisk våghöjd',
-      diveConditionsConfidence: 'Datatillförlitlighet', diveConditionsAllFour: 'Alla fyra mätvärden finns; ström och vågor är regionala modelluppskattningar.', diveConditionsSources: 'Källor och metod',
-      diveConditionsMethodology: 'Temperatur och vågor är historiska månadsmedelvärden. Sikt uppskattas optiskt från satellit; ström och vågor kommer från regionala modeller.',
-      diveConditionsDisclaimer: 'Typiska historiska förhållanden, ingen liveprognos. Värdena är regionala medelvärden.', diveConditionsLoading: 'Läser in typiska dykförhållanden för {month}…',
-      diveConditionsError: 'Vissa lokala data kunde inte läsas in. Prova en annan havspunkt.', diveConditionsUnavailable: 'Otillgänglig', diveConditionsNoOceanSamples: 'Inga giltiga havsdata finns för platsen.',
-      diveConditionsDataUnavailable: 'Data för {metric} saknas', diveConditionsFromSelection: 'från vald punkt', diveConditionsSourceCell: 'källcell', diveConditionsListSeparator: '; ',
-      diveConditionsLevels: { Cool: 'Sval', Mild: 'Mild', Warm: 'Varm', 'Very warm': 'Mycket varm', Low: 'Låg', Moderate: 'Måttlig', High: 'Hög', Light: 'Svag', Strong: 'Stark', 'Very strong': 'Mycket stark', 'Low wave height': 'Låga vågor', 'Moderate wave height': 'Måttliga vågor', 'Higher wave height': 'Högre vågor' },
-      diveConditionsConfidenceLevels: { High: 'Hög', Moderate: 'Medel', Limited: 'Begränsad', Unavailable: 'Otillgänglig' }
-    },
-    no: {
-      environmentDiveConditions: 'Dykkerforhold', diveConditionsPanelTitle: 'Typiske dykkerforhold', diveConditionsAbout: 'Om dykkerforhold',
-      diveConditionsInfoClimate: 'Temperatur og bølger er historiske månedsmidler. Klarhet estimeres optisk fra satellitt; strøm kommer fra en regional havmodell.',
-      diveConditionsInfoLocal: 'Vær, tidevann og revform påvirker de faktiske forholdene. Dette er verken et sanntidsvarsel eller en sikkerhetsvurdering.',
-      diveConditionsPopupTitle: 'Dykkerforhold', diveConditionsHistorical: 'Historisk månedsmiddel', diveConditionsTemperature: 'Vanntemperatur', diveConditionsClarity: 'Vannklarhet', diveConditionsCurrent: 'Regional strøm', diveConditionsWaves: 'Typisk bølgehøyde',
-      diveConditionsConfidence: 'Datapålitelighet', diveConditionsAllFour: 'Alle fire målinger er tilgjengelige; strøm og bølger er regionale modellestimater.', diveConditionsSources: 'Kilder og metode',
-      diveConditionsMethodology: 'Temperatur og bølger er historiske månedsmidler. Klarhet estimeres optisk fra satellitt; strøm og bølger kommer fra regionale modeller.',
-      diveConditionsDisclaimer: 'Typiske historiske forhold, ikke et sanntidsvarsel. Verdiene er regionale gjennomsnitt.', diveConditionsLoading: 'Laster typiske dykkerforhold for {month}…',
-      diveConditionsError: 'Noen lokale data kunne ikke lastes. Prøv et annet punkt i havet.', diveConditionsUnavailable: 'Utilgjengelig', diveConditionsNoOceanSamples: 'Ingen gyldige havdata er tilgjengelige på dette stedet.',
-      diveConditionsDataUnavailable: 'Data for {metric} er utilgjengelige', diveConditionsFromSelection: 'fra valgt punkt', diveConditionsSourceCell: 'kildecelle', diveConditionsListSeparator: '; ',
-      diveConditionsLevels: { Cool: 'Kjølig', Mild: 'Mild', Warm: 'Varm', 'Very warm': 'Svært varm', Low: 'Lav', Moderate: 'Moderat', High: 'Høy', Light: 'Svak', Strong: 'Sterk', 'Very strong': 'Svært sterk', 'Low wave height': 'Lave bølger', 'Moderate wave height': 'Moderate bølger', 'Higher wave height': 'Høyere bølger' },
-      diveConditionsConfidenceLevels: { High: 'Høy', Moderate: 'Middels', Limited: 'Begrenset', Unavailable: 'Utilgjengelig' }
-    },
-    es: {
-      environmentDiveConditions: 'Condiciones de buceo', diveConditionsPanelTitle: 'Condiciones típicas de buceo', diveConditionsAbout: 'Acerca de las condiciones de buceo',
-      diveConditionsInfoClimate: 'La temperatura y las olas son promedios mensuales históricos. La claridad se estima ópticamente por satélite; la corriente procede de un modelo oceánico regional.',
-      diveConditionsInfoLocal: 'El tiempo, las mareas y el relieve del arrecife pueden cambiar las condiciones reales. No es un pronóstico ni una evaluación de seguridad.',
-      diveConditionsPopupTitle: 'Condiciones de buceo', diveConditionsHistorical: 'Promedio mensual histórico', diveConditionsTemperature: 'Temperatura del agua', diveConditionsClarity: 'Claridad del agua', diveConditionsCurrent: 'Corriente regional', diveConditionsWaves: 'Altura típica de las olas',
-      diveConditionsConfidence: 'Confianza de los datos', diveConditionsAllFour: 'Las cuatro medidas están disponibles; corriente y olas son estimaciones de modelos regionales.', diveConditionsSources: 'Fuentes y metodología',
-      diveConditionsMethodology: 'Temperatura y olas son promedios mensuales históricos. La claridad se estima por satélite; corriente y olas proceden de modelos regionales.',
-      diveConditionsDisclaimer: 'Condiciones históricas típicas, no un pronóstico en directo. Valores medios regionales.', diveConditionsLoading: 'Cargando las condiciones típicas de {month}…',
-      diveConditionsError: 'No se pudieron cargar algunos datos locales. Prueba otro punto del océano.', diveConditionsUnavailable: 'No disponible', diveConditionsNoOceanSamples: 'No hay muestras oceánicas válidas en esta ubicación.',
-      diveConditionsDataUnavailable: 'Datos de {metric} no disponibles', diveConditionsFromSelection: 'desde la selección', diveConditionsSourceCell: 'celda de origen', diveConditionsListSeparator: '; ',
-      diveConditionsLevels: { Cool: 'Fresca', Mild: 'Templada', Warm: 'Cálida', 'Very warm': 'Muy cálida', Low: 'Baja', Moderate: 'Moderada', High: 'Alta', Light: 'Débil', Strong: 'Fuerte', 'Very strong': 'Muy fuerte', 'Low wave height': 'Olas bajas', 'Moderate wave height': 'Olas moderadas', 'Higher wave height': 'Olas más altas' },
-      diveConditionsConfidenceLevels: { High: 'Alta', Moderate: 'Media', Limited: 'Limitada', Unavailable: 'No disponible' }
-    },
-    ko: {
-      environmentDiveConditions: '다이빙 환경', diveConditionsPanelTitle: '일반적인 다이빙 환경', diveConditionsAbout: '다이빙 환경 안내',
-      diveConditionsInfoClimate: '수온과 파도는 과거 월평균입니다. 투명도는 위성 광학 자료로 추정하며, 해류는 지역 해양 모델의 추정치입니다.',
-      diveConditionsInfoLocal: '현지 날씨, 조석, 산호초 지형에 따라 실제 환경은 달라질 수 있습니다. 실시간 예보나 다이빙 안전 판단용이 아닙니다.',
-      diveConditionsPopupTitle: '다이빙 환경', diveConditionsHistorical: '과거 월평균', diveConditionsTemperature: '수온', diveConditionsClarity: '수질 투명도', diveConditionsCurrent: '지역 해류', diveConditionsWaves: '일반적인 파고',
-      diveConditionsConfidence: '데이터 신뢰도', diveConditionsAllFour: '네 가지 측정값을 모두 사용할 수 있습니다. 해류와 파도는 지역 모델 추정치입니다.', diveConditionsSources: '출처 및 방법',
-      diveConditionsMethodology: '수온과 파도는 과거 월평균입니다. 투명도는 위성 광학 자료로 추정하며, 해류와 파도는 지역 모델 추정치입니다.',
-      diveConditionsDisclaimer: '일반적인 과거 환경이며 실시간 예보가 아닙니다. 지역 평균값입니다.', diveConditionsLoading: '{month}의 일반적인 다이빙 환경을 불러오는 중…',
-      diveConditionsError: '이 위치의 일부 데이터를 불러오지 못했습니다. 다른 해역을 선택해 주세요.', diveConditionsUnavailable: '사용할 수 없음', diveConditionsNoOceanSamples: '이 위치에서 유효한 해양 표본을 찾을 수 없습니다.',
-      diveConditionsDataUnavailable: '{metric} 데이터 없음', diveConditionsFromSelection: '선택 위치에서', diveConditionsSourceCell: '원본 셀', diveConditionsListSeparator: ', ',
-      diveConditionsLevels: { Cool: '서늘함', Mild: '온화함', Warm: '따뜻함', 'Very warm': '매우 따뜻함', Low: '낮음', Moderate: '보통', High: '높음', Light: '약함', Strong: '강함', 'Very strong': '매우 강함', 'Low wave height': '낮은 파고', 'Moderate wave height': '보통 파고', 'Higher wave height': '높은 파고' },
-      diveConditionsConfidenceLevels: { High: '높음', Moderate: '보통', Limited: '제한적', Unavailable: '사용할 수 없음' }
-    },
-    id: {
-      environmentDiveConditions: 'Kondisi Menyelam', diveConditionsPanelTitle: 'Kondisi Menyelam Umum', diveConditionsAbout: 'Tentang kondisi menyelam',
-      diveConditionsInfoClimate: 'Suhu dan gelombang adalah rata-rata bulanan historis. Kejernihan diperkirakan secara optik dari satelit; arus berasal dari model laut regional.',
-      diveConditionsInfoLocal: 'Cuaca setempat, pasang surut, dan bentuk terumbu dapat mengubah kondisi sebenarnya. Ini bukan prakiraan langsung atau penilaian keselamatan.',
-      diveConditionsPopupTitle: 'Kondisi menyelam', diveConditionsHistorical: 'Rata-rata bulanan historis', diveConditionsTemperature: 'Suhu air', diveConditionsClarity: 'Kejernihan air', diveConditionsCurrent: 'Arus regional', diveConditionsWaves: 'Tinggi gelombang umum',
-      diveConditionsConfidence: 'Keandalan data', diveConditionsAllFour: 'Keempat pengukuran tersedia; nilai arus dan gelombang merupakan perkiraan model regional.', diveConditionsSources: 'Sumber & metodologi',
-      diveConditionsMethodology: 'Suhu dan gelombang adalah rata-rata bulanan historis. Kejernihan diperkirakan dari satelit; arus dan gelombang berasal dari model regional.',
-      diveConditionsDisclaimer: 'Kondisi historis umum, bukan prakiraan langsung. Nilai merupakan rata-rata regional.', diveConditionsLoading: 'Memuat kondisi menyelam umum untuk {month}…',
-      diveConditionsError: 'Sebagian data setempat tidak dapat dimuat. Coba titik laut lain.', diveConditionsUnavailable: 'Tidak tersedia', diveConditionsNoOceanSamples: 'Tidak ada sampel laut valid di lokasi ini.',
-      diveConditionsDataUnavailable: 'Data {metric} tidak tersedia', diveConditionsFromSelection: 'dari titik pilihan', diveConditionsSourceCell: 'sel sumber', diveConditionsListSeparator: '; ',
-      diveConditionsLevels: { Cool: 'Sejuk', Mild: 'Sedang', Warm: 'Hangat', 'Very warm': 'Sangat hangat', Low: 'Rendah', Moderate: 'Sedang', High: 'Tinggi', Light: 'Lemah', Strong: 'Kuat', 'Very strong': 'Sangat kuat', 'Low wave height': 'Gelombang rendah', 'Moderate wave height': 'Gelombang sedang', 'Higher wave height': 'Gelombang tinggi' },
-      diveConditionsConfidenceLevels: { High: 'Tinggi', Moderate: 'Sedang', Limited: 'Terbatas', Unavailable: 'Tidak tersedia' }
-    }
-  };
-  for (const [lang, values] of Object.entries(DIVE_CONDITIONS_I18N)) {
+    } });
+  forEachLanguage(DIVE_CONDITIONS_I18N, (lang, values) => {
     Object.assign(I18N[lang], values);
-  }
-  const DIVE_EXPERIENCE_COPY_I18N = {
-    en: { diveExperienceAboutOutlook:'About this outlook', diveExperienceModel:'Model', diveExperienceGrid:'Grid', diveExperienceMapColors:'Map colors', diveExperienceStatus:'Status', diveExperienceScoreRange:'Score range', diveExperienceAnalysisGrid:'Analysis grid: 0.5 degree cells', diveExperienceHistoricalOutlook:'Historical monthly outlook', diveExperienceNearbyEstimate:'nearby estimate', diveExperienceNoPhysicalSample:'No valid physical sample at this location.', diveExperienceSourceDetailUnavailable:'Physical-condition sample; source detail unavailable.', diveExperienceReasonSupports:'{metric} supports the experience outlook', diveExperienceReasonLessFavorable:'{metric} is less favorable', diveExperienceFishAbove:'Fish-abundance outlook is above typical', diveExperienceFishBelow:'Fish-abundance outlook is below typical', diveExperienceThermalFavorable:'Historical thermal-stress context is favorable', diveExperienceThermalLessFavorable:'Historical thermal-stress context is less favorable', diveExperienceInsufficientReefData:'Insufficient reef data', diveExperienceOutlookUnavailable:'Outlook unavailable', diveExperienceDimensionCount:'{count} of {total} dimensions available', diveExperienceOverallConfidenceUnavailable:'Overall confidence: Unavailable', diveExperienceConfidenceLine:'Confidence: {confidence}', diveExperienceCompareMonths:'Compare all months', diveExperienceComparisonFailed:'Monthly outlook scores could not be loaded. Select to retry.', diveExperienceComparisonLoading:'Loading {month} ({count} of 12)…', diveExperienceComparisonCaption:'Monthly scores · 0–100 · {month} highlighted', diveExperienceKeyReasons:'Key reasons', diveExperienceDiveConditions:'Dive Conditions', diveExperienceInsufficientData:'Insufficient data', diveExperienceComfortable:'Comfortable', diveExperienceFavorable:'Favorable', diveExperienceMixed:'Mixed', diveExperienceDemanding:'Demanding', diveExperienceChallenging:'Challenging', diveExperienceFair:'Fair', diveExperienceGood:'Good', diveExperienceExcellent:'Excellent', diveExperienceYears:'years', diveExperienceNativeGrid:'NOAA native grid', diveExperienceDimensionDetails:'Dimension details and sources', diveExperienceFish:'Fish abundance outlook', diveExperienceThermal:'Thermal stress history', diveExperienceReefEvidence:'Reef habitat & coral evidence', diveExperienceIncluded:'Included in score', diveExperienceReefIncluded:'Mapped reef-footprint share and Coral Records relative rank form an evidence index; this is not live-coral cover or reef condition.', diveExperienceReefUnavailable:'Requires both mapped reef-footprint share and Coral Records relative rank; missing inputs remain unavailable.', diveExperienceFishUnavailable:'NRMN survey-derived outlook unavailable at this cell.', diveExperienceThermalUnavailable:'NOAA Coral Reef Watch annual history unavailable at this cell.', diveExperienceSurveyDistanceUnavailable:'survey distance unavailable', diveExperienceSourceDistanceUnavailable:'source distance unavailable', diveExperienceFromCellCenter:'from cell center', diveExperienceToSourceGrid:'to source grid point', diveExperienceNearestGrid:'Nearest native grid point', diveExperienceFishCaveat:'NRMN records are positive recorded survey units; missing encounters were not reconstructed as zero. Fish values are relative outlook categories, and this source does not retain water-component connectivity.', diveExperienceThermalCaveat:'Thermal stress does not confirm bleaching or mortality.', diveExperienceCoralCaveat:'Coral Records contribute only as evidence within Reef habitat & coral evidence and have no independent score weight.', diveExperienceMethodology:'Historical monthly outlook, not a forecast or dive-safety rating. Labels are provisional. Conditions can vary locally and day to day.', diveExperienceLoadingMonth:'Loading this month’s outlook…', diveExperienceLoadingData:'Loading monthly outlook data…', diveExperienceTemporarilyUnavailable:'The Dive Experience Outlook is temporarily unavailable.', diveExperienceNoCellSamples:'No supported ocean-cell outlook or physical samples at this location.', diveExperiencePhysicalUnavailable:'physical readings unavailable', diveExperienceCoverageUnavailable:'map coverage unavailable', diveExperienceEligibleCells:'of eligible ocean cells scored', diveExperienceChartAria:'Dive Experience Outlook score by month, from 0 to 100', diveExperienceNoScore:'No score', diveExperienceConfidenceSuffix:'confidence', diveExperienceDimensionsSuffix:'dimensions' },
-    zh: { diveExperienceModel:'模型', diveExperienceGrid:'网格', diveExperienceMapColors:'地图颜色', diveExperienceStatus:'状态', diveExperienceScoreRange:'评分范围', diveExperienceAnalysisGrid:'分析网格：0.5 度单元', diveExperienceHistoricalOutlook:'历史月度展望', diveExperienceNearbyEstimate:'附近估值', diveExperienceNoPhysicalSample:'此位置没有有效的物理环境样本。', diveExperienceSourceDetailUnavailable:'物理环境样本；来源详情不可用。', diveExperienceReasonSupports:'{metric}有利于潜水体验', diveExperienceReasonLessFavorable:'{metric}条件较不理想', diveExperienceFishAbove:'鱼类丰度展望高于常态', diveExperienceFishBelow:'鱼类丰度展望低于常态', diveExperienceThermalFavorable:'历史热压力背景较有利', diveExperienceThermalLessFavorable:'历史热压力背景较不利', diveExperienceInsufficientReefData:'珊瑚礁数据不足', diveExperienceOutlookUnavailable:'展望不可用', diveExperienceDimensionCount:'{count}/{total} 项指标可用', diveExperienceOverallConfidenceUnavailable:'总体可信度：不可用', diveExperienceConfidenceLine:'可信度：{confidence}', diveExperienceCompareMonths:'比较所有月份', diveExperienceComparisonFailed:'无法加载月度展望评分。点击重试。', diveExperienceComparisonLoading:'正在加载{month}（{count}/12）…', diveExperienceComparisonCaption:'月度评分 · 0–100 · 已突出显示{month}', diveExperienceKeyReasons:'主要原因', diveExperienceDiveConditions:'潜水环境', diveExperienceInsufficientData:'数据不足', diveExperienceComfortable:'舒适', diveExperienceFavorable:'有利', diveExperienceMixed:'一般', diveExperienceDemanding:'较具挑战', diveExperienceDimensionDetails:'指标详情与来源', diveExperienceFish:'鱼类丰度展望', diveExperienceThermal:'热压力历史', diveExperienceReefEvidence:'珊瑚礁栖息地与珊瑚证据', diveExperienceIncluded:'已计入评分', diveExperienceReefIncluded:'礁体范围占比和珊瑚记录相对排名构成证据指数；这不代表活珊瑚覆盖率或珊瑚礁状况。', diveExperienceReefUnavailable:'需要礁体范围占比和珊瑚记录相对排名；缺失数据保持不可用。', diveExperienceFishUnavailable:'此网格没有 NRMN 调查衍生展望。', diveExperienceThermalUnavailable:'此网格没有 NOAA 珊瑚礁热压力年度历史。', diveExperienceSurveyDistanceUnavailable:'调查距离不可用', diveExperienceSourceDistanceUnavailable:'来源距离不可用', diveExperienceFromCellCenter:'距网格中心', diveExperienceToSourceGrid:'至来源网格点', diveExperienceNearestGrid:'最近的原生网格点', diveExperienceFishCaveat:'NRMN 记录表示实际记录到的调查单元；未记录到的遭遇不会被推定为零。鱼类数据为相对展望类别，且此来源不保留水体连通性信息。', diveExperienceThermalCaveat:'热压力不代表已观测到珊瑚白化或死亡。', diveExperienceCoralCaveat:'珊瑚记录仅作为珊瑚礁栖息地与珊瑚证据的一部分，不单独计分。', diveExperienceMethodology:'历史月度展望，不是预报或潜水安全评级。标签为暂定值。局部和每日环境可能不同。', diveExperienceLoadingMonth:'正在加载本月展望…', diveExperienceLoadingData:'正在加载月度展望数据…', diveExperienceTemporarilyUnavailable:'潜水体验展望暂时不可用。', diveExperienceNoCellSamples:'此位置没有受支持的海洋网格展望或物理环境样本。', diveExperiencePhysicalUnavailable:'物理环境读数不可用', diveExperienceCoverageUnavailable:'地图覆盖情况不可用', diveExperienceEligibleCells:'符合条件的海洋网格已评分', diveExperienceChartAria:'潜水体验月度评分，范围 0 至 100', diveExperienceNoScore:'无评分', diveExperienceConfidenceSuffix:'可信度', diveExperienceDimensionsSuffix:'项指标' },
-    ja: { diveExperienceModel:'モデル', diveExperienceGrid:'グリッド', diveExperienceMapColors:'地図の色', diveExperienceStatus:'状態', diveExperienceScoreRange:'スコア範囲', diveExperienceAnalysisGrid:'解析グリッド：0.5度セル', diveExperienceHistoricalOutlook:'過去の月別見通し', diveExperienceNearbyEstimate:'近隣推定値', diveExperienceNoPhysicalSample:'この地点に有効な物理環境サンプルはありません。', diveExperienceSourceDetailUnavailable:'物理環境サンプルのソース詳細は利用できません。', diveExperienceReasonSupports:'{metric}がダイビング環境を支えています', diveExperienceReasonLessFavorable:'{metric}はやや不利です', diveExperienceFishAbove:'魚類量の見通しは通常より高めです', diveExperienceFishBelow:'魚類量の見通しは通常より低めです', diveExperienceThermalFavorable:'過去の熱ストレス状況は良好です', diveExperienceThermalLessFavorable:'過去の熱ストレス状況はやや不利です', diveExperienceInsufficientReefData:'サンゴ礁データが不足しています', diveExperienceOutlookUnavailable:'見通しを利用できません', diveExperienceDimensionCount:'{count}/{total}項目のデータを利用可能', diveExperienceOverallConfidenceUnavailable:'全体の信頼度：利用不可', diveExperienceConfidenceLine:'信頼度：{confidence}', diveExperienceCompareMonths:'全月を比較', diveExperienceComparisonFailed:'月別の見通しを読み込めません。選択して再試行してください。', diveExperienceComparisonLoading:'{month}を読み込み中（{count}/12）…', diveExperienceComparisonCaption:'月別スコア · 0–100 · {month}を強調表示', diveExperienceKeyReasons:'主な理由', diveExperienceDiveConditions:'ダイビング環境', diveExperienceInsufficientData:'データ不足', diveExperienceComfortable:'快適', diveExperienceFavorable:'良好', diveExperienceMixed:'普通', diveExperienceDemanding:'やや厳しい', diveExperienceDimensionDetails:'各項目の詳細とデータソース', diveExperienceFish:'魚類量の見通し', diveExperienceThermal:'熱ストレスの履歴', diveExperienceReefEvidence:'サンゴ礁の生息環境とサンゴの記録', diveExperienceIncluded:'スコアに含む', diveExperienceReefIncluded:'地図上のサンゴ礁範囲とサンゴ記録の相対順位による指標です。生きたサンゴの被度や礁の状態を示すものではありません。', diveExperienceReefUnavailable:'地図上の礁の範囲とサンゴ記録の相対順位が必要です。欠けているデータは利用不可のままです。', diveExperienceFishUnavailable:'このセルではNRMN調査由来の見通しを利用できません。', diveExperienceThermalUnavailable:'このセルではNOAAの年間履歴を利用できません。', diveExperienceSurveyDistanceUnavailable:'調査地点までの距離は不明', diveExperienceSourceDistanceUnavailable:'データソースまでの距離は不明', diveExperienceFromCellCenter:'セル中心から', diveExperienceToSourceGrid:'ソースグリッド点まで', diveExperienceNearestGrid:'最寄りの元データグリッド', diveExperienceFishCaveat:'NRMNは調査で記録された単位を示します。記録のない遭遇をゼロとは推定していません。魚類値は相対的な見通しで、水域の連結性は含まれません。', diveExperienceThermalCaveat:'熱ストレス値は白化や死亡の観測を示すものではありません。', diveExperienceCoralCaveat:'サンゴ記録は生息環境の証拠の一部としてのみ使われ、独立した重みはありません。', diveExperienceMethodology:'過去の月別見通しであり、予報や安全評価ではありません。分類は暫定的です。実際の環境は場所や日によって異なります。', diveExperienceLoadingMonth:'今月の見通しを読み込み中…', diveExperienceLoadingData:'月別の見通しデータを読み込み中…', diveExperienceTemporarilyUnavailable:'ダイビング環境の見通しは一時的に利用できません。', diveExperienceNoCellSamples:'この地点に利用可能な海洋セルの見通しや物理サンプルがありません。', diveExperiencePhysicalUnavailable:'物理データを利用できません', diveExperienceCoverageUnavailable:'地図のカバー範囲は不明', diveExperienceEligibleCells:'対象となる海洋セルを採点済み', diveExperienceChartAria:'月別のダイビング環境スコア、0～100', diveExperienceNoScore:'スコアなし', diveExperienceConfidenceSuffix:'信頼度', diveExperienceDimensionsSuffix:'項目' }
-  };
-  for (const [lang, values] of Object.entries(DIVE_EXPERIENCE_COPY_I18N)) Object.assign(I18N[lang], values);
-  const DIVE_EXPERIENCE_TITLE_I18N = {
-    en:'Dive Experience Outlook', zh:'潜水体验展望', ja:'ダイビング体験の見通し', fr:'Perspectives de plongée', de:'Ausblick auf das Taucherlebnis',
-    nl:'Duikervaring in beeld', it:'Prospettiva sull’esperienza subacquea', ru:'Оценка условий для дайвинга', pt:'Perspectiva de mergulho',
-    sv:'Utsikter för dykupplevelsen', no:'Utsikter for dykkeopplevelsen', es:'Perspectiva de buceo', ko:'다이빙 경험 전망', id:'Prospek pengalaman menyelam'
-  };
-  for (const [lang, title] of Object.entries(DIVE_EXPERIENCE_TITLE_I18N)) I18N[lang].diveExperienceTitle = title;
-  const DIVE_EXPERIENCE_INFO_I18N = {
-    en:{ diveExperienceAboutCopy:'Historical monthly estimate of broad dive conditions from available physical and ecological data. It is not a dive-safety rating; actual conditions vary locally and day to day.', diveExperienceModelInfo:'7 weighted dimensions; some data may be unavailable at a location.', diveExperienceGridInfo:'0.5° output cells; input datasets have varying native resolutions.', diveExperienceMapColorsInfo:'Yellow is less favorable; dark purple-blue is more favorable. Opacity reflects evidence quality.' },
-    zh:{ diveExperienceAboutCopy:'根据可用的物理与生态数据，对潜水环境作出的历史月度估值。这不是潜水安全评级；实际环境会因地点和日期而异。', diveExperienceModelInfo:'由 7 项加权指标组成；部分位置可能缺少数据。', diveExperienceGridInfo:'输出网格为 0.5°；输入数据集的原生分辨率各不相同。', diveExperienceMapColorsInfo:'黄色表示较不理想，深紫蓝色表示较理想。不透明度反映证据质量。' },
-    ja:{ diveExperienceAboutCopy:'利用可能な物理・生態データに基づく、ダイビング環境の過去の月別推定です。安全評価ではなく、実際の環境は場所や日によって異なります。', diveExperienceModelInfo:'7項目を重み付けして評価します。地点によってデータがない項目があります。', diveExperienceGridInfo:'出力セルは0.5°です。入力データの元の解像度はそれぞれ異なります。', diveExperienceMapColorsInfo:'黄色はやや不利、濃い紫青色はより良好です。不透明度は根拠の質を表します。' },
-    fr:{ diveExperienceAboutCopy:'Estimation historique mensuelle des conditions de plongée, à partir des données physiques et écologiques disponibles. Ce n’est pas une note de sécurité ; les conditions varient selon le lieu et le jour.', diveExperienceModelInfo:'7 dimensions pondérées ; certaines données peuvent manquer selon le lieu.', diveExperienceGridInfo:'Cellules de sortie de 0,5° ; les résolutions natives des sources varient.', diveExperienceMapColorsInfo:'Le jaune indique des conditions moins favorables ; le violet-bleu foncé, plus favorables. L’opacité reflète la qualité des données.' },
-    de:{ diveExperienceAboutCopy:'Historische Monatsschätzung allgemeiner Tauchbedingungen aus verfügbaren physikalischen und ökologischen Daten. Keine Sicherheitsbewertung; die tatsächlichen Bedingungen unterscheiden sich örtlich und täglich.', diveExperienceModelInfo:'7 gewichtete Dimensionen; je nach Ort können Daten fehlen.', diveExperienceGridInfo:'Ausgabezellen mit 0,5°; die Quelldaten haben unterschiedliche native Auflösungen.', diveExperienceMapColorsInfo:'Gelb steht für weniger günstige, dunkles Violettblau für günstigere Bedingungen. Die Deckkraft zeigt die Belegqualität.' },
-    nl:{ diveExperienceAboutCopy:'Historische maandelijkse schatting van algemene duikomstandigheden op basis van beschikbare fysieke en ecologische gegevens. Geen veiligheidsbeoordeling; de omstandigheden verschillen per plek en dag.', diveExperienceModelInfo:'7 gewogen dimensies; gegevens kunnen per locatie ontbreken.', diveExperienceGridInfo:'Uitvoercellen van 0,5°; brongegevens hebben verschillende oorspronkelijke resoluties.', diveExperienceMapColorsInfo:'Geel betekent minder gunstig; donker paarsblauw gunstiger. De dekking geeft de bewijskwaliteit weer.' },
-    it:{ diveExperienceAboutCopy:'Stima storica mensile delle condizioni generali per le immersioni, basata sui dati fisici ed ecologici disponibili. Non è una valutazione di sicurezza; le condizioni cambiano in base al luogo e al giorno.', diveExperienceModelInfo:'7 dimensioni ponderate; alcuni dati possono mancare in determinate località.', diveExperienceGridInfo:'Celle di output da 0,5°; le risoluzioni native dei dati sorgente variano.', diveExperienceMapColorsInfo:'Il giallo indica condizioni meno favorevoli; il viola-blu scuro indica condizioni più favorevoli. L’opacità riflette la qualità delle evidenze.' },
-    ru:{ diveExperienceAboutCopy:'Историческая помесячная оценка общих условий для дайвинга по доступным физическим и экологическим данным. Это не оценка безопасности; реальные условия зависят от места и дня.', diveExperienceModelInfo:'7 взвешенных показателей; в некоторых местах данные могут отсутствовать.', diveExperienceGridInfo:'Выходные ячейки 0,5°; исходные данные имеют разное разрешение.', diveExperienceMapColorsInfo:'Жёлтый означает менее благоприятные условия, тёмный фиолетово-синий — более благоприятные. Непрозрачность отражает качество данных.' },
-    pt:{ diveExperienceAboutCopy:'Estimativa histórica mensal das condições gerais de mergulho, com base nos dados físicos e ecológicos disponíveis. Não é uma avaliação de segurança; as condições variam conforme o local e o dia.', diveExperienceModelInfo:'7 dimensões ponderadas; alguns dados podem não estar disponíveis em certos locais.', diveExperienceGridInfo:'Células de saída de 0,5°; as resoluções nativas das fontes variam.', diveExperienceMapColorsInfo:'Amarelo indica condições menos favoráveis; roxo-azul escuro, mais favoráveis. A opacidade representa a qualidade das evidências.' },
-    sv:{ diveExperienceAboutCopy:'Historisk månadsuppskattning av allmänna dykförhållanden utifrån tillgängliga fysiska och ekologiska data. Ingen säkerhetsbedömning; faktiska förhållanden varierar mellan platser och dagar.', diveExperienceModelInfo:'7 viktade dimensioner; data kan saknas på vissa platser.', diveExperienceGridInfo:'Utdata i 0,5°-celler; källornas ursprungliga upplösning varierar.', diveExperienceMapColorsInfo:'Gult betyder mindre gynnsamma förhållanden; mörkt lila-blått betyder mer gynnsamma. Opaciteten visar evidensens kvalitet.' },
-    no:{ diveExperienceAboutCopy:'Historisk månedsvurdering av generelle dykkerforhold basert på tilgjengelige fysiske og økologiske data. Ikke en sikkerhetsvurdering; forholdene varierer med sted og dag.', diveExperienceModelInfo:'7 vektede dimensjoner; data kan mangle enkelte steder.', diveExperienceGridInfo:'Utdata i 0,5°-celler; kildenes opprinnelige oppløsning varierer.', diveExperienceMapColorsInfo:'Gult betyr mindre gunstige forhold; mørk lilla-blått betyr mer gunstige. Opasiteten viser kvaliteten på dokumentasjonen.' },
-    es:{ diveExperienceAboutCopy:'Estimación histórica mensual de las condiciones generales de buceo a partir de los datos físicos y ecológicos disponibles. No es una valoración de seguridad; las condiciones varían según el lugar y el día.', diveExperienceModelInfo:'7 dimensiones ponderadas; puede faltar información en algunas ubicaciones.', diveExperienceGridInfo:'Celdas de salida de 0,5°; las resoluciones nativas de las fuentes varían.', diveExperienceMapColorsInfo:'El amarillo indica condiciones menos favorables; el violeta azulado oscuro, más favorables. La opacidad refleja la calidad de la evidencia.' },
-    ko:{ diveExperienceAboutCopy:'사용 가능한 물리·생태 자료로 산출한 일반적인 다이빙 조건의 과거 월별 추정치입니다. 안전 등급이 아니며 실제 조건은 장소와 날짜에 따라 달라집니다.', diveExperienceModelInfo:'7개 가중 지표를 사용하며 위치에 따라 일부 자료가 없을 수 있습니다.', diveExperienceGridInfo:'출력 셀은 0.5°이며 입력 데이터의 원래 해상도는 서로 다릅니다.', diveExperienceMapColorsInfo:'노란색은 덜 유리하고 짙은 보라·파란색은 더 유리합니다. 불투명도는 근거의 품질을 나타냅니다.' },
-    id:{ diveExperienceAboutCopy:'Perkiraan historis bulanan kondisi menyelam umum dari data fisik dan ekologi yang tersedia. Ini bukan penilaian keselamatan; kondisi nyata berbeda menurut lokasi dan hari.', diveExperienceModelInfo:'7 dimensi berbobot; beberapa data mungkin tidak tersedia di lokasi tertentu.', diveExperienceGridInfo:'Sel keluaran 0,5°; resolusi asli data masukan bervariasi.', diveExperienceMapColorsInfo:'Kuning menunjukkan kondisi kurang mendukung; ungu-biru gelap lebih mendukung. Opasitas menunjukkan kualitas bukti.' }
-  };
-  for (const [lang, values] of Object.entries(DIVE_EXPERIENCE_INFO_I18N)) Object.assign(I18N[lang], values);
-  const DIVE_EXPERIENCE_LABEL_I18N = {
-    en:{ diveExperienceModel:'Model', diveExperienceGrid:'Grid', diveExperienceMapColors:'Map colors', diveExperienceStatus:'Status', diveExperienceScoreRange:'Score range', diveExperienceAnalysisGrid:'Analysis grid: 0.5 degree cells', diveExperienceHistoricalOutlook:'Historical monthly outlook', diveExperienceCompareMonths:'Compare all months', diveExperienceKeyReasons:'Key reasons', diveExperienceDiveConditions:'Dive Conditions', diveExperienceInsufficientData:'Insufficient data', diveExperienceDimensionDetails:'Dimension details and sources', diveExperienceFish:'Fish abundance outlook', diveExperienceThermal:'Thermal stress history', diveExperienceReefEvidence:'Reef habitat & coral evidence', diveExperienceYears:'years', diveExperienceNoScore:'No score' },
-    zh:{ diveExperienceModel:'模型', diveExperienceGrid:'网格', diveExperienceMapColors:'地图颜色', diveExperienceStatus:'状态', diveExperienceScoreRange:'评分范围', diveExperienceAnalysisGrid:'分析网格：0.5 度单元', diveExperienceHistoricalOutlook:'历史月度展望', diveExperienceCompareMonths:'比较所有月份', diveExperienceKeyReasons:'主要原因', diveExperienceDiveConditions:'潜水环境', diveExperienceInsufficientData:'数据不足', diveExperienceDimensionDetails:'指标详情与来源', diveExperienceFish:'鱼类丰度展望', diveExperienceThermal:'热压力历史', diveExperienceReefEvidence:'珊瑚礁栖息地与珊瑚证据', diveExperienceYears:'年', diveExperienceNoScore:'无评分' },
-    ja:{ diveExperienceModel:'モデル', diveExperienceGrid:'グリッド', diveExperienceMapColors:'地図の色', diveExperienceStatus:'状態', diveExperienceScoreRange:'スコア範囲', diveExperienceAnalysisGrid:'解析グリッド：0.5度セル', diveExperienceHistoricalOutlook:'過去の月別見通し', diveExperienceCompareMonths:'全月を比較', diveExperienceKeyReasons:'主な理由', diveExperienceDiveConditions:'ダイビング環境', diveExperienceInsufficientData:'データ不足', diveExperienceDimensionDetails:'各項目の詳細とデータソース', diveExperienceFish:'魚類量の見通し', diveExperienceThermal:'熱ストレスの履歴', diveExperienceReefEvidence:'サンゴ礁の生息環境とサンゴの記録', diveExperienceYears:'年', diveExperienceNoScore:'スコアなし' },
-    fr:{ diveExperienceModel:'Modèle', diveExperienceGrid:'Grille', diveExperienceMapColors:'Couleurs de la carte', diveExperienceStatus:'État', diveExperienceScoreRange:'Échelle du score', diveExperienceAnalysisGrid:'Grille d’analyse : cellules de 0,5°', diveExperienceHistoricalOutlook:'Tendance mensuelle historique', diveExperienceCompareMonths:'Comparer tous les mois', diveExperienceKeyReasons:'Facteurs principaux', diveExperienceDiveConditions:'Conditions de plongée', diveExperienceInsufficientData:'Données insuffisantes', diveExperienceDimensionDetails:'Détails des dimensions et sources', diveExperienceFish:'Tendance de l’abondance des poissons', diveExperienceThermal:'Historique du stress thermique', diveExperienceReefEvidence:'Habitat récifal et données coralliennes', diveExperienceYears:'ans', diveExperienceNoScore:'Pas de score' },
-    de:{ diveExperienceModel:'Modell', diveExperienceGrid:'Raster', diveExperienceMapColors:'Kartenfarben', diveExperienceStatus:'Status', diveExperienceScoreRange:'Punkteskala', diveExperienceAnalysisGrid:'Analyseraster: 0,5°-Zellen', diveExperienceHistoricalOutlook:'Historischer Monatsausblick', diveExperienceCompareMonths:'Alle Monate vergleichen', diveExperienceKeyReasons:'Wichtige Faktoren', diveExperienceDiveConditions:'Tauchbedingungen', diveExperienceInsufficientData:'Nicht genügend Daten', diveExperienceDimensionDetails:'Details und Quellen der Dimensionen', diveExperienceFish:'Ausblick zum Fischbestand', diveExperienceThermal:'Hitzestressverlauf', diveExperienceReefEvidence:'Rifflebensraum und Korallendaten', diveExperienceYears:'Jahre', diveExperienceNoScore:'Keine Bewertung' },
-    nl:{ diveExperienceModel:'Model', diveExperienceGrid:'Raster', diveExperienceMapColors:'Kaartkleuren', diveExperienceStatus:'Status', diveExperienceScoreRange:'Scorebereik', diveExperienceAnalysisGrid:'Analyseraster: cellen van 0,5°', diveExperienceHistoricalOutlook:'Historisch maandoverzicht', diveExperienceCompareMonths:'Alle maanden vergelijken', diveExperienceKeyReasons:'Belangrijkste redenen', diveExperienceDiveConditions:'Duikomstandigheden', diveExperienceInsufficientData:'Onvoldoende gegevens', diveExperienceDimensionDetails:'Details en bronnen per dimensie', diveExperienceFish:'Verwachting visrijkdom', diveExperienceThermal:'Geschiedenis van hittestress', diveExperienceReefEvidence:'Rifhabitat en koraalbewijs', diveExperienceYears:'jaar', diveExperienceNoScore:'Geen score' },
-    it:{ diveExperienceModel:'Modello', diveExperienceGrid:'Griglia', diveExperienceMapColors:'Colori della mappa', diveExperienceStatus:'Stato', diveExperienceScoreRange:'Intervallo del punteggio', diveExperienceAnalysisGrid:'Griglia di analisi: celle da 0,5°', diveExperienceHistoricalOutlook:'Prospettiva mensile storica', diveExperienceCompareMonths:'Confronta tutti i mesi', diveExperienceKeyReasons:'Fattori principali', diveExperienceDiveConditions:'Condizioni di immersione', diveExperienceInsufficientData:'Dati insufficienti', diveExperienceDimensionDetails:'Dettagli e fonti delle dimensioni', diveExperienceFish:'Prospettiva sull’abbondanza dei pesci', diveExperienceThermal:'Storico dello stress termico', diveExperienceReefEvidence:'Habitat della barriera e dati sui coralli', diveExperienceYears:'anni', diveExperienceNoScore:'Nessun punteggio' },
-    ru:{ diveExperienceModel:'Модель', diveExperienceGrid:'Сетка', diveExperienceMapColors:'Цвета карты', diveExperienceStatus:'Статус', diveExperienceScoreRange:'Диапазон оценки', diveExperienceAnalysisGrid:'Расчётная сетка: ячейки 0,5°', diveExperienceHistoricalOutlook:'Историческая помесячная оценка', diveExperienceCompareMonths:'Сравнить все месяцы', diveExperienceKeyReasons:'Основные факторы', diveExperienceDiveConditions:'Условия для дайвинга', diveExperienceInsufficientData:'Недостаточно данных', diveExperienceDimensionDetails:'Подробности и источники показателей', diveExperienceFish:'Оценка численности рыб', diveExperienceThermal:'История теплового стресса', diveExperienceReefEvidence:'Среда рифа и данные о кораллах', diveExperienceYears:'лет', diveExperienceNoScore:'Нет оценки' },
-    pt:{ diveExperienceModel:'Modelo', diveExperienceGrid:'Grade', diveExperienceMapColors:'Cores do mapa', diveExperienceStatus:'Estado', diveExperienceScoreRange:'Intervalo da pontuação', diveExperienceAnalysisGrid:'Grade de análise: células de 0,5°', diveExperienceHistoricalOutlook:'Perspectiva mensal histórica', diveExperienceCompareMonths:'Comparar todos os meses', diveExperienceKeyReasons:'Principais fatores', diveExperienceDiveConditions:'Condições de mergulho', diveExperienceInsufficientData:'Dados insuficientes', diveExperienceDimensionDetails:'Detalhes e fontes das dimensões', diveExperienceFish:'Perspectiva da abundância de peixes', diveExperienceThermal:'Histórico de estresse térmico', diveExperienceReefEvidence:'Habitat do recife e evidências de corais', diveExperienceYears:'anos', diveExperienceNoScore:'Sem pontuação' },
-    sv:{ diveExperienceModel:'Modell', diveExperienceGrid:'Rutnät', diveExperienceMapColors:'Kartfärger', diveExperienceStatus:'Status', diveExperienceScoreRange:'Poängintervall', diveExperienceAnalysisGrid:'Analysrutnät: 0,5°-celler', diveExperienceHistoricalOutlook:'Historisk månadsöversikt', diveExperienceCompareMonths:'Jämför alla månader', diveExperienceKeyReasons:'Viktiga faktorer', diveExperienceDiveConditions:'Dykförhållanden', diveExperienceInsufficientData:'Otillräckliga data', diveExperienceDimensionDetails:'Detaljer och källor för dimensionerna', diveExperienceFish:'Utsikter för fiskförekomst', diveExperienceThermal:'Historik över värmestress', diveExperienceReefEvidence:'Revhabitat och korallunderlag', diveExperienceYears:'år', diveExperienceNoScore:'Ingen poäng' },
-    no:{ diveExperienceModel:'Modell', diveExperienceGrid:'Rutenett', diveExperienceMapColors:'Kartfarger', diveExperienceStatus:'Status', diveExperienceScoreRange:'Poengområde', diveExperienceAnalysisGrid:'Analyserutenett: 0,5°-celler', diveExperienceHistoricalOutlook:'Historisk månedsoversikt', diveExperienceCompareMonths:'Sammenlign alle måneder', diveExperienceKeyReasons:'Viktige faktorer', diveExperienceDiveConditions:'Dykkerforhold', diveExperienceInsufficientData:'Utilstrekkelige data', diveExperienceDimensionDetails:'Detaljer og kilder for dimensjonene', diveExperienceFish:'Utsikter for fiskeforekomst', diveExperienceThermal:'Historikk over varmestress', diveExperienceReefEvidence:'Revhabitat og koralldata', diveExperienceYears:'år', diveExperienceNoScore:'Ingen poengsum' },
-    es:{ diveExperienceModel:'Modelo', diveExperienceGrid:'Cuadrícula', diveExperienceMapColors:'Colores del mapa', diveExperienceStatus:'Estado', diveExperienceScoreRange:'Rango de puntuación', diveExperienceAnalysisGrid:'Cuadrícula de análisis: celdas de 0,5°', diveExperienceHistoricalOutlook:'Perspectiva mensual histórica', diveExperienceCompareMonths:'Comparar todos los meses', diveExperienceKeyReasons:'Factores principales', diveExperienceDiveConditions:'Condiciones de buceo', diveExperienceInsufficientData:'Datos insuficientes', diveExperienceDimensionDetails:'Detalles y fuentes de las dimensiones', diveExperienceFish:'Perspectiva de abundancia de peces', diveExperienceThermal:'Historial del estrés térmico', diveExperienceReefEvidence:'Hábitat del arrecife y datos de coral', diveExperienceYears:'años', diveExperienceNoScore:'Sin puntuación' },
-    ko:{ diveExperienceModel:'모델', diveExperienceGrid:'격자', diveExperienceMapColors:'지도 색상', diveExperienceStatus:'상태', diveExperienceScoreRange:'점수 범위', diveExperienceAnalysisGrid:'분석 격자: 0.5도 셀', diveExperienceHistoricalOutlook:'과거 월별 전망', diveExperienceCompareMonths:'모든 월 비교', diveExperienceKeyReasons:'주요 요인', diveExperienceDiveConditions:'다이빙 조건', diveExperienceInsufficientData:'자료 부족', diveExperienceDimensionDetails:'항목별 세부 정보와 출처', diveExperienceFish:'어류 풍부도 전망', diveExperienceThermal:'열 스트레스 이력', diveExperienceReefEvidence:'산호초 서식지 및 산호 자료', diveExperienceYears:'년', diveExperienceNoScore:'점수 없음' },
-    id:{ diveExperienceModel:'Model', diveExperienceGrid:'Grid', diveExperienceMapColors:'Warna peta', diveExperienceStatus:'Status', diveExperienceScoreRange:'Rentang skor', diveExperienceAnalysisGrid:'Grid analisis: sel 0,5°', diveExperienceHistoricalOutlook:'Prospek bulanan historis', diveExperienceCompareMonths:'Bandingkan semua bulan', diveExperienceKeyReasons:'Faktor utama', diveExperienceDiveConditions:'Kondisi menyelam', diveExperienceInsufficientData:'Data tidak cukup', diveExperienceDimensionDetails:'Rincian dan sumber dimensi', diveExperienceFish:'Prospek kelimpahan ikan', diveExperienceThermal:'Riwayat stres panas', diveExperienceReefEvidence:'Habitat terumbu dan bukti karang', diveExperienceYears:'tahun', diveExperienceNoScore:'Tanpa skor' }
-  };
-  for (const [lang, values] of Object.entries(DIVE_EXPERIENCE_LABEL_I18N)) Object.assign(I18N[lang], values);
-  const DIVE_EXPERIENCE_DETAIL_I18N = {
-    en:{ diveExperienceReefIncluded:'Mapped reef-footprint share and Coral Records relative rank form an evidence index; this is not live-coral cover or reef condition.', diveExperienceReefUnavailable:'Requires both mapped reef-footprint share and Coral Records relative rank; missing inputs remain unavailable.', diveExperienceFishCaveat:'NRMN records are positive recorded survey units; missing encounters were not reconstructed as zero. Fish values are relative outlook categories, and this source does not retain water-component connectivity.', diveExperienceThermalCaveat:'Thermal stress does not confirm bleaching or mortality.', diveExperienceCoralCaveat:'Coral Records contribute only as evidence within Reef habitat & coral evidence and have no independent score weight.', diveExperienceMethodology:'Historical monthly outlook, not a forecast or dive-safety rating. Labels are provisional. Conditions can vary locally and day to day.' },
-    zh:{ diveExperienceReefIncluded:'地图珊瑚礁范围占比和珊瑚记录相对排名构成证据指数；这不代表活珊瑚覆盖率或珊瑚礁状况。', diveExperienceReefUnavailable:'需要地图珊瑚礁范围占比和珊瑚记录相对排名；缺少的数据保持不可用。', diveExperienceFishCaveat:'NRMN 数据只表示调查中实际记录到的调查单元；未记录遭遇不会被推定为零。鱼类数据是相对展望类别，且来源不包含水体连通性。', diveExperienceThermalCaveat:'热压力不代表已观测到珊瑚白化或死亡。', diveExperienceCoralCaveat:'珊瑚记录只作为珊瑚礁栖息地与珊瑚证据的一部分，不单独计分。', diveExperienceMethodology:'历史月度展望，不是预报或潜水安全评级。标签为暂定值。局部和每日环境可能不同。' },
-    ja:{ diveExperienceReefIncluded:'地図上のサンゴ礁範囲とサンゴ記録の相対順位による指標です。生きたサンゴの被度や礁の状態を示すものではありません。', diveExperienceReefUnavailable:'地図上の礁の範囲とサンゴ記録の相対順位が必要です。欠けているデータは利用不可のままです。', diveExperienceFishCaveat:'NRMNは調査で記録された単位を示します。記録のない遭遇をゼロとは推定していません。魚類値は相対的な見通しで、水域の連結性は含まれません。', diveExperienceThermalCaveat:'熱ストレス値は白化や死亡の観測を示すものではありません。', diveExperienceCoralCaveat:'サンゴ記録は生息環境の証拠の一部としてのみ使われ、独立した重みはありません。', diveExperienceMethodology:'過去の月別見通しであり、予報や安全評価ではありません。分類は暫定的です。実際の環境は場所や日によって異なります。' },
-    fr:{ diveExperienceReefIncluded:'La part de récif cartographiée et le rang relatif des observations coralliennes forment un indice, pas une mesure du corail vivant ni de l’état du récif.', diveExperienceReefUnavailable:'La part de récif cartographiée et le rang des observations coralliennes sont tous deux requis ; les données manquantes restent indisponibles.', diveExperienceFishCaveat:'NRMN recense les unités effectivement observées ; les rencontres manquantes ne sont pas supposées nulles. Les poissons sont présentés par catégories relatives, sans connectivité des masses d’eau.', diveExperienceThermalCaveat:'Le stress thermique ne confirme pas un blanchissement ou une mortalité observés.', diveExperienceCoralCaveat:'Les observations coralliennes servent uniquement d’indice d’habitat et n’ont pas de poids de score indépendant.', diveExperienceMethodology:'Tendance mensuelle historique, pas une prévision ni une note de sécurité. Les catégories sont provisoires ; les conditions varient selon le lieu et le jour.' },
-    de:{ diveExperienceReefIncluded:'Kartierter Riffanteil und relativer Rang der Korallendaten bilden einen Belegindex, keine Messung lebender Korallenbedeckung oder des Riffzustands.', diveExperienceReefUnavailable:'Kartierter Riffanteil und relativer Rang der Korallendaten werden beide benötigt; fehlende Eingaben bleiben nicht verfügbar.', diveExperienceFishCaveat:'NRMN erfasst tatsächlich beobachtete Erhebungseinheiten; fehlende Begegnungen werden nicht als null ergänzt. Fischwerte sind relative Kategorien ohne Informationen zur Wasserkonnektivität.', diveExperienceThermalCaveat:'Hitzestress bestätigt keine beobachtete Korallenbleiche oder Sterblichkeit.', diveExperienceCoralCaveat:'Korallendaten dienen nur als Beleg für Rifflebensraum und haben kein eigenes Scoregewicht.', diveExperienceMethodology:'Historischer Monatsausblick, keine Vorhersage oder Sicherheitsbewertung. Kategorien sind vorläufig; Bedingungen ändern sich je nach Ort und Tag.' },
-    nl:{ diveExperienceReefIncluded:'Het in kaart gebrachte rifoppervlak en de relatieve rang van koraalgegevens vormen een bewijsindex, geen meting van levend koraal of rifconditie.', diveExperienceReefUnavailable:'Zowel het in kaart gebrachte rifoppervlak als de relatieve rang van koraalgegevens zijn nodig; ontbrekende invoer blijft onbekend.', diveExperienceFishCaveat:'NRMN registreert waargenomen meeteenheden; ontbrekende waarnemingen zijn niet als nul ingevuld. Viswaarden zijn relatieve categorieën zonder informatie over waterverbindingen.', diveExperienceThermalCaveat:'Hittestress bevestigt geen waargenomen verbleking of sterfte.', diveExperienceCoralCaveat:'Koraalgegevens tellen alleen mee als bewijs voor rifhabitat en hebben geen eigen scoregewicht.', diveExperienceMethodology:'Historisch maandoverzicht, geen voorspelling of veiligheidsbeoordeling. Categorieën zijn voorlopig; omstandigheden verschillen per plek en dag.' },
-    it:{ diveExperienceReefIncluded:'La quota di barriera mappata e il rango relativo dei dati sui coralli formano un indice, non una misura del corallo vivo o dello stato del reef.', diveExperienceReefUnavailable:'Servono sia la quota di barriera mappata sia il rango relativo dei dati sui coralli; gli input mancanti restano non disponibili.', diveExperienceFishCaveat:'NRMN registra unità effettivamente osservate; gli incontri mancanti non sono stati considerati pari a zero. I valori dei pesci sono categorie relative senza dati sulla connettività delle acque.', diveExperienceThermalCaveat:'Lo stress termico non conferma sbiancamento o mortalità osservati.', diveExperienceCoralCaveat:'I dati sui coralli contribuiscono solo come evidenza dell’habitat e non hanno un peso indipendente.', diveExperienceMethodology:'Prospettiva mensile storica, non una previsione né una valutazione di sicurezza. Le categorie sono provvisorie; le condizioni variano per luogo e giorno.' },
-    ru:{ diveExperienceReefIncluded:'Доля картированного рифа и относительный ранг данных о кораллах образуют индекс свидетельств, а не показатель живого кораллового покрова или состояния рифа.', diveExperienceReefUnavailable:'Требуются доля картированного рифа и относительный ранг данных о кораллах; отсутствующие значения остаются недоступными.', diveExperienceFishCaveat:'NRMN содержит фактически зарегистрированные единицы обследования; пропущенные встречи не считались нулевыми. Категории численности рыб относительные и не отражают связность водных компонентов.', diveExperienceThermalCaveat:'Тепловой стресс не подтверждает наблюдавшееся обесцвечивание или гибель кораллов.', diveExperienceCoralCaveat:'Данные о кораллах используются только как свидетельство среды обитания рифа и не имеют отдельного веса.', diveExperienceMethodology:'Историческая помесячная оценка, не прогноз и не оценка безопасности. Категории предварительные; условия зависят от места и дня.' },
-    pt:{ diveExperienceReefIncluded:'A proporção de recife mapeado e a posição relativa dos registos de corais formam um índice de evidência, não uma medida de cobertura de coral vivo ou do estado do recife.', diveExperienceReefUnavailable:'São necessários a proporção de recife mapeado e a posição relativa dos registos de corais; dados ausentes permanecem indisponíveis.', diveExperienceFishCaveat:'O NRMN regista unidades observadas; encontros ausentes não foram tratados como zero. Os valores de peixes são categorias relativas e não incluem conectividade entre massas de água.', diveExperienceThermalCaveat:'O estresse térmico não confirma branqueamento ou mortalidade observados.', diveExperienceCoralCaveat:'Os registos de corais servem apenas como evidência de habitat e não têm peso próprio na pontuação.', diveExperienceMethodology:'Perspectiva mensal histórica, não uma previsão nem avaliação de segurança. As categorias são provisórias; as condições variam por local e dia.' },
-    sv:{ diveExperienceReefIncluded:'Kartlagd revandel och relativ rang för korallobservationer bildar ett evidensindex, inte ett mått på levande koralltäckning eller revets tillstånd.', diveExperienceReefUnavailable:'Både kartlagd revandel och relativ rang för korallobservationer krävs; saknade värden förblir otillgängliga.', diveExperienceFishCaveat:'NRMN visar registrerade undersökningsenheter; saknade möten har inte räknats som noll. Fiskvärden är relativa kategorier utan information om vattenkonnektivitet.', diveExperienceThermalCaveat:'Värmestress bekräftar inte observerad blekning eller dödlighet.', diveExperienceCoralCaveat:'Korallobservationer används enbart som habitatunderlag och har ingen egen poängvikt.', diveExperienceMethodology:'Historisk månadsöversikt, inte en prognos eller säkerhetsbedömning. Kategorierna är preliminära; förhållanden varierar mellan plats och dag.' },
-    no:{ diveExperienceReefIncluded:'Kartlagt revareal og relativ rangering av koralldata danner en evidensindeks, ikke et mål på levende koralldekke eller revets tilstand.', diveExperienceReefUnavailable:'Både kartlagt revareal og relativ rangering av koralldata kreves; manglende verdier forblir utilgjengelige.', diveExperienceFishCaveat:'NRMN viser registrerte undersøkelsesenheter; manglende møter er ikke satt til null. Fiskedata er relative kategorier uten informasjon om vannforbindelser.', diveExperienceThermalCaveat:'Varmestress bekrefter ikke observert bleking eller dødelighet.', diveExperienceCoralCaveat:'Koralldata brukes bare som habitatgrunnlag og har ingen egen poengvekt.', diveExperienceMethodology:'Historisk månedsoversikt, ikke en prognose eller sikkerhetsvurdering. Kategoriene er foreløpige; forhold varierer med sted og dag.' },
-    es:{ diveExperienceReefIncluded:'La proporción de arrecife cartografiado y el rango relativo de los registros de coral forman un índice de evidencia, no una medida de coral vivo ni del estado del arrecife.', diveExperienceReefUnavailable:'Se necesitan tanto la proporción de arrecife cartografiado como el rango relativo de los registros; los datos ausentes siguen sin estar disponibles.', diveExperienceFishCaveat:'NRMN registra unidades observadas; los encuentros ausentes no se reconstruyen como cero. Los valores de peces son categorías relativas y no conservan la conectividad del agua.', diveExperienceThermalCaveat:'El estrés térmico no confirma blanqueamiento ni mortalidad observados.', diveExperienceCoralCaveat:'Los registros de coral solo aportan evidencia de hábitat y no tienen un peso de puntuación independiente.', diveExperienceMethodology:'Perspectiva mensual histórica, no un pronóstico ni una valoración de seguridad. Las categorías son provisionales; las condiciones varían según el lugar y el día.' },
-    ko:{ diveExperienceReefIncluded:'지도에 표시된 산호초 면적 비율과 산호 기록의 상대 순위로 근거 지수를 구성합니다. 살아 있는 산호 피복률이나 산호초 상태를 뜻하지 않습니다.', diveExperienceReefUnavailable:'지도 산호초 면적 비율과 산호 기록의 상대 순위가 모두 필요하며, 누락된 입력은 사용할 수 없는 상태로 유지됩니다.', diveExperienceFishCaveat:'NRMN은 실제 조사에서 기록된 단위를 표시하며 누락된 관측을 0으로 추정하지 않습니다. 어류 값은 상대 범주이며 수역 간 연결성은 포함하지 않습니다.', diveExperienceThermalCaveat:'열 스트레스는 관찰된 백화나 폐사를 확인해 주지 않습니다.', diveExperienceCoralCaveat:'산호 기록은 서식지 근거로만 사용하며 별도 점수 가중치는 없습니다.', diveExperienceMethodology:'과거 월별 전망이며 예보나 안전 등급이 아닙니다. 범주는 잠정적이며 조건은 장소와 날짜에 따라 달라집니다.' },
-    id:{ diveExperienceReefIncluded:'Proporsi terumbu yang dipetakan dan peringkat relatif data karang membentuk indeks bukti, bukan ukuran tutupan karang hidup atau kondisi terumbu.', diveExperienceReefUnavailable:'Proporsi terumbu yang dipetakan dan peringkat relatif data karang sama-sama diperlukan; masukan yang hilang tetap tidak tersedia.', diveExperienceFishCaveat:'NRMN mencatat unit survei yang teramati; pertemuan yang tidak tercatat tidak dianggap nol. Nilai ikan adalah kategori relatif dan tidak mencakup keterhubungan komponen air.', diveExperienceThermalCaveat:'Stres panas tidak mengonfirmasi pemutihan atau kematian yang teramati.', diveExperienceCoralCaveat:'Catatan karang hanya menjadi bukti habitat dan tidak memiliki bobot skor tersendiri.', diveExperienceMethodology:'Prospek historis bulanan, bukan prakiraan atau penilaian keselamatan menyelam. Kategori masih sementara; kondisi berbeda menurut lokasi dan hari.' }
-  };
-  for (const [lang, values] of Object.entries(DIVE_EXPERIENCE_DETAIL_I18N)) Object.assign(I18N[lang], values);
-  const DIVE_EXPERIENCE_SOURCE_DISTANCE_I18N = {
-    en:'from source', zh:'距数据源', ja:'データソースから', fr:'de la source', de:'von der Quelle', nl:'vanaf de bron',
-    it:'dalla fonte', ru:'от источника', pt:'da fonte', sv:'från källan', no:'fra kilden', es:'de la fuente', ko:'출처로부터', id:'dari sumber'
-  };
-  for (const [lang, text] of Object.entries(DIVE_EXPERIENCE_SOURCE_DISTANCE_I18N)) I18N[lang].diveExperienceFromSource = text;
-  const REEF_CONDITION_COPY_I18N = {
-    en:{ reefOceanHistoryTitle:'Ocean heat history', reefFieldMetricTitle:'Reef Condition', reefMetric:'Metric', reefPressureCategory:'Environmental pressure', reefPeriod:'Period', reefPeakSeverity:'Peak severity', reefPeakMonth:'Peak month', reefHeatwaveDays:'Heatwave days', reefStrongDays:'Strong+ days', reefSevereDays:'Severe+ days', reefLongestEvent:'Longest event', reefRecentPeriod:'recent period', reefAdditionalDetails:'Additional heat-stress details', reefSourcePeriod:'Source period', reefNonePeriod:'None during this period', reefUnavailable:'Unavailable' },
-    zh:{ reefOceanHistoryTitle:'海洋热浪历史', reefFieldMetricTitle:'珊瑚礁状况', reefMetric:'指标', reefPressureCategory:'环境压力指标', reefPeriod:'时期', reefPeakSeverity:'最高强度', reefPeakMonth:'峰值月份', reefHeatwaveDays:'海洋热浪天数', reefStrongDays:'强及以上天数', reefSevereDays:'严重及以上天数', reefLongestEvent:'最长事件', reefRecentPeriod:'近期时段', reefAdditionalDetails:'其他热压力详情', reefSourcePeriod:'数据时段', reefNonePeriod:'此时段内无热浪', reefUnavailable:'不可用' },
-    ja:{ reefOceanHistoryTitle:'海洋熱波の履歴', reefFieldMetricTitle:'サンゴ礁の状態', reefMetric:'指標', reefPressureCategory:'環境ストレス指標', reefPeriod:'期間', reefPeakSeverity:'最大強度', reefPeakMonth:'ピーク月', reefHeatwaveDays:'海洋熱波の日数', reefStrongDays:'強以上の日数', reefSevereDays:'深刻以上の日数', reefLongestEvent:'最長イベント', reefRecentPeriod:'最近の期間', reefAdditionalDetails:'熱ストレスの詳細', reefSourcePeriod:'データ期間', reefNonePeriod:'この期間に熱波なし', reefUnavailable:'利用不可' },
-    fr:{ reefOceanHistoryTitle:'Historique de la chaleur océanique', reefFieldMetricTitle:'État du récif', reefMetric:'Indicateur', reefPressureCategory:'Pression environnementale', reefPeriod:'Période', reefPeakSeverity:'Intensité maximale', reefPeakMonth:'Mois du pic', reefHeatwaveDays:'Jours de vague de chaleur', reefStrongDays:'Jours forts ou plus', reefSevereDays:'Jours sévères ou plus', reefLongestEvent:'Épisode le plus long', reefRecentPeriod:'période récente', reefAdditionalDetails:'Détails du stress thermique', reefSourcePeriod:'Période source', reefNonePeriod:'Aucune durant cette période', reefUnavailable:'Indisponible' },
-    de:{ reefOceanHistoryTitle:'Verlauf der Meereswärme', reefFieldMetricTitle:'Riffzustand', reefMetric:'Messgröße', reefPressureCategory:'Umweltdruck', reefPeriod:'Zeitraum', reefPeakSeverity:'Höchste Stärke', reefPeakMonth:'Monat des Höchstwerts', reefHeatwaveDays:'Tage mit mariner Hitzewelle', reefStrongDays:'Starke oder mehr Tage', reefSevereDays:'Schwere oder mehr Tage', reefLongestEvent:'Längstes Ereignis', reefRecentPeriod:'jüngerer Zeitraum', reefAdditionalDetails:'Weitere Hitzestressdetails', reefSourcePeriod:'Quellzeitraum', reefNonePeriod:'Keine in diesem Zeitraum', reefUnavailable:'Nicht verfügbar' },
-    nl:{ reefOceanHistoryTitle:'Geschiedenis van oceaanhitte', reefFieldMetricTitle:'Rifconditie', reefMetric:'Maatstaf', reefPressureCategory:'Milieudruk', reefPeriod:'Periode', reefPeakSeverity:'Hoogste ernst', reefPeakMonth:'Piekmaand', reefHeatwaveDays:'Dagen met hittegolf', reefStrongDays:'Sterke of zwaardere dagen', reefSevereDays:'Ernstige of zwaardere dagen', reefLongestEvent:'Langste gebeurtenis', reefRecentPeriod:'recente periode', reefAdditionalDetails:'Extra details over hittestress', reefSourcePeriod:'Bronperiode', reefNonePeriod:'Geen tijdens deze periode', reefUnavailable:'Niet beschikbaar' },
-    it:{ reefOceanHistoryTitle:'Storico del calore oceanico', reefFieldMetricTitle:'Condizione della barriera', reefMetric:'Indicatore', reefPressureCategory:'Pressione ambientale', reefPeriod:'Periodo', reefPeakSeverity:'Intensità massima', reefPeakMonth:'Mese del picco', reefHeatwaveDays:'Giorni di ondata di calore', reefStrongDays:'Giorni forti o superiori', reefSevereDays:'Giorni gravi o superiori', reefLongestEvent:'Evento più lungo', reefRecentPeriod:'periodo recente', reefAdditionalDetails:'Dettagli aggiuntivi sullo stress termico', reefSourcePeriod:'Periodo della fonte', reefNonePeriod:'Nessuna in questo periodo', reefUnavailable:'Non disponibile' },
-    ru:{ reefOceanHistoryTitle:'История океанской жары', reefFieldMetricTitle:'Состояние рифа', reefMetric:'Показатель', reefPressureCategory:'Экологическое воздействие', reefPeriod:'Период', reefPeakSeverity:'Максимальная сила', reefPeakMonth:'Месяц пика', reefHeatwaveDays:'Дни морской жары', reefStrongDays:'Дни сильной жары и выше', reefSevereDays:'Дни экстремальной жары и выше', reefLongestEvent:'Самое долгое событие', reefRecentPeriod:'недавний период', reefAdditionalDetails:'Дополнительные сведения о тепловом стрессе', reefSourcePeriod:'Период источника', reefNonePeriod:'В этот период не наблюдалось', reefUnavailable:'Недоступно' },
-    pt:{ reefOceanHistoryTitle:'Histórico de calor oceânico', reefFieldMetricTitle:'Condição do recife', reefMetric:'Métrica', reefPressureCategory:'Pressão ambiental', reefPeriod:'Período', reefPeakSeverity:'Intensidade máxima', reefPeakMonth:'Mês de pico', reefHeatwaveDays:'Dias de onda de calor', reefStrongDays:'Dias fortes ou superiores', reefSevereDays:'Dias severos ou superiores', reefLongestEvent:'Evento mais longo', reefRecentPeriod:'período recente', reefAdditionalDetails:'Detalhes adicionais do estresse térmico', reefSourcePeriod:'Período da fonte', reefNonePeriod:'Nenhuma neste período', reefUnavailable:'Indisponível' },
-    sv:{ reefOceanHistoryTitle:'Historik över havsvärme', reefFieldMetricTitle:'Revets tillstånd', reefMetric:'Mått', reefPressureCategory:'Miljöpåverkan', reefPeriod:'Period', reefPeakSeverity:'Högsta styrka', reefPeakMonth:'Toppmånad', reefHeatwaveDays:'Dagar med marina värmeböljor', reefStrongDays:'Starka eller högre dagar', reefSevereDays:'Svåra eller högre dagar', reefLongestEvent:'Längsta händelsen', reefRecentPeriod:'senaste perioden', reefAdditionalDetails:'Ytterligare värmestressdetaljer', reefSourcePeriod:'Källperiod', reefNonePeriod:'Ingen under perioden', reefUnavailable:'Otillgänglig' },
-    no:{ reefOceanHistoryTitle:'Historikk over havvarme', reefFieldMetricTitle:'Revens tilstand', reefMetric:'Måling', reefPressureCategory:'Miljøpåvirkning', reefPeriod:'Periode', reefPeakSeverity:'Høyeste styrke', reefPeakMonth:'Toppmåned', reefHeatwaveDays:'Dager med marin hetebølge', reefStrongDays:'Sterke eller høyere dager', reefSevereDays:'Alvorlige eller høyere dager', reefLongestEvent:'Lengste hendelse', reefRecentPeriod:'nylig periode', reefAdditionalDetails:'Flere detaljer om varmestress', reefSourcePeriod:'Kildeperiode', reefNonePeriod:'Ingen i denne perioden', reefUnavailable:'Utilgjengelig' },
-    es:{ reefOceanHistoryTitle:'Historial del calor oceánico', reefFieldMetricTitle:'Estado del arrecife', reefMetric:'Métrica', reefPressureCategory:'Presión ambiental', reefPeriod:'Periodo', reefPeakSeverity:'Intensidad máxima', reefPeakMonth:'Mes máximo', reefHeatwaveDays:'Días de ola de calor', reefStrongDays:'Días fuertes o superiores', reefSevereDays:'Días severos o superiores', reefLongestEvent:'Evento más largo', reefRecentPeriod:'periodo reciente', reefAdditionalDetails:'Detalles adicionales del estrés térmico', reefSourcePeriod:'Periodo de la fuente', reefNonePeriod:'Ninguna durante este periodo', reefUnavailable:'No disponible' },
-    ko:{ reefOceanHistoryTitle:'해양 열 이력', reefFieldMetricTitle:'산호초 상태', reefMetric:'지표', reefPressureCategory:'환경 압력', reefPeriod:'기간', reefPeakSeverity:'최고 강도', reefPeakMonth:'최고 월', reefHeatwaveDays:'해양 폭염 일수', reefStrongDays:'강함 이상 일수', reefSevereDays:'심각 이상 일수', reefLongestEvent:'최장 사건', reefRecentPeriod:'최근 기간', reefAdditionalDetails:'열 스트레스 추가 정보', reefSourcePeriod:'자료 기간', reefNonePeriod:'이 기간에는 없음', reefUnavailable:'사용할 수 없음' },
-    id:{ reefOceanHistoryTitle:'Riwayat panas laut', reefFieldMetricTitle:'Kondisi terumbu', reefMetric:'Metrik', reefPressureCategory:'Tekanan lingkungan', reefPeriod:'Periode', reefPeakSeverity:'Tingkat tertinggi', reefPeakMonth:'Bulan puncak', reefHeatwaveDays:'Hari gelombang panas laut', reefStrongDays:'Hari kuat atau lebih', reefSevereDays:'Hari parah atau lebih', reefLongestEvent:'Kejadian terpanjang', reefRecentPeriod:'periode terbaru', reefAdditionalDetails:'Rincian tambahan stres panas', reefSourcePeriod:'Periode sumber', reefNonePeriod:'Tidak ada selama periode ini', reefUnavailable:'Tidak tersedia' }
-  };
-  for (const [lang, values] of Object.entries(REEF_CONDITION_COPY_I18N)) Object.assign(I18N[lang], values);
+  });
+  const DIVE_EXPERIENCE_COPY_I18N = languageTable('DIVE_EXPERIENCE_COPY_I18N', { en: { diveExperienceAboutOutlook:'About this outlook', diveExperienceModel:'Model', diveExperienceGrid:'Grid', diveExperienceMapColors:'Map colors', diveExperienceStatus:'Status', diveExperienceScoreRange:'Score range', diveExperienceAnalysisGrid:'Analysis grid: 0.5 degree cells', diveExperienceHistoricalOutlook:'Historical monthly outlook', diveExperienceNearbyEstimate:'nearby estimate', diveExperienceNoPhysicalSample:'No valid physical sample at this location.', diveExperienceSourceDetailUnavailable:'Physical-condition sample; source detail unavailable.', diveExperienceReasonSupports:'{metric} supports the experience outlook', diveExperienceReasonLessFavorable:'{metric} is less favorable', diveExperienceFishAbove:'Fish-abundance outlook is above typical', diveExperienceFishBelow:'Fish-abundance outlook is below typical', diveExperienceThermalFavorable:'Historical thermal-stress context is favorable', diveExperienceThermalLessFavorable:'Historical thermal-stress context is less favorable', diveExperienceInsufficientReefData:'Insufficient reef data', diveExperienceOutlookUnavailable:'Outlook unavailable', diveExperienceDimensionCount:'{count} of {total} dimensions available', diveExperienceOverallConfidenceUnavailable:'Overall confidence: Unavailable', diveExperienceConfidenceLine:'Confidence: {confidence}', diveExperienceCompareMonths:'Compare all months', diveExperienceComparisonFailed:'Monthly outlook scores could not be loaded. Select to retry.', diveExperienceComparisonLoading:'Loading {month} ({count} of 12)…', diveExperienceComparisonCaption:'Monthly scores · 0–100 · {month} highlighted', diveExperienceKeyReasons:'Key reasons', diveExperienceDiveConditions:'Dive Conditions', diveExperienceInsufficientData:'Insufficient data', diveExperienceComfortable:'Comfortable', diveExperienceFavorable:'Favorable', diveExperienceMixed:'Mixed', diveExperienceDemanding:'Demanding', diveExperienceChallenging:'Challenging', diveExperienceFair:'Fair', diveExperienceGood:'Good', diveExperienceExcellent:'Excellent', diveExperienceYears:'years', diveExperienceNativeGrid:'NOAA native grid', diveExperienceDimensionDetails:'Dimension details and sources', diveExperienceFish:'Fish abundance outlook', diveExperienceThermal:'Thermal stress history', diveExperienceReefEvidence:'Reef habitat & coral evidence', diveExperienceIncluded:'Included in score', diveExperienceReefIncluded:'Mapped reef-footprint share and Coral Records relative rank form an evidence index; this is not live-coral cover or reef condition.', diveExperienceReefUnavailable:'Requires both mapped reef-footprint share and Coral Records relative rank; missing inputs remain unavailable.', diveExperienceFishUnavailable:'NRMN survey-derived outlook unavailable at this cell.', diveExperienceThermalUnavailable:'NOAA Coral Reef Watch annual history unavailable at this cell.', diveExperienceSurveyDistanceUnavailable:'survey distance unavailable', diveExperienceSourceDistanceUnavailable:'source distance unavailable', diveExperienceFromCellCenter:'from cell center', diveExperienceToSourceGrid:'to source grid point', diveExperienceNearestGrid:'Nearest native grid point', diveExperienceFishCaveat:'NRMN records are positive recorded survey units; missing encounters were not reconstructed as zero. Fish values are relative outlook categories, and this source does not retain water-component connectivity.', diveExperienceThermalCaveat:'Thermal stress does not confirm bleaching or mortality.', diveExperienceCoralCaveat:'Coral Records contribute only as evidence within Reef habitat & coral evidence and have no independent score weight.', diveExperienceMethodology:'Historical monthly outlook, not a forecast or dive-safety rating. Labels are provisional. Conditions can vary locally and day to day.', diveExperienceLoadingMonth:'Loading this month’s outlook…', diveExperienceLoadingData:'Loading monthly outlook data…', diveExperienceTemporarilyUnavailable:'The Dive Experience Outlook is temporarily unavailable.', diveExperienceNoCellSamples:'No supported ocean-cell outlook or physical samples at this location.', diveExperiencePhysicalUnavailable:'physical readings unavailable', diveExperienceCoverageUnavailable:'map coverage unavailable', diveExperienceEligibleCells:'of eligible ocean cells scored', diveExperienceChartAria:'Dive Experience Outlook score by month, from 0 to 100', diveExperienceNoScore:'No score', diveExperienceConfidenceSuffix:'confidence', diveExperienceDimensionsSuffix:'dimensions' } });
+  forEachLanguage(DIVE_EXPERIENCE_COPY_I18N, (lang, values) => { Object.assign(I18N[lang], values); });
+  const DIVE_EXPERIENCE_TITLE_I18N = languageTable('DIVE_EXPERIENCE_TITLE_I18N', { en: 'Dive Experience Outlook' });
+  forEachLanguage(DIVE_EXPERIENCE_TITLE_I18N, (lang, title) => { I18N[lang].diveExperienceTitle = title; });
+  const DIVE_EXPERIENCE_INFO_I18N = languageTable('DIVE_EXPERIENCE_INFO_I18N', { en: { diveExperienceAboutCopy:'Historical monthly estimate of broad dive conditions from available physical and ecological data. It is not a dive-safety rating; actual conditions vary locally and day to day.', diveExperienceModelInfo:'7 weighted dimensions; some data may be unavailable at a location.', diveExperienceGridInfo:'0.5° output cells; input datasets have varying native resolutions.', diveExperienceMapColorsInfo:'Yellow is less favorable; dark purple-blue is more favorable. Opacity reflects evidence quality.' } });
+  forEachLanguage(DIVE_EXPERIENCE_INFO_I18N, (lang, values) => { Object.assign(I18N[lang], values); });
+  const DIVE_EXPERIENCE_LABEL_I18N = languageTable('DIVE_EXPERIENCE_LABEL_I18N', { en: { diveExperienceModel:'Model', diveExperienceGrid:'Grid', diveExperienceMapColors:'Map colors', diveExperienceStatus:'Status', diveExperienceScoreRange:'Score range', diveExperienceAnalysisGrid:'Analysis grid: 0.5 degree cells', diveExperienceHistoricalOutlook:'Historical monthly outlook', diveExperienceCompareMonths:'Compare all months', diveExperienceKeyReasons:'Key reasons', diveExperienceDiveConditions:'Dive Conditions', diveExperienceInsufficientData:'Insufficient data', diveExperienceDimensionDetails:'Dimension details and sources', diveExperienceFish:'Fish abundance outlook', diveExperienceThermal:'Thermal stress history', diveExperienceReefEvidence:'Reef habitat & coral evidence', diveExperienceYears:'years', diveExperienceNoScore:'No score' } });
+  forEachLanguage(DIVE_EXPERIENCE_LABEL_I18N, (lang, values) => { Object.assign(I18N[lang], values); });
+  const DIVE_EXPERIENCE_DETAIL_I18N = languageTable('DIVE_EXPERIENCE_DETAIL_I18N', { en: { diveExperienceReefIncluded:'Mapped reef-footprint share and Coral Records relative rank form an evidence index; this is not live-coral cover or reef condition.', diveExperienceReefUnavailable:'Requires both mapped reef-footprint share and Coral Records relative rank; missing inputs remain unavailable.', diveExperienceFishCaveat:'NRMN records are positive recorded survey units; missing encounters were not reconstructed as zero. Fish values are relative outlook categories, and this source does not retain water-component connectivity.', diveExperienceThermalCaveat:'Thermal stress does not confirm bleaching or mortality.', diveExperienceCoralCaveat:'Coral Records contribute only as evidence within Reef habitat & coral evidence and have no independent score weight.', diveExperienceMethodology:'Historical monthly outlook, not a forecast or dive-safety rating. Labels are provisional. Conditions can vary locally and day to day.' } });
+  forEachLanguage(DIVE_EXPERIENCE_DETAIL_I18N, (lang, values) => { Object.assign(I18N[lang], values); });
+  const DIVE_EXPERIENCE_SOURCE_DISTANCE_I18N = languageTable('DIVE_EXPERIENCE_SOURCE_DISTANCE_I18N', { en: 'from source' });
+  forEachLanguage(DIVE_EXPERIENCE_SOURCE_DISTANCE_I18N, (lang, text) => { I18N[lang].diveExperienceFromSource = text; });
+  const REEF_CONDITION_COPY_I18N = languageTable('REEF_CONDITION_COPY_I18N', { en: { reefOceanHistoryTitle:'Ocean heat history', reefFieldMetricTitle:'Reef Condition', reefMetric:'Metric', reefPressureCategory:'Environmental pressure', reefPeriod:'Period', reefPeakSeverity:'Peak severity', reefPeakMonth:'Peak month', reefHeatwaveDays:'Heatwave days', reefStrongDays:'Strong+ days', reefSevereDays:'Severe+ days', reefLongestEvent:'Longest event', reefRecentPeriod:'recent period', reefAdditionalDetails:'Additional heat-stress details', reefSourcePeriod:'Source period', reefNonePeriod:'None during this period', reefUnavailable:'Unavailable' } });
+  forEachLanguage(REEF_CONDITION_COPY_I18N, (lang, values) => { Object.assign(I18N[lang], values); });
   // Map legend labels for the reef heat metrics: NOAA marine heatwave
   // categories and Degree Heating Week severity bands.
-  const REEF_LEGEND_LABELS_I18N = {
-    en:{ reefHeatCategory0:"No heatwave", reefHeatCategory1:"Moderate", reefHeatCategory2:"Strong", reefHeatCategory3:"Severe", reefHeatCategory4:"Extreme", reefHeatCategory5:"Beyond extreme", reefLegendSeveritylower:"Lower", reefLegendSeveritybleaching:"Bleaching", reefLegendSeveritysevere:"Severe", reefLegendSeverityverySevere:"V. severe", reefLegendSeverityextreme:"Extreme", reefLegendSeverityexceptional:"Exceptional" },
-    zh:{ reefHeatCategory0:"无热浪", reefHeatCategory1:"中等", reefHeatCategory2:"强", reefHeatCategory3:"严重", reefHeatCategory4:"极端", reefHeatCategory5:"超极端", reefLegendSeveritylower:"较低", reefLegendSeveritybleaching:"白化", reefLegendSeveritysevere:"严重", reefLegendSeverityverySevere:"很严重", reefLegendSeverityextreme:"极端", reefLegendSeverityexceptional:"异常" },
-    ja:{ reefHeatCategory0:"熱波なし", reefHeatCategory1:"中程度", reefHeatCategory2:"強い", reefHeatCategory3:"深刻", reefHeatCategory4:"極端", reefHeatCategory5:"極端超", reefLegendSeveritylower:"低め", reefLegendSeveritybleaching:"白化", reefLegendSeveritysevere:"深刻", reefLegendSeverityverySevere:"非常に深刻", reefLegendSeverityextreme:"極端", reefLegendSeverityexceptional:"例外的" },
-    fr:{ reefHeatCategory0:"Aucune vague", reefHeatCategory1:"Modérée", reefHeatCategory2:"Forte", reefHeatCategory3:"Sévère", reefHeatCategory4:"Extrême", reefHeatCategory5:"Au-delà d’extrême", reefLegendSeveritylower:"Faible", reefLegendSeveritybleaching:"Blanchiment", reefLegendSeveritysevere:"Sévère", reefLegendSeverityverySevere:"Très sévère", reefLegendSeverityextreme:"Extrême", reefLegendSeverityexceptional:"Exceptionnel" },
-    de:{ reefHeatCategory0:"Keine Hitzewelle", reefHeatCategory1:"Mäßig", reefHeatCategory2:"Stark", reefHeatCategory3:"Schwer", reefHeatCategory4:"Extrem", reefHeatCategory5:"Über extrem", reefLegendSeveritylower:"Gering", reefLegendSeveritybleaching:"Bleiche", reefLegendSeveritysevere:"Schwer", reefLegendSeverityverySevere:"Sehr schwer", reefLegendSeverityextreme:"Extrem", reefLegendSeverityexceptional:"Außergewöhnlich" },
-    nl:{ reefHeatCategory0:"Geen hittegolf", reefHeatCategory1:"Matig", reefHeatCategory2:"Sterk", reefHeatCategory3:"Ernstig", reefHeatCategory4:"Extreem", reefHeatCategory5:"Boven extreem", reefLegendSeveritylower:"Lager", reefLegendSeveritybleaching:"Verbleking", reefLegendSeveritysevere:"Ernstig", reefLegendSeverityverySevere:"Zeer ernstig", reefLegendSeverityextreme:"Extreem", reefLegendSeverityexceptional:"Uitzonderlijk" },
-    it:{ reefHeatCategory0:"Nessuna ondata", reefHeatCategory1:"Moderata", reefHeatCategory2:"Forte", reefHeatCategory3:"Grave", reefHeatCategory4:"Estrema", reefHeatCategory5:"Oltre estrema", reefLegendSeveritylower:"Bassa", reefLegendSeveritybleaching:"Sbiancamento", reefLegendSeveritysevere:"Grave", reefLegendSeverityverySevere:"Molto grave", reefLegendSeverityextreme:"Estrema", reefLegendSeverityexceptional:"Eccezionale" },
-    ru:{ reefHeatCategory0:"Нет волны тепла", reefHeatCategory1:"Умеренная", reefHeatCategory2:"Сильная", reefHeatCategory3:"Суровая", reefHeatCategory4:"Экстремальная", reefHeatCategory5:"Сверхэкстремальная", reefLegendSeveritylower:"Низкий", reefLegendSeveritybleaching:"Обесцвечивание", reefLegendSeveritysevere:"Сильный", reefLegendSeverityverySevere:"Очень сильный", reefLegendSeverityextreme:"Экстремальный", reefLegendSeverityexceptional:"Исключительный" },
-    pt:{ reefHeatCategory0:"Sem onda de calor", reefHeatCategory1:"Moderada", reefHeatCategory2:"Forte", reefHeatCategory3:"Severa", reefHeatCategory4:"Extrema", reefHeatCategory5:"Além de extrema", reefLegendSeveritylower:"Baixo", reefLegendSeveritybleaching:"Branqueamento", reefLegendSeveritysevere:"Severo", reefLegendSeverityverySevere:"Muito severo", reefLegendSeverityextreme:"Extremo", reefLegendSeverityexceptional:"Excepcional" },
-    sv:{ reefHeatCategory0:"Ingen värmebölja", reefHeatCategory1:"Måttlig", reefHeatCategory2:"Stark", reefHeatCategory3:"Svår", reefHeatCategory4:"Extrem", reefHeatCategory5:"Över extrem", reefLegendSeveritylower:"Lägre", reefLegendSeveritybleaching:"Blekning", reefLegendSeveritysevere:"Svår", reefLegendSeverityverySevere:"Mycket svår", reefLegendSeverityextreme:"Extrem", reefLegendSeverityexceptional:"Exceptionell" },
-    no:{ reefHeatCategory0:"Ingen hetebølge", reefHeatCategory1:"Moderat", reefHeatCategory2:"Sterk", reefHeatCategory3:"Alvorlig", reefHeatCategory4:"Ekstrem", reefHeatCategory5:"Over ekstrem", reefLegendSeveritylower:"Lavere", reefLegendSeveritybleaching:"Bleking", reefLegendSeveritysevere:"Alvorlig", reefLegendSeverityverySevere:"Svært alvorlig", reefLegendSeverityextreme:"Ekstrem", reefLegendSeverityexceptional:"Eksepsjonell" },
-    es:{ reefHeatCategory0:"Sin ola de calor", reefHeatCategory1:"Moderada", reefHeatCategory2:"Fuerte", reefHeatCategory3:"Severa", reefHeatCategory4:"Extrema", reefHeatCategory5:"Más que extrema", reefLegendSeveritylower:"Bajo", reefLegendSeveritybleaching:"Blanqueamiento", reefLegendSeveritysevere:"Severo", reefLegendSeverityverySevere:"Muy severo", reefLegendSeverityextreme:"Extremo", reefLegendSeverityexceptional:"Excepcional" },
-    ko:{ reefHeatCategory0:"폭염 없음", reefHeatCategory1:"보통", reefHeatCategory2:"강함", reefHeatCategory3:"심각", reefHeatCategory4:"극심", reefHeatCategory5:"극심 초과", reefLegendSeveritylower:"낮음", reefLegendSeveritybleaching:"백화", reefLegendSeveritysevere:"심각", reefLegendSeverityverySevere:"매우 심각", reefLegendSeverityextreme:"극심", reefLegendSeverityexceptional:"이례적" },
-    id:{ reefHeatCategory0:"Tanpa gelombang panas", reefHeatCategory1:"Sedang", reefHeatCategory2:"Kuat", reefHeatCategory3:"Parah", reefHeatCategory4:"Ekstrem", reefHeatCategory5:"Melebihi ekstrem", reefLegendSeveritylower:"Rendah", reefLegendSeveritybleaching:"Pemutihan", reefLegendSeveritysevere:"Parah", reefLegendSeverityverySevere:"Sangat parah", reefLegendSeverityextreme:"Ekstrem", reefLegendSeverityexceptional:"Luar biasa" },
-  };
-  for (const [lang, values] of Object.entries(REEF_LEGEND_LABELS_I18N)) Object.assign(I18N[lang], values);
-  const REEF_SEMANTIC_COPY_I18N = {
-    en:{ reefPressureNote:'Environmental pressure evidence: accumulated heat-stress exposure. DHW thresholds do not confirm observed bleaching or mortality.', reefThermalNote:'Historical reef-focused accumulated heat stress; it does not confirm observed bleaching or mortality.', reefOceanNote:'Historical ocean heat conditions; not a direct observation of reef bleaching or coral mortality.', reefWorstRecent:'Worst recent heat stress' },
-    zh:{ reefPressureNote:'累积热压力的环境证据；DHW 阈值不能证明已观测到珊瑚白化或死亡。', reefThermalNote:'珊瑚礁区域的历史累积热压力，不代表已观测到白化或死亡。', reefOceanNote:'历史海洋热状况，不是珊瑚白化或死亡的直接观测。', reefWorstRecent:'近期最高热压力' },
-    ja:{ reefPressureNote:'熱ストレスの蓄積を示す環境圧力の指標です。DHWのしきい値は、白化や死亡の観測を示すものではありません。', reefThermalNote:'サンゴ礁周辺の過去の累積熱ストレスであり、白化や死亡の観測を示すものではありません。', reefOceanNote:'過去の海洋熱環境であり、サンゴの白化や死亡を直接観測したものではありません。', reefWorstRecent:'直近の最大熱ストレス' },
-    fr:{ reefPressureNote:'Indicateur de pression environnementale : exposition thermique cumulée. Les seuils DHW ne confirment pas une observation de blanchissement ou de mortalité.', reefThermalNote:'Stress thermique cumulé historique près des récifs ; il ne confirme pas un blanchissement ou une mortalité observés.', reefOceanNote:'Historique de la chaleur océanique, sans observation directe du blanchissement ou de la mortalité des coraux.', reefWorstRecent:'Stress thermique récent maximal' },
-    de:{ reefPressureNote:'Umweltdruck durch angesammelte Wärmebelastung. DHW-Schwellenwerte bestätigen keine beobachtete Korallenbleiche oder Sterblichkeit.', reefThermalNote:'Historische kumulierte Wärmebelastung am Riff; sie bestätigt keine beobachtete Bleiche oder Sterblichkeit.', reefOceanNote:'Historischer Verlauf der Meereswärme, keine direkte Beobachtung von Korallenbleiche oder -sterblichkeit.', reefWorstRecent:'Höchste jüngste Wärmebelastung' },
-    nl:{ reefPressureNote:'Milieudruk door opgestapelde blootstelling aan hitte. DHW-drempels bevestigen geen waargenomen verbleking of sterfte.', reefThermalNote:'Historische opgebouwde hittestress bij het rif; dit bevestigt geen waargenomen verbleking of sterfte.', reefOceanNote:'Historische oceaanhitte, geen directe waarneming van verbleking of koraalsterfte.', reefWorstRecent:'Hoogste recente hittestress' },
-    it:{ reefPressureNote:'Indicatore di pressione ambientale: esposizione cumulativa al calore. Le soglie DHW non confermano sbiancamento o mortalità osservati.', reefThermalNote:'Stress termico cumulativo storico sul reef; non conferma sbiancamento o mortalità osservati.', reefOceanNote:'Storico del calore oceanico, non un’osservazione diretta dello sbiancamento o della mortalità dei coralli.', reefWorstRecent:'Stress termico recente massimo' },
-    ru:{ reefPressureNote:'Показатель воздействия среды: накопленное тепловое воздействие. Пороги DHW не подтверждают наблюдавшееся обесцвечивание или гибель кораллов.', reefThermalNote:'Историческое накопленное тепловое воздействие на риф; оно не подтверждает наблюдавшееся обесцвечивание или гибель.', reefOceanNote:'История океанской жары, а не прямое наблюдение обесцвечивания или гибели кораллов.', reefWorstRecent:'Максимальный недавний тепловой стресс' },
-    pt:{ reefPressureNote:'Indicador de pressão ambiental: exposição acumulada ao calor. Os limites de DHW não confirmam branqueamento ou mortalidade observados.', reefThermalNote:'Estresse térmico acumulado histórico no recife; não confirma branqueamento ou mortalidade observados.', reefOceanNote:'Histórico do calor oceânico, não uma observação direta de branqueamento ou mortalidade de corais.', reefWorstRecent:'Maior estresse térmico recente' },
-    sv:{ reefPressureNote:'Miljöbelastning från ackumulerad värmeexponering. DHW-gränser bekräftar inte observerad blekning eller dödlighet.', reefThermalNote:'Historisk ackumulerad värmestress vid revet; den bekräftar inte observerad blekning eller dödlighet.', reefOceanNote:'Historik över havsvärme, inte en direkt observation av korallblekning eller dödlighet.', reefWorstRecent:'Högsta senaste värmestress' },
-    no:{ reefPressureNote:'Miljøbelastning fra akkumulert varmepåvirkning. DHW-terskler bekrefter ikke observert bleking eller dødelighet.', reefThermalNote:'Historisk akkumulert varmestress ved revet; den bekrefter ikke observert bleking eller dødelighet.', reefOceanNote:'Historikk over havvarme, ikke en direkte observasjon av korallbleking eller dødelighet.', reefWorstRecent:'Høyeste nylige varmestress' },
-    es:{ reefPressureNote:'Indicador de presión ambiental: exposición térmica acumulada. Los umbrales DHW no confirman blanqueamiento ni mortalidad observados.', reefThermalNote:'Estrés térmico histórico acumulado en el arrecife; no confirma blanqueamiento ni mortalidad observados.', reefOceanNote:'Historial del calor oceánico, no una observación directa del blanqueamiento o mortalidad del coral.', reefWorstRecent:'Máximo estrés térmico reciente' },
-    ko:{ reefPressureNote:'누적 열 노출에 따른 환경 압력 지표입니다. DHW 임계값은 관찰된 백화나 폐사를 확인해 주지 않습니다.', reefThermalNote:'산호초 주변의 과거 누적 열 스트레스이며, 관찰된 백화나 폐사를 확인해 주지 않습니다.', reefOceanNote:'과거 해양 열 상태이며 산호 백화나 폐사를 직접 관찰한 결과는 아닙니다.', reefWorstRecent:'최근 최고 열 스트레스' },
-    id:{ reefPressureNote:'Indikator tekanan lingkungan dari paparan panas terakumulasi. Ambang DHW tidak mengonfirmasi pemutihan atau kematian yang teramati.', reefThermalNote:'Stres panas historis terakumulasi di sekitar terumbu; ini tidak mengonfirmasi pemutihan atau kematian yang teramati.', reefOceanNote:'Riwayat panas laut, bukan pengamatan langsung pemutihan atau kematian karang.', reefWorstRecent:'Stres panas terbaru tertinggi' }
-  };
-  for (const [lang, values] of Object.entries(REEF_SEMANTIC_COPY_I18N)) Object.assign(I18N[lang], values);
-  const REEF_DETAIL_COPY_I18N = {
-    en:{ reefSevereYears:'Severe years', reefLastSevereRecent:'Last severe year · recent period', reefLastSevereFull:'Last severe year · full history', reefFullMaximum:'Full-history maximum', reefFullYearsThresholds:'Full-history years reaching DHW ≥{four} / ≥{eight} {unit}', reefWorstYear:'worst year', reefDaysWord:'days' },
-    zh:{ reefSevereYears:'严重热压力年份', reefLastSevereRecent:'近期时段最后一次严重热压力年份', reefLastSevereFull:'完整历史中最后一次严重热压力年份', reefFullMaximum:'完整历史最高值', reefFullYearsThresholds:'完整历史中达到 DHW ≥{four} / ≥{eight} {unit} 的年份', reefWorstYear:'最严重年份', reefDaysWord:'天' },
-    ja:{ reefSevereYears:'深刻な熱ストレスの年', reefLastSevereRecent:'最近の期間で最後に深刻だった年', reefLastSevereFull:'全期間で最後に深刻だった年', reefFullMaximum:'全期間の最大値', reefFullYearsThresholds:'全期間で DHW ≥{four} / ≥{eight} {unit} に達した年', reefWorstYear:'最大年', reefDaysWord:'日' },
-    fr:{ reefSevereYears:'Années de stress sévère', reefLastSevereRecent:'Dernière année sévère · période récente', reefLastSevereFull:'Dernière année sévère · historique complet', reefFullMaximum:'Maximum sur tout l’historique', reefFullYearsThresholds:'Années complètes avec DHW ≥{four} / ≥{eight} {unit}', reefWorstYear:'année du maximum', reefDaysWord:'jours' },
-    de:{ reefSevereYears:'Jahre mit schwerem Stress', reefLastSevereRecent:'Letztes schweres Jahr · jüngerer Zeitraum', reefLastSevereFull:'Letztes schweres Jahr · Gesamtverlauf', reefFullMaximum:'Maximum des Gesamtverlaufs', reefFullYearsThresholds:'Jahre insgesamt mit DHW ≥{four} / ≥{eight} {unit}', reefWorstYear:'Jahr des Höchstwerts', reefDaysWord:'Tage' },
-    nl:{ reefSevereYears:'Ernstige jaren', reefLastSevereRecent:'Laatste ernstige jaar · recente periode', reefLastSevereFull:'Laatste ernstige jaar · volledige geschiedenis', reefFullMaximum:'Maximum over de hele periode', reefFullYearsThresholds:'Jaren met DHW ≥{four} / ≥{eight} {unit} in de volledige periode', reefWorstYear:'jaar met hoogste waarde', reefDaysWord:'dagen' },
-    it:{ reefSevereYears:'Anni con stress grave', reefLastSevereRecent:'Ultimo anno grave · periodo recente', reefLastSevereFull:'Ultimo anno grave · storico completo', reefFullMaximum:'Massimo dell’intero storico', reefFullYearsThresholds:'Anni complessivi con DHW ≥{four} / ≥{eight} {unit}', reefWorstYear:'anno del massimo', reefDaysWord:'giorni' },
-    ru:{ reefSevereYears:'Годы сильного стресса', reefLastSevereRecent:'Последний год сильного стресса · недавний период', reefLastSevereFull:'Последний год сильного стресса · вся история', reefFullMaximum:'Максимум за всю историю', reefFullYearsThresholds:'Годы с DHW ≥{four} / ≥{eight} {unit} за весь период', reefWorstYear:'год максимума', reefDaysWord:'дней' },
-    pt:{ reefSevereYears:'Anos de estresse severo', reefLastSevereRecent:'Último ano severo · período recente', reefLastSevereFull:'Último ano severo · histórico completo', reefFullMaximum:'Máximo de todo o histórico', reefFullYearsThresholds:'Anos com DHW ≥{four} / ≥{eight} {unit} em todo o histórico', reefWorstYear:'ano do máximo', reefDaysWord:'dias' },
-    sv:{ reefSevereYears:'År med svår stress', reefLastSevereRecent:'Senaste svåra året · senaste perioden', reefLastSevereFull:'Senaste svåra året · hela historiken', reefFullMaximum:'Högsta värdet i hela historiken', reefFullYearsThresholds:'År med DHW ≥{four} / ≥{eight} {unit} under hela perioden', reefWorstYear:'året med högst värde', reefDaysWord:'dagar' },
-    no:{ reefSevereYears:'År med alvorlig stress', reefLastSevereRecent:'Siste alvorlige år · nylig periode', reefLastSevereFull:'Siste alvorlige år · hele historikken', reefFullMaximum:'Maksimum i hele historikken', reefFullYearsThresholds:'År med DHW ≥{four} / ≥{eight} {unit} gjennom hele perioden', reefWorstYear:'året med høyest verdi', reefDaysWord:'dager' },
-    es:{ reefSevereYears:'Años de estrés severo', reefLastSevereRecent:'Último año severo · periodo reciente', reefLastSevereFull:'Último año severo · historial completo', reefFullMaximum:'Máximo de todo el historial', reefFullYearsThresholds:'Años con DHW ≥{four} / ≥{eight} {unit} en todo el historial', reefWorstYear:'año del máximo', reefDaysWord:'días' },
-    ko:{ reefSevereYears:'심각한 스트레스 연도', reefLastSevereRecent:'최근 기간의 마지막 심각 연도', reefLastSevereFull:'전체 이력의 마지막 심각 연도', reefFullMaximum:'전체 기간 최고값', reefFullYearsThresholds:'전체 기간 중 DHW ≥{four} / ≥{eight} {unit}에 도달한 연도', reefWorstYear:'최고 연도', reefDaysWord:'일' },
-    id:{ reefSevereYears:'Tahun dengan stres parah', reefLastSevereRecent:'Tahun parah terakhir · periode terbaru', reefLastSevereFull:'Tahun parah terakhir · seluruh riwayat', reefFullMaximum:'Maksimum seluruh riwayat', reefFullYearsThresholds:'Tahun dengan DHW ≥{four} / ≥{eight} {unit} sepanjang riwayat', reefWorstYear:'tahun tertinggi', reefDaysWord:'hari' }
-  };
-  for (const [lang, values] of Object.entries(REEF_DETAIL_COPY_I18N)) Object.assign(I18N[lang], values);
-  const REEF_THERMAL_TITLE_I18N = {
-    en:'Thermal stress history', zh:'珊瑚礁热压力历史', ja:'サンゴ礁の熱ストレス履歴', fr:'Historique du stress thermique', de:'Verlauf des Hitzestresses',
-    nl:'Geschiedenis van hittestress', it:'Storico dello stress termico', ru:'История теплового стресса', pt:'Histórico de estresse térmico',
-    sv:'Historik över värmestress', no:'Historikk over varmestress', es:'Historial del estrés térmico', ko:'열 스트레스 이력', id:'Riwayat stres panas'
-  };
-  for (const [lang, title] of Object.entries(REEF_THERMAL_TITLE_I18N)) I18N[lang].reefThermalHistoryTitle = title;
-  for (const lang of SUPPORTED_LANGS) {
+  const REEF_LEGEND_LABELS_I18N = languageTable('REEF_LEGEND_LABELS_I18N', { en: { reefHeatCategory0:"No heatwave", reefHeatCategory1:"Moderate", reefHeatCategory2:"Strong", reefHeatCategory3:"Severe", reefHeatCategory4:"Extreme", reefHeatCategory5:"Beyond extreme", reefLegendSeveritylower:"Lower", reefLegendSeveritybleaching:"Bleaching", reefLegendSeveritysevere:"Severe", reefLegendSeverityverySevere:"V. severe", reefLegendSeverityextreme:"Extreme", reefLegendSeverityexceptional:"Exceptional" } });
+  forEachLanguage(REEF_LEGEND_LABELS_I18N, (lang, values) => { Object.assign(I18N[lang], values); });
+  const REEF_SEMANTIC_COPY_I18N = languageTable('REEF_SEMANTIC_COPY_I18N', { en: { reefPressureNote:'Environmental pressure evidence: accumulated heat-stress exposure. DHW thresholds do not confirm observed bleaching or mortality.', reefThermalNote:'Historical reef-focused accumulated heat stress; it does not confirm observed bleaching or mortality.', reefOceanNote:'Historical ocean heat conditions; not a direct observation of reef bleaching or coral mortality.', reefWorstRecent:'Worst recent heat stress' } });
+  forEachLanguage(REEF_SEMANTIC_COPY_I18N, (lang, values) => { Object.assign(I18N[lang], values); });
+  const REEF_DETAIL_COPY_I18N = languageTable('REEF_DETAIL_COPY_I18N', { en: { reefSevereYears:'Severe years', reefLastSevereRecent:'Last severe year · recent period', reefLastSevereFull:'Last severe year · full history', reefFullMaximum:'Full-history maximum', reefFullYearsThresholds:'Full-history years reaching DHW ≥{four} / ≥{eight} {unit}', reefWorstYear:'worst year', reefDaysWord:'days' } });
+  forEachLanguage(REEF_DETAIL_COPY_I18N, (lang, values) => { Object.assign(I18N[lang], values); });
+  const REEF_THERMAL_TITLE_I18N = languageTable('REEF_THERMAL_TITLE_I18N', { en: 'Thermal stress history' });
+  forEachLanguage(REEF_THERMAL_TITLE_I18N, (lang, title) => { I18N[lang].reefThermalHistoryTitle = title; });
+  const I18N_EN_FOR_FALLBACKS = { ...I18N.en };
+  forEachLoadedLanguage(lang => {
     const localized = I18N[lang];
     const fallback = {
       diveExperienceAboutOutlook:'diveConditionsAbout', diveExperienceModel:'diveConditionsAbout',
@@ -7048,8 +5719,8 @@
       diveExperienceEligibleCells:'diveConditionsConfidence', diveExperienceConfidenceSuffix:'diveConditionsConfidence',
       diveExperienceDimensionsSuffix:'diveConditionsConfidence', diveExperienceChartAria:'diveConditionsConfidence'
     };
-    for (const [key, source] of Object.entries(fallback)) localized[key] ||= localized[source] || I18N.en[key];
-  }
+    for (const [key, source] of Object.entries(fallback)) localized[key] ||= localized[source] || I18N_EN_FOR_FALLBACKS[key];
+  });
   let diveConditionsMonth = readSavedMonth(DIVE_EXPERIENCE_MONTH_STORAGE_KEY);
   let diveConditionsLocation = null;
   let diveConditionsPopupLocation = null;
@@ -7077,22 +5748,7 @@
   diveExperienceMonthSelect.value = String(diveConditionsMonth);
   let diveConditionsPopupMessageKey = null;
   let diveExperienceOutlookStatusKey = null;
-  const DIVE_EXPERIENCE_SCORE_LEVEL_I18N = {
-    en: { Challenging:'Not ideal', Fair:'Okay', Good:'Good', Excellent:'Great' },
-    zh: { Challenging:'不太理想', Fair:'还可以', Good:'不错', Excellent:'很好' },
-    ja: { Challenging:'いまひとつ', Fair:'まずまず', Good:'良い', Excellent:'とても良い' },
-    fr: { Challenging:'Peu favorable', Fair:'Correct', Good:'Bon', Excellent:'Très bon' },
-    de: { Challenging:'Eher mäßig', Fair:'Ganz okay', Good:'Gut', Excellent:'Sehr gut' },
-    nl: { Challenging:'Minder goed', Fair:'Redelijk', Good:'Goed', Excellent:'Erg goed' },
-    it: { Challenging:'Poco favorevole', Fair:'Discreto', Good:'Buono', Excellent:'Ottimo' },
-    ru: { Challenging:'Не лучшие условия', Fair:'Неплохо', Good:'Хорошо', Excellent:'Отлично' },
-    pt: { Challenging:'Pouco favorável', Fair:'Razoável', Good:'Bom', Excellent:'Muito bom' },
-    sv: { Challenging:'Mindre bra', Fair:'Helt okej', Good:'Bra', Excellent:'Mycket bra' },
-    no: { Challenging:'Mindre bra', Fair:'Helt greit', Good:'Bra', Excellent:'Veldig bra' },
-    es: { Challenging:'Poco favorable', Fair:'Aceptable', Good:'Bueno', Excellent:'Muy bueno' },
-    ko: { Challenging:'다소 아쉬움', Fair:'무난함', Good:'좋음', Excellent:'아주 좋음' },
-    id: { Challenging:'Kurang ideal', Fair:'Cukup', Good:'Baik', Excellent:'Sangat baik' }
-  };
+  const DIVE_EXPERIENCE_SCORE_LEVEL_I18N = languageTable('DIVE_EXPERIENCE_SCORE_LEVEL_I18N', { en: { Challenging:'Not ideal', Fair:'Okay', Good:'Good', Excellent:'Great' } });
   function localizedDiveExperienceLevel(value) {
     const scoreLabel = DIVE_EXPERIENCE_SCORE_LEVEL_I18N[currentLang]?.[value];
     if (scoreLabel) return scoreLabel;
@@ -9049,22 +7705,7 @@
   let mapClickLocationStatusGeneration = 0;
   let mapClickLocationStatusCentered = false;
   let diveSiteJumpPointer = null;
-  const MAP_LOCATION_STATUS_COPY = {
-    en: { checking:'Checking this location…', noData:'No data is available at this location.', unavailable:'Data could not be loaded for this location.' },
-    zh: { checking:'正在检查此位置…', noData:'此位置没有可用数据。', unavailable:'无法加载此位置的数据。' },
-    ja: { checking:'この場所を確認中…', noData:'この場所のデータはありません。', unavailable:'この場所のデータを読み込めませんでした。' },
-    fr: { checking:'Vérification de ce lieu…', noData:'Aucune donnée disponible à cet endroit.', unavailable:'Impossible de charger les données de ce lieu.' },
-    de: { checking:'Standort wird geprüft…', noData:'Für diesen Standort sind keine Daten verfügbar.', unavailable:'Die Daten für diesen Standort konnten nicht geladen werden.' },
-    nl: { checking:'Locatie controleren…', noData:'Geen gegevens beschikbaar op deze locatie.', unavailable:'De gegevens voor deze locatie konden niet worden geladen.' },
-    it: { checking:'Verifica della posizione…', noData:'Nessun dato disponibile in questa posizione.', unavailable:'Impossibile caricare i dati per questa posizione.' },
-    ru: { checking:'Проверяем это место…', noData:'Для этого места нет доступных данных.', unavailable:'Не удалось загрузить данные для этого места.' },
-    pt: { checking:'Verificando este local…', noData:'Não há dados disponíveis neste local.', unavailable:'Não foi possível carregar os dados deste local.' },
-    sv: { checking:'Kontrollerar platsen…', noData:'Det finns inga data för den här platsen.', unavailable:'Det gick inte att läsa in data för den här platsen.' },
-    no: { checking:'Kontrollerer stedet…', noData:'Ingen data er tilgjengelig for dette stedet.', unavailable:'Kunne ikke laste inn data for dette stedet.' },
-    es: { checking:'Comprobando esta ubicación…', noData:'No hay datos disponibles en esta ubicación.', unavailable:'No se pudieron cargar los datos de esta ubicación.' },
-    ko: { checking:'위치 확인 중…', noData:'이 위치에서 사용할 수 있는 데이터가 없습니다.', unavailable:'이 위치의 데이터를 불러오지 못했습니다.' },
-    id: { checking:'Memeriksa lokasi ini…', noData:'Tidak ada data yang tersedia di lokasi ini.', unavailable:'Data untuk lokasi ini tidak dapat dimuat.' }
-  };
+  const MAP_LOCATION_STATUS_COPY = languageTable('MAP_LOCATION_STATUS_COPY', { en: { checking:'Checking this location…', noData:'No data is available at this location.', unavailable:'Data could not be loaded for this location.' } });
 
   function setMapLocationFeedback(state, options = {}) {
     if (state === 'clear') {
@@ -9332,23 +7973,8 @@
     return `${value.toLocaleString(locale, { maximumFractionDigits: 1 })} ${lengthUnit === 'ft' ? 'mi' : 'km'}`;
   }
 
-  const LENGTH_UNIT_COPY_I18N = {
-    zh: { temperatureCoverageNote: '淡色区域为附近 {distance} 范围内的估算；实色区域为原始网格数据。', coralHeatStressResolution: '约 {distance}' },
-    en: { temperatureCoverageNote: 'Faded areas are estimates from within {distance}; solid areas show source-grid values.', coralHeatStressResolution: 'Approx. {distance}' },
-    ja: { temperatureCoverageNote: '淡色の領域は{distance}以内のデータを使った推定です。濃い色の領域は元のグリッド値を示します。', coralHeatStressResolution: '約 {distance}' },
-    fr: { temperatureCoverageNote: 'Les zones pâles sont estimées à partir de données situées à moins de {distance} ; les zones pleines montrent les valeurs de la grille source.', coralHeatStressResolution: 'Environ {distance}' },
-    de: { temperatureCoverageNote: 'Blasse Bereiche sind Schätzungen aus einem Umkreis von {distance}; kräftig eingefärbte Bereiche zeigen Werte des Quelldatensatzes.', coralHeatStressResolution: 'Ca. {distance}' },
-    nl: { temperatureCoverageNote: 'Lichte gebieden zijn schattingen op basis van gegevens binnen {distance}; volle kleuren tonen waarden uit het bronraster.', coralHeatStressResolution: 'Ca. {distance}' },
-    it: { temperatureCoverageNote: 'Le aree più chiare sono stime basate su dati entro {distance}; le aree piene mostrano i valori della griglia sorgente.', coralHeatStressResolution: 'Circa {distance}' },
-    ru: { temperatureCoverageNote: 'Бледные области рассчитаны по данным в пределах {distance}; насыщенные области показывают значения исходной сетки.', coralHeatStressResolution: 'Около {distance}' },
-    pt: { temperatureCoverageNote: 'As áreas esmaecidas são estimativas com base em dados num raio de {distance}; as áreas sólidas mostram valores da grade de origem.', coralHeatStressResolution: 'Cerca de {distance}' },
-    sv: { temperatureCoverageNote: 'Bleka områden är uppskattningar baserade på data inom {distance}; färgstarka områden visar värden från källrutnätet.', coralHeatStressResolution: 'Cirka {distance}' },
-    no: { temperatureCoverageNote: 'Bleke områder er estimater basert på data innenfor {distance}; tydelig fargede områder viser verdier fra kildenettet.', coralHeatStressResolution: 'Ca. {distance}' },
-    es: { temperatureCoverageNote: 'Las zonas atenuadas son estimaciones con datos de un radio de {distance}; las zonas sólidas muestran valores de la cuadrícula de origen.', coralHeatStressResolution: 'Aprox. {distance}' },
-    ko: { temperatureCoverageNote: '옅은 영역은 {distance} 이내 자료를 바탕으로 한 추정치이며, 선명한 영역은 원본 격자 값을 나타냅니다.', coralHeatStressResolution: '약 {distance}' },
-    id: { temperatureCoverageNote: 'Area pudar adalah perkiraan berdasarkan data dalam jarak {distance}; area berwarna penuh menunjukkan nilai dari grid sumber.', coralHeatStressResolution: 'Sekitar {distance}' }
-  };
-  for (const [lang, values] of Object.entries(LENGTH_UNIT_COPY_I18N)) Object.assign(I18N[lang], values);
+  const LENGTH_UNIT_COPY_I18N = languageTable('LENGTH_UNIT_COPY_I18N', { en: { temperatureCoverageNote: 'Faded areas are estimates from within {distance}; solid areas show source-grid values.', coralHeatStressResolution: 'Approx. {distance}' } });
+  forEachLanguage(LENGTH_UNIT_COPY_I18N, (lang, values) => { Object.assign(I18N[lang], values); });
 
   function localizedTemperatureDepth(depth, { spacing = false } = {}) {
     const numericDepth = Number(depth);
@@ -12343,12 +10969,46 @@
   // At most this many 10-degree areas load ahead of the whole catalog: about
   // a zoom-6 view. Wider views show most of the catalog anyway.
   const DIVE_SITE_PREVIEW_MAX_AREAS = 12;
-  function diveSitePreviewAreaKeys(catalogModule) {
+  // The overview covers zooms up to this; closer views load their areas.
+  const DIVE_SITE_OVERVIEW_MAX_ZOOM = 6;
+
+  // A first visit opens wide, then moves to the visitor's IP location at zoom
+  // 7. Pick what to load early for that view, waiting up to 3 s for it.
+  async function diveSitePreviewView() {
+    if (initialIpLocationPending && !initialIpLocationCancelled) {
+      await Promise.race([getIpGeolocation().catch(() => null), new Promise(resolve => setTimeout(resolve, 3000))]);
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
     if (diveSiteDataReady || !layerVisibility.dive || pointDisplayModeForZoom(map.getZoom()) === 'zoomIn') return null;
+    return map;
+  }
+
+  async function diveSitePreviewAreaKeys(catalogModule) {
+    if (!await diveSitePreviewView()) return null;
     const bounds = map.getBounds().pad(0.12);
     return catalogModule.areaKeysInBounds({
       south: bounds.getSouth(), west: bounds.getWest(), north: bounds.getNorth(), east: bounds.getEast()
     }, DIVE_SITE_PREVIEW_MAX_AREAS);
+  }
+
+  async function diveSiteOverviewWanted() {
+    return Boolean(await diveSitePreviewView()) && Math.round(map.getZoom()) <= DIVE_SITE_OVERVIEW_MAX_ZOOM;
+  }
+
+  // Adds early sites to the preview and redraws. Overview clusters cover the
+  // whole catalog, so they replace clusters built from the areas in view.
+  function showDiveSitePreview({ spatialIndex = null, lodByZoom = null, overview = false }) {
+    if (diveSiteDataReady) return;
+    diveSitePreview ||= { spatialIndex: new Map(), lodByZoom: new Map(), overviewZooms: new Set() };
+    if (spatialIndex) diveSitePreview.spatialIndex = spatialIndex;
+    for (const [zoom, lod] of lodByZoom || []) {
+      if (overview) diveSitePreview.overviewZooms.add(zoom);
+      else if (diveSitePreview.overviewZooms.has(zoom)) continue;
+      diveSitePreview.lodByZoom.set(zoom, lod);
+    }
+    refreshDiveLayer();
+    // Sites are drawn: the rating grid need not wait for the rest.
+    releaseOutlookStartupGate();
   }
 
   function drawDiveSitePreview(rows) {
@@ -12362,10 +11022,32 @@
     const lodByZoom = new Map();
     const zoom = Math.round(map.getZoom());
     if (zoom >= OBSERVATION_MIN_ZOOM && zoom <= 8) rebuildDiveLods(items, [zoom], null, lodByZoom);
-    diveSitePreview = { spatialIndex, lodByZoom };
-    refreshDiveLayer();
-    // The sites in view are drawn: the rating grid need not wait for the rest.
-    releaseOutlookStartupGate();
+    showDiveSitePreview({ spatialIndex, lodByZoom });
+  }
+
+  // The overview's cells as rebuildDiveLods rows. Clusters carry no member
+  // points, so a click zooms by their bounds alone until the catalog arrives.
+  function drawDiveSiteOverview(overview) {
+    if (diveSiteDataReady || !overview.lods.length) return;
+    const singles = Object.entries(overview.singles).map(([position, site]) => ({ site, index: Number(position) }));
+    applyDiveSiteDepthOverrides(singles.map(item => item.site));
+    const siteAt = new Map(singles.map(item => [item.index, item.site]));
+    const lodByZoom = new Map();
+    for (const { zooms, cells } of overview.lods) {
+      const rows = cells.map(([lat, lng, count, ...rest], cell) => {
+        const key = `dive-overview-z${zooms[0]}:${cell}`;
+        if (count > 1) return { key, lat, lng, site: null, index: -1, clusterWeight: count, clusterBounds: rest };
+        const site = siteAt.get(rest[0]);
+        const siteLat = Number(site[1]);
+        const siteLng = normalizeBaseLongitude(site[2]);
+        return { key, lat: siteLat, lng: siteLng, site, index: rest[0], clusterWeight: 1,
+          clusterBounds: [siteLat, siteLng, siteLat, siteLng] };
+      });
+      const spatialIndex = new Map();
+      rebuildPointSpatialIndex(spatialIndex, rows, row => row.lat, row => row.lng);
+      for (const zoom of zooms) lodByZoom.set(zoom, { rows, spatialIndex });
+    }
+    showDiveSitePreview({ lodByZoom, overview: true });
   }
 
   function ensureDiveSiteData() {
@@ -12374,7 +11056,7 @@
 
     // The slim catalog in 10-degree areas (js/dive-site-catalog-areas.js),
     // from the R2 release in production and data/ in local builds.
-    const catalogModule = import('./dive-site-catalog-areas.js?v=2');
+    const catalogModule = import('./dive-site-catalog-areas.js?v=3');
     const supportingData = Promise.all([
       loadLocalScript('datasets/dive-site-depth-overrides.js?v=1'),
       loadLocalScript('datasets/dive-site-depth-range-supplement.js?v=4'),
@@ -12392,13 +11074,20 @@
       }
     });
     // The whole catalog is one large file. Meanwhile draw the sites in view
-    // from their small area files, when the view covers only a few areas.
+    // from their small area files, when the view covers only a few areas, and
+    // a zoomed-out view from the overview's clusters.
     void Promise.all([
       catalogModule.then(module => module.loadDiveSiteAreas(() => diveSitePreviewAreaKeys(module))),
       supportingData
     ])
       .then(([rows]) => drawDiveSitePreview(rows))
       .catch(error => console.warn('Dive sites in view did not load early:', error));
+    void Promise.all([
+      catalogModule.then(async module => (await diveSiteOverviewWanted()) ? module.loadDiveSiteOverview() : null),
+      supportingData
+    ])
+      .then(([overview]) => overview && drawDiveSiteOverview(overview))
+      .catch(error => console.warn('Dive-site overview did not load early:', error));
 
     diveSiteDataPromise = Promise.all([
       catalogModule
@@ -15309,9 +13998,7 @@ function closeShareDialog() {
   Object.assign(I18N.en, {
     diveSiteNameAutoExplanation: 'This is an automatic translation draft. The original dive-site name is shown below.'
   });
-  Object.assign(I18N.zh, {
-    diveSiteNameAutoExplanation: '这是自动翻译草稿，原始潜点名称显示在下方。'
-  });
+  languagePatch('zh', 'I18N#3', values => Object.assign(I18N.zh, values));
 
   function diveSiteNameBadge(localizedName, { interactive = true } = {}) {
     if (!localizedName.isLocalized) return '';
@@ -19909,43 +18596,13 @@ function closeShareDialog() {
     return [...new Set(levels.map(value => diveCategoryValue(value)))].join(' · ');
   }
 
-  const DIVE_CATEGORY_COPY = {
-    zh: { diveLevel:'难度等级', diveSetting:'环境', diveAccess:'入水方式', diveFeatures:'水下特征' },
-    en: { diveLevel:'Difficulty', diveSetting:'Setting', diveAccess:'Access', diveFeatures:'Features' },
-    ja: { diveLevel:'難易度', diveSetting:'環境', diveAccess:'エントリー方法', diveFeatures:'水中の特徴' },
-    fr: { diveLevel:'Difficulté', diveSetting:'Milieu', diveAccess:'Accès', diveFeatures:'Caractéristiques' },
-    de: { diveLevel:'Schwierigkeitsgrad', diveSetting:'Umgebung', diveAccess:'Zugang', diveFeatures:'Merkmale' },
-    nl: { diveLevel:'Niveau', diveSetting:'Omgeving', diveAccess:'Toegang', diveFeatures:'Kenmerken' },
-    it: { diveLevel:'Difficoltà', diveSetting:'Ambiente', diveAccess:'Accesso', diveFeatures:'Caratteristiche' },
-    ru: { diveLevel:'Сложность', diveSetting:'Среда', diveAccess:'Доступ', diveFeatures:'Особенности' },
-    pt: { diveLevel:'Dificuldade', diveSetting:'Ambiente', diveAccess:'Acesso', diveFeatures:'Características' },
-    sv: { diveLevel:'Svårighetsgrad', diveSetting:'Miljö', diveAccess:'Tillträde', diveFeatures:'Egenskaper' },
-    no: { diveLevel:'Vanskelighetsgrad', diveSetting:'Miljø', diveAccess:'Adkomst', diveFeatures:'Kjennetegn' },
-    es: { diveLevel:'Dificultad', diveSetting:'Entorno', diveAccess:'Acceso', diveFeatures:'Características' },
-    ko: { diveLevel:'난이도', diveSetting:'환경', diveAccess:'진입 방식', diveFeatures:'수중 특징' },
-    id: { diveLevel:'Tingkat kesulitan', diveSetting:'Lingkungan', diveAccess:'Akses', diveFeatures:'Ciri bawah air' }
-  };
-  for (const [lang, copy] of Object.entries(DIVE_CATEGORY_COPY)) {
+  const DIVE_CATEGORY_COPY = languageTable('DIVE_CATEGORY_COPY', { en: { diveLevel:'Difficulty', diveSetting:'Setting', diveAccess:'Access', diveFeatures:'Features' } });
+  forEachLanguage(DIVE_CATEGORY_COPY, (lang, copy) => {
     Object.assign(I18N[lang], copy);
-  }
+  });
 
-  const DIVE_SEARCH_FILTER_COPY = {
-    zh: ['筛选', '国家', '所有国家', '难度', '所有等级', '特征', '所有特征', '清除全部', '选择筛选条件以浏览潜点。', '关闭筛选菜单', '向上滑动以加载更多'],
-    en: ['Filters', 'Country', 'Any country', 'Difficulty', 'Any level', 'Feature', 'Any feature', 'Clear All', 'Choose a filter to browse dive sites.', 'Close filter menu', 'Swipe up to load more'],
-    ja: ['絞り込み', '国', 'すべての国', '難易度', 'すべてのレベル', '特徴', 'すべての特徴', 'すべてクリア', 'ダイブサイトを探すには条件を選択してください。', 'フィルターメニューを閉じる', '上にスワイプしてさらに読み込む'],
-    fr: ['Filtres', 'Pays', 'Tous les pays', 'Difficulté', 'Tous les niveaux', 'Caractéristique', 'Toutes les caractéristiques', 'Tout effacer', 'Choisissez un filtre pour parcourir les sites de plongée.', 'Fermer le menu des filtres', 'Balayez vers le haut pour charger la suite'],
-    de: ['Filter', 'Land', 'Alle Länder', 'Schwierigkeit', 'Alle Niveaus', 'Merkmal', 'Alle Merkmale', 'Alle löschen', 'Wähle einen Filter, um Tauchplätze zu durchsuchen.', 'Filtermenü schließen', 'Nach oben wischen, um mehr zu laden'],
-    nl: ['Filters', 'Land', 'Alle landen', 'Niveau', 'Alle niveaus', 'Kenmerk', 'Alle kenmerken', 'Alles wissen', 'Kies een filter om duiklocaties te bekijken.', 'Filtermenu sluiten', 'Veeg omhoog om meer te laden'],
-    it: ['Filtri', 'Paese', 'Tutti i paesi', 'Difficoltà', 'Tutti i livelli', 'Caratteristica', 'Tutte le caratteristiche', 'Cancella tutto', 'Scegli un filtro per esplorare i siti di immersione.', 'Chiudi menu filtri', 'Scorri verso l’alto per caricare altri risultati'],
-    ru: ['Фильтры', 'Страна', 'Все страны', 'Сложность', 'Любой уровень', 'Особенность', 'Все особенности', 'Очистить всё', 'Выберите фильтр, чтобы просмотреть места для дайвинга.', 'Закрыть меню фильтров', 'Проведите вверх, чтобы загрузить ещё'],
-    pt: ['Filtros', 'País', 'Todos os países', 'Dificuldade', 'Todos os níveis', 'Característica', 'Todas as características', 'Limpar tudo', 'Escolha um filtro para explorar os locais de mergulho.', 'Fechar menu de filtros', 'Deslize para cima para carregar mais'],
-    sv: ['Filter', 'Land', 'Alla länder', 'Svårighetsgrad', 'Alla nivåer', 'Egenskap', 'Alla egenskaper', 'Rensa allt', 'Välj ett filter för att bläddra bland dykplatser.', 'Stäng filtermenyn', 'Svep uppåt för att läsa in fler'],
-    no: ['Filtre', 'Land', 'Alle land', 'Vanskelighetsgrad', 'Alle nivåer', 'Egenskap', 'Alle egenskaper', 'Tøm alt', 'Velg et filter for å bla gjennom dykkesteder.', 'Lukk filtermenyen', 'Sveip opp for å laste inn flere'],
-    es: ['Filtros', 'País', 'Todos los países', 'Dificultad', 'Todos los niveles', 'Característica', 'Todas las características', 'Borrar todo', 'Elige un filtro para explorar los sitios de buceo.', 'Cerrar menú de filtros', 'Desliza hacia arriba para cargar más'],
-    ko: ['필터', '국가', '모든 국가', '난이도', '모든 레벨', '특징', '모든 특징', '모두 지우기', '다이빙 사이트를 찾으려면 필터를 선택하세요.', '필터 메뉴 닫기', '위로 밀어 더 불러오기'],
-    id: ['Filter', 'Negara', 'Semua negara', 'Kesulitan', 'Semua tingkat', 'Fitur', 'Semua fitur', 'Hapus semua', 'Pilih filter untuk menelusuri lokasi menyelam.', 'Tutup menu filter', 'Geser ke atas untuk memuat lebih banyak']
-  };
-  for (const [lang, values] of Object.entries(DIVE_SEARCH_FILTER_COPY)) {
+  const DIVE_SEARCH_FILTER_COPY = languageTable('DIVE_SEARCH_FILTER_COPY', { en: ['Filters', 'Country', 'Any country', 'Difficulty', 'Any level', 'Feature', 'Any feature', 'Clear All', 'Choose a filter to browse dive sites.', 'Close filter menu', 'Swipe up to load more'] });
+  forEachLanguage(DIVE_SEARCH_FILTER_COPY, (lang, values) => {
     const [diveSearchFilters, diveSearchFilterCountry, diveSearchFilterAnyCountry,
       diveSearchFilterDifficulty, diveSearchFilterAnyDifficulty, diveSearchFilterFeature,
       diveSearchFilterAnyFeature, diveSearchFilterClear, diveSearchFilterChoose,
@@ -19956,7 +18613,7 @@ function closeShareDialog() {
       diveSearchFilterAnyFeature, diveSearchFilterClear, diveSearchFilterChoose,
       diveSearchFilterClose, diveSearchSwipeLoadMore
     });
-  }
+  });
 
   const DIVE_TYPE_LABELS = {
     'marine': { zh:'海洋', en:'Marine', ja:'海洋', fr:'Marin', de:'Meer', nl:'Zee', it:'Marino', ru:'Морской', pt:'Marinho', sv:'Marin', no:'Marint', es:'Marino', ko:'해양', id:'Laut' },
@@ -25817,6 +24474,13 @@ function closeShareDialog() {
     window.__DIVEATLAS_TEST__ = Object.freeze({
       map,
       parseShareUrl: parseMapState,
+      setLanguage: lang => setLanguage(lang),
+      currentLanguage: () => currentLang,
+      // Every language table's entry for lang, functions as source text.
+      languageSnapshot: lang => JSON.stringify(
+        Object.fromEntries([...LANGUAGE_TABLES].map(([name, table]) => [name, table[lang]])),
+        (key, value) => typeof value === 'function' ? String(value) : value
+      ),
       serializeShareState: serializeMapState,
       selectEnvironmentalView,
       addAggregate: addFixtureAggregate,

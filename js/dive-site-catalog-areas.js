@@ -3,9 +3,11 @@
 // gaps, their UUIDs as base64 bytes and the rows with [12] left as 0. Decoding
 // every area gives back the slim catalog's rows in their original order.
 // all.json holds every area, for loading the whole catalog in one request;
-// index.json lists the areas, so the map can first load just those in view.
+// index.json lists the areas, so the map can first load just those in view;
+// overview.json holds the zoom 2-6 clusters, for a zoomed-out first view.
 const ROOT = 'data/dive-site-catalog/v1/';
 const FORMAT = 'diveatlas-catalog-areas-v1';
+const OVERVIEW_FORMAT = 'diveatlas-catalog-overview-v1';
 const ID_FIELD = 12;
 const AREA_DEGREES = 10;
 const HEX = Array.from({ length: 256 }, (_, byte) => byte.toString(16).padStart(2, '0'));
@@ -76,12 +78,12 @@ export function areaKeysInBounds({ south, west, north, east }, limit) {
   return [...keys];
 }
 
-// Loads only the areas pickKeys(listed area keys) names. The rows sit at their
+// Loads only the areas (await pickKeys(listed area keys)) names. The rows sit at their
 // catalog positions in an array as long as the whole catalog; the rest are empty.
 export async function loadDiveSiteAreas(pickKeys, { load = fetchJson } = {}) {
   const index = await load(`${ROOT}index.json`);
   if (index.format !== FORMAT) throw new Error(`Unsupported dive-site catalog format: ${index.format}`);
-  const keys = (pickKeys(Object.keys(index.areas)) || []).filter(key => Object.hasOwn(index.areas, key));
+  const keys = ((await pickKeys(Object.keys(index.areas))) || []).filter(key => Object.hasOwn(index.areas, key));
   const rows = new Array(index.sites);
   await Promise.all(keys.map(async key => {
     if (decodeArea(await load(`${ROOT}${key}.json`), rows) !== index.areas[key]) {
@@ -89,4 +91,12 @@ export async function loadDiveSiteAreas(pickKeys, { load = fetchJson } = {}) {
     }
   }));
   return rows;
+}
+
+// The map's zoom 2-6 dive-site clusters (tools/dive_site_slim_catalog.py
+// overview): { lods: [{ zooms, cells }], singles: { position: row } }.
+export async function loadDiveSiteOverview({ load = fetchJson } = {}) {
+  const overview = await load(`${ROOT}overview.json`);
+  if (overview.format !== OVERVIEW_FORMAT) throw new Error(`Unsupported dive-site overview format: ${overview.format}`);
+  return overview;
 }

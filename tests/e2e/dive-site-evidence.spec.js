@@ -68,3 +68,29 @@ test('the sites in view draw from their areas before the whole catalog arrives',
   await expect.poll(markers).toBeGreaterThan(0);
 });
 
+test('a zoomed-out map draws the overview clusters before the whole catalog arrives', async ({ page }) => {
+  let releaseCatalog;
+  const catalogHeld = new Promise(resolve => { releaseCatalog = resolve; });
+  const requested = [];
+  await page.route('**/data/dive-site-catalog/v1/*.json', async route => {
+    const name = new URL(route.request().url()).pathname.split('/').pop();
+    requested.push(name);
+    if (name === 'all.json') await catalogHeld;
+    await route.fallback();
+  });
+  await openMap(page, {
+    url: `/?__diveatlas_test=1&lat=${site.lat}&lng=${site.lng}&z=4`,
+    localStorage: { 'global-coral-map-lang': 'en' }
+  });
+  const markers = () => page.evaluate(() => window.__DIVEATLAS_TEST__.diveSiteMarkerCount());
+  await expect.poll(markers, { timeout: 15000 }).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.DIVE_SITES_DATA)).toBeUndefined();
+  expect(requested).toContain('overview.json');
+  // Too wide for the areas in view: only the index and overview load early.
+  expect(requested.filter(name => !['index.json', 'all.json', 'overview.json'].includes(name))).toEqual([]);
+  const early = await markers();
+  releaseCatalog();
+  await expect.poll(() => page.evaluate(() => window.DIVE_SITES_DATA?.length ?? 0), { timeout: 30000 }).toBeGreaterThan(15000);
+  await expect.poll(markers).toBe(early);
+});
+

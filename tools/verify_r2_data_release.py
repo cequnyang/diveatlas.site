@@ -34,6 +34,8 @@ MAP_CATALOG_PATH = "data/dive-sites-v8.js"
 # The same rows in 10-degree areas: the map loads all.json, which holds them all.
 MAP_CATALOG_AREAS_INDEX_PATH = "data/dive-site-catalog/v1/index.json"
 MAP_CATALOG_AREAS_PATH = "data/dive-site-catalog/v1/all.json"
+# The zoom 2-6 clusters a zoomed-out map draws first.
+MAP_CATALOG_OVERVIEW_PATH = "data/dive-site-catalog/v1/overview.json"
 RECOMMENDATION_SHARD_RE = re.compile(r"recommendations-\d{4}\.json")
 # Must match the exporter so oversized shards cannot pass release verification.
 MAX_RECOMMENDATION_SHARD_BYTES = 512 * 1024
@@ -194,7 +196,8 @@ def main() -> None:
             base, origin, by_path, RECOMMENDATIONS_MANIFEST_PATH)
     verified_search_catalogs = []
     if args.require_search_catalogs:
-        for catalog_path in (MAP_SEARCH_CATALOG_PATH, MAP_CATALOG_PATH, MAP_CATALOG_AREAS_INDEX_PATH, MAP_CATALOG_AREAS_PATH):
+        for catalog_path in (MAP_SEARCH_CATALOG_PATH, MAP_CATALOG_PATH, MAP_CATALOG_AREAS_INDEX_PATH, MAP_CATALOG_AREAS_PATH,
+                             MAP_CATALOG_OVERVIEW_PATH):
             item = by_path.get(catalog_path)
             if not item:
                 raise SystemExit(f"Public release inventory omits the map catalog: {catalog_path}")
@@ -209,7 +212,7 @@ def main() -> None:
                 if missing:
                     raise SystemExit(f"The map catalog index lists areas the release lacks: {missing[:5]}")
         verified_search_catalogs = [MAP_SEARCH_CATALOG_PATH, MAP_CATALOG_PATH, MAP_CATALOG_AREAS_INDEX_PATH,
-                                    MAP_CATALOG_AREAS_PATH, SEARCH_RECOMMENDATIONS_MANIFEST_PATH]
+                                    MAP_CATALOG_AREAS_PATH, MAP_CATALOG_OVERVIEW_PATH, SEARCH_RECOMMENDATIONS_MANIFEST_PATH]
         verified_search_catalogs.extend(verify_recommendation_catalog(
             base, origin, by_path, SEARCH_RECOMMENDATIONS_MANIFEST_PATH))
     for required in REQUIRED_STARTUP_DATA:

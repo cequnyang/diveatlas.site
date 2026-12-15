@@ -58,6 +58,44 @@ test('the area catalog decodes to the slim catalog rows', async () => {
     });
     const loaded = partial.filter(Boolean).length;
     assert.ok(inBox > 0 && loaded >= inBox && loaded < catalog.rows.length / 4, `${inBox} in view, ${loaded} loaded`);
+
+    // The overview holds the map's own zoom 2-6 clusters (rebuildDiveLods),
+    // with the rows of single-site cells.
+    const {loadDiveSiteOverview} = await import(pathToFileURL(path.join(root, 'js/dive-site-catalog-areas.js')).href);
+    const overview = await loadDiveSiteOverview({load});
+    const appSource = fs.readFileSync(path.join(root, 'js/map-app.js'), 'utf8');
+    const lodStep = new Function(`${appSource.match(/function fishLodStepForZoom\(zoom\) \{[\s\S]*?\n  \}/)[0]}; return fishLodStepForZoom;`)();
+    const baseLng = lng => { let value = Number(lng); while (value < -180) value += 360; while (value >= 180) value -= 360; return value; };
+    assert.deepEqual(overview.lods.flatMap(lod => lod.zooms).sort(), [2, 3, 4, 5, 6]);
+    for (const {zooms, cells} of overview.lods) {
+      const step = lodStep(zooms[0]);
+      for (const zoom of zooms) assert.equal(lodStep(zoom), step);
+      const groups = new Map();
+      catalog.rows.forEach((row, position) => {
+        const lat = Number(row[1]);
+        const lng = baseLng(row[2]);
+        const key = `${Math.floor((lat + 90) / step)}:${Math.floor((lng + 180) / step)}`;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push({lat, lng, position});
+      });
+      assert.equal(cells.length, groups.size);
+      assert.equal(cells.reduce((sum, cell) => sum + cell[2], 0), catalog.rows.length);
+      for (const members of groups.values()) {
+        const lat = members.reduce((sum, member) => sum + member.lat, 0) / members.length;
+        const lng = members.reduce((sum, member) => sum + member.lng, 0) / members.length;
+        const cell = cells.find(entry => entry[2] === members.length && Math.abs(entry[0] - lat) <= 0.0006 && Math.abs(entry[1] - lng) <= 0.0006);
+        assert.ok(cell, `no cell for ${members.length} sites near ${lat},${lng}`);
+        if (members.length === 1) {
+          assert.equal(cell[3], members[0].position);
+          assert.deepStrictEqual(overview.singles[members[0].position], catalog.rows[members[0].position]);
+        } else {
+          const [south, west, north, east] = cell.slice(3);
+          for (const member of members) assert.ok(member.lat >= south && member.lat <= north && member.lng >= west && member.lng <= east);
+          assert.ok(Math.min(...members.map(member => member.lat)) - south < 0.011);
+          assert.ok(east - Math.max(...members.map(member => member.lng)) < 0.011);
+        }
+      }
+    }
   } finally {
     fs.rmSync(output, {recursive: true, force: true});
   }

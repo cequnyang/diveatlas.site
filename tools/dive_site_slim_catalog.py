@@ -25,6 +25,8 @@ compact form (js/dive-site-catalog-areas.js decodes it):
     data/dive-site-catalog/v1/all.json           the index fields with every
                                                  area under "areas", for a
                                                  whole-catalog load in one request
+    data/dive-site-catalog/v1/overview.json      the map's zoom 2-6 clusters, so a
+                                                 zoomed-out map draws before all.json
 
 Random UUIDs barely compress as text; as bytes, and with similar sites side by
 side, the catalog is about a sixth smaller.
@@ -44,6 +46,10 @@ EVIDENCE_DIR = Path("data/dive-site-evidence/v1")
 AREAS_DIR = Path("data/dive-site-catalog/v1")
 AREAS_FORMAT = "diveatlas-catalog-areas-v1"
 ID_FIELD = 12
+OVERVIEW_FORMAT = "diveatlas-catalog-overview-v1"
+# The map's dive-site cluster grid in degrees by zoom (fishLodStepForZoom in
+# js/map-app.js). Zoom 7 and closer views load the areas in view instead.
+OVERVIEW_STEPS = {2: 12, 3: 12, 4: 6, 5: 3, 6: 1.5}
 UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 AREA_DEGREES = 10
 CATEGORY_FIELD = 17
@@ -139,6 +145,48 @@ def dumps(value) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
+def base_longitude(lng: float) -> float:
+    while lng < -180:
+        lng += 360
+    while lng >= 180:
+        lng -= 360
+    return lng
+
+
+def overview(rows: list) -> dict:
+    """The map's low-zoom cluster cells, built as js/map-app.js rebuildDiveLods does.
+
+    Per step: a cell is [lat, lng, count, south, west, north, east] (its mean point
+    to 3 decimals, about 100 m, and its bounds to 2, rounded outward), or
+    [lat, lng, 1, position] for a single site, whose row is under "singles" by
+    catalog position.
+    """
+    lods, singles = [], {}
+    for step in sorted(set(OVERVIEW_STEPS.values()), reverse=True):
+        cells = {}
+        for position, row in enumerate(rows):
+            lat, lng = float(row[1]), base_longitude(float(row[2]))
+            cells.setdefault((math.floor((lat + 90) / step), math.floor((lng + 180) / step)), []).append(
+                (position, lat, lng))
+        packed = []
+        for _, members in sorted(cells.items()):
+            count = len(members)
+            mean = [round(sum(member[1] for member in members) / count, 3),
+                    round(sum(member[2] for member in members) / count, 3)]
+            if count == 1:
+                singles[members[0][0]] = rows[members[0][0]]
+                packed.append([*mean, 1, members[0][0]])
+            else:
+                packed.append([*mean, count,
+                               math.floor(min(member[1] for member in members) * 100) / 100,
+                               math.floor(min(member[2] for member in members) * 100) / 100,
+                               math.ceil(max(member[1] for member in members) * 100) / 100,
+                               math.ceil(max(member[2] for member in members) * 100) / 100])
+        lods.append({"zooms": sorted(zoom for zoom, value in OVERVIEW_STEPS.items() if value == step), "cells": packed})
+    return {"format": OVERVIEW_FORMAT, "sites": len(rows), "lods": lods,
+            "singles": {str(position): singles[position] for position in sorted(singles)}}
+
+
 def write(destination: Path, root: Path = ROOT) -> list[Path]:
     """Write the slim catalog and evidence pieces under destination; return their release paths."""
     rows, pieces = slim(read_rows(root))
@@ -167,6 +215,8 @@ def write(destination: Path, root: Path = ROOT) -> list[Path]:
     written.append(AREAS_DIR / "index.json")
     (destination / AREAS_DIR / "all.json").write_bytes(dumps({**index, "areas": packed}).encode("utf-8"))
     written.append(AREAS_DIR / "all.json")
+    (destination / AREAS_DIR / "overview.json").write_bytes(dumps(overview(rows)).encode("utf-8"))
+    written.append(AREAS_DIR / "overview.json")
     return written
 
 
