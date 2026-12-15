@@ -386,6 +386,17 @@ def render_script_versions(index_path: Path, output: Path) -> None:
     index_path.write_text(index, encoding="utf-8")
 
 
+def render_catalog_early_base(index_path: Path, data_asset_base_url: str | None) -> None:
+    """Point the early map-catalog loader in index.html at the R2 release."""
+    if data_asset_base_url is None:
+        return
+    index = index_path.read_text(encoding="utf-8")
+    empty = "      const BASE = '';"
+    if index.count(empty) != 1:
+        raise SystemExit("Expected one empty BASE in index.html's early catalog loader")
+    index_path.write_text(index.replace(empty, f"      const BASE = {json.dumps(data_asset_base_url)};"), encoding="utf-8")
+
+
 def render_r2_startup_manifests(index_path: Path, data_asset_base_url: str | None) -> None:
     """Point only selected production startup manifests at the matching R2 release."""
     if data_asset_base_url is None:
@@ -555,6 +566,7 @@ def main() -> None:
         if (relative.suffix == ".html" and relative != Path("index.html")) or relative == Path("js/seo-browse-header.js"):
             render_app_version(output / relative, app_version, required=False)
     render_r2_startup_manifests(output / "index.html", data_asset_base_url)
+    render_catalog_early_base(output / "index.html", data_asset_base_url)
     copy_seconds = time.perf_counter() - copy_started
 
     deployment_config = output / TIDE_DEPLOYMENT_CONFIG

@@ -11074,7 +11074,7 @@
 
     // The slim catalog in 10-degree areas (js/dive-site-catalog-areas.js),
     // from the R2 release in production and data/ in local builds.
-    const catalogModule = import('./dive-site-catalog-areas.js?v=3');
+    const catalogModule = import('./dive-site-catalog-areas.js?v=4');
     const supportingData = Promise.all([
       loadLocalScript('datasets/dive-site-depth-overrides.js?v=1'),
       loadLocalScript('datasets/dive-site-depth-range-supplement.js?v=4'),

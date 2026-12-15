@@ -36,6 +36,82 @@
   <!-- Build: v100-wheel-zoom-sensitivity | 2026-09-24 -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script id="diveSiteCatalogEarly">
+    // Starts the map catalog's first files while the map's scripts download.
+    // For a plain lat/lng/z link or the saved view, it starts the overview
+    // (zoom 6 or less) or the few areas in view, as js/map-app.js would; other
+    // first views (IP location, shared sites) get just the area index.
+    // js/dive-site-catalog-areas.js takes these instead of fetching again. It
+    // follows the viewport tag, so a phone's window size is already its own.
+    (() => {
+      // The R2 release for data/, written by tools/prepare_pages.py.
+      const BASE = '';
+      const ROOT = 'data/dive-site-catalog/v1/';
+      const OVERVIEW_MAX_ZOOM = 6, MAX_AREAS = 12, AREA_DEGREES = 10, PAD = 0.12;
+      const started = new Map();
+      const start = file => {
+        const path = ROOT + file;
+        const response = fetch(new URL(path, BASE || document.baseURI)).then(result => {
+          if (!result.ok) throw new Error(`Dive-site catalog ${path}: HTTP ${result.status}`);
+          return result.json();
+        });
+        response.catch(() => {});
+        started.set(path, response);
+      };
+      window.DiveAtlasCatalogEarly = {
+        take(path) {
+          const response = started.get(path);
+          started.delete(path);
+          return response;
+        },
+        // Files started here that the map has not used.
+        pending: () => [...started.keys()]
+      };
+      start('index.json');
+      function viewBounds(lat, lng, zoom) {
+        const world = 256 * 2 ** zoom, latLimit = 85.0511287798;
+        const clamped = Math.max(-latLimit, Math.min(latLimit, lat)) * Math.PI / 180;
+        const x = (lng + 180) / 360 * world;
+        const y = (1 - Math.log(Math.tan(Math.PI / 4 + clamped / 2)) / Math.PI) / 2 * world;
+        const halfWidth = innerWidth / 2, halfHeight = innerHeight / 2;
+        const toLat = py => Math.atan(Math.sinh(Math.PI * (1 - 2 * py / world))) * 180 / Math.PI;
+        return { south: toLat(y + halfHeight), north: toLat(y - halfHeight),
+          west: (x - halfWidth) / world * 360 - 180, east: (x + halfWidth) / world * 360 - 180 };
+      }
+      function areaKeys({ south, west, north, east }) {
+        const padLat = (north - south) * PAD, padLng = (east - west) * PAD;
+        [south, north, west, east] = [south - padLat, north + padLat, west - padLng, east + padLng];
+        if (!(east - west < 360)) return null;
+        const keys = [];
+        for (let row = Math.max(-9, Math.floor(south / AREA_DEGREES)); row <= Math.min(9, Math.floor(north / AREA_DEGREES)); row += 1) {
+          for (let column = Math.floor(west / AREA_DEGREES); column <= Math.floor(east / AREA_DEGREES); column += 1) {
+            const key = `${row}_${(((column + 18) % 36) + 36) % 36 - 18}`;
+            if (!keys.includes(key)) keys.push(key);
+            if (keys.length > MAX_AREAS) return null;
+          }
+        }
+        return keys;
+      }
+      try {
+        const params = new URLSearchParams(location.search);
+        const viewParams = ['lat', 'lng', 'z', 'g', 'site', 's'].filter(key => params.has(key));
+        let view = null;
+        if (viewParams.join() === 'lat,lng,z') {
+          const [lat, lng, zoom] = viewParams.map(key => Number(params.get(key)));
+          if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && zoom >= 1 && zoom <= 19) view = { zoom, bounds: viewBounds(lat, lng, zoom) };
+        } else if (!viewParams.length) {
+          const saved = JSON.parse(localStorage.getItem('global-coral-map-view-v1') || 'null');
+          const bounds = saved?.bounds;
+          if (Number.isFinite(saved?.zoom) && ['south', 'west', 'north', 'east'].every(side => Number.isFinite(bounds?.[side]))) {
+            view = { zoom: saved.zoom, bounds };
+          }
+        }
+        if (!view) return;
+        if (Math.round(view.zoom) <= OVERVIEW_MAX_ZOOM) start('overview.json');
+        else for (const key of areaKeys(view.bounds) || []) start(`${key}.json`);
+      } catch (_) {}
+    })();
+  </script>
   <link rel="stylesheet" href="/assets/map-detail-transition.css?v=1">
   <meta name="theme-color" content="#ffffff" />
   <title>DiveAtlas – Where &amp; When to Dive: 16,000+ Sites Rated</title>

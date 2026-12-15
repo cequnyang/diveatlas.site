@@ -45,6 +45,13 @@ export function decodeArea(area, rows) {
 }
 
 async function fetchJson(path) {
+  // index.html may have started this file already (#diveSiteCatalogEarly).
+  const early = globalThis.DiveAtlasCatalogEarly?.take(path);
+  if (early) return early.catch(() => fetchJsonNow(path));
+  return fetchJsonNow(path);
+}
+
+async function fetchJsonNow(path) {
   // A relative data/ path: js/data-assets.js sends it to the R2 release in production.
   const response = await fetch(path);
   if (!response.ok) throw new Error(`Dive-site catalog ${path}: HTTP ${response.status}`);
