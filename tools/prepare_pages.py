@@ -353,7 +353,21 @@ def render_app_version(index_path: Path, version: str, *, required: bool = True)
 
 # Scripts index.html loads without a hand-kept ?v=: the build names their
 # content, so a new page never runs with an old copy from a cache.
-CONTENT_VERSIONED_SCRIPTS = (Path("js/map-app.js"),)
+CONTENT_VERSIONED_SCRIPTS = (Path("js/map-language.js"), Path("js/map-app.js"))
+# The map's text per language, loaded by js/map-language.js and setLanguage().
+MAP_LANGUAGE_PACKS = Path("js/i18n/map-app")
+MAP_LANGUAGE_LOADER = Path("js/map-language.js")
+
+
+def render_language_pack_versions(output: Path) -> None:
+    """Write each map language file's content version into the loader's copy."""
+    versions = {path.stem: hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+                for path in sorted((output / MAP_LANGUAGE_PACKS).glob("*.js"))}
+    loader = output / MAP_LANGUAGE_LOADER
+    text = loader.read_text(encoding="utf-8")
+    if not versions or text.count("const VERSIONS = {};") != 1:
+        raise SystemExit("Expected the map language files and one empty VERSIONS table in js/map-language.js")
+    loader.write_text(text.replace("const VERSIONS = {};", f"const VERSIONS = {json.dumps(versions)};"), encoding="utf-8")
 
 
 def render_script_versions(index_path: Path, output: Path) -> None:
@@ -524,6 +538,8 @@ def main() -> None:
           "language versions " + ", ".join(f"{language} {count:,}" for language, count in translation_summary["versions"].items()))
 
     render_app_version(output / "index.html", app_version)
+    # Before versioning the loader: its content includes these versions.
+    render_language_pack_versions(output)
     render_script_versions(output / "index.html", output)
     # Static detail/permalink menus and the JS-created browse header must show
     # the same release as the map, rather than their source-template baseline.
