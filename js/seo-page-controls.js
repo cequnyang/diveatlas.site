@@ -89,7 +89,7 @@ reviewedPhotos.then(({reviewedPhoto}) => {
     }
     return new Promise(resolve => {
       const script = document.createElement('script');
-      script.src = '/js/dive-site-detail-i18n.js?v=14';
+      script.src = '/js/dive-site-detail-i18n.js?v=15';
       script.onload = resolve;
       script.onerror = resolve;
       document.head.append(script);

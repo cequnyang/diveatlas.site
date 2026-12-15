@@ -108,6 +108,19 @@ def install_initial_header_appearance(markup: str) -> str:
     return markup
 
 
+SITE_TIDES_SCRIPT = '<script src="/js/site-tides.js?v=1" defer></script>'
+
+
+def install_site_tides(markup: str) -> str:
+    """Give dive site pages the "Tides" section, generated pages included."""
+    markup = re.sub(r'(/js/site-tides\.js)\?v=\d+', r'\1?v=1', markup)
+    if 'class="detail-section facts-section"' not in markup or '/js/site-tides.js' in markup:
+        return markup
+    if re.search(r'</body\s*>', markup, flags=re.I):
+        return re.sub(r'</body\s*>', lambda match: SITE_TIDES_SCRIPT + '\n' + match.group(), markup, count=1, flags=re.I)
+    return markup + SITE_TIDES_SCRIPT
+
+
 def install_shared_header_assets(markup: str, version: str) -> str:
     """Cover legacy and future pages without rewriting generated source trees."""
     markup = install_initial_detail_appearance(markup)
@@ -123,7 +136,7 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     # too; retaining the old renderer could replace newly bound header nodes.
     markup = re.sub(r'<script\b[^>]*src=["\']/js/seo-browse-header\.js[^"\']*["\'][^>]*>\s*</script>\s*', '', markup)
     markup = install_theme_boot(markup)
-    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=45', markup)
+    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=46', markup)
     markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=220', markup)
     markup = re.sub(r'(/assets/region-browse\.css)\?v=\d+', r'\1?v=36', markup)
     markup = re.sub(r'(/assets/destination-overview\.css)\?v=\d+', r'\1?v=89', markup)
@@ -134,6 +147,7 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = re.sub(r'(/assets/seo-site-search\.css)\?v=\d+', r'\1?v=13', markup)
     markup = re.sub(r'(/datasets/dive-site-name-translations\.js)\?v=\d+', r'\1?v=4', markup)
     markup = re.sub(r'(/js/dive-site-name-localization\.js)\?v=\d+', r'\1?v=2', markup)
+    markup = install_site_tides(markup)
     assets = shared_header_assets(version)
     if re.search(r'</head\s*>', markup, flags=re.I):
         return re.sub(r'</head\s*>', lambda match: assets + match.group(), markup, count=1, flags=re.I)

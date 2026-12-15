@@ -1656,6 +1656,50 @@
       "Enligt DiveAtlas Rating får förhållandena här ungefär samma betyg hela året: {low}–{peak}/100 ({peakLabel}).",
       "Ifølge DiveAtlas Rating vurderes forholdene her omtrent likt hele året: {low}–{peak}/100 ({peakLabel})."
     ]],
+    // "Tides" (js/site-tides.js).
+    ['Tides', [
+      '潮汐', 'Mareas', 'Gezeiten', 'Marées', '潮汐', 'Marés', 'Maree', 'Приливы',
+      '조석', 'Getijden', 'Pasang surut', 'Tidvatten', 'Tidevann'
+    ]],
+    ['Now', [
+      '现在', 'Ahora', 'Jetzt', 'Maintenant', '現在', 'Agora', 'Ora', 'Сейчас',
+      '현재', 'Nu', 'Sekarang', 'Nu', 'Nå'
+    ]],
+    ['Rising', [
+      '涨潮中', 'Subiendo', 'Steigend', 'Montante', '上げ潮', 'Subindo', 'In crescita', 'Прилив',
+      '밀물', 'Opkomend', 'Naik', 'Stigande', 'Stigende'
+    ]],
+    ['Falling', [
+      '退潮中', 'Bajando', 'Fallend', 'Descendante', '下げ潮', 'Descendo', 'In calo', 'Отлив',
+      '썰물', 'Afgaand', 'Turun', 'Fallande', 'Synkende'
+    ]],
+    ['High tide', [
+      '高潮', 'Pleamar', 'Hochwasser', 'Marée haute', '満潮', 'Maré alta', 'Alta marea', 'Полная вода',
+      '만조', 'Hoogwater', 'Pasang', 'Högvatten', 'Høyvann'
+    ]],
+    ['Low tide', [
+      '低潮', 'Bajamar', 'Niedrigwasser', 'Marée basse', '干潮', 'Maré baixa', 'Bassa marea', 'Малая вода',
+      '간조', 'Laagwater', 'Surut', 'Lågvatten', 'Lavvann'
+    ]],
+    ['Local time', [
+      '当地时间', 'Hora local', 'Ortszeit', 'Heure locale', '現地時間', 'Hora local', 'Ora locale', 'Местное время',
+      '현지 시간', 'Lokale tijd', 'Waktu setempat', 'Lokal tid', 'Lokal tid'
+    ]],
+    ['Model estimate relative to mean sea level. Reefs, channels and harbours can differ; check local tide tables before diving.', [
+      '相对平均海平面的模型估算。礁区、水道和港口可能不同；下水前请查看当地潮汐表。',
+      'Estimación del modelo respecto al nivel medio del mar. En arrecifes, canales y puertos puede variar; consulta las tablas de mareas locales antes de bucear.',
+      'Modellschätzung relativ zum mittleren Meeresspiegel. An Riffen, in Kanälen und Häfen kann es abweichen; vor dem Tauchen lokale Gezeitentafeln prüfen.',
+      'Estimation du modèle par rapport au niveau moyen de la mer. Récifs, chenaux et ports peuvent différer ; consultez les tables de marée locales avant de plonger.',
+      '平均海面を基準としたモデル推定です。礁、水路、港では異なる場合があります。潜る前に現地の潮汐表を確認してください。',
+      'Estimativa do modelo em relação ao nível médio do mar. Recifes, canais e portos podem diferir; consulte as tábuas de maré locais antes de mergulhar.',
+      'Stima del modello rispetto al livello medio del mare. Su reef, canali e porti può variare; consulta le tavole di marea locali prima di immergerti.',
+      'Модельная оценка относительно среднего уровня моря. У рифов, в проливах и гаванях может отличаться; перед погружением сверьтесь с местными таблицами приливов.',
+      '평균 해수면 기준 모델 추정치입니다. 암초, 수로, 항구에서는 다를 수 있으니 다이빙 전에 현지 조석표를 확인하세요.',
+      'Modelschatting ten opzichte van gemiddeld zeeniveau. Bij riffen, geulen en havens kan het afwijken; raadpleeg voor het duiken lokale getijdentabellen.',
+      'Perkiraan model terhadap permukaan laut rata-rata. Di terumbu, kanal, dan pelabuhan bisa berbeda; periksa tabel pasang surut setempat sebelum menyelam.',
+      'Modelluppskattning i förhållande till medelvattenytan. Vid rev, kanaler och hamnar kan det skilja sig; kontrollera lokala tidvattentabeller före dyket.',
+      'Modellestimat i forhold til middelvann. Ved rev, kanaler og havner kan det avvike; sjekk lokale tidevannstabeller før du dykker.'
+    ]],
     ["all year", [
       "全年",
       "todo el año",
