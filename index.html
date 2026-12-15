@@ -7238,6 +7238,21 @@
       -webkit-mask: url('assets/info-circle.svg') center / contain no-repeat;
       mask: url('assets/info-circle.svg') center / contain no-repeat;
     }
+    /* Recently viewed dive sites in the empty search menu. */
+    .dive-search-recent-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px 4px;
+    }
+    @media (max-width: 720px) {
+      .dive-search-recent-head { padding: 10px 10px 4px 16px; }
+    }
+    .dive-search-recent-title { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .dive-search-recent-clear {
+      min-height: 24px; padding: 2px 6px; border: 0; border-radius: 4px;
+      background: transparent; color: var(--primary); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .dive-search-recent-clear:hover { background: var(--panel-soft); }
+    .dive-search-recent-clear:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
   </style>
   <link rel="stylesheet" href="/assets/share-dialog.css?v=3">
   <link rel="stylesheet" href="/assets/site-contributions.css?v=3">
@@ -8221,6 +8236,7 @@ ZSD·2016–2025</span></span>
     <script src="js/area-search.js?v=39"></script>
     <script src="js/mobile-sheet-motion.js?v=2"></script>
     <script src="js/search-results-menu.js?v=20"></script>
+    <script src="js/recent-dive-sites.js?v=1"></script>
     <script src="js/map-welcome.js?v=7"></script>
     <script src="js/map-language.js"></script>
     <script src="js/saved-trips-i18n.js?v=7"></script>

@@ -14866,7 +14866,9 @@ function closeShareDialog() {
     els.diveSearchResultsScroll.setAttribute('aria-setsize', String(diveSearchMatches.length));
 
     if (!query && !activeFilters) {
-      searchResultsMenu.empty(groupedSearchText().prompt);
+      // Recent sites change whenever a site opens, so never reuse this view's DOM.
+      diveSearchHasRenderedQuery = false;
+      if (!renderRecentDiveSites()) searchResultsMenu.empty(groupedSearchText().prompt);
       showDiveSearchResults();
       return;
     }
@@ -14921,6 +14923,50 @@ function closeShareDialog() {
     els.diveSearchSuggestion.hidden = searchResultsMenu.isDestinationView();
     els.diveSearchSuggestButton.textContent = t('siteSuggestionCta');
     els.diveSearchSuggestButton.setAttribute('aria-label', `${t('siteSuggestionCta')}: ${query}`);
+  }
+
+  // The empty search lists the sites this browser opened last, newest first.
+  function renderRecentDiveSites() {
+    const recent = window.DiveAtlasRecentSites;
+    const indices = recent ? recent.resolve(recent.list(), SHARE_SITE_BY_ID) : [];
+    if (!indices.length) return false;
+    diveSearchMatches = indices;
+    diveSearchVisibleCount = indices.length;
+    els.diveSearchResultsScroll.setAttribute('aria-setsize', String(indices.length));
+    const title = t('recentSitesTitle');
+    searchResultsMenu.render({
+      query:'', total:indices.length, activeIndex:diveSearchActiveIndex, moreLabel:t('loadMore'),
+      items:indices.map(siteIndex => {
+        const site = DIVE_SITES[siteIndex], localized = getDiveSiteDisplayName(site);
+        const preferred = window.DiveAtlasAreaSearch.localizedSiteName(getDiveSiteStableId(site),currentLanguageChoice);
+        if (preferred) Object.assign(localized,{displayName:preferred,isLocalized:preferred !== localized.originalName,isVerified:true});
+        return {name:localized.displayName, group:title, kind:'site', originalName:localized.originalName !== localized.displayName ? localized.originalName : '', badgeHtml:diveSiteNameBadge(localized,{interactive:false}), meta:diveSearchMeta(site), attributes:{'site-index':siteIndex}};
+      })
+    });
+    const head = document.createElement('div');
+    head.className = 'dive-search-recent-head';
+    const label = document.createElement('span');
+    label.className = 'dive-search-recent-title';
+    label.textContent = title;
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'dive-search-recent-clear';
+    clear.textContent = t('recentSitesClear');
+    clear.setAttribute('aria-label', t('recentSitesClearLabel'));
+    // Keep focus in the search field so the menu stays open after clearing.
+    clear.addEventListener('pointerdown', event => event.preventDefault());
+    clear.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      recent.clear();
+      diveSearchActiveIndex = -1;
+      currentDiveSearchInput().removeAttribute('aria-activedescendant');
+      renderDiveSearchResults({forceRender:true});
+      currentDiveSearchInput().focus({preventScroll:true});
+    });
+    head.append(label, clear);
+    els.diveSearchResultsScroll.prepend(head);
+    return true;
   }
 
   function renderAreaSearchResults(query,reset) {
@@ -18655,6 +18701,11 @@ function closeShareDialog() {
     Object.assign(I18N[lang], copy);
   });
 
+  const RECENT_SITES_COPY = languageTable('RECENT_SITES_COPY', { en: { recentSitesTitle:'Recently viewed', recentSitesClear:'Clear', recentSitesClearLabel:'Clear recently viewed dive sites' } });
+  forEachLanguage(RECENT_SITES_COPY, (lang, copy) => {
+    Object.assign(I18N[lang], copy);
+  });
+
   const DIVE_SEARCH_FILTER_COPY = languageTable('DIVE_SEARCH_FILTER_COPY', { en: ['Filters', 'Country', 'Any country', 'Difficulty', 'Any level', 'Feature', 'Any feature', 'Clear All', 'Choose a filter to browse dive sites.', 'Close filter menu', 'Swipe up to load more'] });
   forEachLanguage(DIVE_SEARCH_FILTER_COPY, (lang, values) => {
     const [diveSearchFilters, diveSearchFilterCountry, diveSearchFilterAnyCountry,
@@ -21276,6 +21327,7 @@ function closeShareDialog() {
   map.on('popupopen', event => {
     const popup = event?.popup;
     if (!popup) return;
+    if (popup._diveAtlasSiteId) window.DiveAtlasRecentSites?.record(popup._diveAtlasSiteId);
     const interactionSurface = popup.getElement();
     if (interactionSurface && !interactionSurface._diveAtlasInteractionBoundary) {
       L.DomEvent.disableClickPropagation(interactionSurface);
