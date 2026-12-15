@@ -1174,6 +1174,8 @@ for (const { language, primary, secondary } of [
     await page.setViewportSize({ width:390, height:844 });
     await page.locator('#languageMenuButton').click();
     await page.locator(`#languageDropdown [data-language="${language}"]`).click();
+    // The language's text loads first; switching redraws the map layers.
+    await expect.poll(() => page.evaluate(() => window.__DIVEATLAS_TEST__.currentLanguage())).toBe(language);
     await setMapView(page, -5.7, 131, 14);
     await addFixture(page, 'dive-site', { id:`share-discovery-${language}`, lat:-5.7, lng:131 });
 
