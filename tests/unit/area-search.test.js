@@ -219,3 +219,23 @@ test('new localized destination aliases keep same-name regions in their country'
   assert.deepEqual(search(areas, 'マウイ島').map(area => area.name), ['Hawaii Maui']);
   assert.deepEqual(search(areas, '빅아일랜드').map(area => area.name), ['Hawaii Big Island']);
 });
+
+test('misspelled destinations fall back to close spellings without changing exact results',() => {
+  const {typoIndex,typoDistance} = require('../../js/area-search');
+  const areas = build([site('a','Shark Reef','Indonesia',-1,130,'Raja Ampat'),site('b','Blue Hole','Maldives',4,73,'Baa Atoll'),
+    site('c','Coral Garden','Malaysia',4,118,'Sabah')],{});
+  // A swapped pair of letters is one edit; a dropped letter is one edit.
+  assert.equal(search(areas,'Raja Amapt')[0].name,'Raja Ampat');
+  assert.equal(search(areas,'Maldvies')[0].name,'Maldives');
+  assert.equal(search(areas,'Indonesa')[0].name,'Indonesia');
+  // Exact matches keep their membership: no typo results are mixed in.
+  assert.deepEqual(search(areas,'Sabah').map(area => area.name),['Sabah']);
+  // Short words and unrelated text do not match by edits.
+  assert.equal(search(areas,'Baz').length,0);
+  assert.equal(search(areas,'Greenland').length,0);
+  // A partly typed misspelling can match the start of a longer word.
+  assert.equal(typoDistance('indonr',typoIndex('Indonesia')),1);
+  // CJK text is never matched by edits.
+  assert.equal(typoDistance('印度尼亚',typoIndex('印度尼西亚')),Infinity);
+  assert.equal(typoDistance('raja amapt',typoIndex('Raja Ampat Indonesia')),1);
+});

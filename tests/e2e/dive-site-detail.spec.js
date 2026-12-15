@@ -331,6 +331,28 @@ test('shared document search groups destinations above filtered dive sites', asy
   await destinationNavigation;
 });
 
+test('shared document search offers close spellings when nothing matches as typed', async ({ page }) => {
+  await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({json:record()}));
+  await page.route('**/data/dive-site-details/v2/recommendations.json', route => route.fulfill({
+    json:{schema:'dive-site-recommendations-v1', sites:[record(SECOND, 'Barracuda Point'), record(FIRST, 'Coral Garden')]}
+  }));
+  await page.goto(`/dive-site.html?id=${FIRST}`);
+  const input = page.locator('#seoSiteSearchInput');
+  const results = page.locator('#seoSiteSearchResults [data-result-kind="site"]');
+  // A swapped pair and a dropped letter still find the site.
+  await input.fill('Barracdua Pont');
+  await expect(results).toHaveCount(1);
+  await expect(results.first()).toContainText('Barracuda Point');
+  // Correct spellings keep their exact results only.
+  await input.fill('Coral');
+  await expect(results).toHaveCount(1);
+  await expect(results.first()).toContainText('Coral Garden');
+  // Unrelated text still reaches the empty state and the suggestion.
+  await input.fill('Xqzvw');
+  await expect(results).toHaveCount(0);
+  await expect(page.locator('#seoSiteSearchResults .dive-search-suggestion-button')).toBeVisible();
+});
+
 test('catalog refresh keeps a keyboard-selected record visible after reordering', async ({ page }) => {
   const target = record(SECOND, 'Reef Z target');
   await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({json:record()}));
