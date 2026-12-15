@@ -7736,7 +7736,7 @@
     const panel = document.getElementById('reefSurveyConditionControls');
     try {
       reefSurveyConditionModulePromise ||= Promise.all([
-        import('./reef-survey-condition-view.js?v=20261004-reef-panel-20'),
+        import('./reef-survey-condition-view.js?v=20261215-reef-retry-1'),
         import('./reef-condition-provider.js?v=20261004-thermal-pyramid-1'),
         import('./reef-survey-schema.js'),
       ]);
@@ -7814,7 +7814,9 @@
       reefThermalTitle:'reefThermalHistoryTitle', reefOceanTitle:'reefOceanHistoryTitle',
       reefUnavailable:'diveConditionsUnavailable', reefNoaaValue:'coralHeatStressNoHistory', reefNoSourceValue:'coralHeatStressNoHistory',
       reefRecentPeriod:'diveConditionsHistorical', reefSourcePeriod:'currentsPeriod', reefPeriod:'currentsPeriod',
-      reefLoadingCoverage:'diveConditionsLoading', reefLoadingSource:'diveConditionsLoading', reefLoadingResolution:'diveConditionsLoading', reefLoadingMap:'diveConditionsLoading',
+      // Plain "Loading…": diveConditionsLoading names a {month} the panel has no value for.
+      reefLoadingCoverage:'temperatureLoading', reefLoadingSource:'temperatureLoading', reefLoadingResolution:'temperatureLoading', reefLoadingMap:'temperatureLoading',
+      reefRetry:'wavesRetry', reefRetrying:'temperatureLoading', reefMapUnavailable:'coralHeatStressUnavailable',
       reefSeveritylower:'diveConditionsLevels', reefSeveritybleaching:'diveConditionsLevels', reefSeveritysevere:'diveConditionsLevels',
       reefSeverityverySevere:'diveConditionsLevels', reefSeverityextreme:'diveConditionsLevels', reefSeverityexceptional:'diveConditionsLevels'
     };
