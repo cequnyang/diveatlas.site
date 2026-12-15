@@ -108,3 +108,45 @@ test('a browser last synced with another account takes this account’s log inst
   await expect(page.locator('.dive-log__name')).toHaveText([/Blue Corner/]);
   expect(api.uploads[0]).toEqual([]);
 });
+
+test('sharing the dive log gives a link that shows the sites read-only',async({page,context,browser})=>{
+  await page.route(/unpkg\.com\/maplibre-gl|tiles\.openfreemap\.org/,route=>route.abort());
+  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  await page.addInitScript(([key,value])=>{ if(!sessionStorage.getItem('seeded')){ localStorage.setItem(key,value); sessionStorage.setItem('seeded','1'); } },[KEY,JSON.stringify({version:1,entries:[
+    entry('a1','Tulamben Wreck','Indonesia','Bali',{date:'2025-04-12'}),
+    entry('b1','Blue Corner','Palau','Koror')
+  ]})]);
+  await page.goto('/dive-log/',{waitUntil:'domcontentloaded'});
+  const button=page.getByRole('button',{name:'Share my dive log'});
+  await expect(button).toBeVisible();
+  await button.click();
+  await expect(page.locator('[data-dive-log-share-status]')).toContainText('Link copied');
+  const url=await page.evaluate(()=>navigator.clipboard.readText());
+  expect(url).toMatch(/\/dive-log\/#log=z[A-Za-z0-9_-]+$/);
+
+  // A friend's browser with an empty log of its own.
+  const friendContext=await browser.newContext();
+  const friend=await friendContext.newPage();
+  await friend.route(/unpkg\.com\/maplibre-gl|tiles\.openfreemap\.org/,route=>route.abort());
+  await friend.goto(url,{waitUntil:'domcontentloaded'});
+  await expect(friend.locator('h1')).toHaveText('A shared dive log');
+  await expect(friend.locator('[data-dive-log-count="sites"]')).toHaveText('2');
+  await expect(friend.locator('[data-dive-log-count="countries"]')).toHaveText('2');
+  await expect(friend.locator('.dive-log__name')).toHaveText([/Tulamben Wreck/,/Blue Corner/]);
+  await expect(friend.locator('.dive-log__date-text')).toHaveAttribute('datetime','2025-04-12');
+  await expect(friend.locator('.dive-log__remove, .dive-log__date')).toHaveCount(0);
+  await expect(friend.locator('[data-dive-log-share]')).toBeHidden();
+  await expect(friend.locator('[data-dive-log-empty]')).toBeHidden();
+  await expect(friend.getByRole('link',{name:'Start your own dive log'})).toHaveAttribute('href','/dive-log/');
+  // Viewing a shared log never writes it into the viewer's own log.
+  expect(await friend.evaluate(key=>localStorage.getItem(key),KEY)).toBeNull();
+  await friendContext.close();
+});
+
+test('a damaged shared dive log link says so',async({page})=>{
+  await page.route(/unpkg\.com\/maplibre-gl|tiles\.openfreemap\.org/,route=>route.abort());
+  await page.goto('/dive-log/#log=zAAAA',{waitUntil:'domcontentloaded'});
+  await expect(page.locator('[data-dive-log-note]')).toHaveText('This dive log link is incomplete or damaged.');
+  await expect(page.locator('[data-dive-log-stats]')).toBeHidden();
+  await expect(page.getByRole('link',{name:'Start your own dive log'})).toBeVisible();
+});
