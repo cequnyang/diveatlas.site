@@ -1223,7 +1223,9 @@ test('tutorial language and photo policy popovers escape nested glass and dismis
 
 for (const path of ['/', '/dive-site.html', '/dive-sites/', '/regions/', '/destinations/', '/plain-page-fixture.html']) {
   test(`shared header layout and controls on ${path}`, async ({ page }) => {
-    await page.goto(path);
+    // The header mounts before the page's photos finish loading; waiting for
+    // every remote photo only ties this test to the CDN's speed.
+    await page.goto(path, { waitUntil: 'domcontentloaded' });
     const header = page.locator('.shared-site-header');
     await expect(header).toHaveCount(1);
     await expect(header.locator('.dive-search-box')).toBeVisible();
@@ -1282,7 +1284,7 @@ test('desktop map language menu preserves its popup and selection', { tag:'@desk
 test.describe('shared header native scrollbar edge', () => {
   for (const path of ['/', '/dive-site.html', '/dive-sites/', '/regions/', '/destinations/', '/plain-page-fixture.html']) {
     test(`header fills the scrollbar edge on ${path}`, async ({ page }) => {
-      await page.goto(path);
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
       await expect(page.locator('.shared-site-header')).toBeVisible();
       await page.addStyleTag({ content:'html { overflow-y:scroll !important; } * { transition:none !important; }' });
       for (const theme of ['light', 'dark']) {
@@ -1412,6 +1414,11 @@ for (const theme of ['light', 'dark']) {
   });
 
   test(`nested source popovers visibly blur in ${theme} theme`, async ({ page }) => {
+    // A first visit centres the map on the visitor's IP location when that
+    // lookup returns, and any map move closes open source popovers. Start
+    // from a saved view so a slow lookup cannot close the fixture mid-test.
+    await page.addInitScript(() => localStorage.setItem('global-coral-map-view-v1',
+      JSON.stringify({ center: { lat: 0, lng: 0 }, zoom: 3 })));
     await page.goto('/');
     await expect(page.locator('.shared-site-header')).toBeVisible();
     await page.addStyleTag({ content: '* { transition:none !important; animation:none !important; }' });

@@ -107,12 +107,17 @@ test('catalog photos render initially on shared and static detail pages', async 
   await page.route('**/assets/dive-sites/assignments.json*', route => route.abort());
   const noScripts = await browser.newContext({javaScriptEnabled:false, viewport:page.viewportSize()});
   const staticPage = await noScripts.newPage();
+  // Like the scripted page (see beforeEach): no remote requests except the
+  // mocked R2 photos, so the page's load does not wait on the CDN.
+  await staticPage.route('https://**', route => route.abort());
   await mockR2Images(staticPage);
   try {
     for (const entry of samples) {
       await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({json:{...record(entry.site_id, entry.name), photo:photos[entry.site_id]}}));
-      await page.goto(`/dive-site.html?id=${entry.site_id}`);
-      await staticPage.goto(new URL(`/dive-sites/${entry.slug}/`, page.url()).href);
+      // Each sample loads two pages; the checks below wait for the photo
+      // itself, so the navigations need not wait for every other resource.
+      await page.goto(`/dive-site.html?id=${entry.site_id}`, { waitUntil: 'domcontentloaded' });
+      await staticPage.goto(new URL(`/dive-sites/${entry.slug}/`, page.url()).href, { waitUntil: 'domcontentloaded' });
       for (const target of [page, staticPage]) {
         const hero = target.locator('.site-photo-gallery-main');
         await expect.poll(() => hero.locator('img').evaluate(image => image.src))
@@ -1058,6 +1063,9 @@ test('confirmed identity aliases remain searchable and are excluded from recomme
 
 test('generated Antonio profiles retain recorded labels and uncertainty without JavaScript', async ({ page }) => {
   await page.route('**/*.js*', route => route.abort());
+  // Only the server-rendered text matters here; remote photos and fonts would
+  // tie the page's load event to the CDN.
+  await page.route('https://**', route => route.abort());
   await page.goto('/dive-sites/antonio-gaudi/index.html');
   await expect(page.locator('.fact-grid')).toContainText('Beginner | Advanced | Expert');
   await expect(page.locator('.record-evidence')).toContainText('These records remain separate');

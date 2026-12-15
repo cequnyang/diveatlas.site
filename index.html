@@ -407,9 +407,10 @@
     .map-view-legend-bar--categories { display:grid; grid-auto-columns:minmax(0, 1fr); grid-auto-flow:column; gap:2px; min-height:12px; height:12px; padding:0; overflow:hidden; }
     .map-view-legend-bar--categories span { display:block; height:100%; }
     .map-view-legend-categories { display:grid; grid-auto-columns:minmax(0, 1fr); grid-auto-flow:column; gap:2px; margin-top:4px; font-size:10px; font-weight:600; line-height:1.25; }
-    .map-view-legend-categories > span { display:grid; min-width:0; text-align:center; }
-    .map-view-legend-categories > span > span { overflow-wrap:break-word; }
-    .map-view-legend-categories > span > span + span { font-weight:500; opacity:.85; }
+    .map-view-legend-categories > span { min-width:0; overflow:hidden; text-align:center; white-space:nowrap; text-overflow:clip; }
+    .map-view-legend-category-ends { display:flex; justify-content:space-between; gap:8px; margin-top:2px; font-size:10px; font-weight:500; line-height:1.25; opacity:.85; }
+    .map-view-legend-category-ends > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .map-view-legend-category-ends > span:last-child { text-align:right; }
     @media (max-width:720px) { .map-view-legend { width:min(300px, calc(100vw - 80px)); } }
 
     #map .maplibregl-map,
@@ -7133,7 +7134,7 @@
 <link rel="stylesheet" href="assets/liquid-glass.css?v=76">
 <link rel="stylesheet" href="/assets/site-header.css?v=13">
 <link rel="stylesheet" href="assets/map-welcome.css?v=5">
-<script src="/js/site-header.js?v=16" defer></script>
+<script src="/js/site-header.js?v=17" defer></script>
 <script type="module" src="/js/dive-site-reviewed-thumbnails.js"></script>
 </head>
 

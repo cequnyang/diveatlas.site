@@ -24745,25 +24745,33 @@ function closeShareDialog() {
     bar.className = 'map-view-legend-bar map-view-legend-bar--categories';
     const labels = document.createElement('div');
     labels.className = 'map-view-legend-categories';
+    // Narrow columns hold only each band's range or code ("12–<16" shortens
+    // to "12–16"); the band names show at the two ends of the scale. Every
+    // column keeps its full label as a tooltip.
+    const names = items.map(item => item.label.split(' · ').slice(1).join(' · '));
     items.forEach(item => {
       const block = document.createElement('span');
       block.style.backgroundColor = item.color;
       block.style.opacity = item.opacity;
+      block.title = item.label;
       bar.append(block);
-      // The range or code on one line and the band's name below it, so
-      // narrow columns never break a word.
       const label = document.createElement('span');
-      const [range, ...name] = item.label.split(' · ');
-      [range, name.join(' · ')].filter(Boolean).forEach(text => {
-        const line = document.createElement('span');
-        line.textContent = text;
-        label.append(line);
-      });
+      label.textContent = item.label.split(' · ')[0].replace('–<', '–');
+      label.title = item.label;
       labels.append(label);
     });
+    const ends = document.createElement('div');
+    ends.className = 'map-view-legend-category-ends';
+    if (names[0] || names[names.length - 1]) {
+      [names[0], names[names.length - 1]].forEach(text => {
+        const end = document.createElement('span');
+        end.textContent = text || '';
+        ends.append(end);
+      });
+    }
     mapViewLegend.setAttribute('aria-label', `${heading.textContent}: ${items.map(item => item.label).join(', ')}`);
     mapViewLegendHeading.replaceChildren(heading, mapViewLegendToggle);
-    mapViewLegend.replaceChildren(mapViewLegendHeading, bar, labels);
+    mapViewLegend.replaceChildren(mapViewLegendHeading, bar, labels, ...(ends.childElementCount ? [ends] : []));
     mapViewLegendControlElement.hidden = false;
     setMapViewLegendCollapsed(mapViewLegendCollapsed);
     return true;
