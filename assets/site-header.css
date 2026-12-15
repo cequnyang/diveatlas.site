@@ -284,3 +284,22 @@ body.seo-about-modal-open { overflow: hidden; }
 .seo-about-content p { margin: 0; }
 .seo-about-content p + p { margin-top: 12px; }
 .seo-about-content .top-menu-about-copyright { padding-top: 12px; border-top: 1px solid var(--line-soft); color: var(--muted); font-size: 12px; }
+
+/* Save to trip and "I dived here" beside a dive site title's share button. */
+.site-title-actions { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; }
+.site-title-share.site-title-action { margin: 0; padding: 0; border: 1px solid transparent; font: inherit; line-height: 1; }
+.site-title-action svg { display: block; width: 20px; height: 20px; flex: none; }
+.site-title-action.saved-trips-save.is-saved svg path { fill: currentColor; }
+.site-title-action.dive-log-toggle { display: grid; place-items: center; gap: 0; background: transparent; }
+.site-title-action.dive-log-toggle svg { width: 22px; height: 22px; color: currentColor; stroke: currentColor; }
+.site-title-action.dive-log-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.site-title-action.dive-log-toggle.is-logged, html[data-theme='dark'] .site-title-action.dive-log-toggle.is-logged { background: transparent; color: #e0393e; }
+html[data-theme='dark'] .site-title-action.dive-log-toggle.is-logged { color: #ff5c61; }
+html body.cinematic-pilot .hero-copy .site-title-action.dive-log-toggle.is-logged { color: #e0393e; }
+html[data-theme='dark'] body.cinematic-pilot .hero-copy .site-title-action.dive-log-toggle.is-logged { color: #ff5c61; }
+/* On phones the title takes the full width and the icons start the next line,
+   to the left of "Keep exploring". */
+@media (max-width: 720px) {
+  .cinematic-pilot .hero-copy .site-title-row:has(> .site-title-actions) > h1 { flex-basis: 100%; }
+}
+.site-title-action[hidden] { display: none; }
