@@ -44,7 +44,8 @@ test('each language file holds only the map\'s tables and its own patches', () =
     vm.runInNewContext(fs.readFileSync(path.join(packDir, `${lang}.js`), 'utf8'), {window});
     const pack = window.DiveAtlasMapLanguagePacks[lang];
     const patches = new Set([...app.matchAll(new RegExp(`languagePatch\\('${lang}', '([^']+)'`, 'g'))].map(m => m[1]));
-    for (const key of Object.keys(pack)) assert.ok(tables.has(key) || patches.has(key), `${lang}: ${key}`);
+    // DiveAtlasTripCopy is js/saved-trips-i18n.js's copy, loaded with the map's text.
+    for (const key of Object.keys(pack)) assert.ok(tables.has(key) || patches.has(key) || key === 'DiveAtlasTripCopy', `${lang}: ${key}`);
     for (const key of patches) assert.ok(pack[key] && typeof pack[key] === 'object', `${lang}: missing ${key}`);
     assert.ok(pack.I18N || pack.I18N_LOCALES, `${lang}: no base text`);
   }
@@ -82,5 +83,25 @@ test('the Pages build writes each language file\'s content version into the load
     assert.equal(window.DiveAtlasMapLanguage.namesUrl('en'), `datasets/dive-site-names/en.js?v=${names}`);
   } finally {
     fs.rmSync(output, {recursive: true, force: true});
+  }
+});
+
+test('trip copy is English in its script and each language in that language\'s map file', () => {
+  const tripScript = fs.readFileSync(path.join(root, 'js/saved-trips-i18n.js'), 'utf8');
+  const load = files => {
+    const window = {Intl};
+    window.window = window;
+    for (const source of files) vm.runInNewContext(source, window);
+    return window.DiveAtlasTripCopy;
+  };
+  const english = load([tripScript]);
+  assert.deepEqual([...english.languages].filter(code => code !== 'en' && code !== 'zh-TW').sort(), languages.filter(code => code !== 'en').sort());
+  for (const lang of english.languages.filter(code => code !== 'en')) {
+    const file = lang === 'zh-TW' ? 'zh' : lang;
+    const copy = load([fs.readFileSync(path.join(packDir, `${file}.js`), 'utf8'), tripScript]);
+    // Without the language's file, the trip scripts fall back to English.
+    assert.equal(english.text(lang, 'myTrips'), english.text('en', 'myTrips'));
+    assert.notEqual(copy.text(lang, 'myTrips'), english.text('en', 'myTrips'), lang);
+    assert.match(copy.count(lang, 3), /3/);
   }
 });
