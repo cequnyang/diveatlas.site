@@ -129,6 +129,7 @@ def stage(
     dive_site_search_catalogs_from: Path | None = None,
     dive_site_slim_catalog: bool = False,
     dive_site_catalog_areas: bool = False,
+    dive_site_catalog_overview: bool = False,
 ) -> dict:
     if not RELEASE_ID_RE.fullmatch(release_id):
         raise ValueError("Release ID must be 1-64 letters, digits, dots, underscores, or hyphens and start with a letter or digit.")
@@ -138,7 +139,7 @@ def stage(
     if sum((manifests_only, temperature_metadata_only, dive_site_catalog_only,
             dive_site_search_assets_only, dive_site_summary_only, environmental_query_only,
             dive_site_details_only, dive_site_recommendations_only, dive_site_search_catalogs_from is not None,
-            dive_site_slim_catalog, dive_site_catalog_areas)) > 1:
+            dive_site_slim_catalog, dive_site_catalog_areas, dive_site_catalog_overview)) > 1:
         raise ValueError("Choose only one R2 extension mode.")
     files = selected_files(
         manifests_only=manifests_only,
@@ -149,16 +150,18 @@ def stage(
         environmental_query_only=environmental_query_only,
         dive_site_details_only=dive_site_details_only,
         dive_site_recommendations_only=dive_site_recommendations_only,
-    ) if dive_site_search_catalogs_from is None and not (dive_site_slim_catalog or dive_site_catalog_areas) else []
-    if not files and dive_site_search_catalogs_from is None and not (dive_site_slim_catalog or dive_site_catalog_areas):
+    ) if dive_site_search_catalogs_from is None and not (dive_site_slim_catalog or dive_site_catalog_areas
+                                                          or dive_site_catalog_overview) else []
+    if not files and dive_site_search_catalogs_from is None and not (dive_site_slim_catalog or dive_site_catalog_areas
+                                                                     or dive_site_catalog_overview):
         raise ValueError("No external production data files were found to stage.")
 
     destination.mkdir(parents=True)
     entries = []
     try:
-        if dive_site_slim_catalog or dive_site_catalog_areas:
+        if dive_site_slim_catalog or dive_site_catalog_areas or dive_site_catalog_overview:
             # The slim map catalog and its per-area evidence pieces, under new keys;
-            # or only the catalog's area files, for a release that has the rest.
+            # or only the catalog's area files or overview, for a release that has the rest.
             if __package__:
                 from .dive_site_slim_catalog import AREAS_DIR, write as write_slim_catalog
             else:
@@ -169,6 +172,8 @@ def stage(
             written = write_slim_catalog(build)
             if dive_site_catalog_areas:
                 written = [relative for relative in written if AREAS_DIR in relative.parents]
+            if dive_site_catalog_overview:
+                written = [relative for relative in written if relative == AREAS_DIR / "overview.json"]
             sources = [(relative, build / relative) for relative in written]
         elif dive_site_search_catalogs_from is not None:
             recommendations = dive_site_search_catalogs_from / "recommendations.json"
@@ -202,7 +207,7 @@ def stage(
         if not any((manifests_only, temperature_metadata_only, dive_site_catalog_only,
                     dive_site_search_assets_only, dive_site_summary_only, environmental_query_only,
                     dive_site_details_only, dive_site_recommendations_only, dive_site_search_catalogs_from is not None,
-                    dive_site_slim_catalog, dive_site_catalog_areas)):
+                    dive_site_slim_catalog, dive_site_catalog_areas, dive_site_catalog_overview)):
             sources.extend(
                 (Path(relative), resolve_r2_source_file(relative, source_data_asset_base_url))
                 for relative in R2_SOURCE_DATA_PATHS
@@ -329,6 +334,10 @@ def main() -> None:
         "--dive-site-catalog-areas-only", action="store_true",
         help="stage only the map catalog's area files (data/dive-site-catalog/v1/)",
     )
+    parser.add_argument(
+        "--dive-site-catalog-overview-only", action="store_true",
+        help="stage only the map catalog's zoom 2-6 overview (data/dive-site-catalog/v1/overview.json)",
+    )
     args = parser.parse_args()
     print(json.dumps(stage(args.release, args.releases_directory, args.source_data_asset_base_url,
                            manifests_only=args.manifests_only,
@@ -341,7 +350,8 @@ def main() -> None:
                            dive_site_recommendations_only=args.dive_site_recommendations_only,
                            dive_site_search_catalogs_from=args.dive_site_search_catalogs_from,
                            dive_site_slim_catalog=args.dive_site_slim_catalog_only,
-                           dive_site_catalog_areas=args.dive_site_catalog_areas_only), indent=2))
+                           dive_site_catalog_areas=args.dive_site_catalog_areas_only,
+                           dive_site_catalog_overview=args.dive_site_catalog_overview_only), indent=2))
 
 
 if __name__ == "__main__":
