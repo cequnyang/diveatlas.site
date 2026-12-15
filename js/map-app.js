@@ -3002,7 +3002,7 @@
     }
   }
 
-  function rebuildDiveLods(sourceItems, zooms = null, preparedItems = null) {
+  function rebuildDiveLods(sourceItems, zooms = null, preparedItems = null, target = diveLodByZoom) {
     const validItems = preparedItems || sourceItems.filter(item =>
       Number.isFinite(Number(item.site?.[1])) &&
       Number.isFinite(Number(item.site?.[2]))
@@ -3013,7 +3013,7 @@
       (_, index) => OBSERVATION_MIN_ZOOM + index
     );
     for (const zoom of zoomsToBuild) {
-      if (diveLodByZoom.has(zoom)) continue;
+      if (target.has(zoom)) continue;
       const step = fishLodStepForZoom(zoom);
       const grouped = new Map();
 
@@ -3073,7 +3073,7 @@
         row => row.lat,
         row => row.lng
       );
-      diveLodByZoom.set(zoom, { rows, spatialIndex });
+      target.set(zoom, { rows, spatialIndex });
     }
   }
 
@@ -3150,6 +3150,9 @@
   let DIVE_SITE_ITEMS = [];
   let diveSiteDataReady = false;
   let diveSiteDataPromise = null;
+  // The sites in view, drawn from their catalog areas while the whole catalog
+  // downloads: { spatialIndex, lodByZoom }. Cleared once the catalog is ready.
+  let diveSitePreview = null;
   let diveSiteSummariesPromise = null;
   let DIVE_SEARCH_INDEX = null;
   let diveSearchIndexPromise = null;
@@ -12292,19 +12295,63 @@
       makeDiveMarker(entry.site, cacheKey, entry.marker);
     }
   }
+  function applyDiveSiteDepthOverrides(sites) {
+    const depthOverrides = window.DIVE_SITE_DEPTH_OVERRIDES || {};
+    const depthRangeSupplement = window.DIVE_SITE_DEPTH_RANGE_SUPPLEMENT || {};
+    for (const site of sites) {
+      const siteId = getDiveSiteStableId(site);
+      const override = depthOverrides[siteId];
+      if (override) {
+        site[3] = override.depthMinM;
+        site[4] = override.depthMaxM;
+        site[5] = override.depthMidM;
+      }
+
+      const reviewedRange = depthRangeSupplement[siteId];
+      if (reviewedRange) {
+        site[3] = reviewedRange.depthMinM;
+        site[4] = reviewedRange.depthMaxM;
+        site[5] = reviewedRange.depthMidM;
+      }
+    }
+  }
+
+  // At most this many 10-degree areas load ahead of the whole catalog: about
+  // a zoom-6 view. Wider views show most of the catalog anyway.
+  const DIVE_SITE_PREVIEW_MAX_AREAS = 12;
+  function diveSitePreviewAreaKeys(catalogModule) {
+    if (diveSiteDataReady || !layerVisibility.dive || pointDisplayModeForZoom(map.getZoom()) === 'zoomIn') return null;
+    const bounds = map.getBounds().pad(0.12);
+    return catalogModule.areaKeysInBounds({
+      south: bounds.getSouth(), west: bounds.getWest(), north: bounds.getNorth(), east: bounds.getEast()
+    }, DIVE_SITE_PREVIEW_MAX_AREAS);
+  }
+
+  function drawDiveSitePreview(rows) {
+    if (diveSiteDataReady) return;
+    const items = [];
+    rows.forEach((site, index) => items.push({ site, index }));
+    if (!items.length) return;
+    applyDiveSiteDepthOverrides(items.map(item => item.site));
+    const spatialIndex = new Map();
+    rebuildPointSpatialIndex(spatialIndex, items, item => Number(item.site?.[1]), item => Number(item.site?.[2]));
+    const lodByZoom = new Map();
+    const zoom = Math.round(map.getZoom());
+    if (zoom >= OBSERVATION_MIN_ZOOM && zoom <= 8) rebuildDiveLods(items, [zoom], null, lodByZoom);
+    diveSitePreview = { spatialIndex, lodByZoom };
+    refreshDiveLayer();
+    // The sites in view are drawn: the rating grid need not wait for the rest.
+    releaseOutlookStartupGate();
+  }
+
   function ensureDiveSiteData() {
     if (diveSiteDataReady) return Promise.resolve();
     if (diveSiteDataPromise) return diveSiteDataPromise;
 
-    diveSiteDataPromise = Promise.all([
-      // The slim catalog in 10-degree areas (js/dive-site-catalog-areas.js),
-      // from the R2 release in production and data/ in local builds.
-      import('./dive-site-catalog-areas.js?v=1')
-        .then(module => module.loadDiveSiteCatalog())
-        .then(({ rows, evidenceAreas }) => {
-          window.DIVE_SITES_DATA = rows;
-          window.DIVE_SITE_EVIDENCE_AREAS = evidenceAreas;
-        }),
+    // The slim catalog in 10-degree areas (js/dive-site-catalog-areas.js),
+    // from the R2 release in production and data/ in local builds.
+    const catalogModule = import('./dive-site-catalog-areas.js?v=2');
+    const supportingData = Promise.all([
       loadLocalScript('datasets/dive-site-depth-overrides.js?v=1'),
       loadLocalScript('datasets/dive-site-depth-range-supplement.js?v=4'),
       loadLocalScript('datasets/dive-site-photos.js?v=2'),
@@ -12312,37 +12359,38 @@
       loadLocalScript('datasets/dive-site-fallback-photos.js?v=1'),
       // English shows source names; search loads the catalog when needed.
       currentLang === 'en' ? null : ensureDiveSiteNameTranslations()
+    ]).then(async () => {
+      const mapPhotos = Object.values(window.DIVE_SITE_PHOTOS || {});
+      await window.DiveAtlasReviewedPhotos?.loadAssetUrls?.(mapPhotos.flatMap(photo => [photo.src, photo.fullSrc]));
+      for (const photo of mapPhotos) {
+        photo.src = window.DiveAtlasReviewedPhotos?.assetUrl(photo.src) || photo.src;
+        if (photo.fullSrc) photo.fullSrc = window.DiveAtlasReviewedPhotos?.assetUrl(photo.fullSrc) || photo.fullSrc;
+      }
+    });
+    // The whole catalog is one large file. Meanwhile draw the sites in view
+    // from their small area files, when the view covers only a few areas.
+    void Promise.all([
+      catalogModule.then(module => module.loadDiveSiteAreas(() => diveSitePreviewAreaKeys(module))),
+      supportingData
     ])
-      .then(async () => {
-        const mapPhotos = Object.values(window.DIVE_SITE_PHOTOS || {});
-        await window.DiveAtlasReviewedPhotos?.loadAssetUrls?.(mapPhotos.flatMap(photo => [photo.src, photo.fullSrc]));
-        for (const photo of mapPhotos) {
-          photo.src = window.DiveAtlasReviewedPhotos?.assetUrl(photo.src) || photo.src;
-          if (photo.fullSrc) photo.fullSrc = window.DiveAtlasReviewedPhotos?.assetUrl(photo.fullSrc) || photo.fullSrc;
-        }
+      .then(([rows]) => drawDiveSitePreview(rows))
+      .catch(error => console.warn('Dive sites in view did not load early:', error));
+
+    diveSiteDataPromise = Promise.all([
+      catalogModule
+        .then(module => module.loadDiveSiteCatalog())
+        .then(({ rows, evidenceAreas }) => {
+          window.DIVE_SITES_DATA = rows;
+          window.DIVE_SITE_EVIDENCE_AREAS = evidenceAreas;
+        }),
+      supportingData
+    ])
+      .then(() => {
         const sites = window.DIVE_SITES_DATA;
         if (!Array.isArray(sites)) {
           throw new Error('Dive-site dataset did not expose an array.');
         }
-
-        const depthOverrides = window.DIVE_SITE_DEPTH_OVERRIDES || {};
-        const depthRangeSupplement = window.DIVE_SITE_DEPTH_RANGE_SUPPLEMENT || {};
-        for (const site of sites) {
-          const siteId = getDiveSiteStableId(site);
-          const override = depthOverrides[siteId];
-          if (override) {
-            site[3] = override.depthMinM;
-            site[4] = override.depthMaxM;
-            site[5] = override.depthMidM;
-          }
-
-          const reviewedRange = depthRangeSupplement[siteId];
-          if (reviewedRange) {
-            site[3] = reviewedRange.depthMinM;
-            site[4] = reviewedRange.depthMaxM;
-            site[5] = reviewedRange.depthMidM;
-          }
-        }
+        applyDiveSiteDepthOverrides(sites);
 
         DIVE_SITES = sites;
         DIVE_SITE_SUMMARIES = window.DIVE_SITE_SUMMARIES || { bySiteId: {} };
@@ -12373,6 +12421,7 @@
         }
 
         diveSiteDataReady = true;
+        diveSitePreview = null;
         if (!els.tutorialBackdrop.hidden) startTutorialBackgroundPreparation();
 
         const requestedSiteId = sharedMapState.requestedSiteId;
@@ -21108,7 +21157,7 @@ function closeShareDialog() {
     clearTimeout(diveRefreshTimer);
 
     if (!diveSiteLayer || !layerVisibility.dive) return;
-    if (!diveSiteDataReady) return;
+    if (!diveSiteDataReady && !diveSitePreview) return;
 
     const zoom = map.getZoom();
     preserveMobileSheetForLayerRefresh('dive');
@@ -21127,7 +21176,7 @@ function closeShareDialog() {
       return;
     }
 
-    if (!DIVE_SITES.length) {
+    if (diveSiteDataReady && !DIVE_SITES.length) {
       els.bioLegendNote.textContent = t('divePartial');
       return;
     }
@@ -21141,8 +21190,9 @@ function closeShareDialog() {
     const visibleSites = [];
     // LOD rows aggregate sites and cannot be filtered by site metadata. Use
     // individual records while filters are active so the map only shows matches.
-    const lod = hasActiveDiveSearchFilters() ? null : diveLodByZoom.get(roundedZoom);
-    const activeSpatialIndex = lod?.spatialIndex || diveSpatialIndex;
+    const lods = diveSiteDataReady ? diveLodByZoom : diveSitePreview.lodByZoom;
+    const lod = hasActiveDiveSearchFilters() ? null : lods.get(roundedZoom);
+    const activeSpatialIndex = lod?.spatialIndex || (diveSiteDataReady ? diveSpatialIndex : diveSitePreview.spatialIndex);
     const candidates = queryPointSpatialIndex(
       activeSpatialIndex,
       bounds,
@@ -21476,6 +21526,8 @@ function closeShareDialog() {
           if (els.bioLegendNote) els.bioLegendNote.textContent = t('divePartial');
           releaseOutlookStartupGate();
         });
+      // Until then, keep the sites drawn early in step with the view.
+      if (diveSitePreview) diveRefreshTimer = setTimeout(refreshDiveLayer, delay);
       return;
     }
     releaseOutlookStartupGate();
@@ -25718,6 +25770,7 @@ function closeShareDialog() {
       addReefArea: addFixtureReefArea,
       addFishPoint: addFixtureFishPoint,
       addDiveSite: addFixtureDiveSite,
+      diveSiteMarkerCount: () => diveSiteMarkerCache.size,
       openFixturePopup: id => {
         const marker = testFixtures.get(id);
         const popup = marker?.getPopup?.();

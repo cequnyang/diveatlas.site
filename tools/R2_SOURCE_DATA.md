@@ -97,7 +97,8 @@ move to `data/dive-site-evidence/v1/<lat>_<lng>.json` (10-degree areas, listed i
 The map loads the same rows from `data/dive-site-catalog/v1/all.json`, decoded by
 `js/dive-site-catalog-areas.js`: every 10-degree area with its site UUIDs as base64
 bytes and each row's catalog position (about a fifth smaller than v8). The same
-folder holds an `index.json` and one file per area, for loading areas separately.
+folder holds an `index.json` and one file per area. While `all.json` downloads, the
+map loads the area files in view (up to 12) and draws those sites first.
 `--dive-site-catalog-areas-only` stages just this folder, for a release that already
 has v8 and the evidence files.
 Local builds and the test server generate these files under `data/`.

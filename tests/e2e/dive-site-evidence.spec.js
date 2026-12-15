@@ -42,3 +42,29 @@ test('slim map catalog loads a popup\'s evidence links from its area piece', asy
   expect(pieces.length).toBeGreaterThan(0);
   expect(new Set(pieces).size).toBe(pieces.length);
 });
+
+test('the sites in view draw from their areas before the whole catalog arrives', async ({ page }) => {
+  let releaseCatalog;
+  const catalogHeld = new Promise(resolve => { releaseCatalog = resolve; });
+  const areas = [];
+  await page.route('**/data/dive-site-catalog/v1/*.json', async route => {
+    const name = new URL(route.request().url()).pathname.split('/').pop();
+    areas.push(name);
+    if (name === 'all.json') await catalogHeld;
+    await route.fallback();
+  });
+  await openMap(page, {
+    url: `/?__diveatlas_test=1&lat=${site.lat}&lng=${site.lng}&z=9`,
+    localStorage: { 'global-coral-map-lang': 'en' }
+  });
+  const markers = () => page.evaluate(() => window.__DIVEATLAS_TEST__.diveSiteMarkerCount());
+  await expect.poll(markers, { timeout: 15000 }).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.DIVE_SITES_DATA)).toBeUndefined();
+  const early = areas.filter(name => !['index.json', 'all.json'].includes(name));
+  expect(early.length).toBeGreaterThan(0);
+  expect(early.length).toBeLessThanOrEqual(12);
+  releaseCatalog();
+  await expect.poll(() => page.evaluate(() => window.DIVE_SITES_DATA?.length ?? 0), { timeout: 30000 }).toBeGreaterThan(15000);
+  await expect.poll(markers).toBeGreaterThan(0);
+});
+
