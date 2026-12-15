@@ -3150,8 +3150,9 @@
   let DIVE_SITE_ITEMS = [];
   let diveSiteDataReady = false;
   let diveSiteDataPromise = null;
-  // The sites in view, drawn from their catalog areas while the whole catalog
-  // downloads: { spatialIndex, lodByZoom }. Cleared once the catalog is ready.
+  // Sites drawn early while the whole catalog downloads, from the areas in view
+  // and the zoom 2-6 overview: { spatialIndex, lodByZoom, overviewZooms }.
+  // Cleared once the catalog is ready.
   let diveSitePreview = null;
   let diveSiteSummariesPromise = null;
   let DIVE_SEARCH_INDEX = null;
@@ -12319,12 +12320,46 @@
   // At most this many 10-degree areas load ahead of the whole catalog: about
   // a zoom-6 view. Wider views show most of the catalog anyway.
   const DIVE_SITE_PREVIEW_MAX_AREAS = 12;
-  function diveSitePreviewAreaKeys(catalogModule) {
+  // The overview covers zooms up to this; closer views load their areas.
+  const DIVE_SITE_OVERVIEW_MAX_ZOOM = 6;
+
+  // A first visit opens wide, then moves to the visitor's IP location at zoom
+  // 7. Pick what to load early for that view, waiting up to 3 s for it.
+  async function diveSitePreviewView() {
+    if (initialIpLocationPending && !initialIpLocationCancelled) {
+      await Promise.race([getIpGeolocation().catch(() => null), new Promise(resolve => setTimeout(resolve, 3000))]);
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
     if (diveSiteDataReady || !layerVisibility.dive || pointDisplayModeForZoom(map.getZoom()) === 'zoomIn') return null;
+    return map;
+  }
+
+  async function diveSitePreviewAreaKeys(catalogModule) {
+    if (!await diveSitePreviewView()) return null;
     const bounds = map.getBounds().pad(0.12);
     return catalogModule.areaKeysInBounds({
       south: bounds.getSouth(), west: bounds.getWest(), north: bounds.getNorth(), east: bounds.getEast()
     }, DIVE_SITE_PREVIEW_MAX_AREAS);
+  }
+
+  async function diveSiteOverviewWanted() {
+    return Boolean(await diveSitePreviewView()) && Math.round(map.getZoom()) <= DIVE_SITE_OVERVIEW_MAX_ZOOM;
+  }
+
+  // Adds early sites to the preview and redraws. Overview clusters cover the
+  // whole catalog, so they replace clusters built from the areas in view.
+  function showDiveSitePreview({ spatialIndex = null, lodByZoom = null, overview = false }) {
+    if (diveSiteDataReady) return;
+    diveSitePreview ||= { spatialIndex: new Map(), lodByZoom: new Map(), overviewZooms: new Set() };
+    if (spatialIndex) diveSitePreview.spatialIndex = spatialIndex;
+    for (const [zoom, lod] of lodByZoom || []) {
+      if (overview) diveSitePreview.overviewZooms.add(zoom);
+      else if (diveSitePreview.overviewZooms.has(zoom)) continue;
+      diveSitePreview.lodByZoom.set(zoom, lod);
+    }
+    refreshDiveLayer();
+    // Sites are drawn: the rating grid need not wait for the rest.
+    releaseOutlookStartupGate();
   }
 
   function drawDiveSitePreview(rows) {
@@ -12338,10 +12373,32 @@
     const lodByZoom = new Map();
     const zoom = Math.round(map.getZoom());
     if (zoom >= OBSERVATION_MIN_ZOOM && zoom <= 8) rebuildDiveLods(items, [zoom], null, lodByZoom);
-    diveSitePreview = { spatialIndex, lodByZoom };
-    refreshDiveLayer();
-    // The sites in view are drawn: the rating grid need not wait for the rest.
-    releaseOutlookStartupGate();
+    showDiveSitePreview({ spatialIndex, lodByZoom });
+  }
+
+  // The overview's cells as rebuildDiveLods rows. Clusters carry no member
+  // points, so a click zooms by their bounds alone until the catalog arrives.
+  function drawDiveSiteOverview(overview) {
+    if (diveSiteDataReady || !overview.lods.length) return;
+    const singles = Object.entries(overview.singles).map(([position, site]) => ({ site, index: Number(position) }));
+    applyDiveSiteDepthOverrides(singles.map(item => item.site));
+    const siteAt = new Map(singles.map(item => [item.index, item.site]));
+    const lodByZoom = new Map();
+    for (const { zooms, cells } of overview.lods) {
+      const rows = cells.map(([lat, lng, count, ...rest], cell) => {
+        const key = `dive-overview-z${zooms[0]}:${cell}`;
+        if (count > 1) return { key, lat, lng, site: null, index: -1, clusterWeight: count, clusterBounds: rest };
+        const site = siteAt.get(rest[0]);
+        const siteLat = Number(site[1]);
+        const siteLng = normalizeBaseLongitude(site[2]);
+        return { key, lat: siteLat, lng: siteLng, site, index: rest[0], clusterWeight: 1,
+          clusterBounds: [siteLat, siteLng, siteLat, siteLng] };
+      });
+      const spatialIndex = new Map();
+      rebuildPointSpatialIndex(spatialIndex, rows, row => row.lat, row => row.lng);
+      for (const zoom of zooms) lodByZoom.set(zoom, { rows, spatialIndex });
+    }
+    showDiveSitePreview({ lodByZoom, overview: true });
   }
 
   function ensureDiveSiteData() {
@@ -12350,7 +12407,7 @@
 
     // The slim catalog in 10-degree areas (js/dive-site-catalog-areas.js),
     // from the R2 release in production and data/ in local builds.
-    const catalogModule = import('./dive-site-catalog-areas.js?v=2');
+    const catalogModule = import('./dive-site-catalog-areas.js?v=3');
     const supportingData = Promise.all([
       loadLocalScript('datasets/dive-site-depth-overrides.js?v=1'),
       loadLocalScript('datasets/dive-site-depth-range-supplement.js?v=4'),
@@ -12368,13 +12425,20 @@
       }
     });
     // The whole catalog is one large file. Meanwhile draw the sites in view
-    // from their small area files, when the view covers only a few areas.
+    // from their small area files, when the view covers only a few areas, and
+    // a zoomed-out view from the overview's clusters.
     void Promise.all([
       catalogModule.then(module => module.loadDiveSiteAreas(() => diveSitePreviewAreaKeys(module))),
       supportingData
     ])
       .then(([rows]) => drawDiveSitePreview(rows))
       .catch(error => console.warn('Dive sites in view did not load early:', error));
+    void Promise.all([
+      catalogModule.then(async module => (await diveSiteOverviewWanted()) ? module.loadDiveSiteOverview() : null),
+      supportingData
+    ])
+      .then(([overview]) => overview && drawDiveSiteOverview(overview))
+      .catch(error => console.warn('Dive-site overview did not load early:', error));
 
     diveSiteDataPromise = Promise.all([
       catalogModule

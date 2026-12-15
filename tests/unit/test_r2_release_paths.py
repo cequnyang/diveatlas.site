@@ -56,6 +56,7 @@ class R2ReleasePathsTest(unittest.TestCase):
         verifier = text("tools/verify_r2_data_release.py")
         self.assertIn(f'MAP_CATALOG_PATH = "{CATALOG.as_posix()}"', verifier)
         self.assertIn(f'MAP_CATALOG_AREAS_INDEX_PATH = "{AREAS_DIR.as_posix()}/index.json"', verifier)
+        self.assertIn(f'MAP_CATALOG_OVERVIEW_PATH = "{AREAS_DIR.as_posix()}/overview.json"', verifier)
         script = text("tools/upload_r2_data_release.ps1")
         self.assertIn(f"'{CATALOG.as_posix()}'", script)
         self.assertIn(f"'{EVIDENCE_DIR.as_posix()}/*.json'", script)

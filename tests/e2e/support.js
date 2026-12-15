@@ -285,6 +285,9 @@ async function routeMapCatalog(page, rows) {
   await page.route('**/data/dive-site-catalog/v1/all.json', route => route.fulfill({
     json: { ...catalog, areas: { fixture: area } }
   }));
+  await page.route('**/data/dive-site-catalog/v1/overview.json', route => route.fulfill({
+    json: { format: 'diveatlas-catalog-overview-v1', sites: rows.length, lods: [], singles: {} }
+  }));
 }
 
 module.exports = {
