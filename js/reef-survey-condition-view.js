@@ -34,6 +34,7 @@
     reefPeriod:'Period', reefPeakSeverity:'Peak severity', reefPeakMonth:'Peak month', reefHeatwaveDays:'Heatwave days', reefStrongDays:'Strong+ days', reefSevereDays:'Severe+ days', reefLongestEvent:'Longest event', reefNonePeriod:'None during this period', reefDayCount:'{count} days',
     reefSeveritylower:'Lower accumulated heat stress', reefSeveritybleaching:'Bleaching-level heat stress', reefSeveritysevere:'Severe heat stress', reefSeverityverySevere:'Very severe heat stress', reefSeverityextreme:'Extreme heat stress', reefSeverityexceptional:'Exceptional heat stress',
     reefLegendSeveritylower:'Lower', reefLegendSeveritybleaching:'Bleaching', reefLegendSeveritysevere:'Severe', reefLegendSeverityverySevere:'V. severe', reefLegendSeverityextreme:'Extreme', reefLegendSeverityexceptional:'Exceptional',
+    reefMapUnavailable:'Map data is temporarily unavailable.', reefRetry:'Retry loading', reefRetrying:'Retrying…',
     reefHeatCategory0:'No heatwave', reefHeatCategory1:'Moderate', reefHeatCategory2:'Strong', reefHeatCategory3:'Severe', reefHeatCategory4:'Extreme', reefHeatCategory5:'Beyond extreme'
   });
   const defaultReefTranslation = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), DEFAULT_REEF_COPY[key] || key);
@@ -378,6 +379,10 @@
       .map(provider => provider.id));
     const fieldProviderId = providers.list().find(provider => provider.kind === providerApi.PROVIDER_KINDS.FIELD_OBSERVATIONS && !localMetricDefinitions.some(metricDefinition => metricDefinition.providerId === provider.id))?.id || null;
     const rasterStates = new Map();
+    // A failed metadata request is retried on its own a few times (a flaky
+    // connection or a cold CDN), then waits for the Retry button or for the
+    // browser to come back online.
+    const RASTER_RETRY_DELAYS_MS = Object.freeze([2000, 5000, 15000]);
     for (const [rasterMetric, providerId] of Object.entries(RASTER_PROVIDER_IDS)) {
       if (providers.list().some(provider => provider.id === providerId && provider.kind === providerApi.PROVIDER_KINDS.RASTER_CONDITION)) {
         rasterStates.set(rasterMetric, { metric: rasterMetric, id: providerId, promise: null, metadata: null, layer: null, clickHandler: null, queryChunkCache: new Map() });
@@ -879,6 +884,32 @@
       return loaded.dataset.records;
     }
 
+    function scheduleRasterRetry(state) {
+      clearTimeout(state.retryTimer);
+      state.retryTimer = null;
+      const attempt = state.retryAttempt || 0;
+      if (attempt >= RASTER_RETRY_DELAYS_MS.length) return false;
+      state.retryAttempt = attempt + 1;
+      state.retryTimer = setTimeout(() => {
+        state.retryTimer = null;
+        if (active && activeProviderId === state.id && !state.metadata) void selectProvider(state.id);
+      }, RASTER_RETRY_DELAYS_MS[attempt]);
+      return true;
+    }
+
+    function retryRaster(state) {
+      clearTimeout(state.retryTimer);
+      state.retryTimer = null;
+      state.retryAttempt = 0;
+      if (active && activeProviderId === state.id) void selectProvider(state.id);
+    }
+
+    // After the automatic attempts run out, reconnecting tries once more.
+    root.addEventListener?.('online', () => {
+      const state = selectedRasterState();
+      if (state && !state.metadata && !state.promise && !state.retryTimer) retryRaster(state);
+    });
+
     async function selectProvider(id) {
       if (!providers.select(id)) return false;
       const providerChanged = activeProviderId !== id;
@@ -910,6 +941,7 @@
         try {
           await loadRaster(rasterState);
           if (activeProviderId !== rasterState.id || !active) return true;
+          rasterState.retryAttempt = 0;
           if (rasterStatus) rasterStatus.textContent = 'Loading NOAA history tiles…';
           rasterState.clickHandler = event => { void onRasterMapClick(rasterState, event); };
           map.on?.('click', rasterState.clickHandler);
@@ -922,7 +954,14 @@
           if (infoResolution) infoResolution.textContent = rasterState.metric === OCEAN_HEAT_HISTORY_METRIC
             ? `Approx. ${formatRasterDistance(25)} grid` : `Approx. ${formatRasterDistance(5)} grid`;
           if (rasterSource) rasterSource.textContent = 'NOAA';
-          if (rasterLegend) rasterLegend.innerHTML = `<div class="reef-survey-legend-title">${rasterState.metric === OCEAN_HEAT_HISTORY_METRIC ? 'OCEAN HEAT HISTORY' : 'THERMAL STRESS HISTORY'}</div><div class="coral-heat-stress-history-item">Map data is temporarily unavailable.</div>`;
+          const retrying = scheduleRasterRetry(rasterState);
+          if (rasterLegend) {
+            const title = translate(rasterState.metric === OCEAN_HEAT_HISTORY_METRIC ? 'reefOceanLegend' : 'reefThermalLegend').toLocaleUpperCase(getLocale());
+            rasterLegend.innerHTML = `<div class="reef-survey-legend-title">${escapeHtml(title)}</div>`
+              + `<div class="coral-heat-stress-history-item">${escapeHtml(translate(retrying ? 'reefRetrying' : 'reefMapUnavailable'))}</div>`
+              + (retrying ? '' : `<button class="waves-retry reef-condition-retry" type="button" data-reef-condition-retry>${escapeHtml(translate('reefRetry'))}</button>`);
+            rasterLegend.querySelector('[data-reef-condition-retry]')?.addEventListener('click', () => retryRaster(rasterState));
+          }
           if (loadError) {
             loadError.textContent = rasterState.metric === OCEAN_HEAT_HISTORY_METRIC
               ? 'NOAA ocean heat-history evidence is unavailable.'
