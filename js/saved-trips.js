@@ -80,6 +80,8 @@
         const trip = trips[index];
         const row = document.createElement('div'); row.className = 'saved-trips-row';
         item.before(row); row.append(item); item.classList.add('saved-trips-site');
+        // The menu's glass thumb chooses the row it is let go over.
+        row.addEventListener('click', event => { if (event.target === row) item.click(); });
         const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'tutorial-close';
         remove.setAttribute('aria-label', tr('deleteTrip',{name:trip.name})); remove.dataset.deleteTrip = trip.id; remove.title = tr('deleteTrip',{name:trip.name});
         remove.onclick = event => {

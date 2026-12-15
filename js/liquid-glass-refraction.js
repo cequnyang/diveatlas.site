@@ -1328,6 +1328,14 @@
       active: ':focus-visible',
     },
     {
+      // The trip picker in My trips. The thumb spans each whole row, its
+      // delete button included; a row passes a click on itself to its trip.
+      container: '#savedTripsMenu',
+      scroll: '.dive-search-results-scroll',
+      options: '.saved-trips-row',
+      active: ':has(> .active)',
+    },
+    {
       container: '.temperature-scroll-wheel',
       scroll: '.temperature-scroll-wheel-list',
       options: '.temperature-scroll-wheel-option',

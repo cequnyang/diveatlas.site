@@ -1566,6 +1566,111 @@
       'Tautan tidak dapat disalin.', 'Det gick inte att kopiera länken.',
       'Kunne ikke kopiere lenken.'
     ]],
+    ["DiveAtlas Rating by month", [
+      "DiveAtlas Rating 月度评分",
+      "DiveAtlas Rating por mes",
+      "DiveAtlas Rating nach Monat",
+      "DiveAtlas Rating par mois",
+      "月別 DiveAtlas Rating",
+      "DiveAtlas Rating por mês",
+      "DiveAtlas Rating per mese",
+      "DiveAtlas Rating по месяцам",
+      "월별 DiveAtlas Rating",
+      "DiveAtlas Rating per maand",
+      "DiveAtlas Rating per bulan",
+      "DiveAtlas Rating per månad",
+      "DiveAtlas Rating per måned"
+    ]],
+    ["No rating", [
+      "暂无评分",
+      "Sin puntuación",
+      "Keine Bewertung",
+      "Pas de note",
+      "評価なし",
+      "Sem pontuação",
+      "Nessun punteggio",
+      "Нет оценки",
+      "평가 없음",
+      "Geen score",
+      "Tidak ada skor",
+      "Ingen poäng",
+      "Ingen poengsum"
+    ]],
+    ["DiveAtlas rating by month, out of 100", [
+      "DiveAtlas 月度评分（满分 100）",
+      "Puntuación DiveAtlas por mes, sobre 100",
+      "DiveAtlas-Bewertung nach Monat, von 100",
+      "Note DiveAtlas par mois, sur 100",
+      "月別の DiveAtlas 評価（100 点満点）",
+      "Pontuação DiveAtlas por mês, de 100",
+      "Punteggio DiveAtlas per mese, su 100",
+      "Оценка DiveAtlas по месяцам из 100",
+      "월별 DiveAtlas 평가 (100점 만점)",
+      "DiveAtlas-score per maand, van 100",
+      "Skor DiveAtlas per bulan, dari 100",
+      "DiveAtlas-betyg per månad, av 100",
+      "DiveAtlas-vurdering per måned, av 100"
+    ]],
+    ["Scores out of 100 for a typical month, modelled from water clarity, current, waves and water temperature, plus reef habitat, fish and heat-stress records. A planning guide, not a forecast: check local conditions before you dive.", [
+      "满分 100 分，表示典型月份的状况，依据海水清澈度、海流、海浪和水温，以及珊瑚礁栖息地、鱼类和热压力记录建模。仅供规划参考，并非预报：下水前请确认当地状况。",
+      "Puntuaciones sobre 100 para un mes típico, modeladas a partir de la claridad del agua, la corriente, el oleaje y la temperatura del agua, además de registros de hábitat de arrecife, peces y estrés térmico. Es una guía de planificación, no un pronóstico: consulta las condiciones locales antes de bucear.",
+      "Werte von 100 für einen typischen Monat, modelliert aus Sichtweite, Strömung, Wellen und Wassertemperatur sowie Riffhabitat-, Fisch- und Hitzestress-Daten. Eine Planungshilfe, keine Vorhersage: Prüfe vor dem Tauchen die Bedingungen vor Ort.",
+      "Notes sur 100 pour un mois type, modélisées à partir de la clarté de l’eau, du courant, des vagues et de la température de l’eau, ainsi que des relevés d’habitat récifal, de poissons et de stress thermique. Un guide de planification, pas une prévision : vérifiez les conditions locales avant de plonger.",
+      "典型的な月の状況を 100 点満点で示したもので、透明度・流れ・波・水温に加え、サンゴ礁の生息環境、魚類、熱ストレスの記録からモデル化しています。予報ではなく計画の目安です。潜る前に現地の状況を確認してください。",
+      "Pontuações de 0 a 100 para um mês típico, modeladas a partir da transparência da água, corrente, ondas e temperatura da água, além de registros de habitat de recife, peixes e estresse térmico. Um guia de planejamento, não uma previsão: verifique as condições locais antes de mergulhar.",
+      "Punteggi su 100 per un mese tipico, modellati su limpidezza dell’acqua, corrente, onde e temperatura dell’acqua, più dati su habitat di barriera, pesci e stress termico. Una guida per pianificare, non una previsione: verifica le condizioni locali prima di immergerti.",
+      "Оценки из 100 для типичного месяца, рассчитанные по прозрачности воды, течению, волнам и температуре воды, а также по данным о рифовых местообитаниях, рыбах и тепловом стрессе. Это ориентир для планирования, а не прогноз: перед погружением проверьте местные условия.",
+      "전형적인 달의 상태를 100점 만점으로 나타낸 점수로, 수중 시야, 조류, 파도, 수온과 산호초 서식지, 어류, 열 스트레스 기록을 바탕으로 모델링했습니다. 예보가 아닌 계획용 참고 자료이니 다이빙 전에 현지 상황을 확인하세요.",
+      "Scores van 100 voor een gemiddelde maand, gemodelleerd op zicht, stroming, golven en watertemperatuur, plus gegevens over rifhabitat, vissen en hittestress. Een planningshulp, geen voorspelling: controleer de lokale omstandigheden voordat je duikt.",
+      "Skor dari 100 untuk bulan biasa, dimodelkan dari kejernihan air, arus, ombak, dan suhu air, ditambah catatan habitat terumbu, ikan, dan tekanan panas. Panduan perencanaan, bukan prakiraan: periksa kondisi setempat sebelum menyelam.",
+      "Poäng av 100 för en typisk månad, modellerade utifrån sikt, ström, vågor och vattentemperatur samt data om revmiljö, fisk och värmestress. En planeringshjälp, inte en prognos: kontrollera lokala förhållanden innan du dyker.",
+      "Poeng av 100 for en typisk måned, modellert ut fra sikt, strøm, bølger og vanntemperatur, pluss data om revhabitat, fisk og varmestress. En planleggingshjelp, ikke en prognose: sjekk lokale forhold før du dykker."
+    ]],
+    ["By DiveAtlas Rating, the best months to dive here are {best} (up to {peak}/100, {peakLabel}). Lowest rated: {worst} ({low}/100, {lowLabel}).", [
+      "按 DiveAtlas Rating，这里最适合潜水的月份是{best}（最高 {peak}/100，{peakLabel}）。评分最低：{worst}（{low}/100，{lowLabel}）。",
+      "Según DiveAtlas Rating, los mejores meses para bucear aquí son {best} (hasta {peak}/100, {peakLabel}). Peor valorado: {worst} ({low}/100, {lowLabel}).",
+      "Laut DiveAtlas Rating sind die besten Monate zum Tauchen hier {best} (bis {peak}/100, {peakLabel}). Am niedrigsten bewertet: {worst} ({low}/100, {lowLabel}).",
+      "Selon le DiveAtlas Rating, les meilleurs mois pour plonger ici sont {best} (jusqu’à {peak}/100, {peakLabel}). Moins bien noté : {worst} ({low}/100, {lowLabel}).",
+      "DiveAtlas Rating によると、ここで潜るのに最適な月は {best} です（最高 {peak}/100、{peakLabel}）。最も低い評価：{worst}（{low}/100、{lowLabel}）。",
+      "Segundo o DiveAtlas Rating, os melhores meses para mergulhar aqui são {best} (até {peak}/100, {peakLabel}). Menor pontuação: {worst} ({low}/100, {lowLabel}).",
+      "Secondo il DiveAtlas Rating, i mesi migliori per immergersi qui sono {best} (fino a {peak}/100, {peakLabel}). Punteggio più basso: {worst} ({low}/100, {lowLabel}).",
+      "По DiveAtlas Rating лучшие месяцы для дайвинга здесь: {best} (до {peak}/100, {peakLabel}). Ниже всего оценены: {worst} ({low}/100, {lowLabel}).",
+      "DiveAtlas Rating 기준으로 이곳에서 다이빙하기 가장 좋은 달은 {best}입니다({peak}/100까지, {peakLabel}). 가장 낮은 평가: {worst}({low}/100, {lowLabel}).",
+      "Volgens de DiveAtlas Rating zijn de beste maanden om hier te duiken {best} (tot {peak}/100, {peakLabel}). Laagst beoordeeld: {worst} ({low}/100, {lowLabel}).",
+      "Menurut DiveAtlas Rating, bulan terbaik untuk menyelam di sini adalah {best} (hingga {peak}/100, {peakLabel}). Nilai terendah: {worst} ({low}/100, {lowLabel}).",
+      "Enligt DiveAtlas Rating är de bästa månaderna att dyka här {best} (upp till {peak}/100, {peakLabel}). Lägst betyg: {worst} ({low}/100, {lowLabel}).",
+      "Ifølge DiveAtlas Rating er de beste månedene å dykke her {best} (opptil {peak}/100, {peakLabel}). Lavest vurdert: {worst} ({low}/100, {lowLabel})."
+    ]],
+    ["By DiveAtlas Rating, conditions here rate about the same all year: {low}–{peak}/100 ({peakLabel}).", [
+      "按 DiveAtlas Rating，这里全年评分相近：{low}–{peak}/100（{peakLabel}）。",
+      "Según DiveAtlas Rating, las condiciones aquí puntúan de forma similar todo el año: {low}–{peak}/100 ({peakLabel}).",
+      "Laut DiveAtlas Rating sind die Bedingungen hier das ganze Jahr ähnlich bewertet: {low}–{peak}/100 ({peakLabel}).",
+      "Selon le DiveAtlas Rating, les conditions ici sont notées de façon similaire toute l’année : {low}–{peak}/100 ({peakLabel}).",
+      "DiveAtlas Rating では、ここは一年を通じてほぼ同じ評価です：{low}–{peak}/100（{peakLabel}）。",
+      "Segundo o DiveAtlas Rating, as condições aqui têm pontuação parecida o ano todo: {low}–{peak}/100 ({peakLabel}).",
+      "Secondo il DiveAtlas Rating, qui le condizioni hanno un punteggio simile tutto l’anno: {low}–{peak}/100 ({peakLabel}).",
+      "По DiveAtlas Rating условия здесь оцениваются почти одинаково весь год: {low}–{peak}/100 ({peakLabel}).",
+      "DiveAtlas Rating 기준으로 이곳은 연중 비슷한 평가입니다: {low}–{peak}/100({peakLabel}).",
+      "Volgens de DiveAtlas Rating scoren de omstandigheden hier het hele jaar ongeveer gelijk: {low}–{peak}/100 ({peakLabel}).",
+      "Menurut DiveAtlas Rating, kondisi di sini dinilai hampir sama sepanjang tahun: {low}–{peak}/100 ({peakLabel}).",
+      "Enligt DiveAtlas Rating får förhållandena här ungefär samma betyg hela året: {low}–{peak}/100 ({peakLabel}).",
+      "Ifølge DiveAtlas Rating vurderes forholdene her omtrent likt hele året: {low}–{peak}/100 ({peakLabel})."
+    ]],
+    ["all year", [
+      "全年",
+      "todo el año",
+      "das ganze Jahr",
+      "toute l’année",
+      "通年",
+      "o ano todo",
+      "tutto l’anno",
+      "круглый год",
+      "연중",
+      "het hele jaar",
+      "sepanjang tahun",
+      "hela året",
+      "hele året"
+    ]],
   ];
 
   const translations = new Map(rows.map(([source, values]) => [source,
@@ -1672,13 +1777,89 @@
     if (heading) document.title = `${heading.textContent.trim()} | DiveAtlas`;
   }
 
+  // "DiveAtlas Rating by month" (tools/detail_page_extras.py) is written in
+  // English at build time. Its words are rendered here in the page language:
+  // month names from Intl, labels and copy from the rows above, and the
+  // summary rebuilt from the facts the section carries.
+  const SEASON_CARD_LABELS = { challenging:'Not ideal', fair:'Okay', good:'Good', excellent:'Great' };
+  const SEASON_BEST = 'By DiveAtlas Rating, the best months to dive here are {best} (up to {peak}/100, {peakLabel}). Lowest rated: {worst} ({low}/100, {lowLabel}).';
+  const SEASON_FLAT = 'By DiveAtlas Rating, conditions here rate about the same all year: {low}–{peak}/100 ({peakLabel}).';
+  function seasonLocale() {
+    return currentLanguage === 'no' ? 'nb' : currentLanguage;
+  }
+  function seasonMonth(month, style) {
+    try {
+      return new Intl.DateTimeFormat(seasonLocale(), { month:style, timeZone:'UTC' }).format(new Date(Date.UTC(2020, month - 1, 1)));
+    } catch (_) {
+      return new Intl.DateTimeFormat('en', { month:style, timeZone:'UTC' }).format(new Date(Date.UTC(2020, month - 1, 1)));
+    }
+  }
+  function seasonRanges(months) {
+    const chosen = [...new Set(months)].sort((a, b) => a - b);
+    if (chosen.length === 12) return translate('all year');
+    const runs = [];
+    for (const month of chosen) {
+      if (runs.length && month === runs[runs.length - 1].at(-1) + 1) runs[runs.length - 1].push(month);
+      else runs.push([month]);
+    }
+    if (runs.length > 1 && runs[0][0] === 1 && runs.at(-1).at(-1) === 12) runs[0] = [...runs.pop(), ...runs[0]];
+    const names = runs.map(run => run.length === 1 ? seasonMonth(run[0], 'long')
+      : `${seasonMonth(run[0], 'long')}–${seasonMonth(run.at(-1), 'long')}`);
+    try { return new Intl.ListFormat(seasonLocale(), { type:'conjunction' }).format(names); } catch (_) { return names.join(', '); }
+  }
+  function renderSeason() {
+    const section = document.querySelector('.season-section');
+    if (!section) return;
+    section.setAttribute('data-i18n-ignore', '');
+    const data = section.dataset;
+    const heading = section.querySelector('#season-heading');
+    if (heading) heading.textContent = translate('DiveAtlas Rating by month');
+    const list = section.querySelector('.season-months');
+    list?.setAttribute('aria-label', translate('DiveAtlas rating by month, out of 100'));
+    section.querySelectorAll('.season-month').forEach((cell, index) => {
+      const band = [...cell.classList].find(name => name.startsWith('season-month--'))?.slice(14);
+      const label = band === 'none' ? translate('No rating') : translate(SEASON_CARD_LABELS[band] || '');
+      const score = cell.querySelector('.season-month__score')?.textContent.trim();
+      const abbr = cell.querySelector('.season-month__name abbr');
+      if (abbr) {
+        abbr.textContent = seasonMonth(index + 1, 'short');
+        abbr.title = seasonMonth(index + 1, 'long');
+      }
+      const labelNode = cell.querySelector('.season-month__label');
+      if (labelNode) labelNode.textContent = label;
+      cell.title = `${seasonMonth(index + 1, 'long')} · ${score === '–' ? label : `${score}/100 · ${label}`}`;
+    });
+    const summary = section.querySelector('.season-summary');
+    const peak = Number(data.seasonPeak), low = Number(data.seasonLow);
+    if (summary && Number.isFinite(peak) && Number.isFinite(low)) {
+      const months = value => String(value || '').split(',').map(Number).filter(month => month >= 1 && month <= 12);
+      const escapeText = value => String(value).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]);
+      const values = {
+        peak, low,
+        peakLabel: escapeText(translate(SEASON_CARD_LABELS[data.seasonPeakLabel] || '')),
+        lowLabel: escapeText(translate(SEASON_CARD_LABELS[data.seasonLowLabel] || '')),
+        best: `<strong>${escapeText(seasonRanges(months(data.seasonBest)))}</strong>`,
+        worst: escapeText(seasonRanges(months(data.seasonWorst))),
+      };
+      const template = translate(data.seasonFlat === '1' ? SEASON_FLAT : SEASON_BEST);
+      summary.innerHTML = template.replace(/\{(\w+)\}/g, (match, key) => key in values ? values[key] : match);
+    }
+    const note = section.querySelector('.season-note');
+    if (note) {
+      if (!note.dataset.source) note.dataset.source = note.textContent.trim();
+      note.textContent = translate(note.dataset.source);
+    }
+  }
+
   function setLanguage(language) {
     currentLanguage = language || document.documentElement.lang || 'en';
     visit(document);
+    renderSeason();
     updatePageTitle();
   }
 
   visit(document);
+  renderSeason();
   const observer = new MutationObserver(records => {
     const added = [];
     const changedAttributes = new Set();

@@ -57,11 +57,11 @@ class SeasonSummaryTest(unittest.TestCase):
 
     def test_flat_year_is_described_as_year_round(self):
         summary = extras.season_summary([88, 89, 88, 88, 89, 90, 89, 88, 88, 89, 90, 90], THRESHOLDS)
-        self.assertIn("about the same all year: 88–90/100 (Excellent)", summary)
+        self.assertIn("about the same all year: 88–90/100 (Great)", summary)
 
     def test_missing_months_are_ignored_and_rendered_as_unrated(self):
         scores = [None, 50, 60, 70, 86, None, None, None, None, None, None, None]
-        self.assertIn("Lowest rated: February (50/100, Challenging)", extras.season_summary(scores, THRESHOLDS))
+        self.assertIn("Lowest rated: February (50/100, Not ideal)", extras.season_summary(scores, THRESHOLDS))
         section = extras.season_section(scores, THRESHOLDS)
         self.assertEqual(section.count('class="season-month '), 12)
         self.assertIn("season-month--none", section)

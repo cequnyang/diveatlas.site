@@ -746,3 +746,21 @@ html:has(body.cinematic-pilot), body.cinematic-pilot { overflow-x: clip; }
   .cinematic-pilot__recommendations--immersion .site-recommendations__card:hover .cinematic-pilot__card-summary { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .cinematic-pilot__card-summary { transition: none; } }
+/* While the rating loads, pulse placeholders the size of the score and its
+   level stand where they will appear; the status text stays for screen readers. */
+.cinematic-pilot .site-photo-gallery-rating__score[data-status="loading"] { gap: 8px; color: transparent; font-size: 0; line-height: 0; }
+.cinematic-pilot .site-photo-gallery-rating__score[data-status="loading"]::before,
+.cinematic-pilot .site-photo-gallery-rating__score[data-status="loading"]::after { content: ""; display: block; border-radius: 6px; background: var(--line); animation: detail-loading-pulse 1.8s ease-in-out infinite; }
+.cinematic-pilot .site-photo-gallery-rating__score[data-status="loading"]::before { width: 150px; height: 44px; }
+.cinematic-pilot .site-photo-gallery-rating__score[data-status="loading"]::after { width: 92px; height: 22px; }
+@container pilot-rating (max-width: 260px) {
+  .cinematic-pilot .site-photo-gallery-rating__score[data-status="loading"]::before { width: 112px; height: 34px; }
+  .cinematic-pilot .site-photo-gallery-rating__score[data-status="loading"]::after { width: 70px; height: 17px; }
+}
+/* The map card pulses under its embed until the map draws over it. */
+.cinematic-pilot .cinematic-pilot__rail .site-photo-gallery-map::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--line); animation: detail-loading-pulse 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .cinematic-pilot .site-photo-gallery-rating__score[data-status="loading"]::before,
+  .cinematic-pilot .site-photo-gallery-rating__score[data-status="loading"]::after,
+  .cinematic-pilot .cinematic-pilot__rail .site-photo-gallery-map::before { animation: none; }
+}

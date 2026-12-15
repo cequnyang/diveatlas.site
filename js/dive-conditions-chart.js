@@ -33,6 +33,12 @@
     { key:OVERALL_SCORE.key, series:[OVERALL_SCORE], side:'left', column:1 }
   ]);
   const chart = document.createElement('section');
+  // Without monthly conditions, the page's "DiveAtlas Rating by month" (when
+  // the build added one) is the monthly view: an empty "When to dive" beside
+  // it would claim there is no monthly data at all.
+  function hideWhenRatedByMonth() {
+    if (document.querySelector('.season-section')) chart.hidden = true;
+  }
   chart.className = 'detail-section monthly-conditions-section';
   chart.setAttribute('aria-labelledby', 'monthly-conditions-heading');
   chart.innerHTML = `
@@ -169,6 +175,7 @@
     if (!available) {
       status.textContent = 'Monthly estimates are not available for this location.';
       chart.classList.add('is-unavailable');
+      hideWhenRatedByMonth();
       return;
     }
     status.textContent = '';
@@ -539,6 +546,7 @@
     const location = readCoordinates();
     if (!location) {
       status.textContent = 'Monthly estimates are not available for this location.';
+      hideWhenRatedByMonth();
       return;
     }
     try {

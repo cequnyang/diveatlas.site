@@ -931,6 +931,13 @@
         saveButton.style.top = closeButton.style.top;
         saveButton.style.right = `${Math.max(0, wrapperRect.right - headerRect.right) + 2 * (closeRect.width + 8)}px`;
       }
+      const logButton = popupElement.querySelector('.dive-log-toggle--icon');
+      if (logButton && !logButton.classList.contains('dive-log-toggle--inline')) {
+        logButton.style.width = `${closeRect.width}px`;
+        logButton.style.height = `${closeRect.height}px`;
+        logButton.style.top = closeButton.style.top;
+        logButton.style.right = `${Math.max(0, wrapperRect.right - headerRect.right) + (saveButton ? 3 : 2) * (closeRect.width + 8)}px`;
+      }
     }
   }
 
@@ -5675,6 +5682,10 @@
   forEachLanguage(DIVE_EXPERIENCE_SOURCE_DISTANCE_I18N, (lang, text) => { I18N[lang].diveExperienceFromSource = text; });
   const REEF_CONDITION_COPY_I18N = languageTable('REEF_CONDITION_COPY_I18N', { en: { reefOceanHistoryTitle:'Ocean heat history', reefFieldMetricTitle:'Reef Condition', reefMetric:'Metric', reefPressureCategory:'Environmental pressure', reefPeriod:'Period', reefPeakSeverity:'Peak severity', reefPeakMonth:'Peak month', reefHeatwaveDays:'Heatwave days', reefStrongDays:'Strong+ days', reefSevereDays:'Severe+ days', reefLongestEvent:'Longest event', reefRecentPeriod:'recent period', reefAdditionalDetails:'Additional heat-stress details', reefSourcePeriod:'Source period', reefNonePeriod:'None during this period', reefUnavailable:'Unavailable' } });
   forEachLanguage(REEF_CONDITION_COPY_I18N, (lang, values) => { Object.assign(I18N[lang], values); });
+  // Map legend labels for the reef heat metrics: NOAA marine heatwave
+  // categories and Degree Heating Week severity bands.
+  const REEF_LEGEND_LABELS_I18N = languageTable('REEF_LEGEND_LABELS_I18N', { en: { reefHeatCategory0:"No heatwave", reefHeatCategory1:"Moderate", reefHeatCategory2:"Strong", reefHeatCategory3:"Severe", reefHeatCategory4:"Extreme", reefHeatCategory5:"Beyond extreme", reefLegendSeveritylower:"Lower", reefLegendSeveritybleaching:"Bleaching", reefLegendSeveritysevere:"Severe", reefLegendSeverityverySevere:"V. severe", reefLegendSeverityextreme:"Extreme", reefLegendSeverityexceptional:"Exceptional" } });
+  forEachLanguage(REEF_LEGEND_LABELS_I18N, (lang, values) => { Object.assign(I18N[lang], values); });
   const REEF_SEMANTIC_COPY_I18N = languageTable('REEF_SEMANTIC_COPY_I18N', { en: { reefPressureNote:'Environmental pressure evidence: accumulated heat-stress exposure. DHW thresholds do not confirm observed bleaching or mortality.', reefThermalNote:'Historical reef-focused accumulated heat stress; it does not confirm observed bleaching or mortality.', reefOceanNote:'Historical ocean heat conditions; not a direct observation of reef bleaching or coral mortality.', reefWorstRecent:'Worst recent heat stress' } });
   forEachLanguage(REEF_SEMANTIC_COPY_I18N, (lang, values) => { Object.assign(I18N[lang], values); });
   const REEF_DETAIL_COPY_I18N = languageTable('REEF_DETAIL_COPY_I18N', { en: { reefSevereYears:'Severe years', reefLastSevereRecent:'Last severe year · recent period', reefLastSevereFull:'Last severe year · full history', reefFullMaximum:'Full-history maximum', reefFullYearsThresholds:'Full-history years reaching DHW ≥{four} / ≥{eight} {unit}', reefWorstYear:'worst year', reefDaysWord:'days' } });
@@ -7840,8 +7851,6 @@
     if (!copy && key === 'reefFullMaximum') copy = t('coralHeatStressPeak');
     if (!copy && key === 'reefFullYearsThresholds') copy = t('coralHeatStressCountSummary');
     if (!copy && key === 'reefWorstYear') copy = t('coralHeatStressPeak');
-    if (!copy && key === 'reefHeatCategory0') copy = t('diveConditionsUnavailable');
-    if (!copy && key.startsWith('reefHeatCategory')) copy = t('diveConditionsLevels')?.[({1:'Moderate',2:'Strong',3:'Very strong',4:'High',5:'Very warm'})[key.slice('reefHeatCategory'.length)]];
     if (!copy) return key;
     return Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), copy);
   }
@@ -11126,6 +11135,10 @@
 
         diveSiteDataReady = true;
         diveSitePreview = null;
+        if (diveSearchFiltersOpen || diveLayerFiltersOpen) {
+          populateDiveSearchFilterOptions();
+          updateDiveSearchFilterControls();
+        }
         if (!els.tutorialBackdrop.hidden) startTutorialBackgroundPreparation();
 
         const requestedSiteId = sharedMapState.requestedSiteId;
@@ -14383,7 +14396,20 @@ function closeShareDialog() {
   }
 
   function populateDiveSearchFilterOptions() {
-    if (!DIVE_SITES.length) return;
+    // Until the sites load there is nothing to choose: keep the filters
+    // disabled, showing only their "any" label in the current language.
+    const loaded = DIVE_SITES.length > 0;
+    diveFilterSelects.forEach(select => { select.disabled = !loaded; });
+    if (!loaded) {
+      [[els.diveSearchCountryFilter, 'diveSearchFilterAnyCountry'],
+        [els.diveSearchDifficultyFilter, 'diveSearchFilterAnyDifficulty'],
+        [els.diveSearchFeatureFilter, 'diveSearchFilterAnyFeature']].forEach(([select, key]) => {
+        if (select.options[0]) select.options[0].textContent = t(key);
+      });
+      diveSearchFilterOptionsState = '';
+      diveAllFilterPickers.forEach(picker => picker.sync());
+      return;
+    }
     const selected = {
       country: els.diveSearchCountryFilter.value,
       difficulty: els.diveSearchDifficultyFilter.value,
@@ -21127,6 +21153,18 @@ function closeShareDialog() {
       element.classList.add('has-trip-bookmark');
       saveButton.classList.toggle('saved-trips-save--inline', Boolean(photoTitle));
       button.before(saveButton);
+      // The "I dived here" check-in joins bookmark and share as an icon. A
+      // re-rendered body brings a fresh button: keep it and drop the old one.
+      const logButtons = Array.from(wrapper.querySelectorAll('.dive-popup-log'));
+      const logButton = logButtons.find(candidate => !candidate.classList.contains('dive-log-toggle--icon')) || logButtons[0];
+      logButtons.forEach(candidate => { if (candidate !== logButton) candidate.remove(); });
+      if (logButton) {
+        logButton.classList.add('top-menu-share', 'dive-log-toggle--icon');
+        logButton.classList.toggle('dive-log-toggle--inline', Boolean(photoTitle));
+        window.DiveAtlasDiveLog?.paint?.(logButton);
+        saveButton.before(logButton);
+        element.classList.add('has-dive-log-toggle');
+      }
       if (isCompactPopup) alignMapPopupCloseButton(popup);
     }
 
@@ -23588,6 +23626,8 @@ function closeShareDialog() {
     if (diveSearchFiltersOpen) {
       if (diveLayerFiltersOpen) closeDiveLayerFilterMenu();
       setMobileSearchExpanded(true);
+      updateDiveSearchFilterLabels();
+      populateDiveSearchFilterOptions();
       positionDiveSearchFlyout();
     }
     updateDiveSearchFilterControls();
@@ -24654,6 +24694,7 @@ function closeShareDialog() {
       : mapLegendPanels.find(panel => !panel.hidden && panel.getAttribute('aria-hidden') !== 'true');
     const gradient = panel?.querySelector('.temperature-gradient');
     const scale = panel?.querySelector('.temperature-scale, .waves-scale-ticks, .regional-currents-speed-labels');
+    if ((!gradient || !scale) && panel && syncMapViewCategoryLegend(panel)) return;
     mapViewLegendControlElement.hidden = !gradient || !scale ||
       (selectedView === 'currents' && !regionalCurrentSpeedTintEnabled);
     if (mapViewLegendControlElement.hidden) return;
@@ -24675,6 +24716,57 @@ function closeShareDialog() {
     mapViewLegendHeading.replaceChildren(heading, mapViewLegendToggle);
     mapViewLegend.replaceChildren(mapViewLegendHeading, bar);
     setMapViewLegendCollapsed(mapViewLegendCollapsed);
+  }
+  // Coral reef condition metrics (ocean heat history, historical heat stress)
+  // colour the map by category, not along a gradient. Their key is the panel's
+  // own swatch list: one block per category, with its label below.
+  function syncMapViewCategoryLegend(panel) {
+    const legend = [...panel.querySelectorAll('.coral-heat-stress-history-legend')]
+      .find(node => !node.closest('[hidden]') && node.querySelector('.coral-heat-stress-history-swatch'));
+    if (!legend) return false;
+    const items = [...legend.querySelectorAll('.coral-heat-stress-history-item')].map(item => {
+      const swatch = item.querySelector('.coral-heat-stress-history-swatch');
+      const style = swatch ? getComputedStyle(swatch) : null;
+      return {
+        color: style?.backgroundColor || 'transparent',
+        opacity: style?.opacity || '1',
+        label: item.textContent.trim().replace(/\s+/g, ' ')
+      };
+    }).filter(item => item.label);
+    if (!items.length) return false;
+    const title = panel.querySelector('.temperature-heading-title')?.textContent.trim() || panel.getAttribute('aria-label') || '';
+    const metricSelect = panel.querySelector('[data-reef-survey-metric]');
+    const metric = metricSelect?.selectedOptions[0]?.textContent.trim() || '';
+    const units = legend.parentElement?.querySelector('.reef-condition-history-units')?.textContent.trim() || '';
+    const heading = document.createElement('div');
+    heading.className = 'map-view-legend-title';
+    heading.textContent = [title, metric, units].filter(Boolean).join(' · ');
+    const bar = document.createElement('div');
+    bar.className = 'map-view-legend-bar map-view-legend-bar--categories';
+    const labels = document.createElement('div');
+    labels.className = 'map-view-legend-categories';
+    items.forEach(item => {
+      const block = document.createElement('span');
+      block.style.backgroundColor = item.color;
+      block.style.opacity = item.opacity;
+      bar.append(block);
+      // The range or code on one line and the band's name below it, so
+      // narrow columns never break a word.
+      const label = document.createElement('span');
+      const [range, ...name] = item.label.split(' · ');
+      [range, name.join(' · ')].filter(Boolean).forEach(text => {
+        const line = document.createElement('span');
+        line.textContent = text;
+        label.append(line);
+      });
+      labels.append(label);
+    });
+    mapViewLegend.setAttribute('aria-label', `${heading.textContent}: ${items.map(item => item.label).join(', ')}`);
+    mapViewLegendHeading.replaceChildren(heading, mapViewLegendToggle);
+    mapViewLegend.replaceChildren(mapViewLegendHeading, bar, labels);
+    mapViewLegendControlElement.hidden = false;
+    setMapViewLegendCollapsed(mapViewLegendCollapsed);
+    return true;
   }
   let mapLegendFrame = 0;
   const scheduleMapViewLegend = () => {

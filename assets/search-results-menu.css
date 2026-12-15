@@ -76,6 +76,14 @@
   font-size: 11px;
   text-align: left;
 }
+/* Disabled while the dive sites load: nothing to choose from yet. */
+.dive-filter-picker:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+.dive-filter-picker-wrap:has(.dive-filter-picker:disabled)::after {
+  opacity: 0.5;
+}
 .dive-filter-picker-wrap.has-clear .dive-filter-picker {
   padding-right: 54px;
 }
@@ -238,6 +246,19 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--muted) 52%, transparent);
   background-clip: content-box;
+}
+
+/* The scrollbar hugs the menu's right edge and stays slim: the scroll area
+   reaches the edge, and its own padding keeps the rows where they were. */
+body .dive-search-results-scroll {
+  margin-right: 0;
+  padding-right: 14px;
+}
+body .dive-search-results-scroll::-webkit-scrollbar {
+  width: 4px !important;
+}
+body .dive-search-results-scroll::-webkit-scrollbar-thumb {
+  border-width: 0.6px !important;
 }
 
 .dive-search-results.visible {

@@ -1,19 +1,45 @@
-/* "DiveAtlas Rating by month" on static dive-site pages (tools/detail_page_extras.py). */
+/* "DiveAtlas Rating by month" on static dive-site pages (tools/detail_page_extras.py):
+   a bar chart, one bar per month rising to its score out of 100, in the
+   rating card's blue, deeper for better bands. The band's word stays in the
+   markup for screen readers and the bar's tooltip. */
 .season-section { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); }
-.season-summary { max-width: 78ch; margin: 8px 0 12px; color: var(--text); }
-.season-months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
-.season-month { display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 7px 2px 6px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--panel); text-align: center; }
-.season-month__name { color: var(--muted); font-size: 11px; font-weight: 600; }
+.season-summary { max-width: 78ch; margin: 8px 0 16px; color: var(--text); }
+.season-months {
+  --season-bar: rgb(55 104 213);
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px;
+  height: 168px; margin: 0; padding: 0; list-style: none;
+  background: linear-gradient(var(--line-soft, var(--line)), var(--line-soft, var(--line))) bottom 22px left 0 / 100% 1px no-repeat;
+}
+.season-month { display: flex; min-width: 0; height: 100%; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; }
+.season-month::before {
+  content: ""; order: 2; width: min(100%, 30px);
+  height: calc((100% - 46px) * var(--season-score, 0) / 100);
+  min-height: 2px; border-radius: 6px 6px 2px 2px;
+  background: color-mix(in srgb, var(--season-bar) var(--season-strength, 45%), transparent);
+}
+.season-month__score { order: 1; color: var(--text); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.season-month__name { order: 3; display: flex; height: 18px; align-items: flex-end; color: var(--muted); font-size: 11px; font-weight: 600; line-height: 1; white-space: nowrap; }
 .season-month__name abbr { text-decoration: none; }
-.season-month__score { color: var(--text); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.season-month__label { max-width: 100%; overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
-/* Same scale as the map legend: Challenging < 55, Fair 55–69, Good 70–84, Excellent 85+. */
-.season-month--excellent { border-color: rgba(55, 104, 213, .55); background: rgba(55, 104, 213, .14); }
-.season-month--good { border-color: rgba(55, 104, 213, .3); background: rgba(55, 104, 213, .07); }
+.season-month__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Same bands as the map legend and the rating card. */
+.season-month--challenging { --season-strength: 30%; }
+.season-month--fair { --season-strength: 55%; }
+.season-month--good { --season-strength: 80%; }
+.season-month--excellent { --season-strength: 100%; }
 .season-month--challenging .season-month__score, .season-month--none .season-month__score { color: var(--muted); }
-:root[data-theme="dark"] .season-month--excellent { border-color: rgba(112, 183, 255, .55); background: rgba(112, 183, 255, .16); }
-:root[data-theme="dark"] .season-month--good { border-color: rgba(112, 183, 255, .3); background: rgba(112, 183, 255, .08); }
-.season-note { max-width: 78ch; margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+:root[data-theme="dark"] .season-months { --season-bar: rgb(112 168 255); }
+.season-note { max-width: 78ch; margin: 12px 0 0; color: var(--muted); font-size: 12px; }
+/* On the cinematic page it is a card like "When to dive" above it. */
+.cinematic-pilot #detailPage > .season-section {
+  margin-top: 18px; margin-bottom: 0; padding: 24px; border: 0; border-radius: 14px;
+  background: var(--panel-solid); box-shadow: 0 2px 8px rgb(16 32 48 / 3%);
+}
+.cinematic-pilot #detailPage > .season-section > h2 { margin-top: 0; }
+@media (max-width: 1060px) {
+  .cinematic-pilot #detailPage > .season-section { padding: 0; margin-block: 16px 0; border-radius: 0; background: transparent; box-shadow: none; }
+}
 @media (max-width: 720px) {
-  .season-months { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .season-months { gap: 3px; height: 150px; }
+  .season-month__score { font-size: 10px; }
+  .season-month__name { font-size: 10px; }
 }
