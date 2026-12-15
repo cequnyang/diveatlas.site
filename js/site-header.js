@@ -7,11 +7,25 @@
     document.head.append(script);
   });
   function stylesheet(href) {
-    let link = [...document.querySelectorAll('link[rel="stylesheet"]')].find(node => node.getAttribute('href')?.split('?')[0] === href.split('?')[0]);
-    if (!link) { link = document.createElement('link'); link.rel = 'stylesheet'; }
-    // Cached generated HTML may still name an older component stylesheet.
+    const path = href.split('?')[0];
+    const current = [...document.querySelectorAll('link[rel="stylesheet"]')]
+      .filter(node => node.getAttribute('href')?.split('?')[0] === path);
+    if (current.some(node => node.getAttribute('href') === href)) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
     link.href = href;
-    document.head.append(link);
+    // Cached generated HTML may still name an older component stylesheet.
+    // Moving or retargeting that link would drop its rules until the new
+    // file loads, leaving the freshly mounted header unstyled; keep the old
+    // one in place and remove it only once its replacement has applied.
+    if (current.length) {
+      const retire = () => current.forEach(node => node.remove());
+      link.addEventListener('load', retire, { once:true });
+      link.addEventListener('error', () => link.remove(), { once:true });
+      current[current.length - 1].after(link);
+    } else {
+      document.head.append(link);
+    }
   }
   function decorate(header, map = false) {
     header.classList.add('shared-site-header');
