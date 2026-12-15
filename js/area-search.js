@@ -68,8 +68,13 @@
     'united states of america':'US', 'venezuela bolivarian republic of':'VE',
     'viet nam':'VN', 'virgin islands british':'VG'
   };
-  const countryNames = new Map();
-  if (typeof Intl.DisplayNames === 'function') {
+  // Every region code's name in each language, built on first use: building it
+  // while the map script loads took about 0.2 s on a mid-range phone.
+  let countryNameTable = null;
+  const countryNames = { get: key => (countryNameTable ||= buildCountryNames()).get(key) };
+  function buildCountryNames() {
+    const countryNames = new Map();
+    if (typeof Intl.DisplayNames !== 'function') return countryNames;
     const languages = Object.keys(copy);
     const displays = languages.map(lang => new Intl.DisplayNames([lang === 'zh-TW' ? 'zh-Hant' : lang], {type:'region'}));
     const english = displays[0];
@@ -83,6 +88,7 @@
     for (const [label, code] of Object.entries(countryCodes)) {
       countryNames.set(label, namesForCode(code));
     }
+    return countryNames;
   }
   // Search indexes ask for aliases once per mapped site. Normalize the static
   // tables once, rather than scanning thousands of entries for every record.

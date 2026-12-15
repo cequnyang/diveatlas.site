@@ -7808,11 +7808,16 @@
     closeManagedPopupForLayer('reef-survey-condition');
   }
 
+  // Creating a date formatter is slow; the month lists ask for one per option.
+  const temperatureMonthFormats = new Map();
   function localizedTemperatureMonth(month, style = 'long') {
     const locale = HTML_LANG_CODES[currentLang] || currentLang;
     if (style === 'short' && currentLang === 'en' && Number(month) === 9) return 'Sept';
-    return new Intl.DateTimeFormat(locale, { month: style, timeZone: 'UTC' })
-      .format(new Date(Date.UTC(2020, Number(month) - 1, 15)));
+    const key = `${locale}|${style}`;
+    if (!temperatureMonthFormats.has(key)) {
+      temperatureMonthFormats.set(key, new Intl.DateTimeFormat(locale, { month: style, timeZone: 'UTC' }));
+    }
+    return temperatureMonthFormats.get(key).format(new Date(Date.UTC(2020, Number(month) - 1, 15)));
   }
 
   function reefConditionText(key, values = {}) {
