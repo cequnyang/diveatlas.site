@@ -60,7 +60,7 @@ test('Ocean Heat History is lazy, query-cached, and independent from reef stress
 
   await metric.selectOption('oceanHeatHistory');
   await expect(page.locator('[data-reef-condition-raster-legend]')).toContainText('OCEAN HEAT HISTORY');
-  for (const category of ['0 · Unavailable', '1 · Moderate', '2 · Strong', '3 · Very strong', '4 · High', '5 · Very warm']) {
+  for (const category of ['0 · No heatwave', '1 · Moderate', '2 · Strong', '3 · Severe', '4 · Extreme', '5 · Beyond extreme']) {
     await expect(page.locator('[data-reef-condition-raster-legend]')).toContainText(category);
   }
   await expect(page.locator('[data-reef-condition-raster-note]')).toContainText('not a direct observation of reef bleaching or coral mortality');

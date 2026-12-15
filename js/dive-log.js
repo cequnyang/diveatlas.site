@@ -181,11 +181,23 @@
 
   const CHECK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+  // In a map popup's header the toggle is an icon beside bookmark and share:
+  // a dive flag bound like a logbook along its left edge, outlined until the
+  // site is in the log, then filled in the flag's red.
+  const LOGBOOK_FLAG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="14" height="16" rx="2"/><path d="M8.2 5.2 19.8 18.8"/><path d="M4.5 8h4M4.5 12h4M4.5 16h4"/></svg>';
+  const LOGBOOK_FLAG_ON_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="14" height="16" rx="2" fill="currentColor"/><path d="M8.6 5.6 19.4 18.4" stroke="#fff" stroke-width="2.6"/><path d="M4.5 8h4M4.5 12h4M4.5 16h4" stroke="var(--panel-solid, #fff)" stroke-width="3.6"/><path d="M4.5 8h4M4.5 12h4M4.5 16h4"/></svg>';
+  function iconFor(button, on) {
+    if (!button.classList.contains('dive-log-toggle--icon')) return CHECK_ICON;
+    return on ? LOGBOOK_FLAG_ON_ICON : LOGBOOK_FLAG_ICON;
+  }
   function paint(button) {
     const on = has(button.dataset.diveLogSite);
+    const label = t(on ? 'on' : 'add');
     button.setAttribute('aria-pressed', String(on));
     button.classList.toggle('is-logged', on);
-    button.innerHTML = `${CHECK_ICON}<span>${t(on ? 'on' : 'add')}</span>`;
+    if (button.classList.contains('dive-log-toggle--icon')) button.title = label;
+    else button.removeAttribute('title');
+    button.innerHTML = `${iconFor(button, on)}<span>${label}</span>`;
   }
 
   function updateButtons() {
@@ -197,6 +209,7 @@
   // Markup for a check-in button, already showing the current state.
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function buttonHtml(site, className = '') {
+    // Repainted by paint() when the map moves it into a popup header.
     if (!site || !ID.test(site.id || '')) return '';
     const on = has(site.id);
     const data = {site:site.id, name:site.name, lat:site.lat, lng:site.lng, country:site.country, region:site.region};
@@ -258,7 +271,7 @@
   });
 
   window.DiveAtlasDiveLog = {
-    all, has, add, remove, setDate, buttonHtml, sync,
+    all, has, add, remove, setDate, buttonHtml, sync, paint,
     get syncedAccount() { return signedIn() && owner === user.id; },
     get storageOK() { return storageOK; },
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); }

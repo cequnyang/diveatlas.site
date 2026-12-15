@@ -931,6 +931,13 @@
         saveButton.style.top = closeButton.style.top;
         saveButton.style.right = `${Math.max(0, wrapperRect.right - headerRect.right) + 2 * (closeRect.width + 8)}px`;
       }
+      const logButton = popupElement.querySelector('.dive-log-toggle--icon');
+      if (logButton && !logButton.classList.contains('dive-log-toggle--inline')) {
+        logButton.style.width = `${closeRect.width}px`;
+        logButton.style.height = `${closeRect.height}px`;
+        logButton.style.top = closeButton.style.top;
+        logButton.style.right = `${Math.max(0, wrapperRect.right - headerRect.right) + (saveButton ? 3 : 2) * (closeRect.width + 8)}px`;
+      }
     }
   }
 
@@ -6956,6 +6963,25 @@
     id:{ reefOceanHistoryTitle:'Riwayat panas laut', reefFieldMetricTitle:'Kondisi terumbu', reefMetric:'Metrik', reefPressureCategory:'Tekanan lingkungan', reefPeriod:'Periode', reefPeakSeverity:'Tingkat tertinggi', reefPeakMonth:'Bulan puncak', reefHeatwaveDays:'Hari gelombang panas laut', reefStrongDays:'Hari kuat atau lebih', reefSevereDays:'Hari parah atau lebih', reefLongestEvent:'Kejadian terpanjang', reefRecentPeriod:'periode terbaru', reefAdditionalDetails:'Rincian tambahan stres panas', reefSourcePeriod:'Periode sumber', reefNonePeriod:'Tidak ada selama periode ini', reefUnavailable:'Tidak tersedia' }
   };
   for (const [lang, values] of Object.entries(REEF_CONDITION_COPY_I18N)) Object.assign(I18N[lang], values);
+  // Map legend labels for the reef heat metrics: NOAA marine heatwave
+  // categories and Degree Heating Week severity bands.
+  const REEF_LEGEND_LABELS_I18N = {
+    en:{ reefHeatCategory0:"No heatwave", reefHeatCategory1:"Moderate", reefHeatCategory2:"Strong", reefHeatCategory3:"Severe", reefHeatCategory4:"Extreme", reefHeatCategory5:"Beyond extreme", reefLegendSeveritylower:"Lower", reefLegendSeveritybleaching:"Bleaching", reefLegendSeveritysevere:"Severe", reefLegendSeverityverySevere:"V. severe", reefLegendSeverityextreme:"Extreme", reefLegendSeverityexceptional:"Exceptional" },
+    zh:{ reefHeatCategory0:"无热浪", reefHeatCategory1:"中等", reefHeatCategory2:"强", reefHeatCategory3:"严重", reefHeatCategory4:"极端", reefHeatCategory5:"超极端", reefLegendSeveritylower:"较低", reefLegendSeveritybleaching:"白化", reefLegendSeveritysevere:"严重", reefLegendSeverityverySevere:"很严重", reefLegendSeverityextreme:"极端", reefLegendSeverityexceptional:"异常" },
+    ja:{ reefHeatCategory0:"熱波なし", reefHeatCategory1:"中程度", reefHeatCategory2:"強い", reefHeatCategory3:"深刻", reefHeatCategory4:"極端", reefHeatCategory5:"極端超", reefLegendSeveritylower:"低め", reefLegendSeveritybleaching:"白化", reefLegendSeveritysevere:"深刻", reefLegendSeverityverySevere:"非常に深刻", reefLegendSeverityextreme:"極端", reefLegendSeverityexceptional:"例外的" },
+    fr:{ reefHeatCategory0:"Aucune vague", reefHeatCategory1:"Modérée", reefHeatCategory2:"Forte", reefHeatCategory3:"Sévère", reefHeatCategory4:"Extrême", reefHeatCategory5:"Au-delà d’extrême", reefLegendSeveritylower:"Faible", reefLegendSeveritybleaching:"Blanchiment", reefLegendSeveritysevere:"Sévère", reefLegendSeverityverySevere:"Très sévère", reefLegendSeverityextreme:"Extrême", reefLegendSeverityexceptional:"Exceptionnel" },
+    de:{ reefHeatCategory0:"Keine Hitzewelle", reefHeatCategory1:"Mäßig", reefHeatCategory2:"Stark", reefHeatCategory3:"Schwer", reefHeatCategory4:"Extrem", reefHeatCategory5:"Über extrem", reefLegendSeveritylower:"Gering", reefLegendSeveritybleaching:"Bleiche", reefLegendSeveritysevere:"Schwer", reefLegendSeverityverySevere:"Sehr schwer", reefLegendSeverityextreme:"Extrem", reefLegendSeverityexceptional:"Außergewöhnlich" },
+    nl:{ reefHeatCategory0:"Geen hittegolf", reefHeatCategory1:"Matig", reefHeatCategory2:"Sterk", reefHeatCategory3:"Ernstig", reefHeatCategory4:"Extreem", reefHeatCategory5:"Boven extreem", reefLegendSeveritylower:"Lager", reefLegendSeveritybleaching:"Verbleking", reefLegendSeveritysevere:"Ernstig", reefLegendSeverityverySevere:"Zeer ernstig", reefLegendSeverityextreme:"Extreem", reefLegendSeverityexceptional:"Uitzonderlijk" },
+    it:{ reefHeatCategory0:"Nessuna ondata", reefHeatCategory1:"Moderata", reefHeatCategory2:"Forte", reefHeatCategory3:"Grave", reefHeatCategory4:"Estrema", reefHeatCategory5:"Oltre estrema", reefLegendSeveritylower:"Bassa", reefLegendSeveritybleaching:"Sbiancamento", reefLegendSeveritysevere:"Grave", reefLegendSeverityverySevere:"Molto grave", reefLegendSeverityextreme:"Estrema", reefLegendSeverityexceptional:"Eccezionale" },
+    ru:{ reefHeatCategory0:"Нет волны тепла", reefHeatCategory1:"Умеренная", reefHeatCategory2:"Сильная", reefHeatCategory3:"Суровая", reefHeatCategory4:"Экстремальная", reefHeatCategory5:"Сверхэкстремальная", reefLegendSeveritylower:"Низкий", reefLegendSeveritybleaching:"Обесцвечивание", reefLegendSeveritysevere:"Сильный", reefLegendSeverityverySevere:"Очень сильный", reefLegendSeverityextreme:"Экстремальный", reefLegendSeverityexceptional:"Исключительный" },
+    pt:{ reefHeatCategory0:"Sem onda de calor", reefHeatCategory1:"Moderada", reefHeatCategory2:"Forte", reefHeatCategory3:"Severa", reefHeatCategory4:"Extrema", reefHeatCategory5:"Além de extrema", reefLegendSeveritylower:"Baixo", reefLegendSeveritybleaching:"Branqueamento", reefLegendSeveritysevere:"Severo", reefLegendSeverityverySevere:"Muito severo", reefLegendSeverityextreme:"Extremo", reefLegendSeverityexceptional:"Excepcional" },
+    sv:{ reefHeatCategory0:"Ingen värmebölja", reefHeatCategory1:"Måttlig", reefHeatCategory2:"Stark", reefHeatCategory3:"Svår", reefHeatCategory4:"Extrem", reefHeatCategory5:"Över extrem", reefLegendSeveritylower:"Lägre", reefLegendSeveritybleaching:"Blekning", reefLegendSeveritysevere:"Svår", reefLegendSeverityverySevere:"Mycket svår", reefLegendSeverityextreme:"Extrem", reefLegendSeverityexceptional:"Exceptionell" },
+    no:{ reefHeatCategory0:"Ingen hetebølge", reefHeatCategory1:"Moderat", reefHeatCategory2:"Sterk", reefHeatCategory3:"Alvorlig", reefHeatCategory4:"Ekstrem", reefHeatCategory5:"Over ekstrem", reefLegendSeveritylower:"Lavere", reefLegendSeveritybleaching:"Bleking", reefLegendSeveritysevere:"Alvorlig", reefLegendSeverityverySevere:"Svært alvorlig", reefLegendSeverityextreme:"Ekstrem", reefLegendSeverityexceptional:"Eksepsjonell" },
+    es:{ reefHeatCategory0:"Sin ola de calor", reefHeatCategory1:"Moderada", reefHeatCategory2:"Fuerte", reefHeatCategory3:"Severa", reefHeatCategory4:"Extrema", reefHeatCategory5:"Más que extrema", reefLegendSeveritylower:"Bajo", reefLegendSeveritybleaching:"Blanqueamiento", reefLegendSeveritysevere:"Severo", reefLegendSeverityverySevere:"Muy severo", reefLegendSeverityextreme:"Extremo", reefLegendSeverityexceptional:"Excepcional" },
+    ko:{ reefHeatCategory0:"폭염 없음", reefHeatCategory1:"보통", reefHeatCategory2:"강함", reefHeatCategory3:"심각", reefHeatCategory4:"극심", reefHeatCategory5:"극심 초과", reefLegendSeveritylower:"낮음", reefLegendSeveritybleaching:"백화", reefLegendSeveritysevere:"심각", reefLegendSeverityverySevere:"매우 심각", reefLegendSeverityextreme:"극심", reefLegendSeverityexceptional:"이례적" },
+    id:{ reefHeatCategory0:"Tanpa gelombang panas", reefHeatCategory1:"Sedang", reefHeatCategory2:"Kuat", reefHeatCategory3:"Parah", reefHeatCategory4:"Ekstrem", reefHeatCategory5:"Melebihi ekstrem", reefLegendSeveritylower:"Rendah", reefLegendSeveritybleaching:"Pemutihan", reefLegendSeveritysevere:"Parah", reefLegendSeverityverySevere:"Sangat parah", reefLegendSeverityextreme:"Ekstrem", reefLegendSeverityexceptional:"Luar biasa" },
+  };
+  for (const [lang, values] of Object.entries(REEF_LEGEND_LABELS_I18N)) Object.assign(I18N[lang], values);
   const REEF_SEMANTIC_COPY_I18N = {
     en:{ reefPressureNote:'Environmental pressure evidence: accumulated heat-stress exposure. DHW thresholds do not confirm observed bleaching or mortality.', reefThermalNote:'Historical reef-focused accumulated heat stress; it does not confirm observed bleaching or mortality.', reefOceanNote:'Historical ocean heat conditions; not a direct observation of reef bleaching or coral mortality.', reefWorstRecent:'Worst recent heat stress' },
     zh:{ reefPressureNote:'累积热压力的环境证据；DHW 阈值不能证明已观测到珊瑚白化或死亡。', reefThermalNote:'珊瑚礁区域的历史累积热压力，不代表已观测到白化或死亡。', reefOceanNote:'历史海洋热状况，不是珊瑚白化或死亡的直接观测。', reefWorstRecent:'近期最高热压力' },
@@ -9184,8 +9210,6 @@
     if (!copy && key === 'reefFullMaximum') copy = t('coralHeatStressPeak');
     if (!copy && key === 'reefFullYearsThresholds') copy = t('coralHeatStressCountSummary');
     if (!copy && key === 'reefWorstYear') copy = t('coralHeatStressPeak');
-    if (!copy && key === 'reefHeatCategory0') copy = t('diveConditionsUnavailable');
-    if (!copy && key.startsWith('reefHeatCategory')) copy = t('diveConditionsLevels')?.[({1:'Moderate',2:'Strong',3:'Very strong',4:'High',5:'Very warm'})[key.slice('reefHeatCategory'.length)]];
     if (!copy) return key;
     return Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), copy);
   }
@@ -12422,6 +12446,10 @@
 
         diveSiteDataReady = true;
         diveSitePreview = null;
+        if (diveSearchFiltersOpen || diveLayerFiltersOpen) {
+          populateDiveSearchFilterOptions();
+          updateDiveSearchFilterControls();
+        }
         if (!els.tutorialBackdrop.hidden) startTutorialBackgroundPreparation();
 
         const requestedSiteId = sharedMapState.requestedSiteId;
@@ -15681,7 +15709,20 @@ function closeShareDialog() {
   }
 
   function populateDiveSearchFilterOptions() {
-    if (!DIVE_SITES.length) return;
+    // Until the sites load there is nothing to choose: keep the filters
+    // disabled, showing only their "any" label in the current language.
+    const loaded = DIVE_SITES.length > 0;
+    diveFilterSelects.forEach(select => { select.disabled = !loaded; });
+    if (!loaded) {
+      [[els.diveSearchCountryFilter, 'diveSearchFilterAnyCountry'],
+        [els.diveSearchDifficultyFilter, 'diveSearchFilterAnyDifficulty'],
+        [els.diveSearchFeatureFilter, 'diveSearchFilterAnyFeature']].forEach(([select, key]) => {
+        if (select.options[0]) select.options[0].textContent = t(key);
+      });
+      diveSearchFilterOptionsState = '';
+      diveAllFilterPickers.forEach(picker => picker.sync());
+      return;
+    }
     const selected = {
       country: els.diveSearchCountryFilter.value,
       difficulty: els.diveSearchDifficultyFilter.value,
@@ -22455,6 +22496,18 @@ function closeShareDialog() {
       element.classList.add('has-trip-bookmark');
       saveButton.classList.toggle('saved-trips-save--inline', Boolean(photoTitle));
       button.before(saveButton);
+      // The "I dived here" check-in joins bookmark and share as an icon. A
+      // re-rendered body brings a fresh button: keep it and drop the old one.
+      const logButtons = Array.from(wrapper.querySelectorAll('.dive-popup-log'));
+      const logButton = logButtons.find(candidate => !candidate.classList.contains('dive-log-toggle--icon')) || logButtons[0];
+      logButtons.forEach(candidate => { if (candidate !== logButton) candidate.remove(); });
+      if (logButton) {
+        logButton.classList.add('top-menu-share', 'dive-log-toggle--icon');
+        logButton.classList.toggle('dive-log-toggle--inline', Boolean(photoTitle));
+        window.DiveAtlasDiveLog?.paint?.(logButton);
+        saveButton.before(logButton);
+        element.classList.add('has-dive-log-toggle');
+      }
       if (isCompactPopup) alignMapPopupCloseButton(popup);
     }
 
@@ -24916,6 +24969,8 @@ function closeShareDialog() {
     if (diveSearchFiltersOpen) {
       if (diveLayerFiltersOpen) closeDiveLayerFilterMenu();
       setMobileSearchExpanded(true);
+      updateDiveSearchFilterLabels();
+      populateDiveSearchFilterOptions();
       positionDiveSearchFlyout();
     }
     updateDiveSearchFilterControls();
@@ -25975,6 +26030,7 @@ function closeShareDialog() {
       : mapLegendPanels.find(panel => !panel.hidden && panel.getAttribute('aria-hidden') !== 'true');
     const gradient = panel?.querySelector('.temperature-gradient');
     const scale = panel?.querySelector('.temperature-scale, .waves-scale-ticks, .regional-currents-speed-labels');
+    if ((!gradient || !scale) && panel && syncMapViewCategoryLegend(panel)) return;
     mapViewLegendControlElement.hidden = !gradient || !scale ||
       (selectedView === 'currents' && !regionalCurrentSpeedTintEnabled);
     if (mapViewLegendControlElement.hidden) return;
@@ -25996,6 +26052,57 @@ function closeShareDialog() {
     mapViewLegendHeading.replaceChildren(heading, mapViewLegendToggle);
     mapViewLegend.replaceChildren(mapViewLegendHeading, bar);
     setMapViewLegendCollapsed(mapViewLegendCollapsed);
+  }
+  // Coral reef condition metrics (ocean heat history, historical heat stress)
+  // colour the map by category, not along a gradient. Their key is the panel's
+  // own swatch list: one block per category, with its label below.
+  function syncMapViewCategoryLegend(panel) {
+    const legend = [...panel.querySelectorAll('.coral-heat-stress-history-legend')]
+      .find(node => !node.closest('[hidden]') && node.querySelector('.coral-heat-stress-history-swatch'));
+    if (!legend) return false;
+    const items = [...legend.querySelectorAll('.coral-heat-stress-history-item')].map(item => {
+      const swatch = item.querySelector('.coral-heat-stress-history-swatch');
+      const style = swatch ? getComputedStyle(swatch) : null;
+      return {
+        color: style?.backgroundColor || 'transparent',
+        opacity: style?.opacity || '1',
+        label: item.textContent.trim().replace(/\s+/g, ' ')
+      };
+    }).filter(item => item.label);
+    if (!items.length) return false;
+    const title = panel.querySelector('.temperature-heading-title')?.textContent.trim() || panel.getAttribute('aria-label') || '';
+    const metricSelect = panel.querySelector('[data-reef-survey-metric]');
+    const metric = metricSelect?.selectedOptions[0]?.textContent.trim() || '';
+    const units = legend.parentElement?.querySelector('.reef-condition-history-units')?.textContent.trim() || '';
+    const heading = document.createElement('div');
+    heading.className = 'map-view-legend-title';
+    heading.textContent = [title, metric, units].filter(Boolean).join(' · ');
+    const bar = document.createElement('div');
+    bar.className = 'map-view-legend-bar map-view-legend-bar--categories';
+    const labels = document.createElement('div');
+    labels.className = 'map-view-legend-categories';
+    items.forEach(item => {
+      const block = document.createElement('span');
+      block.style.backgroundColor = item.color;
+      block.style.opacity = item.opacity;
+      bar.append(block);
+      // The range or code on one line and the band's name below it, so
+      // narrow columns never break a word.
+      const label = document.createElement('span');
+      const [range, ...name] = item.label.split(' · ');
+      [range, name.join(' · ')].filter(Boolean).forEach(text => {
+        const line = document.createElement('span');
+        line.textContent = text;
+        label.append(line);
+      });
+      labels.append(label);
+    });
+    mapViewLegend.setAttribute('aria-label', `${heading.textContent}: ${items.map(item => item.label).join(', ')}`);
+    mapViewLegendHeading.replaceChildren(heading, mapViewLegendToggle);
+    mapViewLegend.replaceChildren(mapViewLegendHeading, bar, labels);
+    mapViewLegendControlElement.hidden = false;
+    setMapViewLegendCollapsed(mapViewLegendCollapsed);
+    return true;
   }
   let mapLegendFrame = 0;
   const scheduleMapViewLegend = () => {

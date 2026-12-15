@@ -705,6 +705,7 @@
         : "auto";
     }
     function open() {
+      if (select.disabled) return;
       getPeers().forEach((picker) => picker.close());
       renderOptions(button.value);
       positionList();
@@ -807,6 +808,10 @@
       input: button,
       close,
       sync() {
+        // A disabled select (its options are still loading) disables the
+        // combobox too, so it cannot open an empty list.
+        button.disabled = select.disabled;
+        if (select.disabled) close();
         const selected = select.selectedOptions[0]?.textContent || "";
         if (document.activeElement !== button)
           button.value = select.value ? selected : "";

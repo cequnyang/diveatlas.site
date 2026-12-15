@@ -18,12 +18,24 @@ class SharedHeaderAssetsTests(unittest.TestCase):
         self.assertEqual(install_initial_detail_appearance(result), result)
         self.assertIn('class="seo-site-detail-layout cinematic-pilot"', result)
         self.assertIn('<main id="detailPage"', result)
-        self.assertIn('dive-site-cinematic-pilot.css?v=121', result)
+        self.assertIn('dive-site-cinematic-pilot.css?v=122', result)
         self.assertIn('src="photo.webp" loading="eager" fetchpriority="high"', result)
         self.assertIn('src="thumbnail.webp" loading="lazy"', result)
         self.assertLess(result.index('Title</div></section>'), result.index('<aside'))
         self.assertLess(result.index('</aside>'), result.index('class="site-intro-detail"'))
         self.assertIn('href="/?site=example"', result)
+
+    def test_full_server_header_is_styled_before_runtime(self):
+        full = ('<html><head></head><body class="seo-site-detail-layout"><header class="site-header">'
+                '<div class="top-menu-controls seo-top-menu-controls"></div></header><main></main></body></html>')
+        result = install_shared_header_assets(install_shared_header_assets(full, '0.0.1'), '0.0.1')
+        self.assertIn('<body class="seo-site-detail-layout has-shared-header">', result)
+        self.assertIn('<header class="site-header shared-site-header">', result)
+        # A logo-only fallback keeps its own look until the runtime builds the header.
+        logo = '<html><head></head><body><header class="site-header"><a class="brand" href="/"></a></header></body></html>'
+        result = install_shared_header_assets(logo, '0.0.1')
+        self.assertNotIn('has-shared-header', result)
+        self.assertNotIn('shared-site-header', result)
 
     def test_build_covers_every_html_shape_and_is_idempotent(self):
         for document in ['<html><head></head><body>Page</body></html>',
@@ -32,9 +44,9 @@ class SharedHeaderAssetsTests(unittest.TestCase):
             with self.subTest(document=document):
                 result = install_shared_header_assets(document, '1.2.3')
                 self.assertEqual(install_shared_header_assets(result, '1.2.3'), result)
-                self.assertEqual(result.count('/js/site-header.js?v=15'), 1)
-                self.assertEqual(result.count('/assets/site-header.css?v=13'), 1)
-                self.assertEqual(result.count('/assets/search-results-menu.css?v=33'), 1)
+                self.assertEqual(result.count('/js/site-header.js?v=16'), 1)
+                self.assertEqual(result.count('/assets/site-header.css?v=15'), 1)
+                self.assertEqual(result.count('/assets/search-results-menu.css?v=35'), 1)
                 upgraded = install_shared_header_assets(result, '2.0.0')
                 self.assertIn('data-app-version="2.0.0"', upgraded)
                 self.assertNotIn('data-app-version="1.2.3"', upgraded)
@@ -58,10 +70,10 @@ class SharedHeaderAssetsTests(unittest.TestCase):
                      'site-directory-page', 'destination-directory-page']:
             with self.subTest(kind=kind):
                 result = page_shell('Test', 'Description', 'https://diveatlas.site/test/', '<main>Body</main>', kind)
-                self.assertIn('/js/site-header.js?v=15', result)
-                self.assertIn('/assets/site-header.css?v=13', result)
+                self.assertIn('/js/site-header.js?v=16', result)
+                self.assertIn('/assets/site-header.css?v=15', result)
                 if kind != 'seo-site-detail-layout':
-                    self.assertIn('/js/seo-page-controls.js?v=44', result)
+                    self.assertIn('/js/seo-page-controls.js?v=45', result)
 
     def test_cached_generated_pages_upgrade_controller_contract(self):
         old = ('<html><head><link rel="stylesheet" href="/assets/seo-site-search.css?v=11">'
@@ -71,19 +83,19 @@ class SharedHeaderAssetsTests(unittest.TestCase):
                '<script src="/js/seo-site-search.js?v=11" defer></script></body></html>')
         result = install_shared_header_assets(old, '1.2.3')
         self.assertNotIn('seo-browse-header.js', result)
-        self.assertIn('seo-page-controls.js?v=44', result)
+        self.assertIn('seo-page-controls.js?v=45', result)
         self.assertIn('seo-site-search.js?v=51', result)
         self.assertIn('seo-site-search.css?v=13', result)
-        self.assertEqual(result.count('/assets/search-results-menu.css?v=33'), 1)
+        self.assertEqual(result.count('/assets/search-results-menu.css?v=35'), 1)
         self.assertNotIn('search-results-menu.css?v=0', result)
-        self.assertEqual(result.count('/js/site-header.js?v=15'), 1)
+        self.assertEqual(result.count('/js/site-header.js?v=16'), 1)
 
     def test_cached_detail_pages_upgrade_glass_and_chart_assets(self):
         old = ('<html><head><link rel="stylesheet" href="/assets/seo.css?v=200"></head>'
                '<body><script src="/js/dive-conditions-chart.js?v=53"></script></body></html>')
         result = install_shared_header_assets(old, '1.2.3')
         self.assertGreater(int(re.search(r'/assets/seo\.css\?v=(\d+)', result).group(1)), 200)
-        self.assertIn('/js/dive-conditions-chart.js?v=63', result)
+        self.assertIn('/js/dive-conditions-chart.js?v=64', result)
         self.assertEqual(install_shared_header_assets(result, '1.2.3'), result)
 
 

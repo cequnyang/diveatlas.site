@@ -29,3 +29,16 @@ html[data-theme='dark'] .dive-log-toggle.is-logged { background:#173f2a; color:#
 .dive-log__remove { font:inherit; font-size:.86rem; padding:4px 10px; border:1px solid var(--line); border-radius:999px; background:transparent; color:var(--muted); cursor:pointer; }
 .dive-log__empty { margin:8px 0; color:var(--muted); }
 @media (max-width:560px) { .dive-log__map { height:240px; } }
+/* In a map popup header the check-in is an icon beside bookmark and share;
+   the map measures its slot, as it does theirs. Its label stays as the name. */
+.leaflet-popup .dive-log-toggle--icon { position:absolute; z-index:4; display:grid; place-items:center; margin:0; padding:0; border:0; border-radius:var(--radius-control, 8px); background:transparent; color:var(--muted, #5b6b7b); }
+.leaflet-popup .dive-log-toggle--icon svg { width:23px; height:23px; flex:none; color:currentColor; stroke:currentColor; stroke-width:1.9; }
+.leaflet-popup .dive-log-toggle--icon span { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.leaflet-popup .dive-log-toggle--icon.is-logged, html[data-theme='dark'] .leaflet-popup .dive-log-toggle--icon.is-logged { background:transparent; color:#e0393e; }
+html[data-theme='dark'] .leaflet-popup .dive-log-toggle--icon.is-logged { color:#ff5c61; }
+.has-dive-log-toggle .popup-share-heading { padding-right:140px; }
+@media(max-width:720px) {
+ .leaflet-popup .dive-log-toggle--inline { position:static; flex:0 0 44px; width:44px; height:44px; min-width:44px; min-height:44px; box-sizing:border-box; margin-left:auto; }
+ .dive-site-popup--with-photo .bio-popup-title--share .dive-log-toggle--inline + .saved-trips-save--inline { margin-left:0; }
+ .leaflet-popup .dive-log-toggle--icon svg { width:25px; height:25px; }
+}

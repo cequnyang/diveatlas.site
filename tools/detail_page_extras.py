@@ -30,7 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MONTHLY_RATINGS = Path("datasets/dive-site-monthly-ratings.json.gz")
 MONTHLY_RATINGS_SCHEMA = "dive-site-monthly-ratings-v1"
-SEASON_STYLESHEET = "/assets/site-season.css?v=1"
+SEASON_STYLESHEET = "/assets/site-season.css?v=2"
 SEASON_MARKER = 'class="detail-section season-section"'
 MONTHS = ("January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December")
@@ -58,6 +58,14 @@ def _text(value: object) -> str:
 def _site_id(markup: str) -> str | None:
     match = SITE_ID_RE.search(markup)
     return match.group(1).strip().lower() if match else None
+
+
+# The words the page's rating card shows for each band (js/dive-site-rating-card.js).
+CARD_LABELS = {"Challenging": "Not ideal", "Fair": "Okay", "Good": "Good", "Excellent": "Great"}
+
+
+def card_label(score: int, thresholds: dict[str, int]) -> str:
+    return CARD_LABELS[rating_label(score, thresholds)]
 
 
 def rating_label(score: int, thresholds: dict[str, int]) -> str:
@@ -95,12 +103,12 @@ def season_summary(scores: list[int | None], thresholds: dict[str, int]) -> str:
     low = min(score for _, score in rated)
     if peak - low <= BEST_MONTH_MARGIN:
         return (f"By DiveAtlas Rating, conditions here rate about the same all year: {low}–{peak}/100 "
-                f"({rating_label(peak, thresholds)}).")
+                f"({card_label(peak, thresholds)}).")
     best = [month for month, score in rated if score >= peak - BEST_MONTH_MARGIN]
     worst = [month for month, score in rated if score == low]
     return (f"By DiveAtlas Rating, the best months to dive here are <strong>{month_ranges(best)}</strong> "
-            f"(up to {peak}/100, {rating_label(peak, thresholds)}). "
-            f"Lowest rated: {month_ranges(worst)} ({low}/100, {rating_label(low, thresholds)}).")
+            f"(up to {peak}/100, {card_label(peak, thresholds)}). "
+            f"Lowest rated: {month_ranges(worst)} ({low}/100, {card_label(low, thresholds)}).")
 
 
 def season_facts(scores: list[int | None], thresholds: dict[str, int]) -> str:
@@ -128,12 +136,13 @@ def season_section(scores: list[int | None], thresholds: dict[str, int]) -> str:
                          f'<abbr title="{name}">{name[:3]}</abbr></span><span class="season-month__score">–</span>'
                          '<span class="season-month__label">No rating</span></li>')
             continue
-        label = rating_label(score, thresholds)
+        band = rating_label(score, thresholds)
+        # A bar chart: each month's bar rises to its score, coloured by band.
         cells.append(
-            f'<li class="season-month season-month--{label.lower()}" style="--season-score:{score}">'
+            f'<li class="season-month season-month--{band.lower()}" style="--season-score:{score}">'
             f'<span class="season-month__name"><abbr title="{name}">{name[:3]}</abbr></span>'
             f'<span class="season-month__score">{score}</span>'
-            f'<span class="season-month__label">{label}</span></li>'
+            f'<span class="season-month__label">{CARD_LABELS[band]}</span></li>'
         )
     return (
         f'<section {SEASON_MARKER} aria-labelledby="season-heading" {season_facts(scores, thresholds)}>'
