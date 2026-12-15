@@ -2,10 +2,12 @@
 // (data/dive-site-catalog/v1/). Each area lists its rows' catalog positions as
 // gaps, their UUIDs as base64 bytes and the rows with [12] left as 0. Decoding
 // every area gives back the slim catalog's rows in their original order.
-// all.json holds every area, for loading the whole catalog in one request.
+// all.json holds every area, for loading the whole catalog in one request;
+// index.json lists the areas, so the map can first load just those in view.
 const ROOT = 'data/dive-site-catalog/v1/';
 const FORMAT = 'diveatlas-catalog-areas-v1';
 const ID_FIELD = 12;
+const AREA_DEGREES = 10;
 const HEX = Array.from({ length: 256 }, (_, byte) => byte.toString(16).padStart(2, '0'));
 
 function uuidAt(bytes, offset) {
@@ -56,4 +58,35 @@ export async function loadDiveSiteCatalog({ load = fetchJson } = {}) {
     if (rows[position] === undefined) throw new Error('Dive-site catalog is missing sites.');
   }
   return { rows, evidenceAreas: catalog.evidenceAreas };
+}
+
+// The area keys (tools/dive_site_slim_catalog.py area_key) that cover a
+// south/west/north/east box, longitudes unwrapped; null past `limit` keys.
+export function areaKeysInBounds({ south, west, north, east }, limit) {
+  if (!(east - west < 360)) return null;
+  const keys = new Set();
+  const firstRow = Math.max(-9, Math.floor(south / AREA_DEGREES));
+  const lastRow = Math.min(9, Math.floor(north / AREA_DEGREES));
+  for (let row = firstRow; row <= lastRow; row += 1) {
+    for (let column = Math.floor(west / AREA_DEGREES); column <= Math.floor(east / AREA_DEGREES); column += 1) {
+      keys.add(`${row}_${(((column + 18) % 36) + 36) % 36 - 18}`);
+      if (keys.size > limit) return null;
+    }
+  }
+  return [...keys];
+}
+
+// Loads only the areas pickKeys(listed area keys) names. The rows sit at their
+// catalog positions in an array as long as the whole catalog; the rest are empty.
+export async function loadDiveSiteAreas(pickKeys, { load = fetchJson } = {}) {
+  const index = await load(`${ROOT}index.json`);
+  if (index.format !== FORMAT) throw new Error(`Unsupported dive-site catalog format: ${index.format}`);
+  const keys = (pickKeys(Object.keys(index.areas)) || []).filter(key => Object.hasOwn(index.areas, key));
+  const rows = new Array(index.sites);
+  await Promise.all(keys.map(async key => {
+    if (decodeArea(await load(`${ROOT}${key}.json`), rows) !== index.areas[key]) {
+      throw new Error(`Dive-site catalog area ${key} has the wrong number of sites.`);
+    }
+  }));
+  return rows;
 }

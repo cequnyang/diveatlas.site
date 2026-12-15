@@ -277,8 +277,13 @@ async function routeMapCatalog(page, rows) {
     ids: ids.toString('base64'),
     rows: rows.map(row => Object.assign([...row], { 12: 0 }))
   };
+  const catalog = { format: 'diveatlas-catalog-areas-v1', sites: rows.length, evidenceAreas: [] };
+  // index.json lists no real area, so the map loads no sites in view early.
+  await page.route('**/data/dive-site-catalog/v1/index.json', route => route.fulfill({
+    json: { ...catalog, areas: { fixture: rows.length } }
+  }));
   await page.route('**/data/dive-site-catalog/v1/all.json', route => route.fulfill({
-    json: { format: 'diveatlas-catalog-areas-v1', sites: rows.length, areas: { fixture: area }, evidenceAreas: [] }
+    json: { ...catalog, areas: { fixture: area } }
   }));
 }
 
