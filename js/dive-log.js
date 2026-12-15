@@ -184,8 +184,8 @@
   // In a map popup's header the toggle is an icon beside bookmark and share:
   // a dive flag bound like a logbook along its left edge, outlined until the
   // site is in the log, then filled in the flag's red.
-  const LOGBOOK_FLAG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="14" height="16" rx="2"/><path d="M8.2 5.2 19.8 18.8" stroke-width="2.7"/><path d="M4.5 8h4M4.5 12h4M4.5 16h4"/></svg>';
-  const LOGBOOK_FLAG_ON_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="14" height="16" rx="2" fill="currentColor"/><path d="M8.6 5.6 19.4 18.4" stroke="#fff" stroke-width="3.2"/><path d="M4.5 8h4M4.5 12h4M4.5 16h4" stroke="var(--panel-solid, #fff)" stroke-width="3.6"/><path d="M4.5 8h4M4.5 12h4M4.5 16h4"/></svg>';
+  const LOGBOOK_FLAG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="14" height="16" rx="2"/><path d="M8.2 5.2 19.8 18.8" stroke-width="3.8"/><path d="M4.5 8h4M4.5 12h4M4.5 16h4"/></svg>';
+  const LOGBOOK_FLAG_ON_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="14" height="16" rx="2" fill="currentColor"/><path d="M8.6 5.6 19.4 18.4" stroke="#fff" stroke-width="5.2"/><path d="M4.5 8h4M4.5 12h4M4.5 16h4" stroke="var(--panel-solid, #fff)" stroke-width="3.6"/><path d="M4.5 8h4M4.5 12h4M4.5 16h4"/></svg>';
   function iconFor(button, on) {
     if (!button.classList.contains('dive-log-toggle--icon')) return CHECK_ICON;
     return on ? LOGBOOK_FLAG_ON_ICON : LOGBOOK_FLAG_ICON;

@@ -94,38 +94,11 @@ window.DiveAtlasReviewedPhotos = {
 const selector = 'a[href*="/dive-sites/"], a[href*="/dive-site.html"]';
 const pending = new WeakMap();
 const decorated = new WeakSet();
-const style = document.createElement('style');
-style.textContent = `.reviewed-thumbnail-card{position:relative}.reviewed-thumbnail-tag{position:absolute;z-index:2;pointer-events:none;box-sizing:border-box;padding:2px 4px;border-radius:3px;color:white;background:#102b40c9;font:10px/1.2 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.reviewed-thumbnail-tag--credit{font-size:8px}`;
-document.head.append(style);
-function labelThumbnail(card, image, photo) {
-  card.querySelectorAll('[data-reviewed-thumbnail-tag]').forEach(node => node.remove());
-  card.classList.add('reviewed-thumbnail-card');
-  const credit = document.createElement('span');
-  for (const node of [credit]) {
-    node.dataset.reviewedThumbnailTag = '';
-    node.className = 'reviewed-thumbnail-tag';
-    node.setAttribute('aria-hidden', 'true');
-  }
-  credit.classList.add('reviewed-thumbnail-tag--credit');
-  credit.textContent = `${photo.creator} · ${photo.license}`;
-  card.append(credit);
-  const position = () => {
-    const frame = card.getBoundingClientRect();
-    const box = image.getBoundingClientRect();
-    for (const node of [credit]) {
-      node.style.left = `${box.left - frame.left + 2}px`;
-      node.style.width = `${Math.max(0, box.width - 4)}px`;
-    }
-    credit.style.top = `${box.bottom - frame.top - 14}px`;
-  };
-  position();
-  // Filters can reveal initially hidden cards; recalculate without changing
-  // their image sizing or the existing card grid.
-  const resize = new ResizeObserver(() => {
-    if (!image.isConnected) resize.disconnect();
-    else position();
-  });
-  resize.observe(image);
+// Thumbnails carry their credit as the image's and card's tooltip; the full
+// attribution is on the site page every card links to. A visible overlay was
+// too large for card-sized images.
+function creditThumbnail(card, image) {
+  if (image.title) card.title = image.title;
 }
 async function updateCard(card) {
   // Only cards with an image slot can show a photo; skip plain links before
@@ -144,7 +117,7 @@ async function updateCard(card) {
   if (old.dataset.reviewedThumbnail === photo.siteId && old.getAttribute('src') === photo.src) {
     if (!decorated.has(old)) {
       decorated.add(old);
-      labelThumbnail(card, old, photo);
+      creditThumbnail(card, old);
     }
     return;
   }
@@ -168,10 +141,9 @@ async function updateCard(card) {
     current.replaceWith(image);
     card.dataset.reviewedThumbnail = photo.siteId;
     decorated.add(image);
-    labelThumbnail(card, image, photo);
     // Existing preview cards already link to the site page containing the full
     // source/licence credit. Preserve that link instead of nesting anchors.
-    card.title = image.title;
+    creditThumbnail(card, image);
     card.dispatchEvent(new CustomEvent('diveatlas:reviewed-thumbnail-updated', {bubbles:true}));
   } catch (error) {
     console.warn('Reviewed thumbnail unavailable; existing preview retained:', photo.siteId, error);

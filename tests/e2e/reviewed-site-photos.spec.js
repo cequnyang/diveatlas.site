@@ -178,7 +178,9 @@ test('published directory cards show the same real thumbnail without changing th
  // Directory hydration can replace the card while scrolling; reacquire it on retry.
  await expect(async()=>{await card.scrollIntoViewIfNeeded();await expect(card).toBeInViewport();}).toPass({timeout:5000});
  await expect(card.locator('img')).toHaveAttribute('src',displayURL(photos.find(p=>p.site_id==='4be432e2-22d5-4c5f-8cb2-609d61b15e68').hero));
- await expect(card.locator('[data-reviewed-thumbnail-tag]').first()).toBeVisible();
+ // The credit is the card's tooltip; no overlay covers the thumbnail.
+ await expect(card).toHaveAttribute('title',/CC BY|Cropped\/resized/);
+ await expect(card.locator('[data-reviewed-thumbnail-tag]')).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)).toBe(false);
  await page.screenshot({path:'data/image-application-additional-20261108/directory-'+testInfo.project.name+'.png'});
 });

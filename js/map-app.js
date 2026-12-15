@@ -15082,6 +15082,8 @@ function closeShareDialog() {
 
     currentDiveSearchInput().value = els.diveSearchInput.value;
     els.diveSearchClear.classList.add('visible');
+    // has-query moves the clear button beside the filter toggle instead of over it.
+    els.diveSearchBox.classList.add('has-query');
     syncDiveSearchWidth();
     hideDiveSearchResults();
     if (mobileSearchQuery.matches && currentDiveSearchInput() === els.diveSearchInput) setMobileSearchExpanded(false);
@@ -21015,7 +21017,7 @@ function closeShareDialog() {
     popup._diveAtlasMapPopupPane ||= popup.getPane?.();
     if (useMobileSheet) {
       const header = element.querySelector('.dive-conditions-popup-header');
-      let handle = header?.querySelector('.dive-conditions-rating-handle');
+      let handle = element.querySelector('.dive-conditions-rating-handle');
       if (header && !handle) {
         handle = document.createElement('button');
         handle.type = 'button';
@@ -21027,7 +21029,10 @@ function closeShareDialog() {
           closeDistance:72,
           expandOnUpwardDrag:true
         });
-        header.prepend(handle);
+        // Its own row above the scrolling content, so scrolling the rating
+        // can never carry it out of view.
+        const content = header.closest('.leaflet-popup-content');
+        if (content) content.before(handle); else header.prepend(handle);
       }
       const content = element.querySelector('.leaflet-popup-content');
       if (content) bindMobileSheetContentPullToClose(content, element, () => dismissMobileMapSheetByGesture(popup), { closeDistance:72 });
@@ -21091,8 +21096,14 @@ function closeShareDialog() {
         window.location.assign(link.href);
         return true;
       } : null;
-      if (content && !content.querySelector('.diveatlas-mobile-sheet-handle')) {
+      // The handle is its own row above the scrolling content (in the
+      // wrapper), so scrolling the sheet can never carry it out of view.
+      const wrapper = content?.parentElement;
+      const existingHandle = wrapper?.querySelector(':scope > .diveatlas-mobile-sheet-handle');
+      if (existingHandle && existingHandle._diveAtlasLayerKey !== popup._diveAtlasLayerKey) existingHandle.remove();
+      if (content && wrapper && !wrapper.querySelector(':scope > .diveatlas-mobile-sheet-handle')) {
         const handle = document.createElement('button');
+        handle._diveAtlasLayerKey = popup._diveAtlasLayerKey;
         handle.type = 'button';
         handle.className = 'diveatlas-mobile-sheet-handle';
         handle.setAttribute('aria-label', 'Hide details sheet; swipe down');
@@ -21103,7 +21114,7 @@ function closeShareDialog() {
           expandOnUpwardDrag:true,
           onUpwardSwipe:openDiveSiteDetails
         });
-        content.prepend(handle);
+        content.before(handle);
       }
       if (content) bindMobileSheetContentPullToClose(content, element, () => dismissMobileMapSheetByGesture(popup), {
         closeDistance:72,
