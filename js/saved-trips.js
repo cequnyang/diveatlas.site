@@ -4,6 +4,8 @@
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   // The same share icon and .top-menu-share button style as the header and site popups.
   const SHARE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15V3m0 0L7 8m5-5 5 5M3 14v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"></path></svg>';
+  const DOWNLOAD_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"></path></svg>';
+  const GPX_SCRIPT = '/js/trip-gpx.js?v=1';
   const validSite = site => site && typeof site.id === 'string' && site.id.length <= 150 && typeof site.name === 'string' && site.name.length <= 300 && Number.isFinite(site.lat) && Math.abs(site.lat) <= 90 && Number.isFinite(site.lng) && Math.abs(site.lng) <= 180;
   // The map page's share dialog close icon; pages without it use the same glyph.
   const closeIcon = () => document.getElementById('shareCloseButton')?.innerHTML ??
@@ -349,6 +351,27 @@
       rows.forEach(row => siteListObserver.observe(row));
       limitHeight();
     }
+    // Download the trip's sites as GPX waypoints for map and GPS apps.
+    const exportMarkup = () => `<button class="saved-trips-export" type="button" data-export-gpx title="${escape(tr('exportGpxHint'))}">${DOWNLOAD_ICON}<span>${escape(tr('exportGpx'))}</span></button>`;
+    let gpxScript;
+    function bindExport(trip) {
+      const button = panel.querySelector('[data-export-gpx]');
+      if (!button) return;
+      button.onclick = async () => {
+        try {
+          if (!window.DiveAtlasTripGpx) {
+            gpxScript ||= new Promise((resolve, reject) => {
+              const script = Object.assign(document.createElement('script'), {src:GPX_SCRIPT, async:true});
+              script.onload = resolve;
+              script.onerror = () => { gpxScript = null; reject(new Error('GPX script did not load')); };
+              document.head.append(script);
+            });
+            await gpxScript;
+          }
+          window.DiveAtlasTripGpx.download(trip);
+        } catch (_) { announce({key:'exportFailed'}, false); }
+      };
+    }
     function render() {
       dismissTripMenu();
       monthWheel?.destroy();
@@ -361,7 +384,7 @@
           ? `<label><input type="checkbox" data-remind${trip.reminder ? ' checked' : ''}><span>${escape(tr('remind'))}</span></label><p class="saved-trips-reminder-status" data-remind-status role="status">${trip.reminder ? escape(tr('remindOn', {month:reminderMonth(trip)})) : ''}</p>`
           : `<p class="saved-trips-reminder-status">${escape(tr('remindSignIn'))} <a href="/api/auth/google">${escape(tr('signIn'))}</a></p>`}</div>` : ''}
         <div class="map-welcome-navigation" hidden><button class="tutorial-button primary tutorial-cta saved-trips-resume" data-resume type="button">${escape(tr('resume'))}</button></div><h3>${escape(count(trip.sites.length))}</h3>
-        ${trip.sites.length ? `<div class="saved-trips-site-list" role="region" aria-label="${escape(tr('savedSites'))}" tabindex="0">${trip.sites.map((site,index) => `<div class="dive-search-result saved-trips-row"><button type="button" class="saved-trips-site" data-site="${index}" title="${escape(tr('showMap'))}">${siteCopy(site)}</button><button class="tutorial-close" type="button" data-remove="${index}" aria-label="${escape(tr('remove',{name:site.name}))}" title="${escape(tr('remove',{name:site.name}))}"></button></div>`).join('')}</div>` : `<p class="saved-trips-empty">${escape(tr('noSites'))}</p>`}` :
+        ${trip.sites.length ? `<div class="saved-trips-site-list" role="region" aria-label="${escape(tr('savedSites'))}" tabindex="0">${trip.sites.map((site,index) => `<div class="dive-search-result saved-trips-row"><button type="button" class="saved-trips-site" data-site="${index}" title="${escape(tr('showMap'))}">${siteCopy(site)}</button><button class="tutorial-close" type="button" data-remove="${index}" aria-label="${escape(tr('remove',{name:site.name}))}" title="${escape(tr('remove',{name:site.name}))}"></button></div>`).join('')}</div>${exportMarkup()}` : `<p class="saved-trips-empty">${escape(tr('noSites'))}</p>`}` :
         `<div class="saved-trips-empty saved-trips-first"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><h3>${escape(tr('noTrips'))}</h3><p>${escape(tr('startTrip'))}</p><div class="map-welcome-navigation"><button class="tutorial-button primary tutorial-cta" type="button" data-explore>${escape(tr('explore'))}</button></div></div>`;
       panel.innerHTML = `<button class="diveatlas-mobile-sheet-handle" type="button" aria-label="${escape(tr('hideSheet'))}" title="${escape(tr('swipeDown'))}"></button><div class="saved-trips-heading"><h2 class="tutorial-title">${escape(tr('myTrips'))}</h2>${trip && cloud ? `<button class="top-menu-share saved-trips-share-button" type="button" data-share aria-label="${escape(tr('share'))}" title="${escape(tr(trip.sites.length ? 'share' : 'shareEmpty'))}"${trip.sites.length ? '' : ' disabled'}>${SHARE_ICON}</button>` : ''}<button class="tutorial-close" type="button" data-close aria-label="${escape(tr('closeSites'))}" title="${escape(tr('closeSites'))}"></button></div>${content}<p class="saved-trips-local">${escape(localCopy())}</p>`;
       fitSiteList();
@@ -370,6 +393,7 @@
       if (!trip) { panel.querySelector('[data-explore]').onclick = () => close(); return; }
       const shareButton = panel.querySelector('[data-share]');
       if (shareButton) shareButton.onclick = () => openShare(trip, shareButton);
+      bindExport(trip);
       tripTrigger = panel.querySelector('.saved-trips-picker');
       tripTrigger.value = '';
       tripTrigger.onclick = () => tripSurface.classList.contains('visible') ? dismissTripMenu() : openTripMenu();
@@ -763,7 +787,7 @@
         const trip = view.trip;
         const month = trip.month ? new Intl.DateTimeFormat(locale(),{month:'long'}).format(new Date(2020, trip.month - 1, 1)) : '';
         const note = view.mode === 'live' ? tr('sharedLiveNote') : tr('sharedSnapshotNote', {date:linkDate(view.updatedAt)});
-        content = `<p class="saved-trips-shared-name"><strong>${escape(trip.name)}</strong>${month ? ` · ${escape(month)}` : ''}</p><p class="saved-trips-local">${escape(note)}</p><h3>${escape(count(trip.sites.length))}</h3>${trip.sites.length ? `<div class="saved-trips-site-list" role="region" aria-label="${escape(tr('savedSites'))}" tabindex="0">${trip.sites.map((site,index) => `<div class="dive-search-result saved-trips-row"><button type="button" class="saved-trips-site" data-shared-site="${index}" title="${escape(tr('showMap'))}">${siteCopy(site)}</button></div>`).join('')}</div>` : ''}<div class="map-welcome-navigation saved-trips-shared-actions"><button class="tutorial-button" type="button" data-my-trips>${escape(tr('myTrips'))}</button><button class="tutorial-button primary tutorial-cta" type="button" data-copy-shared>${escape(tr('saveCopy'))}</button></div>`;
+        content = `<p class="saved-trips-shared-name"><strong>${escape(trip.name)}</strong>${month ? ` · ${escape(month)}` : ''}</p><p class="saved-trips-local">${escape(note)}</p><h3>${escape(count(trip.sites.length))}</h3>${trip.sites.length ? `<div class="saved-trips-site-list" role="region" aria-label="${escape(tr('savedSites'))}" tabindex="0">${trip.sites.map((site,index) => `<div class="dive-search-result saved-trips-row"><button type="button" class="saved-trips-site" data-shared-site="${index}" title="${escape(tr('showMap'))}">${siteCopy(site)}</button></div>`).join('')}</div>${exportMarkup()}` : ''}<div class="map-welcome-navigation saved-trips-shared-actions"><button class="tutorial-button" type="button" data-my-trips>${escape(tr('myTrips'))}</button><button class="tutorial-button primary tutorial-cta" type="button" data-copy-shared>${escape(tr('saveCopy'))}</button></div>`;
       }
       panel.innerHTML = `<button class="diveatlas-mobile-sheet-handle" type="button" aria-label="${escape(tr('hideSheet'))}" title="${escape(tr('swipeDown'))}"></button><div class="saved-trips-heading"><h2 class="tutorial-title">${escape(tr('sharedTrip'))}</h2><button class="tutorial-close" type="button" data-close aria-label="${escape(tr('closeSites'))}" title="${escape(tr('closeSites'))}"></button></div>${content}`;
       fitSiteList();
@@ -771,6 +795,7 @@
       adapter.bindSheetDrag(panel.querySelector('.diveatlas-mobile-sheet-handle'), panel, close);
       panel.querySelector('[data-my-trips]')?.addEventListener('click', () => { leaveSharedView(); render(); panel.querySelector('[data-close]').focus(); });
       panel.querySelector('[data-copy-shared]')?.addEventListener('click', copySharedTrip);
+      if (view.trip) bindExport(view.trip);
       panel.querySelectorAll('[data-shared-site]').forEach(node => { node.onclick = () => {
         const site = view.trip.sites[Number(node.dataset.sharedSite)];
         // Keep the shared view so the trips button returns to it.

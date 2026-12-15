@@ -190,7 +190,10 @@
       "sharedSnapshotNote": "{date} 스냅샷입니다.",
       "saveCopy": "내 여행에 사본 저장",
       "copiedTrip": "{name}(으)로 사본을 저장했습니다.",
-      "synced": "계정에 동기화되었습니다. 다른 기기에서 로그인하면 이 여행을 볼 수 있습니다."
+      "synced": "계정에 동기화되었습니다. 다른 기기에서 로그인하면 이 여행을 볼 수 있습니다.",
+      "exportGpx": "지도 앱용으로 다운로드 (GPX)",
+      "exportGpxHint": "Google 내 지도, Organic Maps, Garmin 등 GPS 앱용 웨이포인트",
+      "exportFailed": "파일을 만들 수 없습니다. 다시 시도해 주세요."
     }
   }
 };

@@ -190,7 +190,10 @@
       "sharedSnapshotNote": "Instantâneo de {date}.",
       "saveCopy": "Salvar uma cópia nas minhas viagens",
       "copiedTrip": "Cópia salva como {name}.",
-      "synced": "Sincronizado com sua conta. Entre em outro dispositivo para ver estas viagens."
+      "synced": "Sincronizado com sua conta. Entre em outro dispositivo para ver estas viagens.",
+      "exportGpx": "Baixar para apps de mapas (GPX)",
+      "exportGpxHint": "Pontos de referência para Google My Maps, Organic Maps, Garmin e outros apps de GPS",
+      "exportFailed": "Não foi possível criar o arquivo. Tente novamente."
     }
   }
 };

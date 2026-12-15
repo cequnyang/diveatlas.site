@@ -91,7 +91,10 @@
     "sharedSnapshotNote": "Snapshot from {date}.",
     "saveCopy": "Save a copy to my trips",
     "copiedTrip": "Saved a copy as {name}.",
-    "synced": "Synced to your account. Sign in on another device to see these trips."
+    "synced": "Synced to your account. Sign in on another device to see these trips.",
+    "exportGpx": "Download for map apps (GPX)",
+    "exportGpxHint": "Waypoints for Google My Maps, Organic Maps, Garmin and other GPS apps",
+    "exportFailed": "Could not create the file. Please try again."
   }};
   const table = lang => copy[lang]
     || window.DiveAtlasMapLanguagePacks?.[lang === 'zh-TW' ? 'zh' : lang]?.DiveAtlasTripCopy?.[lang] || copy.en;

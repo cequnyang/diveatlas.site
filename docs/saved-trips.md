@@ -28,6 +28,10 @@ Opening a share link shows the trip read-only in the trip panel, with sites that
 
 **Save image**, next to each existing link, draws a 1080×1440 (3:4) poster on the device for apps that favour saved pictures (WeChat Moments, RedNote, Instagram): the map with numbered pins, the trip name, month and up to four sites, and a QR code for that link. Phones open the system share sheet; desktops download a JPEG. Nothing is uploaded. The same button appears in the share dialog for a selected dive site on the map and on static dive-site pages, where the poster shows the site's location, facts and monthly DiveAtlas Rating instead. `js/share-poster.js` draws it with the map helpers from `js/trip-card.js`; it and the QR encoder (`js/vendor/qrcode-generator-1.4.4.js`, MIT) load only when the button is used.
 
+## GPX download
+
+**Download for map apps (GPX)** under a trip's site list (own trips and shared trips) saves the sites as GPX 1.1 waypoints named after the trip, for Google My Maps, Organic Maps, Garmin and other GPS apps. Each waypoint has the site name, its location as the description, a link back to the site on the DiveAtlas map and the Garmin "Diver Down Flag 1" symbol. `js/trip-gpx.js` builds the file in the browser and loads only when the button is used; nothing is uploaded. Trips without sites show no button. `tests/unit/trip-gpx.test.js` covers the file and file name; `saved-trips.spec.js` covers the download.
+
 ## Implementation and boundaries
 
 `js/saved-trips.js` owns versioned local storage, trip selection, duplicate prevention, saving feedback and panel/dialog interaction. `assets/saved-trips.css` inherits the site's font, palette and existing header/share button classes. The map passes a small adapter from `index.html` for stable site identity, real search navigation and map-state capture/restoration. Existing map layout, search, environmental controls, authentication and other pages remain owned by their existing components. This iteration adds saving to map site cards; standalone detail pages are outside this change.
