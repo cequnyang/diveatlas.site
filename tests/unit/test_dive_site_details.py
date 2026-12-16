@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 from tools import dive_site_record_policy as policy
 from tools import generate_seo_pages as seo
+from tools import best_diving_pages, species_pages
 
 
 class PublicDetailRecordsTest(unittest.TestCase):
@@ -348,7 +349,9 @@ class PublicDetailRecordsTest(unittest.TestCase):
                  patch.object(seo, 'load_destination_photos', return_value={}), \
                  patch.object(seo, 'SITE_OUTPUT', root/'dive-sites'), \
                  patch.object(seo, 'REGION_OUTPUT', root/'regions'), \
-                 patch.object(seo, 'SITEMAP', root/'sitemap.xml'):
+                 patch.object(seo, 'SITEMAP', root/'sitemap.xml'), \
+                 patch.object(best_diving_pages, 'OUTPUT', root/'best-diving'), \
+                 patch.object(species_pages, 'OUTPUT', root/'species'):
                 seo.build(argparse.Namespace(site_limit=None, region_limit=None))
             for slug in ['example-reef', 'example-reef-east']:
                 page = (root/'dive-sites'/slug/'index.html').read_text(encoding='utf-8')
@@ -362,7 +365,9 @@ class PublicDetailRecordsTest(unittest.TestCase):
                  patch.object(seo, 'load_destination_photos', return_value={}), \
                  patch.object(seo, 'SITE_OUTPUT', root/'dive-sites'), \
                  patch.object(seo, 'REGION_OUTPUT', root/'regions'), \
-                 patch.object(seo, 'SITEMAP', root/'sitemap.xml'):
+                 patch.object(seo, 'SITEMAP', root/'sitemap.xml'), \
+                 patch.object(best_diving_pages, 'OUTPUT', root/'best-diving'), \
+                 patch.object(species_pages, 'OUTPUT', root/'species'):
                 seo.build(argparse.Namespace(site_limit=1, region_limit=None))
             alias = (root/'dive-sites/example-reef-east/index.html').read_text(encoding='utf-8')
             self.assertIn(f'rel="canonical" href="{seo.BASE_URL}/dive-site.html?id={rows[0][12]}"', alias)
