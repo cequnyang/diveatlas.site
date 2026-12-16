@@ -21,7 +21,7 @@ def shared_header_assets(version: str | None = None) -> str:
     # Same version site-header.js asks for, so the runtime does not refetch it.
     return ('<link rel="stylesheet" href="/assets/site-header.css?v=16">\n'
             '<link rel="stylesheet" href="/assets/search-results-menu.css?v=35">\n'
-            f'<script src="/js/site-header.js?v=19"{release} defer></script>\n')
+            f'<script src="/js/site-header.js?v=20"{release} defer></script>\n')
 
 
 # Every page picks its first-paint theme the same way: the visitor's own toggle
@@ -154,8 +154,8 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = re.sub(r'(/assets/region-browse\.css)\?v=\d+', r'\1?v=36', markup)
     # Destination pages: monthly DiveAtlas Rating strip and its copy.
     markup = re.sub(r'(/js/seo-list-card-ratings\.js)\?v=\d+', r'\1?v=2', markup)
-    markup = re.sub(r'(/js/destination-overview-i18n\.js)\?v=\d+', r'\1?v=6', markup)
-    markup = re.sub(r'(/assets/destination-overview\.css)\?v=\d+', r'\1?v=89', markup)
+    markup = re.sub(r'(/js/destination-overview-i18n\.js)\?v=\d+', r'\1?v=7', markup)
+    markup = re.sub(r'(/assets/destination-overview\.css)\?v=\d+', r'\1?v=90', markup)
     markup = re.sub(r'(/js/region-browse\.js)\?v=\d+', r'\1?v=35', markup)
     markup = re.sub(r'(/js/dive-conditions-chart\.js)\?v=\d+', r'\1?v=65', markup)
     markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=51', markup)

@@ -15,16 +15,21 @@ from urllib.parse import quote
 
 try:
     from . import generate_seo_pages as seo
+    from .attribution_markup import HOST_CLASS, attribution_pill
     from .best_diving_pages import MONTHS, STYLESHEET as BEST_DIVING_STYLESHEET, replace_sitemap_urls
+    from .build_species_profiles import SCHEMA as PROFILE_SCHEMA, STATUS_LABELS
 except ImportError:  # run as a script from tools/
     import generate_seo_pages as seo
+    from attribution_markup import HOST_CLASS, attribution_pill
     from best_diving_pages import MONTHS, STYLESHEET as BEST_DIVING_STYLESHEET, replace_sitemap_urls
+    from build_species_profiles import SCHEMA as PROFILE_SCHEMA, STATUS_LABELS
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "species"
 DATASET = ROOT / "datasets" / "species-sightings.json"
+PROFILES = ROOT / "datasets" / "species-profiles.json"  # photo, description, status; tools/build_species_profiles.py
 SCHEMA = "species-sightings-v1"
-STYLESHEET = "/assets/species.css?v=1"
+STYLESHEET = "/assets/species.css?v=2"
 PREFIX = "/species/"
 
 
@@ -33,6 +38,16 @@ def load_dataset() -> dict:
     if payload.get("schema") != SCHEMA:
         raise ValueError("Unsupported species sightings dataset")
     return payload
+
+
+def load_profiles() -> dict[str, dict]:
+    """Profiles by scientific name; a species without one gets a page without a profile."""
+    if not PROFILES.exists():
+        return {}
+    payload = json.loads(PROFILES.read_text(encoding="utf-8"))
+    if payload.get("schema") != PROFILE_SCHEMA:
+        raise ValueError("Unsupported species profiles dataset")
+    return payload.get("species", {})
 
 
 def license_label(value: str | None) -> str:
@@ -85,6 +100,44 @@ def _attribution(species: dict, source: dict) -> str:
             + (f" and {more} more." if more > 0 else ".") + "</p>")
 
 
+def _link(url: str, text: str, rel: str = "noopener noreferrer") -> str:
+    return f'<a href="{seo.html_text(url)}" target="_blank" rel="{rel}">{seo.html_text(text)}</a>'
+
+
+def _photo(photo: dict, name: str) -> str:
+    licence = (_link(photo["license_url"], photo["license"], "license noopener noreferrer")
+               if photo.get("license_url") else seo.html_text(photo["license"]))
+    credit = (f'{_link(photo["source_page"], photo["title"])} · {seo.html_text(photo["creator"])}'
+              f' · Wikimedia Commons · {licence}')
+    return (f'<figure class="species-photo"><img src="{seo.html_text(photo["src"])}" alt="{seo.html_text(name)}"'
+            f' width="{int(photo["width"])}" height="{int(photo["height"])}" decoding="async" fetchpriority="high">'
+            f'<figcaption class="{HOST_CLASS}">{attribution_pill(credit)}</figcaption></figure>')
+
+
+def profile_block(species: dict, profile: dict | None) -> str:
+    """Photo, conservation status and description for the top of a species page; empty without a profile."""
+    profile = profile or {}
+    parts = []
+    status = profile.get("conservation") or {}
+    if status.get("code") in STATUS_LABELS:
+        code = status["code"]
+        parts.append(f'<p class="species-status species-status--{code.lower()}"><span>IUCN Red List</span> '
+                     f'<strong>{STATUS_LABELS[code]}</strong></p>')
+    description = profile.get("description") or {}
+    if description.get("text"):
+        parts.append(f'<p class="species-description">{seo.html_text(description["text"])}</p>')
+        source = description.get("source")
+        if source:
+            parts.append(f'<p class="species-description-source">Description from the {_link(source["url"], source["name"])}'
+                         f' article “{seo.html_text(source["title"])}”, '
+                         f'{_link(source["license_url"], source["license"], "license noopener noreferrer")}.</p>')
+    photo = _photo(profile["photo"], species["name"]) if profile.get("photo") else ""
+    if not parts and not photo:
+        return ""
+    text = f'<div class="species-profile__text">{"".join(parts)}</div>' if parts else ""
+    return f'<section class="species-profile{" species-profile--photo" if photo else ""}" aria-label="About the {seo.html_text(species["name"].lower())}">{photo}{text}</section>'
+
+
 def _page(title: str, description: str, canonical: str, main: str, item_urls: list[str]) -> str:
     body = f'''{seo.site_header_fallback()}
 <main class="region-browser best-diving-page species-page">
@@ -108,7 +161,8 @@ def _other_species(all_species: list[dict], current: str) -> str:
     return f'<p class="species-others">More marine life: {links}</p>'
 
 
-def species_page(species: dict, groups: dict[str, dict], photos: dict, source: dict, all_species: list[dict]) -> str:
+def species_page(species: dict, groups: dict[str, dict], photos: dict, source: dict, all_species: list[dict],
+                 profile: dict | None = None) -> str:
     listed = [item for item in species["destinations"] if item["path"] in groups]
     entries = "\n".join(_entry(i + 1, item, groups[item["path"]], photos[item["path"]]) for i, item in enumerate(listed))
     leaders = ", ".join(str(groups[item["path"]]["region"]) for item in listed[:3])
@@ -117,6 +171,7 @@ def species_page(species: dict, groups: dict[str, dict], photos: dict, source: d
                    + (f": {leaders} and more." if leaders else "."))
     main = f'''  <p class="species-breadcrumb"><a href="{PREFIX}">Marine life</a></p>
   <h1>Where to see {seo.html_text(plural)}</h1>
+  {profile_block(species, profile)}
   <p class="lead">{seo.html_text(species["name"])} (<i>{seo.html_text(species["scientific"])}</i>): the dive destinations where divers and researchers have recorded it on the most days. More recorded days mean more sightings, but also more people reporting them.</p>
   <ol class="best-diving-list">
 {entries}
@@ -149,6 +204,7 @@ def index_page(all_species: list[dict], groups: dict[str, dict], source: dict) -
 def build_pages(groups: list[dict], photos_by_path: dict[str, dict]) -> list[str]:
     """Rewrite species/ from the sightings dataset; return the page URLs for the sitemap."""
     payload = load_dataset()
+    profiles = load_profiles()
     by_path = {str(group["path"]): group for group in groups}
     # A species needs at least one destination that this build publishes.
     all_species = [s for s in payload["species"] if any(item["path"] in by_path for item in s["destinations"])]
@@ -158,7 +214,8 @@ def build_pages(groups: list[dict], photos_by_path: dict[str, dict]) -> list[str
     urls = [f"{seo.BASE_URL}{PREFIX}"]
     for species in all_species:
         seo.write_page(OUTPUT / species["slug"] / "index.html",
-                       species_page(species, by_path, photos_by_path, payload["source"], all_species))
+                       species_page(species, by_path, photos_by_path, payload["source"], all_species,
+                                    profiles.get(species["scientific"])))
         urls.append(f"{seo.BASE_URL}{PREFIX}{species['slug']}/")
     return urls
 
