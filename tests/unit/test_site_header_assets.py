@@ -111,6 +111,18 @@ class SharedHeaderAssetsTests(unittest.TestCase):
         self.assertNotIn('site-airports.js', install_shared_header_assets(region, '1.2.3'))
 
 
+    def test_dive_site_pages_get_the_tides_script_once(self):
+        detail = ('<html><head></head><body><main><section class="detail-section facts-section" aria-label="Dive details">'
+                  '</section></main></body></html>')
+        result = install_shared_header_assets(detail, '1.2.3')
+        self.assertEqual(result.count('<script src="/js/site-tides.js?v=1" defer></script>'), 1)
+        self.assertLess(result.index('/js/site-tides.js'), result.index('</body>'))
+        self.assertEqual(install_shared_header_assets(result, '1.2.3'), result)
+        old = result.replace('site-tides.js?v=1', 'site-tides.js?v=0')
+        self.assertIn('site-tides.js?v=1', install_shared_header_assets(old, '1.2.3'))
+        region = '<html><head></head><body><main><h1>Regions</h1></main></body></html>'
+        self.assertNotIn('site-tides.js', install_shared_header_assets(region, '1.2.3'))
+
 if __name__ == '__main__':
     unittest.main()
 
