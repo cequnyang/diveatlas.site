@@ -12,7 +12,18 @@
     "via": "English Wikipedia taxobox",
     "checked": "2026-12-16"
    },
-   "photo": null
+   "photo": {
+    "file": "File:Whale shark Georgia aquarium.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Whale_shark_Georgia_aquarium.jpg/960px-Whale_shark_Georgia_aquarium.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 442,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Whale_shark_Georgia_aquarium.jpg",
+    "title": "Whale shark Georgia aquarium",
+    "creator": "User:Zac Wolf (original), en:User:Stefan (cropping)",
+    "license": "CC BY-SA 2.5",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+    "checked": "2026-12-15"
+   }
   },
   "Mobula birostris": {
    "description": {
@@ -24,7 +35,18 @@
     "via": "English Wikipedia taxobox",
     "checked": "2026-12-16"
    },
-   "photo": null
+   "photo": {
+    "file": "File:Manta birostris-Thailand3.jpg",
+    "src": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Manta_birostris-Thailand3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "width": 960,
+    "height": 720,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Manta_birostris-Thailand3.jpg",
+    "title": "Manta birostris-Thailand3",
+    "creator": "jon hanson from london, UK",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "checked": "2026-12-15"
+   }
   },
   "Mobula alfredi": {
    "description": {
@@ -33,8 +55,9 @@
    "conservation": {
     "code": "VU",
     "source": "IUCN Red List",
-    "via": "English Wikipedia taxobox",
-    "checked": "2026-12-16"
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q46459944",
+    "checked": "2026-12-15"
    },
    "photo": null
   },
@@ -45,10 +68,22 @@
    "conservation": {
     "code": "CR",
     "source": "IUCN Red List",
-    "via": "English Wikipedia taxobox",
-    "checked": "2026-12-16"
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q873701",
+    "checked": "2026-12-15"
    },
-   "photo": null
+   "photo": {
+    "file": "File:Corl0184 (27688326114).jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Corl0184_%2827688326114%29.jpg/960px-Corl0184_%2827688326114%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 542,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Corl0184_(27688326114).jpg",
+    "title": "Corl0184 (27688326114)",
+    "creator": "NOAA Photo Library",
+    "license": "Public domain",
+    "license_url": "",
+    "checked": "2026-12-15"
+   }
   },
   "Sphyrna mokarran": {
    "description": {
@@ -57,8 +92,9 @@
    "conservation": {
     "code": "CR",
     "source": "IUCN Red List",
-    "via": "English Wikipedia taxobox",
-    "checked": "2026-12-16"
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q757353",
+    "checked": "2026-12-15"
    },
    "photo": null
   },
@@ -69,10 +105,22 @@
    "conservation": {
     "code": "VU",
     "source": "IUCN Red List",
-    "via": "English Wikipedia taxobox",
-    "checked": "2026-12-16"
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q695344",
+    "checked": "2026-12-15"
    },
-   "photo": null
+   "photo": {
+    "file": "File:Whitetip-reef-shark.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Whitetip-reef-shark.jpg/960px-Whitetip-reef-shark.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 720,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Whitetip-reef-shark.jpg",
+    "title": "Whitetip-reef-shark",
+    "creator": "Jan Derk",
+    "license": "Public domain",
+    "license_url": "",
+    "checked": "2026-12-15"
+   }
   },
   "Chelonia mydas": {
    "description": {
@@ -81,10 +129,22 @@
    "conservation": {
     "code": "LC",
     "source": "IUCN Red List",
-    "via": "English Wikipedia taxobox",
-    "checked": "2026-12-16"
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q199458",
+    "checked": "2026-12-15"
    },
-   "photo": null
+   "photo": {
+    "file": "File:Green sea turtle (Chelonia mydas) Moorea.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Green_sea_turtle_%28Chelonia_mydas%29_Moorea.jpg/960px-Green_sea_turtle_%28Chelonia_mydas%29_Moorea.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 640,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Green_sea_turtle_(Chelonia_mydas)_Moorea.jpg",
+    "title": "Green sea turtle (Chelonia mydas) Moorea",
+    "creator": "Charles J. Sharp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "checked": "2026-12-15"
+   }
   },
   "Eretmochelys imbricata": {
    "description": {
@@ -105,8 +165,9 @@
    "conservation": {
     "code": "VU",
     "source": "IUCN Red List",
-    "via": "English Wikipedia taxobox",
-    "checked": "2026-12-16"
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q129544",
+    "checked": "2026-12-15"
    },
    "photo": null
   },
@@ -117,10 +178,22 @@
    "conservation": {
     "code": "VU",
     "source": "IUCN Red List",
-    "via": "English Wikipedia taxobox",
-    "checked": "2026-12-16"
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q192285",
+    "checked": "2026-12-15"
    },
-   "photo": null
+   "photo": {
+    "file": "File:Mola mola.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Mola_mola.jpg/960px-Mola_mola.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 750,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Mola_mola.jpg",
+    "title": "Mola mola",
+    "creator": "U.S. National Oceanic and Atmospheric Administration",
+    "license": "Public domain",
+    "license_url": "",
+    "checked": "2026-12-15"
+   }
   },
   "Cheilinus undulatus": {
    "description": {
@@ -132,19 +205,42 @@
     "via": "English Wikipedia taxobox",
     "checked": "2026-12-16"
    },
-   "photo": null
+   "photo": {
+    "file": "File:Cheilinus undulatus - R Vasconcellos - 582969181.jpeg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Cheilinus_undulatus_-_R_Vasconcellos_-_582969181.jpeg/960px-Cheilinus_undulatus_-_R_Vasconcellos_-_582969181.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 640,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Cheilinus_undulatus_-_R_Vasconcellos_-_582969181.jpeg",
+    "title": "Cheilinus undulatus - R Vasconcellos - 582969181",
+    "creator": "R Vasconcellos",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "checked": "2026-12-15"
+   }
   },
   "Hippocampus bargibanti": {
    "description": {
     "text": "A seahorse about 2 cm long that lives only on gorgonian sea fans, its colour and knobbly bumps matching the fan's polyps. It lives at roughly 10 to 40 m, and most divers only find one when a guide points it out."
    },
    "conservation": {
-    "code": "DD",
+    "code": "LC",
     "source": "IUCN Red List",
-    "via": "English Wikipedia taxobox",
-    "checked": "2026-12-16"
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q244011",
+    "checked": "2026-12-15"
    },
-   "photo": null
+   "photo": {
+    "file": "File:Hippocampus bargibanti (21800451905).jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Hippocampus_bargibanti_%2821800451905%29.jpg/960px-Hippocampus_bargibanti_%2821800451905%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 640,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Hippocampus_bargibanti_(21800451905).jpg",
+    "title": "Hippocampus bargibanti (21800451905)",
+    "creator": "Christian Gloor from Wakatobi Dive Resort, Indonesia",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "checked": "2026-12-15"
+   }
   },
   "Synchiropus splendidus": {
    "description": {
@@ -153,10 +249,22 @@
    "conservation": {
     "code": "LC",
     "source": "IUCN Red List",
-    "via": "English Wikipedia taxobox",
-    "checked": "2026-12-16"
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q77062",
+    "checked": "2026-12-15"
    },
-   "photo": null
+   "photo": {
+    "file": "File:Synchiropus splendidus 02.JPG",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Synchiropus_splendidus_02.JPG/960px-Synchiropus_splendidus_02.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 720,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Synchiropus_splendidus_02.JPG",
+    "title": "Synchiropus splendidus 02",
+    "creator": "H. Zell",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "checked": "2026-12-15"
+   }
   }
  }
 }
