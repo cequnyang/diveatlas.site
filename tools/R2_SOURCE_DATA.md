@@ -130,6 +130,25 @@ an existing version. Hashes are compared with CI's Linux checkout, so the
 exporter writes LF line endings and `.gitattributes` keeps `datasets/dive-sites.js`
 in LF on Windows too; stage uploads from such a checkout.
 
+Edits to `datasets/dive-site-summaries.json.gz` change the summary sidecar
+and, because the export embeds each site's summary, most detail records. Bump
+both: the `dive-site-summaries.json.gz` dataset version and the shared
+detail/recommendation `release` directory. Then stage from this commit's export.
+Both modes read their keys from `r2_release_paths.json`:
+
+```powershell
+python tools/export_dive_site_details.py --output data/.build/r2/details-export
+python tools/stage_data_release.py --release 2026-10-05-v2 `
+  --dive-site-details-from data/.build/r2/details-export `
+  --releases-directory data/.build/r2/details-release
+python tools/stage_data_release.py --release 2026-10-05-v2 --dive-site-summary-only `
+  --releases-directory data/.build/r2/summary-release
+```
+
+Upload each staged directory with `upload_r2_data_release.ps1 -AppendExisting`
+as above. Then run `check_r2_release_matches_source.py` against the release
+before you merge.
+
 The browser suite caches each R2 object it requests in `.cache/r2-test-data`
 (`DIVEATLAS_TEST_R2_CACHE_DIR`), and CI persists that directory between runs,
 so tests read release data from disk instead of the network. Set the same
