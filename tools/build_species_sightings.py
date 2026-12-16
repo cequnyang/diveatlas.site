@@ -19,6 +19,7 @@ import json
 import math
 import re
 import statistics
+import sys
 import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -62,6 +63,46 @@ SPECIES = {
     "Cheilinus undulatus": ("Humphead wrasse", "humphead wrasse", "humphead-wrasse"),
     "Hippocampus bargibanti": ("Pygmy seahorse", "pygmy seahorses", "pygmy-seahorse"),
     "Synchiropus splendidus": ("Mandarinfish", "mandarinfish", "mandarinfish"),
+    # Added 2026-12: more animals divers travel for. Fetch them with tools/fetch_gbif_species.py.
+    "Galeocerdo cuvier": ("Tiger shark", "tiger sharks", "tiger-shark"),
+    "Carcharodon carcharias": ("Great white shark", "great white sharks", "great-white-shark"),
+    "Carcharias taurus": ("Sand tiger shark", "sand tiger sharks", "sand-tiger-shark"),
+    "Carcharhinus amblyrhynchos": ("Grey reef shark", "grey reef sharks", "grey-reef-shark"),
+    "Carcharhinus melanopterus": ("Blacktip reef shark", "blacktip reef sharks", "blacktip-reef-shark"),
+    "Carcharhinus leucas": ("Bull shark", "bull sharks", "bull-shark"),
+    "Carcharhinus longimanus": ("Oceanic whitetip shark", "oceanic whitetip sharks", "oceanic-whitetip-shark"),
+    "Carcharhinus galapagensis": ("Galapagos shark", "Galapagos sharks", "galapagos-shark"),
+    "Carcharhinus falciformis": ("Silky shark", "silky sharks", "silky-shark"),
+    "Carcharhinus perezi": ("Caribbean reef shark", "Caribbean reef sharks", "caribbean-reef-shark"),
+    "Negaprion brevirostris": ("Lemon shark", "lemon sharks", "lemon-shark"),
+    "Ginglymostoma cirratum": ("Nurse shark", "nurse sharks", "nurse-shark"),
+    "Stegostoma tigrinum": ("Zebra shark", "zebra sharks", "zebra-shark"),
+    "Alopias vulpinus": ("Common thresher shark", "common thresher sharks", "common-thresher-shark"),
+    "Prionace glauca": ("Blue shark", "blue sharks", "blue-shark"),
+    "Isurus oxyrinchus": ("Shortfin mako shark", "shortfin mako sharks", "shortfin-mako-shark"),
+    "Aetobatus narinari": ("Spotted eagle ray", "spotted eagle rays", "spotted-eagle-ray"),
+    "Hypanus americanus": ("Southern stingray", "southern stingrays", "southern-stingray"),
+    "Taeniura lymma": ("Bluespotted ribbontail ray", "bluespotted ribbontail rays", "bluespotted-ribbontail-ray"),
+    "Zalophus californianus": ("California sea lion", "California sea lions", "california-sea-lion"),
+    "Zalophus wollebaeki": ("Galapagos sea lion", "Galapagos sea lions", "galapagos-sea-lion"),
+    "Arctocephalus pusillus": ("Brown fur seal", "brown fur seals", "brown-fur-seal"),
+    "Halichoerus grypus": ("Grey seal", "grey seals", "grey-seal"),
+    "Trichechus manatus": ("West Indian manatee", "West Indian manatees", "west-indian-manatee"),
+    "Tursiops truncatus": ("Common bottlenose dolphin", "common bottlenose dolphins", "common-bottlenose-dolphin"),
+    "Stenella longirostris": ("Spinner dolphin", "spinner dolphins", "spinner-dolphin"),
+    "Megaptera novaeangliae": ("Humpback whale", "humpback whales", "humpback-whale"),
+    "Caretta caretta": ("Loggerhead sea turtle", "loggerhead sea turtles", "loggerhead-sea-turtle"),
+    "Sepia apama": ("Giant cuttlefish", "giant cuttlefish", "giant-cuttlefish"),
+    "Metasepia pfefferi": ("Flamboyant cuttlefish", "flamboyant cuttlefish", "flamboyant-cuttlefish"),
+    "Enteroctopus dofleini": ("Giant Pacific octopus", "giant Pacific octopuses", "giant-pacific-octopus"),
+    "Thaumoctopus mimicus": ("Mimic octopus", "mimic octopuses", "mimic-octopus"),
+    "Odontodactylus scyllarus": ("Peacock mantis shrimp", "peacock mantis shrimp", "peacock-mantis-shrimp"),
+    "Phycodurus eques": ("Leafy seadragon", "leafy seadragons", "leafy-seadragon"),
+    "Phyllopteryx taeniolatus": ("Weedy seadragon", "weedy seadragons", "weedy-seadragon"),
+    "Epinephelus itajara": ("Atlantic goliath grouper", "Atlantic goliath groupers", "atlantic-goliath-grouper"),
+    "Bolbometopon muricatum": ("Bumphead parrotfish", "bumphead parrotfish", "bumphead-parrotfish"),
+    "Rhinomuraena quaesita": ("Ribbon eel", "ribbon eels", "ribbon-eel"),
+    "Antennarius commerson": ("Giant frogfish", "giant frogfish", "giant-frogfish"),
 }
 
 
@@ -162,9 +203,12 @@ def build(groups: list[dict], cache: Path = CACHE) -> dict:
                              statistics.median(float(s["lon"]) for s in group["sites"]), len(group["sites"]))
         for group in groups if group["sites"]
     }
-    species = []
+    species, missing = [], []
     for scientific, (name, plural, slug) in SPECIES.items():
-        info = manifest["species"][scientific]
+        info = manifest["species"].get(scientific)
+        if info is None or not (cache / f"{scientific.replace(' ', '_')}.jsonl.gz").is_file():
+            missing.append(scientific)  # not fetched yet: tools/fetch_gbif_species.py
+            continue
         by_destination = summarize_species(read_records(cache / f"{scientific.replace(' ', '_')}.jsonl.gz"), index, excluded)
         destinations = listed_destinations(by_destination, centres)
         if len(destinations) < MIN_DESTINATIONS:
@@ -174,17 +218,21 @@ def build(groups: list[dict], cache: Path = CACHE) -> dict:
             datasets.update(by_destination[item["path"]]["datasets"])
         species.append({
             "slug": slug, "name": name, "plural": plural, "scientific": scientific, "gbif_key": info["taxonKey"],
+            "fetched": info["fetched_at"][:10],
             "days": sum(d["days"] for d in destinations), "destinations": destinations,
             "datasets": [{"key": key, "title": dataset_meta.get(key, {}).get("title") or key,
                           "license": dataset_meta.get(key, {}).get("license"), "records": count}
                          for key, count in datasets.most_common(TOP_DATASETS)],
             "dataset_count": len(datasets),
         })
+    if missing:
+        print(f"Not in the GBIF cache, skipped (run tools/fetch_gbif_species.py): {', '.join(missing)}", file=sys.stderr)
     fetched = sorted(info["fetched_at"] for info in manifest["species"].values())
     return {
         "schema": SCHEMA,
         "source": {"name": "GBIF.org occurrence search", "filters": manifest["filters"],
-                   "fetched": fetched[-1][:10] if fetched else None, "radius_km": RADIUS_KM,
+                   "fetched": fetched[-1][:10] if fetched else None,
+                   "fetched_first": fetched[0][:10] if fetched else None, "radius_km": RADIUS_KM,
                    "max_uncertainty_m": MAX_UNCERTAINTY_M},
         "species": species,
     }
