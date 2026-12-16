@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Usage stats | DiveAtlas</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" href="/assets/favicon-brand.ico" type="image/x-icon">
+  <style>
+    body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; color: #1b2733; }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    h2 { font-size: 15px; margin: 20px 0 6px; }
+    table { border-collapse: collapse; margin-bottom: 4px; }
+    th, td { border: 1px solid #d5dde5; padding: 3px 8px; text-align: left; }
+    td.n { text-align: right; font-variant-numeric: tabular-nums; }
+    th { background: #f1f4f7; }
+    .note { color: #5b6b7a; }
+  </style>
+</head>
+<body>
+  <h1>DiveAtlas usage stats</h1>
+  <p>
+    Period:
+    <select id="days"><option value="1">1 day</option><option value="7" selected>7 days</option><option value="30">30 days</option><option value="90">90 days</option></select>
+    <span class="note">Product events from Workers Analytics Engine. Page views and referrers: Cloudflare dashboard → Web Analytics.</span>
+  </p>
+  <div id="out">Loading…</div>
+  <script>
+  (() => {
+    const out = document.getElementById('out');
+    const days = document.getElementById('days');
+    const esc = value => String(value ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const SECTIONS = [
+      ['events', 'Events by kind', ['event', 'kind', 'n']],
+      ['daily', 'Events per day', ['day', 'event', 'n']],
+      ['shares', 'Shares', ['platform', 'surface', 'n']],
+      ['views', 'Map views chosen', ['view', 'n']],
+      ['noResults', 'Searches with no results', ['query', 'n']],
+      ['countries', 'Visits by country', ['country', 'n']]
+    ];
+    function table(rows, columns) {
+      if (rows?.error) return `<p class="note">Query failed: ${esc(rows.error)}</p>`;
+      if (!rows?.length) return '<p class="note">No data.</p>';
+      return `<table><tr>${columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr>${rows.map(row =>
+        `<tr>${columns.map(c => `<td${c === 'n' ? ' class="n"' : ''}>${esc(c === 'day' ? String(row[c]).slice(0, 10) : c === 'n' ? Math.round(row[c]) : row[c])}</td>`).join('')}</tr>`).join('')}</table>`;
+    }
+    // Core metric: dive sites saved or shared, from the events table.
+    function summary(events) {
+      if (!Array.isArray(events)) return '';
+      const total = name => events.filter(row => row.event === name).reduce((sum, row) => sum + Number(row.n || 0), 0);
+      const visits = events.filter(row => row.event === 'visit');
+      const returning = visits.filter(row => ['same-day', '1-6d'].includes(row.kind)).reduce((s, r) => s + Number(r.n || 0), 0);
+      const allVisits = total('visit');
+      return `<p><b>Saved + shared:</b> ${Math.round(total('trip_save') + total('share'))} ·
+        <b>Visits:</b> ${Math.round(allVisits)} ·
+        <b>Back within a week:</b> ${allVisits ? Math.round(100 * returning / allVisits) : 0}% ·
+        <b>Site opens:</b> ${Math.round(total('site_open'))} ·
+        <b>Search picks / no results:</b> ${Math.round(total('search_select'))} / ${Math.round(total('search_no_results'))}</p>`;
+    }
+    async function load() {
+      out.textContent = 'Loading…';
+      let response;
+      try {
+        response = await fetch(`/api/stats?days=${days.value}`, { credentials: 'same-origin' });
+      } catch (_) {
+        out.textContent = 'Could not reach the stats service.';
+        return;
+      }
+      if (response.status === 401) { out.innerHTML = '<p><a href="/api/auth/google">Sign in with Google</a> to see stats.</p>'; return; }
+      if (response.status === 403) { out.textContent = 'This account is not allowed to see stats.'; return; }
+      if (response.status === 503) { out.textContent = 'Stats are not configured: set CF_ACCOUNT_ID and CF_ANALYTICS_TOKEN on the auth Worker.'; return; }
+      if (!response.ok) { out.textContent = `Stats failed (HTTP ${response.status}).`; return; }
+      const { results } = await response.json();
+      out.innerHTML = summary(results.events) + SECTIONS.map(([key, title, columns]) => `<h2>${esc(title)}</h2>${table(results[key], columns)}`).join('');
+    }
+    days.addEventListener('change', load);
+    load();
+  })();
+  </script>
+</body>
+</html>
