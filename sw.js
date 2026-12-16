@@ -12,11 +12,15 @@ const PAGES = `diveatlas-pages-${VERSION}`;
 const FILES = `diveatlas-files-${VERSION}`;
 const DATA = `diveatlas-data-${VERSION}`;
 const PHOTOS = `diveatlas-photos-${VERSION}`;
+const BASEMAP = `diveatlas-basemap-${VERSION}`;
 const OFFLINE_PAGE = '/offline.html';
 const PAGE_TIMEOUT_MS = 6000;
 // Responses a page cannot read (no CORS) count as several MB each against the
 // browser's storage quota, so keep these caches short.
-const LIMITS = { [PAGES]: 80, [FILES]: 500, [DATA]: 300, [PHOTOS]: 40 };
+// Basemap tiles people have viewed: about 1000 tiles (roughly 30-60 MB) shows
+// the coast for areas already browsed; the oldest are dropped first.
+const LIMITS = { [PAGES]: 80, [FILES]: 500, [DATA]: 300, [PHOTOS]: 40, [BASEMAP]: 1000 };
+const BASEMAP_HOST = 'tiles.openfreemap.org';
 // Share links and their preview cards are served by the share Worker; leave them alone.
 const SHARE_HOST = 'share.diveatlas.site';
 const CDN_HOSTS = ['unpkg.com', 'cdn.jsdelivr.net', 'fonts.gstatic.com'];
@@ -35,12 +39,16 @@ self.addEventListener('activate', event => {
   })());
 });
 
+let basemapSaves = 0;
+
 async function save(cacheName, request, response) {
   // Only complete responses: partial (206), errors and redirects are not kept.
   if (!(response.status === 200 || response.type === 'opaque') || response.redirected) return;
   try {
     const cache = await caches.open(cacheName);
     await cache.put(request, response);
+    // Listing a large cache on every tile is costly; trim it every 25 saves.
+    if (cacheName === BASEMAP && ++basemapSaves % 25) return;
     const keys = await cache.keys();
     for (const old of keys.slice(0, Math.max(0, keys.length - LIMITS[cacheName]))) await cache.delete(old);
   } catch (_) {
@@ -101,9 +109,16 @@ function route(url) {
   if (url.hostname === SHARE_HOST) return null;
   if (url.hostname === 'assets.diveatlas.site') {
     if (url.pathname.startsWith('/site-photos/')) return { cache: PHOTOS, first: 'cache' };
-    // Map tiles stay with the browser's own cache; there are too many to keep.
+    // Data-layer tiles (_tiles/) stay with the browser's own cache; there are too many to keep.
     if (url.pathname.startsWith('/releases/') && !/_tiles\//.test(url.pathname)) return { cache: DATA, first: 'cache' };
     return null;
+  }
+  if (url.hostname === BASEMAP_HOST) {
+    // Styles and the tile index (which names the current tile version) can change;
+    // tiles, sprites and glyphs sit at versioned or fixed URLs.
+    if (url.pathname.startsWith('/styles/') || /^\/[a-z_]+\/?$/.test(url.pathname)) return { cache: FILES, first: 'network' };
+    if (url.pathname.startsWith('/sprites/') || url.pathname.startsWith('/fonts/')) return { cache: FILES, first: 'cache' };
+    return { cache: BASEMAP, first: 'cache' };
   }
   if (CDN_HOSTS.includes(url.hostname)) return { cache: FILES, first: 'cache' };
   if (url.hostname === 'fonts.googleapis.com') return { cache: FILES, first: 'network' };

@@ -18,12 +18,15 @@ DiveAtlas can be added to a phone's home screen, and pages people have opened ke
 | Site files (scripts, styles, data, images on diveatlas.site) | Network first; the saved copy if offline | `diveatlas-files-v1` (500) |
 | Release data on `assets.diveatlas.site/releases/` (not map tiles) | Saved copy first: these URLs never change | `diveatlas-data-v1` (300) |
 | Site photos on `assets.diveatlas.site/site-photos/` | Saved copy first (content-addressed) | `diveatlas-photos-v1` (40) |
+| Basemap tiles on `tiles.openfreemap.org` (vector tiles, Natural Earth relief) | Saved copy first: tile URLs carry the tile version | `diveatlas-basemap-v1` (1000, oldest dropped first; roughly 30–60 MB) |
+| Basemap style and tile index (`/styles/*`, `/planet`) | Network first; the saved copy if offline | `diveatlas-files-v1` |
+| Basemap sprites and glyphs (`/sprites/*`, `/fonts/*`) | Saved copy first | `diveatlas-files-v1` |
 | unpkg, jsDelivr, Google Fonts files | Saved copy first (versioned); font CSS network first | `diveatlas-files-v1` |
-| `/api/*`, POST requests, map tiles, `share.diveatlas.site`, other hosts | Not handled: straight to the network | none |
+| `/api/*`, POST requests, data-layer tiles (`_tiles/`), `share.diveatlas.site`, other hosts | Not handled: straight to the network | none |
 
 Online, pages and site files always come from the network, so a deploy shows up straight away. Responses a page cannot read (no CORS) count as several MB each against the browser's storage quota, which is why the photo cache is small. A full quota only means a copy is not kept.
 
-Offline, the map opens with its dive-site markers, search over the saved catalog, and **My trips** (trips live in `localStorage`; selecting a saved site uses its stored coordinates). The basemap stays blank, because map tiles are not saved, and environmental layers need the network. The dive log, trips (also on `offline.html`) and opened dive-site pages are the dependable offline views.
+Offline, the map opens with its dive-site markers, search over the saved catalog, and **My trips** (trips live in `localStorage`; selecting a saved site uses its stored coordinates). The basemap shows the areas already viewed (MapLibre's tile requests from its workers also pass through the worker, and a first visit's tiles are handed over too); elsewhere it is blank. Environmental layers need the network. The dive log, trips (also on `offline.html`) and opened dive-site pages are the dependable offline views.
 
 Share links (`share.diveatlas.site`) are on another host, outside the worker's scope, and the worker never answers for that host, so share previews and their cards are unaffected.
 
