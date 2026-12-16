@@ -22,6 +22,8 @@ else:
 RELEASES = ROOT / "data/.build/r2/releases"
 RELEASE_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 MANIFEST_NAME = "release-manifest.json"
+# Current versioned R2 keys; tools/check_r2_release_matches_source.py compares against the same file.
+RELEASE_PATHS = json.loads((ROOT / "tools/r2_release_paths.json").read_text(encoding="utf-8"))
 R2_SOURCE_DATA_PATHS = (
     "data/coral_records_snapshot.js",
     "data/fish_map_units.json.gz",
@@ -127,6 +129,7 @@ def stage(
     dive_site_details_only: bool = False,
     dive_site_recommendations_only: bool = False,
     dive_site_search_catalogs_from: Path | None = None,
+    dive_site_details_from: Path | None = None,
     dive_site_slim_catalog: bool = False,
     dive_site_catalog_areas: bool = False,
     dive_site_catalog_overview: bool = False,
@@ -139,7 +142,7 @@ def stage(
     if sum((manifests_only, temperature_metadata_only, dive_site_catalog_only,
             dive_site_search_assets_only, dive_site_summary_only, environmental_query_only,
             dive_site_details_only, dive_site_recommendations_only, dive_site_search_catalogs_from is not None,
-            dive_site_slim_catalog, dive_site_catalog_areas, dive_site_catalog_overview)) > 1:
+            dive_site_details_from is not None, dive_site_slim_catalog, dive_site_catalog_areas, dive_site_catalog_overview)) > 1:
         raise ValueError("Choose only one R2 extension mode.")
     files = selected_files(
         manifests_only=manifests_only,
@@ -150,10 +153,10 @@ def stage(
         environmental_query_only=environmental_query_only,
         dive_site_details_only=dive_site_details_only,
         dive_site_recommendations_only=dive_site_recommendations_only,
-    ) if dive_site_search_catalogs_from is None and not (dive_site_slim_catalog or dive_site_catalog_areas
-                                                          or dive_site_catalog_overview) else []
-    if not files and dive_site_search_catalogs_from is None and not (dive_site_slim_catalog or dive_site_catalog_areas
-                                                                     or dive_site_catalog_overview):
+    ) if dive_site_search_catalogs_from is None and dive_site_details_from is None and not (
+        dive_site_slim_catalog or dive_site_catalog_areas or dive_site_catalog_overview) else []
+    if not files and dive_site_search_catalogs_from is None and dive_site_details_from is None and not (
+            dive_site_slim_catalog or dive_site_catalog_areas or dive_site_catalog_overview):
         raise ValueError("No external production data files were found to stage.")
 
     destination.mkdir(parents=True)
@@ -184,10 +187,28 @@ def stage(
                     or any(not re.fullmatch(r"recommendations-\d{4}\.json", shard) for shard in shards)):
                 raise ValueError("Expected a sharded recommendation export with unique, valid filenames.")
             # Keep the active release prefix and give both refreshed catalogs new object keys.
-            recommendation_prefix = Path("data/dive-site-details/v8")
+            recommendation_prefix = Path(RELEASE_PATHS["searchRecommendations"]["release"])
             sources = [(Path("data/dive-sites-v7.js"), ROOT / "datasets/dive-sites.js")]
             sources.extend((recommendation_prefix / filename, dive_site_search_catalogs_from / filename)
                            for filename in [recommendations.name, *shards])
+        elif dive_site_details_from is not None:
+            # Per-site records and recommendation shards from an export_dive_site_details.py
+            # output, under the versioned keys in r2_release_paths.json. The selection
+            # matches tools/check_r2_release_matches_source.py.
+            details = dive_site_details_from / "data/dive-site-details"
+            records = sorted((details / Path(RELEASE_PATHS["detailRecords"]["local"]).name).glob("*.json"))
+            shards = sorted((details / Path(RELEASE_PATHS["detailRecommendations"]["local"]).name)
+                            .glob("recommendations*.json"))
+            if not records or not shards:
+                raise ValueError(f"No detail records or recommendation shards under {details}.")
+            record_prefix = Path(RELEASE_PATHS["detailRecords"]["release"])
+            shard_prefixes = {Path(RELEASE_PATHS[key]["release"])
+                              for key in ("detailRecommendations", "searchRecommendations")}
+            sources = [(record_prefix / record.name, record) for record in records]
+            for prefix in sorted(shard_prefixes):
+                sources.extend((prefix / shard.name, shard) for shard in shards)
+            if len({release for release, _ in sources}) != len(sources):
+                raise ValueError("Detail records and recommendation shards would share an R2 key.")
         elif dive_site_catalog_only:
             # R2 objects are immutable. Publish replacements under a new key
             # rather than overwriting the existing catalog in the active release.
@@ -195,19 +216,20 @@ def stage(
         elif dive_site_search_assets_only:
             # Keep sidecars versioned for long-lived cache headers in R2.
             sources = [
-                (Path("data/dive-site-search-locations-v6.json.gz"), ROOT / "datasets/dive-site-search-locations.json.gz"),
-                (Path("data/dive-site-summaries-v8.json.gz"), ROOT / "datasets/dive-site-summaries.json.gz"),
+                (Path(RELEASE_PATHS["datasets"][source.name]), ROOT / source)
+                for source in files
             ]
         elif dive_site_summary_only:
             # Keep R2's existing summary object immutable; publish revised popup
             # copy under a new key so cached clients and rollback remain safe.
-            sources = [(Path("data/dive-site-summaries-v8.json.gz"), ROOT / "datasets/dive-site-summaries.json.gz")]
+            sources = [(Path(RELEASE_PATHS["datasets"]["dive-site-summaries.json.gz"]),
+                        ROOT / "datasets/dive-site-summaries.json.gz")]
         else:
             sources = [(release_path_for_source(relative), ROOT / relative) for relative in files]
         if not any((manifests_only, temperature_metadata_only, dive_site_catalog_only,
                     dive_site_search_assets_only, dive_site_summary_only, environmental_query_only,
                     dive_site_details_only, dive_site_recommendations_only, dive_site_search_catalogs_from is not None,
-                    dive_site_slim_catalog, dive_site_catalog_areas, dive_site_catalog_overview)):
+                    dive_site_details_from is not None, dive_site_slim_catalog, dive_site_catalog_areas, dive_site_catalog_overview)):
             sources.extend(
                 (Path(relative), resolve_r2_source_file(relative, source_data_asset_base_url))
                 for relative in R2_SOURCE_DATA_PATHS
@@ -327,6 +349,11 @@ def main() -> None:
         help="stage the current map catalog and a recommendation export under new R2 keys",
     )
     parser.add_argument(
+        "--dive-site-details-from", type=Path, metavar="EXPORT_DIRECTORY",
+        help="stage per-site records and recommendation shards from an export_dive_site_details.py "
+             "output under the versioned keys in tools/r2_release_paths.json",
+    )
+    parser.add_argument(
         "--dive-site-slim-catalog-only", action="store_true",
         help="stage only the slim map catalog (data/dive-sites-v8.js) and its per-area evidence pieces",
     )
@@ -349,6 +376,7 @@ def main() -> None:
                            dive_site_details_only=args.dive_site_details_only,
                            dive_site_recommendations_only=args.dive_site_recommendations_only,
                            dive_site_search_catalogs_from=args.dive_site_search_catalogs_from,
+                           dive_site_details_from=args.dive_site_details_from,
                            dive_site_slim_catalog=args.dive_site_slim_catalog_only,
                            dive_site_catalog_areas=args.dive_site_catalog_areas_only,
                            dive_site_catalog_overview=args.dive_site_catalog_overview_only), indent=2))
