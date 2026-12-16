@@ -2,7 +2,7 @@
  "schema": "dive-site-wikidata-context-v1",
  "retrievedAt": "2026-12-15",
  "licence": "Wikidata structured data is CC0 1.0",
- "matchRule": "The Wikidata label (generic ship/lake prefixes removed) appears in full in the site name, within 5 km for wrecks or 3 km for lakes.",
+ "matchRule": "A Wikidata label in any of the fetched languages (generic ship/lake prefixes removed) appears in full in the site name within 5 km for wrecks (3 km for lakes), or equals the whole site name within 12 km for wrecks.",
  "matches": [
   {
    "siteId": "011e95b9-5ce2-425f-9f2f-51988d2a6dab",
@@ -34,6 +34,32 @@
     "retirement": "2011-01-01T00:00:00Z",
     "length": "236",
     "tonnage": "38788"
+   }
+  },
+  {
+   "siteId": "01340658-2c5c-4f51-ba28-8297ede8ce37",
+   "siteName": "Clan Stuart",
+   "country": "South Africa",
+   "kind": "wreck",
+   "qid": "Q14213880",
+   "wikidataLabel": "SS Clan Stuart",
+   "distanceM": 114,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "recreational dive site",
+     "inshore dive site"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "South Africa"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SS Clan Stuart",
+    "itemDescription": "inshore historical wreck dive site in Simon's Town on the Cape Peninsula east coast"
    }
   },
   {
@@ -107,12 +133,38 @@
    }
   },
   {
+   "siteId": "07450dee-5a25-4cd6-837a-0f537232ea6e",
+   "siteName": "MV Antipolis, wreck",
+   "country": "South Africa",
+   "kind": "wreck",
+   "qid": "Q14213801",
+   "wikidataLabel": "MV Antipolis",
+   "distanceM": 27,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "recreational dive site",
+     "shoreline dive site"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "South Africa"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "MV Antipolis",
+    "itemDescription": "shoreline recent wreck dive site at Oudekraal on the Cape Peninsula west coast"
+   }
+  },
+  {
    "siteId": "10188ad3-cb34-4fe0-970b-ca2d8cc7b4e8",
    "siteName": "Rhone",
    "country": "United Kingdom",
    "kind": "wreck",
    "qid": "Q1664018",
-   "wikidataLabel": "RMS Rhone",
+   "wikidataLabel": "Rhone (Schiff)",
    "distanceM": 112,
    "facts": {
     "types": [
@@ -272,6 +324,35 @@
     "itemDescription": "1941 Hunt-class destroyer",
     "article": "https://en.wikipedia.org/wiki/HMS_Southwold",
     "serviceEntry": "1941-10-09T00:00:00Z"
+   }
+  },
+  {
+   "siteId": "1ab29c9f-9a2d-4c34-a8f2-4fb144f4a19b",
+   "siteName": "The Zenobia Wreck",
+   "country": "Cyprus",
+   "kind": "wreck",
+   "qid": "Q2603065",
+   "wikidataLabel": "Zenobia",
+   "distanceM": 8151,
+   "facts": {
+    "types": [
+     "roll-on/roll-off ship",
+     "shipwreck"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [
+     "Kockums"
+    ],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "MS Zenobia",
+    "itemDescription": "Challenger-class RO-RO ferry which sank in June 1980",
+    "article": "https://en.wikipedia.org/wiki/MS_Zenobia",
+    "serviceEntry": "1979-01-01T00:00:00Z",
+    "length": "178",
+    "tonnage": "12000"
    }
   },
   {
@@ -563,6 +644,32 @@
    }
   },
   {
+   "siteId": "27f84c4e-36cd-4611-9a75-8ddc2960b207",
+   "siteName": "SS Clan Stuart (Wreck)",
+   "country": "South Africa",
+   "kind": "wreck",
+   "qid": "Q14213880",
+   "wikidataLabel": "SS Clan Stuart",
+   "distanceM": 89,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "recreational dive site",
+     "inshore dive site"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "South Africa"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SS Clan Stuart",
+    "itemDescription": "inshore historical wreck dive site in Simon's Town on the Cape Peninsula east coast"
+   }
+  },
+  {
    "siteId": "2862906e-a6b1-49fe-a42e-2318b2177943",
    "siteName": "SMS Karlsruhe",
    "country": "United Kingdom",
@@ -709,7 +816,7 @@
    "country": "Egypt",
    "kind": "wreck",
    "qid": "Q335216",
-   "wikidataLabel": "Sha‘ab Abū Nuhās",
+   "wikidataLabel": "Abu Nuhas",
    "distanceM": 540,
    "facts": {
     "types": [
@@ -735,7 +842,7 @@
    "country": "Egypt",
    "kind": "wreck",
    "qid": "Q1266243",
-   "wikidataLabel": "SS Dunraven",
+   "wikidataLabel": "Dunraven",
    "distanceM": 403,
    "facts": {
     "types": [
@@ -814,12 +921,75 @@
    }
   },
   {
+   "siteId": "360218f4-bf19-4e91-8fe5-26d08657bd0b",
+   "siteName": "USS Saratoga Wreck",
+   "country": "Marshall Islands",
+   "kind": "wreck",
+   "qid": "Q852981",
+   "wikidataLabel": "USS Saratoga",
+   "distanceM": 6081,
+   "facts": {
+    "types": [
+     "aircraft carrier",
+     "battlecruiser"
+    ],
+    "events": [
+     [
+      "order",
+      "1922-01-01T00:00:00Z"
+     ],
+     [
+      "striking",
+      "1946-08-15T00:00:00Z"
+     ],
+     [
+      "keel laying",
+      "1920-09-25T00:00:00Z"
+     ],
+     [
+      "ship launching",
+      "1925-04-07T00:00:00Z"
+     ],
+     [
+      "order",
+      "1917-01-01T00:00:00Z"
+     ],
+     [
+      "shipwrecking",
+      "1946-07-25T00:00:00Z"
+     ],
+     [
+      "ship commissioning",
+      "1927-11-16T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "United States Navy"
+    ],
+    "builders": [
+     "New York Shipbuilding Corporation"
+    ],
+    "registry": [
+     "United States"
+    ],
+    "heritage": [],
+    "causes": [
+     "Operation Crossroads"
+    ],
+    "itemLabel": "USS Saratoga",
+    "itemDescription": "1925 Lexington-class aircraft carrier",
+    "article": "https://en.wikipedia.org/wiki/USS_Saratoga_(CV-3)",
+    "dissolved": "1946-07-25T00:00:00Z",
+    "length": "277.4"
+   }
+  },
+  {
    "siteId": "36e12549-aa50-412d-b22c-99f3f2b2c2b4",
    "siteName": "SS Dunraven Wreck",
    "country": "Egypt",
    "kind": "wreck",
    "qid": "Q1266243",
-   "wikidataLabel": "SS Dunraven",
+   "wikidataLabel": "Dunraven",
    "distanceM": 263,
    "facts": {
     "types": [
@@ -847,6 +1017,32 @@
     "itemLabel": "SS Dunraven",
     "itemDescription": "ship launched in 1873",
     "article": "https://en.wikipedia.org/wiki/SS_Dunraven"
+   }
+  },
+  {
+   "siteId": "38df2c53-c6f9-4023-b9fb-d7092f9d02d4",
+   "siteName": "Abu Nuhas Ghiannis D.",
+   "country": "Egypt",
+   "kind": "wreck",
+   "qid": "Q335216",
+   "wikidataLabel": "Abu Nuhas",
+   "distanceM": 741,
+   "facts": {
+    "types": [
+     "coral reef",
+     "reef",
+     "shipwreck",
+     "recreational dive site"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Sha‘ab Abū Nuhās",
+    "itemDescription": "Egyptian coral reef and dive site in the Straits of Gubal in the south of the Gulf of Suez",
+    "article": "https://en.wikipedia.org/wiki/Sha%CA%BDb_Abu_Nu%C4%A7as"
    }
   },
   {
@@ -975,7 +1171,7 @@
    "country": "United Kingdom",
    "kind": "wreck",
    "qid": "Q1664018",
-   "wikidataLabel": "RMS Rhone",
+   "wikidataLabel": "Rhone (Schiff)",
    "distanceM": 793,
    "facts": {
     "types": [
@@ -1180,7 +1376,7 @@
    "country": "Egypt",
    "kind": "wreck",
    "qid": "Q1266243",
-   "wikidataLabel": "SS Dunraven",
+   "wikidataLabel": "Dunraven",
    "distanceM": 0,
    "facts": {
     "types": [
@@ -1216,7 +1412,7 @@
    "country": "Canada",
    "kind": "wreck",
    "qid": "Q940184",
-   "wikidataLabel": "SS Valencia",
+   "wikidataLabel": "Valencia",
    "distanceM": 94,
    "facts": {
     "types": [
@@ -1258,6 +1454,10 @@
     ],
     "events": [
      [
+      "shipwrecking",
+      "2003-04-22T00:00:00Z"
+     ],
+     [
       "ship launching",
       "1978-07-25T00:00:00Z"
      ],
@@ -1268,10 +1468,6 @@
      [
       "ship commissioning",
       "1979-01-31T00:00:00Z"
-     ],
-     [
-      "shipwrecking",
-      "2003-04-22T00:00:00Z"
      ]
     ],
     "operators": [
@@ -1388,7 +1584,7 @@
    "country": "Virgin Islands, British",
    "kind": "wreck",
    "qid": "Q1664018",
-   "wikidataLabel": "RMS Rhone",
+   "wikidataLabel": "Rhone (Schiff)",
    "distanceM": 11,
    "facts": {
     "types": [
@@ -1424,7 +1620,7 @@
    "country": "United States of America",
    "kind": "wreck",
    "qid": "Q32804",
-   "wikidataLabel": "U-352",
+   "wikidataLabel": "U 352",
    "distanceM": 106,
    "facts": {
     "types": [
@@ -1524,7 +1720,7 @@
    "country": "United States",
    "kind": "wreck",
    "qid": "Q11679610",
-   "wikidataLabel": "SS Copenhagen (1898)",
+   "wikidataLabel": "Copenhagen",
    "distanceM": 7,
    "facts": {
     "types": [
@@ -1639,7 +1835,7 @@
    "country": "Cyprus",
    "kind": "wreck",
    "qid": "Q2603065",
-   "wikidataLabel": "MS Zenobia",
+   "wikidataLabel": "Zenobia",
    "distanceM": 264,
    "facts": {
     "types": [
@@ -1696,7 +1892,7 @@
    "country": "Aruba",
    "kind": "wreck",
    "qid": "Q576959",
-   "wikidataLabel": "MS Antilla",
+   "wikidataLabel": "Antilla (1939)",
    "distanceM": 83,
    "facts": {
     "types": [
@@ -1773,7 +1969,7 @@
    "country": "United States of America",
    "kind": "wreck",
    "qid": "Q321154",
-   "wikidataLabel": "U-1105",
+   "wikidataLabel": "U 1105",
    "distanceM": 328,
    "facts": {
     "types": [
@@ -1876,6 +2072,61 @@
    }
   },
   {
+   "siteId": "7b2fec3f-5ce7-4f9b-88ec-4280d102b1de",
+   "siteName": "Phoenix Shoal",
+   "country": "South Africa",
+   "kind": "wreck",
+   "qid": "Q14213843",
+   "wikidataLabel": "Phoenix Shoal",
+   "distanceM": 104,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "recreational dive site",
+     "offshore dive site"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "South Africa"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Phoenix Shoal",
+    "itemDescription": "inshore dive site with some historical wreckage at Seaforth on the Cape Peninsula east coast"
+   }
+  },
+  {
+   "siteId": "7b377fa9-fb1b-4544-bc03-5f1f65fb0867",
+   "siteName": "SAS Fleur Wreck",
+   "country": "South Africa",
+   "kind": "wreck",
+   "qid": "Q14213867",
+   "wikidataLabel": "SAS Fleur",
+   "distanceM": 2071,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "recreational dive site",
+     "boom defence vessel",
+     "offshore dive site"
+    ],
+    "events": [],
+    "operators": [
+     "South African Navy"
+    ],
+    "builders": [],
+    "registry": [
+     "South Africa"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SAS Fleur",
+    "itemDescription": "offshore recent wreck dive site in False Bay"
+   }
+  },
+  {
    "siteId": "7b8720a6-7103-5fb4-a547-c05ed186b7f0",
    "siteName": "USS NEW HAMPSHIRE",
    "country": "United States",
@@ -1929,34 +2180,10 @@
    "distanceM": 71,
    "facts": {
     "types": [
-     "shipwreck",
-     "pre-dreadnought battleship"
+     "pre-dreadnought battleship",
+     "shipwreck"
     ],
     "events": [
-     [
-      "striking",
-      "1920-11-22T00:00:00Z"
-     ],
-     [
-      "ship decommissioning",
-      "1919-03-31T00:00:00Z"
-     ],
-     [
-      "ship decommissioning",
-      "1914-05-23T00:00:00Z"
-     ],
-     [
-      "order",
-      "1890-06-30T00:00:00Z"
-     ],
-     [
-      "ship recommissioning",
-      "1917-06-09T00:00:00Z"
-     ],
-     [
-      "ship reclassification",
-      "1919-03-28T00:00:00Z"
-     ],
      [
       "ship commissioning",
       "1896-06-10T00:00:00Z"
@@ -1980,6 +2207,30 @@
      [
       "keel laying",
       "1891-06-25T00:00:00Z"
+     ],
+     [
+      "striking",
+      "1920-11-22T00:00:00Z"
+     ],
+     [
+      "ship decommissioning",
+      "1919-03-31T00:00:00Z"
+     ],
+     [
+      "ship decommissioning",
+      "1914-05-23T00:00:00Z"
+     ],
+     [
+      "order",
+      "1890-06-30T00:00:00Z"
+     ],
+     [
+      "ship recommissioning",
+      "1917-06-09T00:00:00Z"
+     ],
+     [
+      "ship reclassification",
+      "1919-03-28T00:00:00Z"
      ]
     ],
     "operators": [
@@ -2001,6 +2252,78 @@
     "serviceEntry": "1896-06-10T00:00:00Z",
     "retirement": "1920-11-22T00:00:00Z",
     "length": "106.9594"
+   }
+  },
+  {
+   "siteId": "7d4cca11-172e-4330-a643-9dccc0558cc1",
+   "siteName": "SAS Transvaal (Wreck)",
+   "country": "South Africa",
+   "kind": "wreck",
+   "qid": "Q14213871",
+   "wikidataLabel": "SAS Transvaal",
+   "distanceM": 221,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "recreational dive site",
+     "offshore dive site"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "South Africa"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SAS Transvaal",
+    "itemDescription": "recent wreck offshore dive site in Smitswinkel Bay on the Cape Peninsula east coast"
+   }
+  },
+  {
+   "siteId": "821a2ea4-ceac-4e08-b6b7-8179ddbed1c8",
+   "siteName": "HMS Russell",
+   "country": "Malta",
+   "kind": "wreck",
+   "qid": "Q1322538",
+   "wikidataLabel": "HMS Russell",
+   "distanceM": 5908,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "pre-dreadnought battleship"
+    ],
+    "events": [
+     [
+      "ship commissioning",
+      "1903-02-19T00:00:00Z"
+     ],
+     [
+      "ship launching",
+      "1901-02-19T00:00:00Z"
+     ],
+     [
+      "keel laying",
+      "1899-03-11T00:00:00Z"
+     ],
+     [
+      "ship completed",
+      "1903-02-01T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Royal Navy"
+    ],
+    "builders": [
+     "Palmers Shipbuilding and Iron Company"
+    ],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "HMS Russell",
+    "itemDescription": "1901 Duncan-class pre-dreadnought battleship",
+    "article": "https://en.wikipedia.org/wiki/HMS_Russell_(1901)",
+    "serviceEntry": "1901-01-01T00:00:00Z"
    }
   },
   {
@@ -2063,12 +2386,40 @@
    }
   },
   {
+   "siteId": "8b2f2eea-f5b6-47b3-8c65-9c3eede68c90",
+   "siteName": "Scapa Flow",
+   "country": "United Kingdom",
+   "kind": "wreck",
+   "qid": "Q103901058",
+   "wikidataLabel": "Scapa Flow",
+   "distanceM": 11865,
+   "facts": {
+    "types": [
+     "ship",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "shipwrecking",
+      ""
+     ]
+    ],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Scapa Flow",
+    "itemDescription": "shipwreck off the Scottish coast"
+   }
+  },
+  {
    "siteId": "8c161359-1ca5-4345-830b-4f009aab4b2e",
    "siteName": "Ingrid Horn",
    "country": "Sweden",
    "kind": "wreck",
    "qid": "Q10659277",
-   "wikidataLabel": "Ingrid Horn",
+   "wikidataLabel": "S/S Ingrid Horn",
    "distanceM": 574,
    "facts": {
     "types": [
@@ -2118,7 +2469,7 @@
    "country": "Italy",
    "kind": "wreck",
    "qid": "Q959696",
-   "wikidataLabel": "MT Haven",
+   "wikidataLabel": "Haven",
    "distanceM": 2187,
    "facts": {
     "types": [
@@ -2191,12 +2542,38 @@
    }
   },
   {
+   "siteId": "9586cfe7-130f-4969-b919-f6508ffbc4b3",
+   "siteName": "SAS Transvaal Wreck",
+   "country": "South Africa",
+   "kind": "wreck",
+   "qid": "Q14213871",
+   "wikidataLabel": "SAS Transvaal",
+   "distanceM": 10227,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "recreational dive site",
+     "offshore dive site"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "South Africa"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SAS Transvaal",
+    "itemDescription": "recent wreck offshore dive site in Smitswinkel Bay on the Cape Peninsula east coast"
+   }
+  },
+  {
    "siteId": "9a37565d-1701-41ec-971c-bd1f53b5ff46",
    "siteName": "Zenobia Wreck, Cyprus",
    "country": "Cyprus",
    "kind": "wreck",
    "qid": "Q2603065",
-   "wikidataLabel": "MS Zenobia",
+   "wikidataLabel": "Zenobia",
    "distanceM": 1064,
    "facts": {
     "types": [
@@ -2225,7 +2602,7 @@
    "country": "Aruba",
    "kind": "wreck",
    "qid": "Q576959",
-   "wikidataLabel": "MS Antilla",
+   "wikidataLabel": "Antilla (1939)",
    "distanceM": 1459,
    "facts": {
     "types": [
@@ -2281,12 +2658,38 @@
    }
   },
   {
+   "siteId": "a050d274-8ac0-40bf-86b2-cc64ba3097d8",
+   "siteName": "SS Clan Stuart",
+   "country": "South Africa",
+   "kind": "wreck",
+   "qid": "Q14213880",
+   "wikidataLabel": "SS Clan Stuart",
+   "distanceM": 8,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "recreational dive site",
+     "inshore dive site"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "South Africa"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SS Clan Stuart",
+    "itemDescription": "inshore historical wreck dive site in Simon's Town on the Cape Peninsula east coast"
+   }
+  },
+  {
    "siteId": "a259ed05-affe-456d-b20a-d0e268ddea21",
    "siteName": "SS Umbria",
    "country": "Sudan",
    "kind": "wreck",
    "qid": "Q2478173",
-   "wikidataLabel": "SS Umbria",
+   "wikidataLabel": "Umbria",
    "distanceM": 19,
    "facts": {
     "types": [
@@ -2584,6 +2987,32 @@
    }
   },
   {
+   "siteId": "bc094f59-bf5f-4d4f-b362-e97ad4c43a31",
+   "siteName": "Brunswick",
+   "country": "South Africa",
+   "kind": "wreck",
+   "qid": "Q14213713",
+   "wikidataLabel": "Brunswick",
+   "distanceM": 23,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "recreational dive site",
+     "inshore dive site"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "South Africa"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Brunswick",
+    "itemDescription": "inshore historical wreck dive site at Simon's Town on the Cape Peninsula east coast"
+   }
+  },
+  {
    "siteId": "cc08e180-dd85-4628-b270-ba72bb0a6f07",
    "siteName": "Blausee",
    "country": "Switzerland",
@@ -2606,6 +3035,28 @@
     "article": "https://en.wikipedia.org/wiki/Blausee",
     "depth": "12",
     "area": "6400"
+   }
+  },
+  {
+   "siteId": "cdd6cc76-bf68-424c-9a31-f964a0a8203f",
+   "siteName": "Jutholmsvraket",
+   "country": "Sweden",
+   "kind": "wreck",
+   "qid": "Q10541582",
+   "wikidataLabel": "Jutholmsvraket",
+   "distanceM": 63,
+   "facts": {
+    "types": [
+     "shipwreck"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "Sweden"
+    ],
+    "heritage": [],
+    "causes": []
    }
   },
   {
@@ -2642,6 +3093,42 @@
    }
   },
   {
+   "siteId": "d4030106-4c3e-4365-b0eb-8144dc685a95",
+   "siteName": "RMS Rhone",
+   "country": "United Kingdom",
+   "kind": "wreck",
+   "qid": "Q1664018",
+   "wikidataLabel": "Rhone (Schiff)",
+   "distanceM": 9648,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "passenger vessel",
+     "steamship"
+    ],
+    "events": [
+     [
+      "destruction",
+      "1867-10-29T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Royal Mail Steam Packet Company"
+    ],
+    "builders": [
+     "Millwall Iron Works"
+    ],
+    "registry": [
+     "United Kingdom"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "RMS Rhone",
+    "article": "https://en.wikipedia.org/wiki/RMS_Rhone",
+    "length": "94.5"
+   }
+  },
+  {
    "siteId": "d7296dad-41ea-49c7-bd35-6369cf33f6bd",
    "siteName": "Furesø",
    "country": "Denmark",
@@ -2669,12 +3156,38 @@
    }
   },
   {
+   "siteId": "d8492792-4467-47ce-a198-8f9f8efa3e3d",
+   "siteName": "Antipolis",
+   "country": "South Africa",
+   "kind": "wreck",
+   "qid": "Q14213801",
+   "wikidataLabel": "MV Antipolis",
+   "distanceM": 68,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "recreational dive site",
+     "shoreline dive site"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "South Africa"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "MV Antipolis",
+    "itemDescription": "shoreline recent wreck dive site at Oudekraal on the Cape Peninsula west coast"
+   }
+  },
+  {
    "siteId": "d8c8ca98-893e-403c-9993-6123b1ad375b",
    "siteName": "Le Roraima (épave)",
    "country": "France",
    "kind": "wreck",
    "qid": "Q994565",
-   "wikidataLabel": "SS Roraima",
+   "wikidataLabel": "Roraima",
    "distanceM": 362,
    "facts": {
     "types": [
@@ -2785,6 +3298,52 @@
    }
   },
   {
+   "siteId": "dc6e79b0-388a-4745-b6c8-851d62475534",
+   "siteName": "HMS Russell",
+   "country": "Malta",
+   "kind": "wreck",
+   "qid": "Q1322538",
+   "wikidataLabel": "HMS Russell",
+   "distanceM": 5014,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "pre-dreadnought battleship"
+    ],
+    "events": [
+     [
+      "ship commissioning",
+      "1903-02-19T00:00:00Z"
+     ],
+     [
+      "ship launching",
+      "1901-02-19T00:00:00Z"
+     ],
+     [
+      "keel laying",
+      "1899-03-11T00:00:00Z"
+     ],
+     [
+      "ship completed",
+      "1903-02-01T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Royal Navy"
+    ],
+    "builders": [
+     "Palmers Shipbuilding and Iron Company"
+    ],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "HMS Russell",
+    "itemDescription": "1901 Duncan-class pre-dreadnought battleship",
+    "article": "https://en.wikipedia.org/wiki/HMS_Russell_(1901)",
+    "serviceEntry": "1901-01-01T00:00:00Z"
+   }
+  },
+  {
    "siteId": "e05e36ea-ef4f-4f5d-9202-da86e5e28b79",
    "siteName": "Shark &amp; Yolanda Reef",
    "country": "Egypt",
@@ -2818,12 +3377,41 @@
    }
   },
   {
+   "siteId": "e507738d-e0e3-44ed-b60a-52274a347580",
+   "siteName": "Zenobia Wreck",
+   "country": "Cyprus",
+   "kind": "wreck",
+   "qid": "Q2603065",
+   "wikidataLabel": "Zenobia",
+   "distanceM": 8556,
+   "facts": {
+    "types": [
+     "roll-on/roll-off ship",
+     "shipwreck"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [
+     "Kockums"
+    ],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "MS Zenobia",
+    "itemDescription": "Challenger-class RO-RO ferry which sank in June 1980",
+    "article": "https://en.wikipedia.org/wiki/MS_Zenobia",
+    "serviceEntry": "1979-01-01T00:00:00Z",
+    "length": "178",
+    "tonnage": "12000"
+   }
+  },
+  {
    "siteId": "e514bcc1-19c7-4532-b327-ce1827d3f964",
    "siteName": "LE RORAIMA",
    "country": "France",
    "kind": "wreck",
    "qid": "Q994565",
-   "wikidataLabel": "SS Roraima",
+   "wikidataLabel": "Roraima",
    "distanceM": 72,
    "facts": {
     "types": [
@@ -2900,12 +3488,58 @@
    }
   },
   {
+   "siteId": "ee212c83-2499-46c2-b7b6-6d364b465e76",
+   "siteName": "HMS Scylla",
+   "country": "United Kingdom",
+   "kind": "wreck",
+   "qid": "Q5634261",
+   "wikidataLabel": "HMS Scylla",
+   "distanceM": 6909,
+   "facts": {
+    "types": [
+     "frigate",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "ship launching",
+      "1968-08-08T00:00:00Z"
+     ],
+     [
+      "keel laying",
+      "1967-05-17T00:00:00Z"
+     ],
+     [
+      "ship decommissioning",
+      "1993-12-01T00:00:00Z"
+     ],
+     [
+      "ship commissioning",
+      "1970-02-12T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Royal Navy"
+    ],
+    "builders": [
+     "HMNB Devonport"
+    ],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "HMS Scylla",
+    "itemDescription": "1968 Leander-class frigate",
+    "article": "https://en.wikipedia.org/wiki/HMS_Scylla_(F71)",
+    "serviceEntry": "1970-02-12T00:00:00Z"
+   }
+  },
+  {
    "siteId": "f3ad2f8c-021b-4175-a7b4-78607f7393a4",
    "siteName": "SS Antilla Wreck",
    "country": "Netherlands",
    "kind": "wreck",
    "qid": "Q576959",
-   "wikidataLabel": "MS Antilla",
+   "wikidataLabel": "Antilla (1939)",
    "distanceM": 1129,
    "facts": {
     "types": [
@@ -2929,6 +3563,32 @@
     "retirement": "1940-05-10T00:00:00Z",
     "length": "121.4",
     "tonnage": "4363"
+   }
+  },
+  {
+   "siteId": "f4ed4341-4eaa-475c-91dd-bea94aec368c",
+   "siteName": "HNMS Bato wreck",
+   "country": "South Africa",
+   "kind": "wreck",
+   "qid": "Q14213770",
+   "wikidataLabel": "HNMS Bato",
+   "distanceM": 17,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "recreational dive site",
+     "inshore dive site"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "South Africa"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "HNMS Bato",
+    "itemDescription": "inshore historical wreck at Simon's Town on the Cape Peninsula east coast"
    }
   },
   {
