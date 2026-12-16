@@ -191,7 +191,10 @@
       "sharedSnapshotNote": "Instantané du {date}.",
       "saveCopy": "Enregistrer une copie dans mes voyages",
       "copiedTrip": "Copie enregistrée sous le nom {name}.",
-      "synced": "Synchronisé avec votre compte. Connectez-vous sur un autre appareil pour voir ces voyages."
+      "synced": "Synchronisé avec votre compte. Connectez-vous sur un autre appareil pour voir ces voyages.",
+      "exportGpx": "Télécharger pour les applis de cartes (GPX)",
+      "exportGpxHint": "Points de passage pour Google My Maps, Organic Maps, Garmin et d'autres applis GPS",
+      "exportFailed": "Impossible de créer le fichier. Veuillez réessayer."
     }
   }
 };

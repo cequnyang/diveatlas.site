@@ -280,7 +280,10 @@
       "sharedSnapshotNote": "{date} 的快照。",
       "saveCopy": "保存一份到我的行程",
       "copiedTrip": "已另存为“{name}”。",
-      "synced": "已同步到你的账号。在其他设备登录即可看到这些行程。"
+      "synced": "已同步到你的账号。在其他设备登录即可看到这些行程。",
+      "exportGpx": "下载到地图应用（GPX）",
+      "exportGpxHint": "航点文件，可导入 Google 我的地图、Organic Maps、Garmin 等 GPS 应用",
+      "exportFailed": "无法生成文件，请重试。"
     },
     "zh-TW": {
       "myTrips": "我的行程",
@@ -368,7 +371,10 @@
       "sharedSnapshotNote": "{date} 的快照。",
       "saveCopy": "儲存一份到我的行程",
       "copiedTrip": "已另存為「{name}」。",
-      "synced": "已同步到你的帳號。在其他裝置登入即可看到這些行程。"
+      "synced": "已同步到你的帳號。在其他裝置登入即可看到這些行程。",
+      "exportGpx": "下載到地圖應用程式（GPX）",
+      "exportGpxHint": "航點檔案，可匯入 Google 我的地圖、Organic Maps、Garmin 等 GPS 應用程式",
+      "exportFailed": "無法產生檔案，請再試一次。"
     }
   }
 };

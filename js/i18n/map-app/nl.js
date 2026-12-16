@@ -191,7 +191,10 @@
       "sharedSnapshotNote": "Momentopname van {date}.",
       "saveCopy": "Kopie opslaan in mijn reizen",
       "copiedTrip": "Kopie opgeslagen als {name}.",
-      "synced": "Gesynchroniseerd met je account. Log in op een ander apparaat om deze reizen te zien."
+      "synced": "Gesynchroniseerd met je account. Log in op een ander apparaat om deze reizen te zien.",
+      "exportGpx": "Downloaden voor kaart-apps (GPX)",
+      "exportGpxHint": "Waypoints voor Google My Maps, Organic Maps, Garmin en andere gps-apps",
+      "exportFailed": "Kan het bestand niet maken. Probeer het opnieuw."
     }
   }
 };

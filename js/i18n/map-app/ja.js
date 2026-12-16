@@ -273,7 +273,10 @@
       "sharedSnapshotNote": "{date} のスナップショットです。",
       "saveCopy": "自分の旅行にコピーを保存",
       "copiedTrip": "「{name}」としてコピーを保存しました。",
-      "synced": "アカウントに同期済みです。他のデバイスでログインすると、これらの旅行が表示されます。"
+      "synced": "アカウントに同期済みです。他のデバイスでログインすると、これらの旅行が表示されます。",
+      "exportGpx": "地図アプリ用にダウンロード（GPX）",
+      "exportGpxHint": "Google マイマップ、Organic Maps、Garmin などの GPS アプリ用のウェイポイント",
+      "exportFailed": "ファイルを作成できませんでした。もう一度お試しください。"
     }
   }
 };

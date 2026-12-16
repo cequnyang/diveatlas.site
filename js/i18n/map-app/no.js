@@ -191,7 +191,10 @@
       "sharedSnapshotNote": "Øyeblikksbilde fra {date}.",
       "saveCopy": "Lagre en kopi i mine reiser",
       "copiedTrip": "En kopi ble lagret som {name}.",
-      "synced": "Synkronisert med kontoen din. Logg på en annen enhet for å se reisene."
+      "synced": "Synkronisert med kontoen din. Logg på en annen enhet for å se reisene.",
+      "exportGpx": "Last ned for kartapper (GPX)",
+      "exportGpxHint": "Veipunkter for Google My Maps, Organic Maps, Garmin og andre GPS-apper",
+      "exportFailed": "Kunne ikke lage filen. Prøv igjen."
     }
   }
 };

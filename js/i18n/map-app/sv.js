@@ -191,7 +191,10 @@
       "sharedSnapshotNote": "Ögonblicksbild från {date}.",
       "saveCopy": "Spara en kopia i mina resor",
       "copiedTrip": "En kopia sparades som {name}.",
-      "synced": "Synkroniserat med ditt konto. Logga in på en annan enhet för att se resorna."
+      "synced": "Synkroniserat med ditt konto. Logga in på en annan enhet för att se resorna.",
+      "exportGpx": "Ladda ner för kartappar (GPX)",
+      "exportGpxHint": "Vägpunkter för Google My Maps, Organic Maps, Garmin och andra GPS-appar",
+      "exportFailed": "Det gick inte att skapa filen. Försök igen."
     }
   }
 };

@@ -191,7 +191,10 @@
       "sharedSnapshotNote": "Cuplikan dari {date}.",
       "saveCopy": "Simpan salinan ke perjalanan saya",
       "copiedTrip": "Salinan disimpan sebagai {name}.",
-      "synced": "Disinkronkan ke akun Anda. Masuk di perangkat lain untuk melihat perjalanan ini."
+      "synced": "Disinkronkan ke akun Anda. Masuk di perangkat lain untuk melihat perjalanan ini.",
+      "exportGpx": "Unduh untuk aplikasi peta (GPX)",
+      "exportGpxHint": "Titik jalan untuk Google My Maps, Organic Maps, Garmin, dan aplikasi GPS lainnya",
+      "exportFailed": "Tidak dapat membuat file. Silakan coba lagi."
     }
   }
 };

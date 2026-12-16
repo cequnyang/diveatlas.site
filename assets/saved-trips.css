@@ -28,6 +28,11 @@
 .saved-trips-panel h3 { margin:20px 0 4px; font-size:12px; font-weight:500; color:var(--muted); }
 .saved-trips-local { margin:20px 0 0; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); font-size:11px; line-height:1.6; }
 .saved-trips-empty { color:var(--muted); padding:20px 0; line-height:1.5; }
+/* Quiet text action under the site list: GPX waypoints for map and GPS apps. */
+.saved-trips-export { align-self:flex-start; display:inline-flex; align-items:center; gap:6px; min-height:32px; margin:8px 0 0 -6px; padding:0 6px; border:0; border-radius:4px; background:transparent; color:var(--muted); font:inherit; font-size:12px; font-weight:500; cursor:pointer; }
+.saved-trips-export svg { width:16px; height:16px; flex:0 0 16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.saved-trips-export:hover { color:var(--text); background:var(--line); }
+.saved-trips-export:focus-visible { outline:2px solid var(--primary); outline-offset:0; color:var(--text); }
 .saved-trips-dialog details { margin-top:0; border-top:1px solid var(--line); padding-top:4px; }
 .saved-trips-dialog summary { cursor:pointer; padding:6px 0; color:var(--text); font-weight:500; }
 .saved-trips-dialog details[open] summary { margin-bottom:8px; }

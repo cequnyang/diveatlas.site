@@ -9,15 +9,15 @@
   const KEY = 'diveatlas-saved-trips-v1';
   // Same files and versions as index.html, so the browser cache is shared.
   const SCRIPTS = [
-    ['DiveAtlasTripCopy', '/js/saved-trips-i18n.js?v=7'],
+    ['DiveAtlasTripCopy', '/js/saved-trips-i18n.js?v=8'],
     ['DiveAtlasSearchResultsMenu', '/js/search-results-menu.js?v=20'],
     ['DiveAtlasTripCloud', '/js/trip-cloud.js?v=2'],
     ['DiveAtlasTripReminder', '/js/trip-reminder.js?v=1'],
     ['DiveAtlasTripCard', '/js/trip-card.js?v=2'],
     ['DiveAtlasShare', '/js/share-dialog.js?v=3'],
-    ['DiveAtlasSavedTrips', '/js/saved-trips.js?v=25']
+    ['DiveAtlasSavedTrips', '/js/saved-trips.js?v=26']
   ];
-  const STYLES = ['/assets/map-welcome.css?v=5', '/assets/site-contributions.css?v=3', '/assets/share-dialog.css?v=3', '/assets/saved-trips.css?v=24', '/assets/saved-trips-page.css?v=1'];
+  const STYLES = ['/assets/map-welcome.css?v=5', '/assets/site-contributions.css?v=3', '/assets/share-dialog.css?v=3', '/assets/saved-trips.css?v=25', '/assets/saved-trips-page.css?v=1'];
 
   // Scripts download in parallel but run in order (async = false).
   const loadScript = src => new Promise((resolve, reject) => {
