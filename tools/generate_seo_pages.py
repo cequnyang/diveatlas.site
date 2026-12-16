@@ -543,7 +543,7 @@ def page_shell(title: str, description: str, canonical: str, body: str, body_cla
     detail_search_head_assets = '  <link rel="stylesheet" href="/assets/seo-site-search.css?v=13">\n' if has_site_detail else ""
     destination_head_assets = '''<link rel="stylesheet" href="/assets/dive-site-cinematic-pilot.css?v=122">
 <link rel="stylesheet" href="/assets/scroll-wheel.css?v=1">
-<link rel="stylesheet" href="/assets/destination-overview.css?v=89">
+<link rel="stylesheet" href="/assets/destination-overview.css?v=90">
 ''' if "destination-overview-page" in body_classes else ""
     document_body_scripts = "\n" + '''<script src="/js/data-assets-config.js"></script>
 <script src="/js/data-assets.js"></script>
@@ -1177,10 +1177,12 @@ def generate_region_page(
             area_browse_url(location_nodes(country, region)[-1]) if location_nodes(country, region) else "/regions/",
         )
         body = site_header_fallback() + overview + site_footer_markup()
-        return title, page_shell(
+        page = page_shell(
             title, f"Explore {region}{country_suffix}: mapped dive sites, available seasonal information and a starting selection of recorded profiles.",
             canonical, body, body_class="region-destination-page destination-overview-page",
         )
+        # "Marine life recorded here"; the build refreshes it from the current sightings data.
+        return title, destination_species().install(page)
     body = f'''{site_header_fallback()}
 <main>
   <h1>Dive Sites in {html_text(region)}</h1>
@@ -1193,6 +1195,15 @@ def generate_region_page(
 </main>
 {site_footer_markup()}'''
     return title, page_shell(title, description, canonical, body, body_class="region-destination-page")
+
+
+@lru_cache(maxsize=None)
+def destination_species():
+    if __package__:
+        from .destination_species import DestinationSpecies
+    else:
+        from destination_species import DestinationSpecies
+    return DestinationSpecies(ROOT)
 
 
 def site_directory_page(sites: list[dict[str, object]], page: int = 1) -> str:

@@ -135,6 +135,30 @@
     if (ratingMonths[language]?.length !== 5) throw new Error(`Incomplete monthly rating translations: ${language}`);
     genericRows[language].push(...ratingMonths[language]);
   }
+  // "Marine life recorded here" (tools/destination_species.py). Species names stay as recorded.
+  const speciesKeys = ['speciesTitle','speciesAll','speciesDays','speciesPeak','speciesSpread','speciesFewMonths','speciesChart','speciesSourceIntro','speciesSourceNotes'];
+  const speciesRows = {
+    en:['Marine life recorded here','All marine life','Sighted on {count} days','Most sightings: {months}','Sighted in most months','Too few sightings to show months','Days with a sighting, by month: {months}','Occurrence records from',', downloaded {date}: days with at least one sighting since {year} within {km} km of this destination’s dive sites. Busier months partly reflect when more divers visit. Only species with a DiveAtlas guide are shown; each guide lists its sources and licences.'],
+    zh:['这里记录到的海洋生物','全部海洋生物','有 {count} 天记录到目击','目击最多：{months}','大多数月份都有目击','目击太少，无法按月显示','按月统计的目击天数：{months}','目击记录来自','，下载于{date}：统计自{year}年以来、距本目的地潜点{km}公里内至少有一次目击的天数。目击较多的月份也部分反映了潜水员较多的时段。仅显示有DiveAtlas物种指南的物种，各指南列出了数据来源与许可。'],
+    'zh-TW':['這裡記錄到的海洋生物','全部海洋生物','有 {count} 天記錄到目擊','目擊最多：{months}','大多數月份都有目擊','目擊太少，無法按月顯示','按月統計的目擊天數：{months}','目擊紀錄來自','，下載於{date}：統計自{year}年以來、距本目的地潛點{km}公里內至少有一次目擊的天數。目擊較多的月份也部分反映了潛水員較多的時段。僅顯示有DiveAtlas物種指南的物種，各指南列出了資料來源與授權。'],
+    es:['Vida marina registrada aquí','Toda la vida marina','Avistado en {count} días','Más avistamientos: {months}','Avistado en la mayoría de los meses','Muy pocos avistamientos para mostrar meses','Días con avistamiento por mes: {months}','Registros de presencia de',', descargados el {date}: días con al menos un avistamiento desde {year} a menos de {km} km de los sitios de buceo de este destino. Los meses con más avistamientos reflejan en parte cuándo hay más buceadores. Solo se muestran especies con guía de DiveAtlas; cada guía indica sus fuentes y licencias.'],
+    de:['Hier erfasste Meereslebewesen','Alle Meereslebewesen','An {count} Tagen gesichtet','Die meisten Sichtungen: {months}','In den meisten Monaten gesichtet','Zu wenige Sichtungen für eine Monatsansicht','Tage mit Sichtung nach Monat: {months}','Fundmeldungen von',', abgerufen am {date}: Tage mit mindestens einer Sichtung seit {year} im Umkreis von {km} km um die Tauchplätze dieses Reiseziels. Monate mit mehr Sichtungen spiegeln teils wider, wann mehr Taucher vor Ort sind. Gezeigt werden nur Arten mit einem DiveAtlas-Artenporträt; jedes nennt seine Quellen und Lizenzen.'],
+    fr:['Faune marine observée ici','Toute la faune marine','Observé {count} jours','Plus d’observations : {months}','Observé la plupart des mois','Trop peu d’observations pour afficher les mois','Jours avec observation, par mois : {months}','Données d’occurrence de',', téléchargées le {date} : jours avec au moins une observation depuis {year} à moins de {km} km des sites de plongée de cette destination. Les mois les plus riches reflètent en partie la fréquentation des plongeurs. Seules les espèces dotées d’un guide DiveAtlas sont affichées ; chaque guide cite ses sources et licences.'],
+    ja:['ここで記録された海の生き物','すべての海の生き物','{count} 日の目撃記録','目撃が多い月：{months}','ほとんどの月で目撃','目撃が少なく月別表示なし','月別の目撃日数：{months}','出現記録の出典：','（{date}取得）。{year}年以降、この目的地のダイビングスポットから{km}km以内で1回以上目撃された日数です。目撃の多い月はダイバーの多い時期も一部反映しています。DiveAtlasの種ガイドがある生き物のみを表示し、各ガイドに出典とライセンスを記載しています。'],
+    pt:['Vida marinha registada aqui','Toda a vida marinha','Avistado em {count} dias','Mais avistamentos: {months}','Avistado na maioria dos meses','Poucos avistamentos para mostrar meses','Dias com avistamento, por mês: {months}','Registos de ocorrência de',', descarregados em {date}: dias com pelo menos um avistamento desde {year} a menos de {km} km dos locais de mergulho deste destino. Os meses com mais avistamentos refletem em parte quando há mais mergulhadores. Só aparecem espécies com guia DiveAtlas; cada guia indica as fontes e licenças.'],
+    it:['Vita marina registrata qui','Tutta la vita marina','Avvistato in {count} giorni','Più avvistamenti: {months}','Avvistato nella maggior parte dei mesi','Troppi pochi avvistamenti per mostrare i mesi','Giorni con avvistamenti, per mese: {months}','Dati di presenza da',', scaricati il {date}: giorni con almeno un avvistamento dal {year} entro {km} km dai siti di immersione di questa destinazione. I mesi con più avvistamenti riflettono in parte quando ci sono più subacquei. Sono mostrate solo le specie con una guida DiveAtlas; ogni guida indica fonti e licenze.'],
+    ru:['Морские обитатели, отмеченные здесь','Все морские обитатели','Замечен в {count} дн.','Чаще всего: {months}','Встречается в большинстве месяцев','Слишком мало наблюдений для разбивки по месяцам','Дни с наблюдениями по месяцам: {months}','Данные о находках:',', загружено {date}: дни хотя бы с одним наблюдением с {year} г. в пределах {km} км от мест погружения этого направления. Месяцы с большим числом наблюдений отчасти отражают время, когда здесь больше дайверов. Показаны только виды с путеводителем DiveAtlas; в каждом указаны источники и лицензии.'],
+    ko:['이곳에서 기록된 해양 생물','모든 해양 생물','{count}일 관찰 기록','가장 많이 관찰: {months}','대부분의 달에 관찰','관찰이 적어 월별 표시 없음','월별 관찰 일수: {months}','출현 기록 출처:',' · {date} 다운로드. {year}년 이후 이 여행지 다이빙 포인트 {km}km 이내에서 한 번 이상 관찰된 날의 수입니다. 관찰이 많은 달은 다이버가 많은 시기도 일부 반영합니다. DiveAtlas 종 가이드가 있는 생물만 표시하며, 각 가이드에 출처와 라이선스가 있습니다.'],
+    nl:['Hier waargenomen zeeleven','Al het zeeleven','Op {count} dagen gezien','Meeste waarnemingen: {months}','In de meeste maanden gezien','Te weinig waarnemingen om maanden te tonen','Dagen met een waarneming, per maand: {months}','Waarnemingsgegevens van',', gedownload op {date}: dagen met minstens één waarneming sinds {year} binnen {km} km van de duikplekken van deze bestemming. Maanden met meer waarnemingen weerspiegelen deels wanneer er meer duikers zijn. Alleen soorten met een DiveAtlas-gids worden getoond; elke gids noemt zijn bronnen en licenties.'],
+    id:['Biota laut yang tercatat di sini','Semua biota laut','Terlihat pada {count} hari','Paling sering terlihat: {months}','Terlihat hampir setiap bulan','Terlalu sedikit pengamatan untuk ditampilkan per bulan','Hari dengan pengamatan, per bulan: {months}','Catatan kemunculan dari',', diunduh {date}: hari dengan setidaknya satu pengamatan sejak {year} dalam radius {km} km dari lokasi selam destinasi ini. Bulan dengan lebih banyak pengamatan sebagian mencerminkan saat penyelam lebih banyak. Hanya spesies dengan panduan DiveAtlas yang ditampilkan; setiap panduan mencantumkan sumber dan lisensinya.'],
+    sv:['Marint liv som registrerats här','Allt marint liv','Sett {count} dagar','Flest observationer: {months}','Sett under de flesta månader','För få observationer för att visa månader','Dagar med observation per månad: {months}','Fynddata från',', hämtade {date}: dagar med minst en observation sedan {year} inom {km} km från destinationens dykplatser. Månader med fler observationer speglar delvis när fler dykare är på plats. Endast arter med en DiveAtlas-guide visas; varje guide anger sina källor och licenser.'],
+    no:['Livet i havet registrert her','Alt livet i havet','Sett {count} dager','Flest observasjoner: {months}','Sett i de fleste måneder','For få observasjoner til å vise måneder','Dager med observasjon per måned: {months}','Funndata fra',', hentet {date}: dager med minst én observasjon siden {year} innen {km} km fra dykkestedene på denne destinasjonen. Måneder med flere observasjoner gjenspeiler delvis når flere dykkere er der. Bare arter med en DiveAtlas-guide vises; hver guide oppgir kilder og lisenser.']
+  };
+  for (const language of Object.keys(rows)) {
+    if (speciesRows[language]?.length !== speciesKeys.length) throw new Error(`Incomplete marine life translations: ${language}`);
+    genericRows[language].push(...speciesRows[language]);
+  }
+  genericKeys.push(...speciesKeys);
   function language() { return rows[document.documentElement.lang] ? document.documentElement.lang : 'en'; }
   function t(key) {
     const value = genericRows[language()][genericKeys.indexOf(key)] || rows[language()][keys.indexOf(key)] || rows.en[keys.indexOf(key)] || key;
@@ -151,7 +175,8 @@
   const cardLabels = [...main.querySelectorAll('.site-recommendations__features[aria-label], .site-recommendations__rating[aria-label]')].map(node => [node,node.getAttribute('aria-label')]);
   function apply() {
     const locale = language();
-    main.querySelectorAll('[data-destination-text]').forEach(node => { node.textContent = t(node.dataset.destinationText); });
+    main.querySelectorAll('[data-destination-text]').forEach(node => { node.textContent = fill(t(node.dataset.destinationText), node.dataset, locale); });
+    localizeSpeciesCharts(locale);
     if(select) {
     const label = main.querySelector('label[for="destination-month"]');
     label.textContent = t('planning');
@@ -176,6 +201,42 @@
     for(const [node,source] of cardLabels) node.setAttribute('aria-label',window.DiveAtlasSiteDetailI18n?.translate(source,locale) || source);
     localizeRatings();
     window.dispatchEvent(new Event('diveatlas:destination-language-ready'));
+  }
+  const monthName = (locale, month, style) => new Intl.DateTimeFormat(locale,{month:style,timeZone:'UTC'}).format(new Date(Date.UTC(2020,month,1)));
+  // Consecutive months as ranges, wrapping round the year: [11,0,1,4] -> "Dec–Feb, May".
+  function monthRanges(months, locale) {
+    const set = new Set(months);
+    if (!set.size) return '';
+    const label = month => monthName(locale, month, 'short');
+    if (set.size === 12) return `${label(0)}–${label(11)}`;
+    const parts = [];
+    for (let month = 0; month < 12; month += 1) {
+      if (!set.has(month) || set.has((month + 11) % 12)) continue;
+      let end = month;
+      while (set.has((end + 1) % 12)) end = (end + 1) % 12;
+      parts.push(end === month ? label(month) : `${label(month)}–${label(end)}`);
+    }
+    return parts.join(', ');
+  }
+  // Placeholders in copy take values the page renders as data attributes.
+  function fill(text, data, locale) {
+    return text.replace(/\{(count|months|date|year|km)\}/g, (match, key) => {
+      const value = data[key];
+      if (value == null) return match;
+      if (key === 'count') return new Intl.NumberFormat(locale).format(Number(value));
+      if (key === 'months') return monthRanges(value.split(',').filter(Boolean).map(Number), locale);
+      if (key === 'date') return new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeZone:'UTC'}).format(new Date(`${value}T00:00:00Z`));
+      return value;
+    });
+  }
+  function localizeSpeciesCharts(locale) {
+    for (const chart of main.querySelectorAll('.destination-species-months[data-counts]')) {
+      const counts = chart.dataset.counts.split(',').map(Number);
+      const number = new Intl.NumberFormat(locale);
+      chart.setAttribute('aria-label', t('speciesChart').replace('{months}',
+        counts.map((count, month) => `${monthName(locale, month, 'short')} ${number.format(count)}`).join(', ')));
+      chart.querySelectorAll('li > span').forEach((node, month) => { node.textContent = monthName(locale, month, 'narrow'); });
+    }
   }
   function localizeRatings() {
     for(const node of main.querySelectorAll('.site-recommendations__rating')) {

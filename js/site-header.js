@@ -56,6 +56,7 @@
         ['/dive-sites/', 'browseDiveSites', 'Browse dive sites'],
         ['/regions/', 'browseRegions', 'Browse regions'],
         ['/destinations/', 'browseDestinations', 'Browse destinations'],
+        ['/species/', 'browseMarineLife', 'Browse marine life'],
         ['/compare/', 'menu', 'Compare destinations']
       ];
       const anchor = menu.querySelector('.top-menu-divider, .top-menu-about-wrap');
@@ -79,7 +80,7 @@
       if (!compare.nextElementSibling?.classList.contains('top-menu-divider')) menu.insertBefore(divider(), compare.nextElementSibling);
       window.DiveAtlasComparisonCopyReady ||= window.DiveAtlasComparisonCopy
         ? Promise.resolve(window.DiveAtlasComparisonCopy)
-        : loadScript('/js/destination-comparison-i18n.js?v=10').then(() => window.DiveAtlasComparisonCopy);
+        : loadScript('/js/destination-comparison-i18n.js?v=11').then(() => window.DiveAtlasComparisonCopy);
       const localize = () => {
         const copy = window.DiveAtlasComparisonCopy;
         if (copy) items.forEach(item => { item.textContent = copy.text(document.documentElement.lang, item.dataset.sharedNavigation); });

@@ -20,6 +20,7 @@ if __package__:
     from .detail_page_extras import MonthlyRatings, NearbyFallback
     from .page_languages import PageLanguages
     from .card_photos import CardPhotos
+    from .destination_species import DestinationSpecies
     from .site_header_assets import install_shared_header_assets
     from .photo_asset_urls import migrated_photo_paths, rollback_photo_files, write_browser_url_map, browser_url_map_files
 else:
@@ -27,6 +28,7 @@ else:
     from detail_page_extras import MonthlyRatings, NearbyFallback
     from page_languages import PageLanguages
     from card_photos import CardPhotos
+    from destination_species import DestinationSpecies
     from site_header_assets import install_shared_header_assets
     from photo_asset_urls import migrated_photo_paths, rollback_photo_files, write_browser_url_map, browser_url_map_files
 
@@ -535,6 +537,7 @@ def main() -> None:
     nearby_fallback = NearbyFallback(ROOT)
     page_languages = PageLanguages(ROOT)
     card_photos = CardPhotos(ROOT)
+    destination_species = DestinationSpecies(ROOT)
     for relative in paths:
         destination = output / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -547,6 +550,9 @@ def main() -> None:
             if relative.parts[0] == "dive-sites":
                 markup = nearby_fallback.install(monthly_ratings.install(markup))
                 markup = page_languages.install(relative, markup)
+            elif relative.parts[0] == "regions":
+                # Destination pages list the species recorded there from the current sightings data.
+                markup = destination_species.install(markup)
             static_site_index.add_page(relative, markup)
             destination.write_text(markup, encoding="utf-8")
         total_bytes += destination.stat().st_size
@@ -557,6 +563,7 @@ def main() -> None:
     if (ROOT / "sitemap.xml").is_file():
         sitemap_summary = write_sitemaps(ROOT, output)
         print(f"Sitemaps: {sitemap_summary}; share index: {share_index_count:,} dive-site pages")
+    print(f"Destination pages: marine life on {destination_species.installed:,}")
     print(f"Dive-site pages: monthly ratings on {monthly_ratings.installed:,}, "
           f"nearby fallback on {nearby_fallback.installed:,}, "
           "language versions " + ", ".join(f"{language} {count:,}" for language, count in translation_summary["versions"].items()))

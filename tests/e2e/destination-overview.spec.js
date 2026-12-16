@@ -167,3 +167,18 @@ test('destination pages rate every month from the shortlist sites and name the b
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('destination pages list the marine life recorded there and localize it', async ({page}) => {
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(destination);
+  const section=page.locator('#destination-species');
+  await expect(section.getByRole('heading',{name:'Marine life recorded here'})).toBeVisible();
+  await expect(section.locator('.destination-species-item h3 a[href^="/species/"]').first()).toBeVisible();
+  await expect(section.getByRole('link',{name:'GBIF.org'})).toHaveAttribute('href','https://www.gbif.org/');
+  await page.locator('#seoLanguageSelect').selectOption('zh');
+  await expect(section.locator('h2')).toHaveText('这里记录到的海洋生物');
+  await expect(section.locator('[data-destination-text="speciesDays"]').first()).toContainText('天');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
+});
