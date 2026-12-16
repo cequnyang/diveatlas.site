@@ -92,3 +92,17 @@ test('preferred ranges compare both endpoints and preserve neutral missing, tied
   assert.equal(api.preferredRange('waves', undefined, range(1,2)), -1);
   assert.equal(api.preferredRange('waves', range(0,1,1), range(1,2)), -1);
 });
+
+test('suggested starting pairs resolve to distinct public destinations and skip missing areas', () => {
+  const destinations = api.buildDestinations(inventory);
+  const pairs = api.suggestedPairs(destinations);
+  assert.equal(pairs.length, api.SUGGESTED_PAIRS.length);
+  assert.deepEqual(pairs[0].map(d => d.id), ['bali', 'komodo']);
+  for (const [left, right] of pairs) {
+    assert.notEqual(left.id, right.id);
+    assert.ok(left.sites.length > 0 && right.sites.length > 0);
+  }
+  const withoutRoatan = destinations.filter(d => d.name !== 'Roatan');
+  assert.equal(api.suggestedPairs(withoutRoatan).length, api.SUGGESTED_PAIRS.length - 1);
+  assert.deepEqual(api.suggestedPairs([]), []);
+});

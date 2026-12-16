@@ -364,6 +364,41 @@ test('fresh comparison starts empty and queries only after two destinations are 
   expect(requests).toBeGreaterThan(0);
 });
 
+test('a fresh comparison offers one-click starting pairs that follow the month and language', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/compare/?month=9');
+  const suggestions = page.locator('#comparisonSuggestions');
+  await expect(suggestions).toBeVisible();
+  await expect(suggestions.locator('p')).toHaveText('Try a comparison');
+  await expect(suggestions.getByRole('link')).toHaveCount(6);
+  const first = suggestions.getByRole('link', { name: 'Bali vs Komodo', exact: true });
+  await expect(first).toHaveAttribute('href', '?left=bali&right=komodo&month=9');
+  await expect(suggestions.getByRole('link', { name: 'Cozumel vs Roatan', exact: true })).toBeVisible();
+  // Changing the shared month keeps the links' month in step.
+  // The native select backs the month wheel and is hidden, as in the swap test.
+  await page.locator('#comparisonMonth').evaluate(select => { select.value = '3'; select.dispatchEvent(new Event('change')); });
+  await expect(first).toHaveAttribute('href', '?left=bali&right=komodo&month=3');
+  // One click selects both destinations in place and hides the list.
+  await suggestions.getByRole('link', { name: 'Cozumel vs Roatan', exact: true }).click();
+  await ready(page);
+  await expect(page.locator('#comparisonTitle')).toHaveText('Compare Cozumel & Roatan');
+  await expect(page.locator('#comparisonTitle')).toBeFocused();
+  await expect(suggestions).toBeHidden();
+  await expect(page).toHaveURL(/month=3/);
+  expect(new URL(page.url()).searchParams.get('right')).toBe(JSON.stringify(['north america', 'central america', 'honduras', 'roatan']));
+  // Shared links never show the list; a fresh page in another language translates it.
+  await page.goto('/compare/?left=bali&right=komodo');
+  await ready(page);
+  await expect(suggestions).toBeHidden();
+  await page.evaluate(() => localStorage.setItem('global-coral-map-lang', 'zh'));
+  await page.goto('/compare/');
+  await expect(suggestions.locator('p')).toHaveText('试试这些对比');
+  await expect(suggestions.getByRole('link', { name: 'Bali 对比 Komodo', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('sharing uses current comparison state and supports copying or manual fallback', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/compare/?left=bali&right=komodo&month=11');
