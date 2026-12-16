@@ -1244,3 +1244,42 @@ test('record field labels follow persisted and changed language after evidence r
   await expect(depth).toHaveText('来源记录的深度');
   await expect(experience).toHaveText('来源记录的经验等级');
 });
+
+test('nearest airports list the closest scheduled airports with directions', async ({ page }) => {
+  await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record() }));
+  await page.goto(`/dive-site.html?id=${FIRST}`);
+  const section = page.locator('main > .site-airports');
+  await expect(section.locator('h2')).toHaveText('Nearest airports');
+  const items = section.locator('.site-airports__item');
+  // Raja Ampat (-0.55, 130.7): Waisai and Sorong nearby, Ambon as the closest major airport.
+  await expect(items.first()).toHaveAttribute('data-iata', 'RJM');
+  await expect(items.first().locator('.site-airports__place')).toHaveText('Waisai, Indonesia');
+  await expect(items.first().locator('.site-airports__distance')).toHaveText(/^\d+ km$/);
+  const major = items.last();
+  await expect(major).toHaveAttribute('data-iata', 'AMQ');
+  await expect(major.locator('.site-airports__badge')).toHaveText('Major airport');
+  await expect(items.first().getByRole('link', { name:'Directions' })).toHaveAttribute('href',
+    /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&origin=-0\.4\d+%2C130\.7\d+&destination=-0\.55%2C130\.7$/);
+  await expect(section.getByRole('link', { name:'OurAirports' })).toHaveAttribute('href', 'https://ourairports.com/data/');
+  expect(await section.evaluate(node => node.nextElementSibling?.matches('.record-evidence, .source-section, .data-note'))).toBe(true);
+  expect(await page.locator('.site-airports').count()).toBe(1);
+
+  await page.locator('#seoLanguageSelect').selectOption('ja', { force:true });
+  await expect(section.locator('h2')).toHaveText('最寄りの空港');
+  await expect(items.first().locator('.site-airports__place')).toHaveText('Waisai, インドネシア');
+  await expect(major.locator('.site-airports__badge')).toHaveText('主要空港');
+  await expect(items.first().locator('.site-airports__name')).toHaveText('Marinda Airport');
+});
+
+test('nearest airports stay hidden when the airport list cannot load', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('**/datasets/airports.json*', route => route.fulfill({ status:503, body:'Unavailable in test' }));
+  await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record() }));
+  await page.goto(`/dive-site.html?id=${FIRST}`);
+  await expect(page.locator('main .facts-section')).toBeVisible();
+  await page.waitForResponse(response => response.url().includes('/datasets/airports.json'));
+  await page.waitForTimeout(300);
+  await expect(page.locator('.site-airports')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

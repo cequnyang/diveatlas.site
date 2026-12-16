@@ -28,6 +28,37 @@
       'Siti di immersione correlati', 'Похожие места для дайвинга', '관련 다이빙 포인트',
       'Gerelateerde duiklocaties', 'Situs selam terkait', 'Relaterade dykplatser', 'Relaterte dykkesteder'
     ]],
+    // "Nearest airports" (js/site-airports.js).
+    ['Nearest airports', [
+      '最近的机场', 'Aeropuertos más cercanos', 'Nächstgelegene Flughäfen', 'Aéroports les plus proches',
+      '最寄りの空港', 'Aeroportos mais próximos', 'Aeroporti più vicini', 'Ближайшие аэропорты',
+      '가장 가까운 공항', 'Dichtstbijzijnde luchthavens', 'Bandara terdekat', 'Närmaste flygplatser', 'Nærmeste flyplasser'
+    ]],
+    ['Major airport', [
+      '大型机场', 'Aeropuerto principal', 'Großflughafen', 'Grand aéroport',
+      '主要空港', 'Aeroporto principal', 'Aeroporto principale', 'Крупный аэропорт',
+      '주요 공항', 'Grote luchthaven', 'Bandara utama', 'Större flygplats', 'Stor flyplass'
+    ]],
+    ['Directions', [
+      '路线', 'Cómo llegar', 'Route', 'Itinéraire',
+      'ルート', 'Rotas', 'Indicazioni', 'Маршрут',
+      '경로', 'Route', 'Rute', 'Vägbeskrivning', 'Veibeskrivelse'
+    ]],
+    ['Straight-line distances to airports with scheduled flights. Check transfers and boat access locally.', [
+      '到有定期航班机场的直线距离。请向当地确认接驳和乘船安排。',
+      'Distancias en línea recta a aeropuertos con vuelos regulares. Consulta localmente los traslados y el acceso en barco.',
+      'Luftlinie zu Flughäfen mit Linienflügen. Transfers und Bootszugang vor Ort klären.',
+      'Distances à vol d’oiseau jusqu’aux aéroports desservis par des vols réguliers. Renseignez-vous sur place pour les transferts et l’accès en bateau.',
+      '定期便のある空港までの直線距離です。送迎やボートでのアクセスは現地で確認してください。',
+      'Distâncias em linha reta até aeroportos com voos regulares. Confirme localmente os traslados e o acesso de barco.',
+      'Distanze in linea d’aria dagli aeroporti con voli di linea. Verifica sul posto trasferimenti e accesso in barca.',
+      'Расстояния по прямой до аэропортов с регулярными рейсами. Трансфер и доступ на лодке уточняйте на месте.',
+      '정기 항공편이 있는 공항까지의 직선거리입니다. 이동편과 보트 접근은 현지에서 확인하세요.',
+      'Afstanden hemelsbreed tot luchthavens met lijnvluchten. Vraag ter plaatse naar transfers en boottoegang.',
+      'Jarak garis lurus ke bandara dengan penerbangan terjadwal. Pastikan transfer dan akses kapal di lokasi.',
+      'Fågelvägen till flygplatser med reguljärflyg. Kontrollera transfer och båtresor på plats.',
+      'Avstand i luftlinje til flyplasser med rutefly. Sjekk transport og båttilgang lokalt.'
+    ]],
     ['Representative image · not this dive site', [
       '示意图片 · 非该潜点实景', 'Imagen ilustrativa · no es de este sitio',
       'Beispielbild · nicht von diesem Tauchplatz', 'Image illustrative · pas de ce site',
