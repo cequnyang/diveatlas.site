@@ -148,3 +148,11 @@ class SearchNameAssetVersionTests(unittest.TestCase):
         result = install_shared_header_assets(old, 'test')
         self.assertIn('/js/dive-site-name-localization.js?v=2', result)
         self.assertNotIn('/js/dive-site-name-localization.js?v=1', result)
+
+    def test_cached_destination_pages_upgrade_monthly_rating_assets(self):
+        old = ('<html><head></head><body><script src="/js/destination-overview-i18n.js?v=5" defer></script>'
+               '<script src="/js/seo-list-card-ratings.js?v=1" defer></script></body></html>')
+        result = install_shared_header_assets(old, 'test')
+        self.assertIn('/js/destination-overview-i18n.js?v=6', result)
+        self.assertIn('/js/seo-list-card-ratings.js?v=2', result)
+        self.assertEqual(install_shared_header_assets(result, 'test'), result)

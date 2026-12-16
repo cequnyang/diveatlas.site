@@ -112,6 +112,29 @@
   genericKeys.push('exploreMore');
   const exploreMore = {en:'Explore more', zh:'探索更多', 'zh-TW':'探索更多', es:'Explorar más', de:'Mehr entdecken', fr:'Explorer davantage', ja:'もっと見る', pt:'Explorar mais', it:'Esplora di più', ru:'Узнать больше', ko:'더 둘러보기', nl:'Meer ontdekken', id:'Jelajahi lainnya', sv:'Utforska mer', no:'Utforsk mer'};
   for (const language of Object.keys(rows)) genericRows[language].push(exploreMore[language]);
+  // "DiveAtlas Rating by month" (js/destination-rating-months.js).
+  genericKeys.push('ratingTitle','ratingBest','ratingFlat','ratingNow','ratingNote');
+  const ratingMonths = {
+    en:['DiveAtlas Rating by month','Best months: {months}','Rated about the same all year','this month','Median DiveAtlas Rating of the {count} sites below for each month: a model estimate, not live conditions. Confirm with a local guide.'],
+    zh:['DiveAtlas 每月评分','最佳月份：{months}','全年评分大致相同','本月','下方 {count} 个潜点每月 DiveAtlas 评分的中位数：模型估算，并非实时海况。请向当地潜导确认。'],
+    'zh-TW':['DiveAtlas 每月評分','最佳月份：{months}','全年評分大致相同','本月','下方 {count} 個潛點每月 DiveAtlas 評分的中位數：模型估算，並非即時海況。請向當地潛導確認。'],
+    es:['DiveAtlas Rating por mes','Mejores meses: {months}','Valoración parecida todo el año','este mes','Mediana del DiveAtlas Rating de los {count} sitios de abajo para cada mes: una estimación del modelo, no condiciones en directo. Confirma con un guía local.'],
+    de:['DiveAtlas Rating nach Monat','Beste Monate: {months}','Das ganze Jahr ähnlich bewertet','dieser Monat','Median des DiveAtlas Ratings der {count} Tauchplätze unten für jeden Monat: eine Modellschätzung, keine Live-Bedingungen. Mit einem örtlichen Guide klären.'],
+    fr:['DiveAtlas Rating par mois','Meilleurs mois : {months}','Note à peu près identique toute l’année','ce mois-ci','Médiane du DiveAtlas Rating des {count} sites ci-dessous pour chaque mois : une estimation du modèle, pas des conditions en direct. Vérifiez avec un guide local.'],
+    ja:['月別 DiveAtlas Rating','ベストシーズン：{months}','一年を通じてほぼ同じ評価','今月','下の {count} スポットの月ごとの DiveAtlas Rating の中央値です。モデルによる推定で、リアルタイムの状況ではありません。現地ガイドに確認してください。'],
+    pt:['DiveAtlas Rating por mês','Melhores meses: {months}','Avaliação semelhante todo o ano','este mês','Mediana do DiveAtlas Rating dos {count} locais abaixo para cada mês: uma estimativa do modelo, não condições em direto. Confirme com um guia local.'],
+    it:['DiveAtlas Rating per mese','Mesi migliori: {months}','Valutazione simile tutto l’anno','questo mese','Mediana del DiveAtlas Rating dei {count} siti qui sotto per ogni mese: una stima del modello, non condizioni in tempo reale. Verifica con una guida locale.'],
+    ru:['DiveAtlas Rating по месяцам','Лучшие месяцы: {months}','Оценка почти одинакова весь год','этот месяц','Медиана DiveAtlas Rating {count} мест ниже для каждого месяца: модельная оценка, а не текущие условия. Уточните у местного гида.'],
+    ko:['월별 DiveAtlas Rating','최적의 달: {months}','연중 평가가 거의 같음','이번 달','아래 {count}개 포인트의 월별 DiveAtlas Rating 중앙값입니다. 모델 추정치이며 실시간 환경이 아닙니다. 현지 가이드에게 확인하세요.'],
+    nl:['DiveAtlas Rating per maand','Beste maanden: {months}','Het hele jaar ongeveer gelijk beoordeeld','deze maand','Mediaan van de DiveAtlas Rating van de {count} duikplekken hieronder per maand: een modelschatting, geen actuele omstandigheden. Vraag een lokale gids.'],
+    id:['DiveAtlas Rating per bulan','Bulan terbaik: {months}','Penilaian hampir sama sepanjang tahun','bulan ini','Median DiveAtlas Rating dari {count} lokasi di bawah untuk setiap bulan: perkiraan model, bukan kondisi langsung. Konfirmasikan dengan pemandu setempat.'],
+    sv:['DiveAtlas Rating per månad','Bästa månader: {months}','Ungefär samma betyg hela året','denna månad','Median av DiveAtlas Rating för de {count} dykplatserna nedan för varje månad: en modelluppskattning, inte aktuella förhållanden. Kontrollera med en lokal guide.'],
+    no:['DiveAtlas Rating per måned','Beste måneder: {months}','Omtrent samme vurdering hele året','denne måneden','Median av DiveAtlas Rating for de {count} dykkestedene nedenfor for hver måned: et modellestimat, ikke aktuelle forhold. Sjekk med en lokal guide.']
+  };
+  for (const language of Object.keys(rows)) {
+    if (ratingMonths[language]?.length !== 5) throw new Error(`Incomplete monthly rating translations: ${language}`);
+    genericRows[language].push(...ratingMonths[language]);
+  }
   function language() { return rows[document.documentElement.lang] ? document.documentElement.lang : 'en'; }
   function t(key) {
     const value = genericRows[language()][genericKeys.indexOf(key)] || rows[language()][keys.indexOf(key)] || rows.en[keys.indexOf(key)] || key;

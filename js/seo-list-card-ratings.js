@@ -28,10 +28,10 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
     });
   }
 
-  async function renderRatings() {
+  async function renderRatings(store) {
     const month = new Date().getMonth() + 1;
     try {
-      const store = await loadRatingStore();
+      if (!store) throw new Error('Rating store unavailable.');
       for (let start = 0; start < cards.length; start += 8) {
         const batch = cards.slice(start, start + 8);
         await Promise.all(batch.map(async card => {
@@ -56,5 +56,69 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
     }
   }
 
-  void renderRatings();
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.append(script);
+    });
+  }
+
+  // Destination landing pages: the shortlist sites' DiveAtlas Rating for
+  // every month, so visitors can see when the area rates best.
+  async function renderDestinationMonths(store) {
+    const main = document.querySelector('.destination-overview');
+    const panel = main?.querySelector('#destination-seasons .destination-season-panel');
+    if (!panel) return;
+    const points = cards.map(card => ({lat:Number(card.dataset.ratingLat), lng:Number(card.dataset.ratingLng)}))
+      .filter(point => Number.isFinite(point.lat) && Number.isFinite(point.lng));
+    if (!points.length) return;
+    const stylesheet = document.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = '/assets/destination-rating-months.css?v=1';
+    document.head.append(stylesheet);
+    await loadScript('/js/destination-rating-months.js?v=1');
+    const months = window.DiveAtlasDestinationRatingMonths;
+    const scoresBySite = await Promise.all(points.map(point => Promise.all(
+      Array.from({length:12}, (_, index) => Promise.resolve()
+        .then(() => store.sample(point, index + 1))
+        .then(result => Number.isFinite(result?.score) ? result.score : null, () => null)),
+    )));
+    const medians = months.monthlyMedians(scoresBySite);
+    const fallback = {
+      ratingTitle:'DiveAtlas Rating by month', ratingBest:'Best months: {months}', ratingFlat:'Rated about the same all year',
+      ratingNow:'this month',
+      ratingNote:'Median DiveAtlas Rating of the {count} sites below for each month: a model estimate, not live conditions. Confirm with a local guide.',
+    };
+    const draw = () => {
+      const i18n = window.DiveAtlasDestinationI18n;
+      const t = key => {
+        const value = i18n?.t(key);
+        return value && value !== key ? value : fallback[key];
+      };
+      const lang = document.documentElement.lang;
+      months.render({
+        panel, medians, siteCount:points.length, t,
+        locale:i18n?.languages?.includes(lang) ? lang : 'en',
+        currentMonth:new Date().getMonth(),
+      });
+    };
+    draw();
+    window.addEventListener('diveatlas:destination-language-ready', draw);
+  }
+
+  async function start() {
+    let store = null;
+    try {
+      store = await loadRatingStore();
+    } catch (_) {
+      // renderRatings reports the failure on every card.
+    }
+    await renderRatings(store);
+    if (store) await renderDestinationMonths(store).catch(error => console.warn('Destination monthly ratings unavailable:', error));
+  }
+
+  void start();
 })();
