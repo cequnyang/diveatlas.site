@@ -539,7 +539,11 @@
       if (selectionFeedback) { announce(selectionFeedback,true); selectionFeedback = null; }
       if (origin?.isConnected) origin.focus({preventScroll:true});
     });
-    button.onclick = () => (panel.hidden || panel.classList.contains('mobile-sheet-exiting')) ? open(false) : close();
+    button.onclick = () => {
+      if (!(panel.hidden || panel.classList.contains('mobile-sheet-exiting'))) return close();
+      window.DiveAtlasAnalytics?.track('trip_open', { kind: 'own' });
+      open(false);
+    };
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('.saved-trips-dialog[open]') && !panel.hidden) { event.stopPropagation(); close(); } });
     document.addEventListener('click', event => { const target = event.target.closest('[data-save-trip-site]'); if (!target) return; event.preventDefault(); event.stopPropagation(); choose(adapter.describe(target.dataset.saveTripSite)); }, true);
     adapter.onOverlayOpen(event => {
@@ -779,6 +783,7 @@
         next = {id, status:error.status === 404 ? 'missing' : error.status === 410 ? 'removed' : 'failed'};
       }
       if (sharedView?.id !== id) return;
+      if (next.status === 'ready') window.DiveAtlasAnalytics?.track('trip_open', { kind: 'shared' });
       sharedView = next;
       if (!panel.hidden) { render(); panel.querySelector('[data-copy-shared], [data-my-trips]')?.focus({preventScroll:true}); }
     }

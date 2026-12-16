@@ -1,0 +1,3061 @@
+{
+ "schema": "dive-site-wikidata-context-v1",
+ "retrievedAt": "2026-12-15",
+ "licence": "Wikidata structured data is CC0 1.0",
+ "matchRule": "The Wikidata label (generic ship/lake prefixes removed) appears in full in the site name, within 5 km for wrecks or 3 km for lakes.",
+ "matches": [
+  {
+   "siteId": "011e95b9-5ce2-425f-9f2f-51988d2a6dab",
+   "siteName": "Rena (Wreck)",
+   "country": "New Zealand",
+   "kind": "wreck",
+   "qid": "Q1137168",
+   "wikidataLabel": "MV Rena",
+   "distanceM": 3661,
+   "facts": {
+    "types": [
+     "container ship",
+     "shipwreck"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [
+     "Howaldtswerke-Deutsche Werft"
+    ],
+    "registry": [
+     "Liberia"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "MV Rena",
+    "itemDescription": "ship built in 1990",
+    "article": "https://en.wikipedia.org/wiki/MV_Rena",
+    "serviceEntry": "1990-01-01T00:00:00Z",
+    "retirement": "2011-01-01T00:00:00Z",
+    "length": "236",
+    "tonnage": "38788"
+   }
+  },
+  {
+   "siteId": "01d693cb-6d40-5469-83fc-54498d85eeb7",
+   "siteName": "HMS Montagu (1901)",
+   "country": "United Kingdom",
+   "kind": "wreck",
+   "qid": "Q4351938",
+   "wikidataLabel": "HMS Montagu",
+   "distanceM": 0,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "pre-dreadnought battleship"
+    ],
+    "events": [
+     [
+      "ship launching",
+      "1901-03-05T00:00:00Z"
+     ],
+     [
+      "ship commissioning",
+      "1903-07-28T00:00:00Z"
+     ],
+     [
+      "keel laying",
+      "1899-11-23T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Royal Navy"
+    ],
+    "builders": [
+     "HMNB Devonport"
+    ],
+    "registry": [],
+    "heritage": [
+     "scheduled monument"
+    ],
+    "causes": [],
+    "itemLabel": "HMS Montagu",
+    "itemDescription": "1901 Duncan-class pre-dreadnought battleship",
+    "article": "https://en.wikipedia.org/wiki/HMS_Montagu_(1901)",
+    "serviceEntry": "1903-07-28T00:00:00Z"
+   }
+  },
+  {
+   "siteId": "0611a370-3b5e-4311-92c6-4ab627cd5b58",
+   "siteName": "Lake Kleifarvatn",
+   "country": "Iceland",
+   "kind": "lake",
+   "qid": "Q574165",
+   "wikidataLabel": "Kleifarvatn",
+   "distanceM": 157,
+   "facts": {
+    "types": [
+     "lake"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Kleifarvatn",
+    "itemDescription": "lake",
+    "article": "https://en.wikipedia.org/wiki/Kleifarvatn",
+    "length": "4700",
+    "depth": "97",
+    "area": "9000000"
+   }
+  },
+  {
+   "siteId": "10188ad3-cb34-4fe0-970b-ca2d8cc7b4e8",
+   "siteName": "Rhone",
+   "country": "United Kingdom",
+   "kind": "wreck",
+   "qid": "Q1664018",
+   "wikidataLabel": "RMS Rhone",
+   "distanceM": 112,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "passenger vessel",
+     "steamship"
+    ],
+    "events": [
+     [
+      "destruction",
+      "1867-10-29T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Royal Mail Steam Packet Company"
+    ],
+    "builders": [
+     "Millwall Iron Works"
+    ],
+    "registry": [
+     "United Kingdom"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "RMS Rhone",
+    "article": "https://en.wikipedia.org/wiki/RMS_Rhone",
+    "length": "94.5"
+   }
+  },
+  {
+   "siteId": "12277483-ef97-4156-ac2e-8a238f5f16c5",
+   "siteName": "SMS Cormoran (Wreck)",
+   "country": "Guam",
+   "kind": "wreck",
+   "qid": "Q326616",
+   "wikidataLabel": "SMS Cormoran",
+   "distanceM": 286,
+   "facts": {
+    "types": [
+     "cargo ship",
+     "archaeological site",
+     "shipwreck",
+     "armed merchantman",
+     "passenger vessel",
+     "merchant raider"
+    ],
+    "events": [
+     [
+      "ship launching",
+      "1909-01-01T00:00:00Z"
+     ],
+     [
+      "ship commissioning",
+      "1914-08-10T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Imperial German Navy"
+    ],
+    "builders": [
+     "Schichau-Werke"
+    ],
+    "registry": [
+     "United States"
+    ],
+    "heritage": [
+     "National Register of Historic Places listed place"
+    ],
+    "causes": [],
+    "itemLabel": "SMS Cormoran",
+    "itemDescription": "Russian-German armed merchantman",
+    "article": "https://en.wikipedia.org/wiki/SMS_Cormoran_(1914)",
+    "length": "104"
+   }
+  },
+  {
+   "siteId": "18cffe46-0441-4926-aab7-e1b1f39c137c",
+   "siteName": "USS New Hampshire SOL Wreck",
+   "country": "United States",
+   "kind": "wreck",
+   "qid": "Q11653806",
+   "wikidataLabel": "USS New Hampshire",
+   "distanceM": 53,
+   "facts": {
+    "types": [
+     "ship of the line",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "ship commissioning",
+      "1864-05-13T00:00:00Z"
+     ],
+     [
+      "scuttling",
+      "1922-07-01T00:00:00Z"
+     ],
+     [
+      "ship launching",
+      "1864-04-23T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "United States Navy"
+    ],
+    "builders": [],
+    "registry": [
+     "United States"
+    ],
+    "heritage": [
+     "National Register of Historic Places listed place"
+    ],
+    "causes": [],
+    "itemLabel": "USS New Hampshire",
+    "itemDescription": "New Hampshire named ship",
+    "article": "https://en.wikipedia.org/wiki/USS_New_Hampshire_(1864)",
+    "serviceEntry": "1864-04-23T00:00:00Z"
+   }
+  },
+  {
+   "siteId": "1a7656c3-677d-4f96-a0cd-b92071107e27",
+   "siteName": "HMS Southwold bow",
+   "country": "Malta",
+   "kind": "wreck",
+   "qid": "Q11861041",
+   "wikidataLabel": "HMS Southwold",
+   "distanceM": 1969,
+   "facts": {
+    "types": [
+     "destroyer",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "ship commissioning",
+      "1941-10-09T00:00:00Z"
+     ],
+     [
+      "keel laying",
+      "1940-06-18T00:00:00Z"
+     ],
+     [
+      "ship launching",
+      "1941-05-29T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Royal Navy"
+    ],
+    "builders": [
+     "J. Samuel White"
+    ],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "HMS Southwold",
+    "itemDescription": "1941 Hunt-class destroyer",
+    "article": "https://en.wikipedia.org/wiki/HMS_Southwold",
+    "serviceEntry": "1941-10-09T00:00:00Z"
+   }
+  },
+  {
+   "siteId": "1d08add5-4f2d-4fab-bdb2-e1262e74b2e8",
+   "siteName": "Queen Anne's Revenge Shipwreck",
+   "country": "United States of America",
+   "kind": "wreck",
+   "qid": "Q247567",
+   "wikidataLabel": "Queen Anne's Revenge",
+   "distanceM": 554,
+   "facts": {
+    "types": [
+     "frigate",
+     "slave ship",
+     "shipwreck",
+     "pirate ship"
+    ],
+    "events": [
+     [
+      "ship launching",
+      "1710-01-01T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Blackbeard"
+    ],
+    "builders": [],
+    "registry": [
+     "Kingdom of England",
+     "Kingdom of France"
+    ],
+    "heritage": [
+     "National Register of Historic Places listed place"
+    ],
+    "causes": [],
+    "itemLabel": "Queen Anne's Revenge",
+    "itemDescription": "pirate Blackbeard's ship",
+    "article": "https://en.wikipedia.org/wiki/Queen_Anne%27s_Revenge",
+    "serviceEntry": "1710-01-01T00:00:00Z",
+    "dissolved": "1718-06-10T00:00:00Z",
+    "length": "31"
+   }
+  },
+  {
+   "siteId": "1f582c96-36a8-4201-b665-2376a4b8f8ac",
+   "siteName": "Oostvoornse meer",
+   "country": "Netherlands",
+   "kind": "lake",
+   "qid": "Q2046539",
+   "wikidataLabel": "Oostvoornse Meer",
+   "distanceM": 875,
+   "facts": {
+    "types": [
+     "lake"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Oostvoornse Meer",
+    "itemDescription": "lake in the Netherlands",
+    "depth": "40",
+    "area": "2700000"
+   }
+  },
+  {
+   "siteId": "1f5bc274-32c5-4e1a-a496-eb0d8d9d6620",
+   "siteName": "Ammunition Barges",
+   "country": "South Africa",
+   "kind": "wreck",
+   "qid": "Q14213684",
+   "wikidataLabel": "Ammunition Barges",
+   "distanceM": 593,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "recreational dive site",
+     "offshore dive site"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "South Africa"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Ammunition Barges",
+    "itemDescription": "inshore recent wreck dive site at Seaforth on the Cape Peninsula east coast"
+   }
+  },
+  {
+   "siteId": "2027de79-450f-4fa2-89b2-6f1f31f3ef47",
+   "siteName": "SMS Kronprinz Wilhelm",
+   "country": "United Kingdom",
+   "kind": "wreck",
+   "qid": "Q470400",
+   "wikidataLabel": "SMS Kronprinz",
+   "distanceM": 143,
+   "facts": {
+    "types": [
+     "battleship",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "ship commissioning",
+      "1914-11-08T00:00:00Z"
+     ],
+     [
+      "ship launching",
+      "1914-02-21T00:00:00Z"
+     ],
+     [
+      "shipwrecking",
+      ""
+     ]
+    ],
+    "operators": [
+     "Imperial German Navy"
+    ],
+    "builders": [
+     "Friedrich Krupp Germaniawerft"
+    ],
+    "registry": [
+     "German Reich"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SMS Kronprinz",
+    "itemDescription": "König-class battleship",
+    "article": "https://en.wikipedia.org/wiki/SMS_Kronprinz_(1914)",
+    "length": "175.4"
+   }
+  },
+  {
+   "siteId": "220cc40d-dfc4-4fac-a3e2-7174ff5af465",
+   "siteName": "Oostvoornse Meer Slag Baardmannetje",
+   "country": "Netherlands",
+   "kind": "lake",
+   "qid": "Q2046539",
+   "wikidataLabel": "Oostvoornse Meer",
+   "distanceM": 1293,
+   "facts": {
+    "types": [
+     "lake"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Oostvoornse Meer",
+    "itemDescription": "lake in the Netherlands",
+    "depth": "40",
+    "area": "2700000"
+   }
+  },
+  {
+   "siteId": "24578a6d-215e-4d04-8c74-334bddbc60d7",
+   "siteName": "SS Thistlegorm (Wreck)",
+   "country": "Egypt",
+   "kind": "wreck",
+   "qid": "Q32276",
+   "wikidataLabel": "SS Thistlegorm",
+   "distanceM": 94,
+   "facts": {
+    "types": [
+     "cargo ship",
+     "shipwreck",
+     "recreational dive site"
+    ],
+    "events": [
+     [
+      "ship launching",
+      "1940-04-09T00:00:00Z"
+     ],
+     [
+      "sinking",
+      "1941-10-06T00:00:00Z"
+     ]
+    ],
+    "operators": [],
+    "builders": [
+     "J.L. Thompson and Sons"
+    ],
+    "registry": [
+     "United Kingdom"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SS Thistlegorm",
+    "itemDescription": "British armed Merchant Navy ship built in 1940",
+    "article": "https://en.wikipedia.org/wiki/SS_Thistlegorm",
+    "length": "126"
+   }
+  },
+  {
+   "siteId": "26916182-e0a9-4da8-ada2-f259ec67df77",
+   "siteName": "Thomas T. Tucker",
+   "country": "South Africa",
+   "kind": "wreck",
+   "qid": "Q7394451",
+   "wikidataLabel": "SS Thomas T. Tucker",
+   "distanceM": 74,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "recreational dive site",
+     "shoreline dive site"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "South Africa"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SS Thomas T. Tucker",
+    "itemDescription": "shoreline recent wreck dive site at Olifantsbospunt on the Cape Peninsula west coast",
+    "article": "https://en.wikipedia.org/wiki/SS_Thomas_T._Tucker"
+   }
+  },
+  {
+   "siteId": "26e8eb1b-20dd-472f-95a4-f583a8fac082",
+   "siteName": "Wemyss Bay - SS Kintyre",
+   "country": "United Kingdom",
+   "kind": "wreck",
+   "qid": "Q103771997",
+   "wikidataLabel": "Kintyre",
+   "distanceM": 360,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "steamship"
+    ],
+    "events": [
+     [
+      "shipwrecking",
+      ""
+     ]
+    ],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Kintyre",
+    "itemDescription": "shipwreck off the Scottish coast"
+   }
+  },
+  {
+   "siteId": "2795e9e6-fd0b-4da7-8b86-ba863a94b267",
+   "siteName": "Rozi",
+   "country": "Malta",
+   "kind": "wreck",
+   "qid": "Q10573298",
+   "wikidataLabel": "MV Rozi",
+   "distanceM": 269,
+   "facts": {
+    "types": [
+     "tug",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "scuttling",
+      "1992-01-01T00:00:00Z"
+     ]
+    ],
+    "operators": [],
+    "builders": [
+     "Charles Hill & Sons"
+    ],
+    "registry": [
+     "Malta",
+     "United Kingdom"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "MV Rozi",
+    "itemDescription": "scuttled tugboat in Malta",
+    "article": "https://en.wikipedia.org/wiki/MV_Rozi",
+    "serviceEntry": "1958-01-01T00:00:00Z"
+   }
+  },
+  {
+   "siteId": "2862906e-a6b1-49fe-a42e-2318b2177943",
+   "siteName": "SMS Karlsruhe",
+   "country": "United Kingdom",
+   "kind": "wreck",
+   "qid": "Q2206962",
+   "wikidataLabel": "SMS Karlsruhe",
+   "distanceM": 149,
+   "facts": {
+    "types": [
+     "cruiser",
+     "light cruiser",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "ship launching",
+      "1916-01-31T00:00:00Z"
+     ],
+     [
+      "shipwrecking",
+      ""
+     ]
+    ],
+    "operators": [
+     "Imperial German Navy"
+    ],
+    "builders": [
+     "Kaiserliche Werft Wilhelmshaven"
+    ],
+    "registry": [
+     "German Reich"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SMS Karlsruhe",
+    "itemDescription": "1916 Königsberg-class cruiser",
+    "article": "https://en.wikipedia.org/wiki/SMS_Karlsruhe_(1916)",
+    "length": "151.4"
+   }
+  },
+  {
+   "siteId": "327430e1-6b1f-4901-822d-4a1bfa165c0e",
+   "siteName": "HMCS Annapolis",
+   "country": "Canada",
+   "kind": "wreck",
+   "qid": "Q5630698",
+   "wikidataLabel": "HMCS Annapolis",
+   "distanceM": 58,
+   "facts": {
+    "types": [
+     "destroyer",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "ship launching",
+      "1963-04-27T00:00:00Z"
+     ],
+     [
+      "keel laying",
+      "1961-09-02T00:00:00Z"
+     ],
+     [
+      "ship decommissioning",
+      "1996-11-15T00:00:00Z"
+     ],
+     [
+      "ship disposal",
+      "2015-04-04T00:00:00Z"
+     ],
+     [
+      "ship commissioning",
+      "1964-12-19T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Royal Canadian Navy"
+    ],
+    "builders": [
+     "Halifax Shipyard"
+    ],
+    "registry": [
+     "Canada"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "HMCS Annapolis",
+    "itemDescription": "1963 Annapolis-class destroyer",
+    "article": "https://en.wikipedia.org/wiki/HMCS_Annapolis_(DDH_265)",
+    "serviceEntry": "1964-12-19T00:00:00Z",
+    "retirement": "1996-11-15T00:00:00Z",
+    "length": "111.6"
+   }
+  },
+  {
+   "siteId": "3315e650-f5d2-492b-93e5-65c4a6e10032",
+   "siteName": "HMS Scylla, wreck",
+   "country": "United Kingdom",
+   "kind": "wreck",
+   "qid": "Q5634261",
+   "wikidataLabel": "HMS Scylla",
+   "distanceM": 354,
+   "facts": {
+    "types": [
+     "frigate",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "ship launching",
+      "1968-08-08T00:00:00Z"
+     ],
+     [
+      "keel laying",
+      "1967-05-17T00:00:00Z"
+     ],
+     [
+      "ship decommissioning",
+      "1993-12-01T00:00:00Z"
+     ],
+     [
+      "ship commissioning",
+      "1970-02-12T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Royal Navy"
+    ],
+    "builders": [
+     "HMNB Devonport"
+    ],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "HMS Scylla",
+    "itemDescription": "1968 Leander-class frigate",
+    "article": "https://en.wikipedia.org/wiki/HMS_Scylla_(F71)",
+    "serviceEntry": "1970-02-12T00:00:00Z"
+   }
+  },
+  {
+   "siteId": "3480e44a-687e-40e3-ba70-64a8fd0b7668",
+   "siteName": "Shaab Abu Nuhas",
+   "country": "Egypt",
+   "kind": "wreck",
+   "qid": "Q335216",
+   "wikidataLabel": "Sha‘ab Abū Nuhās",
+   "distanceM": 540,
+   "facts": {
+    "types": [
+     "coral reef",
+     "reef",
+     "shipwreck",
+     "recreational dive site"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Sha‘ab Abū Nuhās",
+    "itemDescription": "Egyptian coral reef and dive site in the Straits of Gubal in the south of the Gulf of Suez",
+    "article": "https://en.wikipedia.org/wiki/Sha%CA%BDb_Abu_Nu%C4%A7as"
+   }
+  },
+  {
+   "siteId": "34cff89c-ec50-4198-875e-0e1949d03cc6",
+   "siteName": "Dunraven, wreck",
+   "country": "Egypt",
+   "kind": "wreck",
+   "qid": "Q1266243",
+   "wikidataLabel": "SS Dunraven",
+   "distanceM": 403,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "recreational dive site",
+     "steamship"
+    ],
+    "events": [
+     [
+      "sinking",
+      "1876-04-22T00:00:00Z"
+     ],
+     [
+      "ship launching",
+      "1873-01-01T00:00:00Z"
+     ]
+    ],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "United Kingdom"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SS Dunraven",
+    "itemDescription": "ship launched in 1873",
+    "article": "https://en.wikipedia.org/wiki/SS_Dunraven"
+   }
+  },
+  {
+   "siteId": "35db0660-2367-4bd5-ba0b-19d7bb712a11",
+   "siteName": "P31 Wreck",
+   "country": "Malta",
+   "kind": "wreck",
+   "qid": "Q11711020",
+   "wikidataLabel": "P31",
+   "distanceM": 1186,
+   "facts": {
+    "types": [
+     "minesweeper",
+     "patrol vessel",
+     "shipwreck",
+     "recreational dive site"
+    ],
+    "events": [
+     [
+      "keel laying",
+      "1968-12-12T00:00:00Z"
+     ],
+     [
+      "ship commissioning",
+      "1969-10-18T00:00:00Z"
+     ],
+     [
+      "ship launching",
+      "1969-06-18T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Maritime Squadron of the Armed Forces of Malta",
+     "East German Navy"
+    ],
+    "builders": [
+     "Peene-Werft"
+    ],
+    "registry": [
+     "East Germany",
+     "Malta"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "P31",
+    "itemDescription": "1969 Project 89 Kondor minesweeper scuttled for use as a recreational dive site off Malta",
+    "article": "https://en.wikipedia.org/wiki/Maltese_patrol_boat_P31",
+    "serviceEntry": "1969-01-01T00:00:00Z"
+   }
+  },
+  {
+   "siteId": "36e12549-aa50-412d-b22c-99f3f2b2c2b4",
+   "siteName": "SS Dunraven Wreck",
+   "country": "Egypt",
+   "kind": "wreck",
+   "qid": "Q1266243",
+   "wikidataLabel": "SS Dunraven",
+   "distanceM": 263,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "recreational dive site",
+     "steamship"
+    ],
+    "events": [
+     [
+      "sinking",
+      "1876-04-22T00:00:00Z"
+     ],
+     [
+      "ship launching",
+      "1873-01-01T00:00:00Z"
+     ]
+    ],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "United Kingdom"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SS Dunraven",
+    "itemDescription": "ship launched in 1873",
+    "article": "https://en.wikipedia.org/wiki/SS_Dunraven"
+   }
+  },
+  {
+   "siteId": "399b820f-def9-4f00-be10-fa17c949a4eb",
+   "siteName": "Cedarville (Wrack)",
+   "country": "United States of America",
+   "kind": "wreck",
+   "qid": "Q7393344",
+   "wikidataLabel": "SS Cedarville",
+   "distanceM": 240,
+   "facts": {
+    "types": [
+     "ship"
+    ],
+    "events": [
+     [
+      "shipwrecking",
+      "1965-05-07T00:00:00Z"
+     ]
+    ],
+    "operators": [],
+    "builders": [
+     "Great Lakes Engineering Works"
+    ],
+    "registry": [
+     "United States"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SS Cedarville",
+    "itemDescription": "great lakes bulk carrier wrecked in a collision",
+    "article": "https://en.wikipedia.org/wiki/SS_Cedarville"
+   }
+  },
+  {
+   "siteId": "3a060474-3c09-41f2-b0ca-0dd8cd3dfc0a",
+   "siteName": "Edmund Fitzgerald",
+   "country": "Canada",
+   "kind": "wreck",
+   "qid": "Q1286267",
+   "wikidataLabel": "SS Edmund Fitzgerald",
+   "distanceM": 62,
+   "facts": {
+    "types": [
+     "archaeological site",
+     "shipwreck",
+     "lake freighter"
+    ],
+    "events": [
+     [
+      "shipwrecking",
+      "1975-11-10T00:00:00Z"
+     ],
+     [
+      "grounding",
+      "1969-01-01T00:00:00Z"
+     ],
+     [
+      "rediscovery",
+      "1975-11-14T00:00:00Z"
+     ],
+     [
+      "ship collision",
+      "1970-01-01T00:00:00Z"
+     ]
+    ],
+    "operators": [],
+    "builders": [
+     "Great Lakes Engineering Works"
+    ],
+    "registry": [
+     "United States"
+    ],
+    "heritage": [
+     "marine archaeological site"
+    ],
+    "causes": [],
+    "itemLabel": "SS Edmund Fitzgerald",
+    "itemDescription": "American Great Lakes freighter",
+    "article": "https://en.wikipedia.org/wiki/SS_Edmund_Fitzgerald",
+    "serviceEntry": "1958-01-01T00:00:00Z",
+    "length": "222.2",
+    "deaths": "29"
+   }
+  },
+  {
+   "siteId": "3a5bc52e-57d6-4261-b79f-a28c1f9d7e8f",
+   "siteName": "Lofthus",
+   "country": "United States of America",
+   "kind": "wreck",
+   "qid": "Q6666695",
+   "wikidataLabel": "Lofthus",
+   "distanceM": 0,
+   "facts": {
+    "types": [
+     "barque",
+     "archaeological site",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "shipwrecking",
+      "1898-01-01T00:00:00Z"
+     ]
+    ],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "United Kingdom of Great Britain and Ireland",
+     "Norway"
+    ],
+    "heritage": [
+     "National Register of Historic Places listed place"
+    ],
+    "causes": [],
+    "itemLabel": "Lofthus",
+    "itemDescription": "Norwegian shipwreck near Boynton Beach, Florida",
+    "article": "https://en.wikipedia.org/wiki/Lofthus_(shipwreck)",
+    "serviceEntry": "1868-01-01T00:00:00Z",
+    "retirement": "1898-01-01T00:00:00Z"
+   }
+  },
+  {
+   "siteId": "3af5135e-ba6a-49a0-b690-544f7057749c",
+   "siteName": "RMS Rhone",
+   "country": "United Kingdom",
+   "kind": "wreck",
+   "qid": "Q1664018",
+   "wikidataLabel": "RMS Rhone",
+   "distanceM": 793,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "passenger vessel",
+     "steamship"
+    ],
+    "events": [
+     [
+      "destruction",
+      "1867-10-29T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Royal Mail Steam Packet Company"
+    ],
+    "builders": [
+     "Millwall Iron Works"
+    ],
+    "registry": [
+     "United Kingdom"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "RMS Rhone",
+    "article": "https://en.wikipedia.org/wiki/RMS_Rhone",
+    "length": "94.5"
+   }
+  },
+  {
+   "siteId": "3cc9c803-d97c-4f2f-a716-3c5a01f066ce",
+   "siteName": "Kitsugawa Maru",
+   "country": "United States of America",
+   "kind": "wreck",
+   "qid": "Q106355015",
+   "wikidataLabel": "Kitsugawa Maru",
+   "distanceM": 9,
+   "facts": {
+    "types": [
+     "shipwreck"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Kitsugawa Maru",
+    "itemDescription": "World War II-era Japanese freighter ship",
+    "article": "https://en.wikipedia.org/wiki/Kizugawa_Maru"
+   }
+  },
+  {
+   "siteId": "3e4e8868-210d-4d5b-b7d5-81a450ce0921",
+   "siteName": "SMS König",
+   "country": "United Kingdom",
+   "kind": "wreck",
+   "qid": "Q819361",
+   "wikidataLabel": "SMS König",
+   "distanceM": 1802,
+   "facts": {
+    "types": [
+     "battleship",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "shipwrecking",
+      ""
+     ],
+     [
+      "ship commissioning",
+      "1914-08-10T00:00:00Z"
+     ],
+     [
+      "ship launching",
+      "1913-03-01T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Imperial German Navy"
+    ],
+    "builders": [
+     "Kaiserliche Werft Wilhelmshaven"
+    ],
+    "registry": [
+     "German Reich"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SMS König",
+    "itemDescription": "1913 König-class battleship",
+    "article": "https://en.wikipedia.org/wiki/SMS_K%C3%B6nig",
+    "length": "175.4"
+   }
+  },
+  {
+   "siteId": "41f5504f-8ef1-480a-8cad-ce0ca8f0b2e3",
+   "siteName": "SS Maori, wreck",
+   "country": "South Africa",
+   "kind": "wreck",
+   "qid": "Q7394006",
+   "wikidataLabel": "SS Maori",
+   "distanceM": 623,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "recreational dive site",
+     "shoreline dive site"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "South Africa"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SS Maori",
+    "itemDescription": "shoreline historical wreck in Leeugat Bay on the Cape Peninsula west coast",
+    "article": "https://en.wikipedia.org/wiki/SS_Maori_(1893)"
+   }
+  },
+  {
+   "siteId": "47374a35-f8bd-4950-a00e-db5889e3ae99",
+   "siteName": "HMS Southwold",
+   "country": "Malta",
+   "kind": "wreck",
+   "qid": "Q11861041",
+   "wikidataLabel": "HMS Southwold",
+   "distanceM": 1490,
+   "facts": {
+    "types": [
+     "destroyer",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "ship commissioning",
+      "1941-10-09T00:00:00Z"
+     ],
+     [
+      "keel laying",
+      "1940-06-18T00:00:00Z"
+     ],
+     [
+      "ship launching",
+      "1941-05-29T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Royal Navy"
+    ],
+    "builders": [
+     "J. Samuel White"
+    ],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "HMS Southwold",
+    "itemDescription": "1941 Hunt-class destroyer",
+    "article": "https://en.wikipedia.org/wiki/HMS_Southwold",
+    "serviceEntry": "1941-10-09T00:00:00Z"
+   }
+  },
+  {
+   "siteId": "49df5c92-93cd-4b19-993e-9745b248a0d9",
+   "siteName": "SS Hesper (Wreck)",
+   "country": "United States",
+   "kind": "wreck",
+   "qid": "Q5745788",
+   "wikidataLabel": "Hesper",
+   "distanceM": 111,
+   "facts": {
+    "types": [
+     "bulk carrier",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "shipwrecking",
+      "1905-05-04T00:00:00Z"
+     ]
+    ],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "United States"
+    ],
+    "heritage": [
+     "National Register of Historic Places listed place"
+    ],
+    "causes": [],
+    "itemLabel": "Hesper",
+    "itemDescription": "bulk-freighter steamship that sank in Lake Superior",
+    "article": "https://en.wikipedia.org/wiki/SS_Hesper"
+   }
+  },
+  {
+   "siteId": "4a15e151-4471-4322-9465-30aa06ed1fb7",
+   "siteName": "Dunraven",
+   "country": "Egypt",
+   "kind": "wreck",
+   "qid": "Q1266243",
+   "wikidataLabel": "SS Dunraven",
+   "distanceM": 0,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "recreational dive site",
+     "steamship"
+    ],
+    "events": [
+     [
+      "sinking",
+      "1876-04-22T00:00:00Z"
+     ],
+     [
+      "ship launching",
+      "1873-01-01T00:00:00Z"
+     ]
+    ],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "United Kingdom"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SS Dunraven",
+    "itemDescription": "ship launched in 1873",
+    "article": "https://en.wikipedia.org/wiki/SS_Dunraven"
+   }
+  },
+  {
+   "siteId": "53c52dbb-834e-4cc1-90a6-10badc712a25",
+   "siteName": "SS Valencia",
+   "country": "Canada",
+   "kind": "wreck",
+   "qid": "Q940184",
+   "wikidataLabel": "SS Valencia",
+   "distanceM": 94,
+   "facts": {
+    "types": [
+     "steamboat",
+     "shipwreck"
+    ],
+    "events": [],
+    "operators": [
+     "Pacific Steam Whaling Company v. United States",
+     "Ward Line",
+     "Pacific Coast Steamship Company",
+     "United States Navy"
+    ],
+    "builders": [
+     "William Cramp & Sons"
+    ],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SS Valencia",
+    "itemDescription": "steamboat",
+    "article": "https://en.wikipedia.org/wiki/SS_Valencia",
+    "length": "77"
+   }
+  },
+  {
+   "siteId": "5420e401-8fc9-4a8a-a27f-4fb930a4f83a",
+   "siteName": "Al Munassir Wreck",
+   "country": "Oman",
+   "kind": "wreck",
+   "qid": "Q24282860",
+   "wikidataLabel": "Al Munassir",
+   "distanceM": 262,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "artificial reef",
+     "amphibious warfare vessel"
+    ],
+    "events": [
+     [
+      "ship launching",
+      "1978-07-25T00:00:00Z"
+     ],
+     [
+      "keel laying",
+      "1977-07-04T00:00:00Z"
+     ],
+     [
+      "ship commissioning",
+      "1979-01-31T00:00:00Z"
+     ],
+     [
+      "shipwrecking",
+      "2003-04-22T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Royal Navy of Oman"
+    ],
+    "builders": [
+     "Brooke Marine"
+    ],
+    "registry": [
+     "Oman"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Al Munassir",
+    "itemDescription": "amphibious warfare vessel operated by the Royal Navy of Oman",
+    "article": "https://en.wikipedia.org/wiki/Omani_ship_Al_Munassir",
+    "serviceEntry": "1979-01-01T00:00:00Z",
+    "length": "84.1"
+   }
+  },
+  {
+   "siteId": "56765e8b-4882-469a-a89b-0307c2840677",
+   "siteName": "Erlaufsee",
+   "country": "Austria",
+   "kind": "lake",
+   "qid": "Q1355335",
+   "wikidataLabel": "Erlaufsee",
+   "distanceM": 524,
+   "facts": {
+    "types": [
+     "lake"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Erlaufsee",
+    "itemDescription": "lake in the Ybbstal Alps at the border Lower Austria / Styria",
+    "length": "1500",
+    "depth": "38",
+    "area": "580000"
+   }
+  },
+  {
+   "siteId": "572df91d-362b-45f1-8eac-4560e0849ead",
+   "siteName": "SS Pendleton",
+   "country": "United States of America",
+   "kind": "wreck",
+   "qid": "Q18217088",
+   "wikidataLabel": "SS Pendleton",
+   "distanceM": 9,
+   "facts": {
+    "types": [
+     "tanker",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "ship launching",
+      "1944-01-21T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "United States Navy"
+    ],
+    "builders": [
+     "Kaiser Company (Portland, Or.)"
+    ],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SS Pendleton",
+    "itemDescription": "1944 T2 tanker",
+    "article": "https://en.wikipedia.org/wiki/SS_Pendleton"
+   }
+  },
+  {
+   "siteId": "59bd0af1-b74a-45d5-a160-4ce707b25dac",
+   "siteName": "Tokai Maru (Wreck)",
+   "country": "Guam",
+   "kind": "wreck",
+   "qid": "Q16901792",
+   "wikidataLabel": "Tokai Maru",
+   "distanceM": 217,
+   "facts": {
+    "types": [
+     "archaeological site",
+     "shipwreck"
+    ],
+    "events": [],
+    "operators": [
+     "Imperial Japanese Navy"
+    ],
+    "builders": [
+     "Mitsubishi Heavy Industries"
+    ],
+    "registry": [
+     "Empire of Japan"
+    ],
+    "heritage": [
+     "National Register of Historic Places listed place"
+    ],
+    "causes": [],
+    "itemLabel": "Tokai Maru",
+    "itemDescription": "Japanese passenger-cargo ship built by the Mitsubishi Heavy Industries Shipyard",
+    "article": "https://en.wikipedia.org/wiki/Tokai_Maru"
+   }
+  },
+  {
+   "siteId": "5f44cc15-df3a-4094-be41-2cc9dd152411",
+   "siteName": "RMS Rhone (Wreck)",
+   "country": "Virgin Islands, British",
+   "kind": "wreck",
+   "qid": "Q1664018",
+   "wikidataLabel": "RMS Rhone",
+   "distanceM": 11,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "passenger vessel",
+     "steamship"
+    ],
+    "events": [
+     [
+      "destruction",
+      "1867-10-29T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Royal Mail Steam Packet Company"
+    ],
+    "builders": [
+     "Millwall Iron Works"
+    ],
+    "registry": [
+     "United Kingdom"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "RMS Rhone",
+    "article": "https://en.wikipedia.org/wiki/RMS_Rhone",
+    "length": "94.5"
+   }
+  },
+  {
+   "siteId": "6045335a-aa32-4a93-b91a-a5bc0e5b6293",
+   "siteName": "U-352 (Wrack)",
+   "country": "United States of America",
+   "kind": "wreck",
+   "qid": "Q32804",
+   "wikidataLabel": "U-352",
+   "distanceM": 106,
+   "facts": {
+    "types": [
+     "U-boat",
+     "shipwreck",
+     "recreational dive site"
+    ],
+    "events": [
+     [
+      "order",
+      "1939-09-23T00:00:00Z"
+     ],
+     [
+      "keel laying",
+      "1940-03-11T00:00:00Z"
+     ],
+     [
+      "ship launching",
+      "1941-05-07T00:00:00Z"
+     ],
+     [
+      "ship commissioning",
+      "1941-08-28T00:00:00Z"
+     ],
+     [
+      "shipwrecking",
+      "1942-05-09T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Kriegsmarine"
+    ],
+    "builders": [
+     "Flensburger Schiffbau-Gesellschaft"
+    ],
+    "registry": [
+     "Nazi Germany"
+    ],
+    "heritage": [
+     "National Register of Historic Places listed place"
+    ],
+    "causes": [],
+    "itemLabel": "U-352",
+    "itemDescription": "1941 Type VIIC submarine",
+    "article": "https://en.wikipedia.org/wiki/German_submarine_U-352"
+   }
+  },
+  {
+   "siteId": "661247c6-dafd-4882-b30f-f215fd57a661",
+   "siteName": "SMS Dresden",
+   "country": "United Kingdom",
+   "kind": "wreck",
+   "qid": "Q543593",
+   "wikidataLabel": "SMS Dresden",
+   "distanceM": 2485,
+   "facts": {
+    "types": [
+     "cruiser",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "ship launching",
+      "1917-04-25T00:00:00Z"
+     ],
+     [
+      "ship commissioning",
+      "1918-03-28T00:00:00Z"
+     ],
+     [
+      "shipwrecking",
+      ""
+     ]
+    ],
+    "operators": [
+     "Imperial German Navy"
+    ],
+    "builders": [
+     "Blohm+Voss"
+    ],
+    "registry": [
+     "German Reich",
+     "United Kingdom"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SMS Dresden",
+    "itemDescription": "1917 Cöln-class cruiser",
+    "article": "https://en.wikipedia.org/wiki/SMS_Dresden_(1917)",
+    "serviceEntry": "1918-03-28T00:00:00Z",
+    "length": "155.5"
+   }
+  },
+  {
+   "siteId": "67bfa810-65da-44b3-8531-4fc8324a58c4",
+   "siteName": "SS Copenhagen (Wreck)",
+   "country": "United States",
+   "kind": "wreck",
+   "qid": "Q11679610",
+   "wikidataLabel": "SS Copenhagen (1898)",
+   "distanceM": 7,
+   "facts": {
+    "types": [
+     "archaeological site",
+     "shipwreck",
+     "steamship"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "United States"
+    ],
+    "heritage": [
+     "National Register of Historic Places listed place"
+    ],
+    "causes": [],
+    "itemLabel": "SS Copenhagen (1898)",
+    "itemDescription": "shipwreck near Lauderdale-by-the-Sea, Florida",
+    "article": "https://en.wikipedia.org/wiki/SS_Copenhagen_(1898)",
+    "serviceEntry": "1898-02-22T00:00:00Z"
+   }
+  },
+  {
+   "siteId": "6accbf69-1fdd-4d85-94ba-65820c4cc595",
+   "siteName": "Hańcza, Parking 2",
+   "country": "Poland",
+   "kind": "lake",
+   "qid": "Q1423135",
+   "wikidataLabel": "Hańcza",
+   "distanceM": 576,
+   "facts": {
+    "types": [
+     "lake"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Hańcza",
+    "itemDescription": "the deepest lake in Poland",
+    "article": "https://en.wikipedia.org/wiki/Ha%C5%84cza",
+    "length": "4500",
+    "depth": "108.5",
+    "area": "3114000"
+   }
+  },
+  {
+   "siteId": "6bf0f057-53b5-4a92-aa7e-2385d0eed0c3",
+   "siteName": "Yolanda House Reef",
+   "country": "Egypt",
+   "kind": "wreck",
+   "qid": "Q18763256",
+   "wikidataLabel": "The Yolanda",
+   "distanceM": 346,
+   "facts": {
+    "types": [
+     "ship"
+    ],
+    "events": [
+     [
+      "shipwrecking",
+      "1980-04-01T00:00:00Z"
+     ]
+    ],
+    "operators": [],
+    "builders": [
+     "Euskalduna"
+    ],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "The Yolanda",
+    "itemDescription": "Cypriot cargo ship-wreck",
+    "article": "https://en.wikipedia.org/wiki/Yolanda_(ship)",
+    "serviceEntry": "1964-01-01T00:00:00Z",
+    "length": "74.8",
+    "tonnage": "1153"
+   }
+  },
+  {
+   "siteId": "7054b3c4-5d6e-44f5-9bab-e20741c1149a",
+   "siteName": "Yunnan: Fuxian Lake",
+   "country": "China",
+   "kind": "lake",
+   "qid": "Q127016",
+   "wikidataLabel": "Fuxian Lake",
+   "distanceM": 2598,
+   "facts": {
+    "types": [
+     "lake"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Fuxian Lake",
+    "itemDescription": "lake",
+    "article": "https://en.wikipedia.org/wiki/Fuxian_Lake",
+    "length": "30000",
+    "depth": "155",
+    "area": "211000000"
+   }
+  },
+  {
+   "siteId": "70d26afc-fc78-499e-bf84-d8c53ee4c374",
+   "siteName": "Zenobia",
+   "country": "Cyprus",
+   "kind": "wreck",
+   "qid": "Q2603065",
+   "wikidataLabel": "MS Zenobia",
+   "distanceM": 264,
+   "facts": {
+    "types": [
+     "roll-on/roll-off ship",
+     "shipwreck"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [
+     "Kockums"
+    ],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "MS Zenobia",
+    "itemDescription": "Challenger-class RO-RO ferry which sank in June 1980",
+    "article": "https://en.wikipedia.org/wiki/MS_Zenobia",
+    "serviceEntry": "1979-01-01T00:00:00Z",
+    "length": "178",
+    "tonnage": "12000"
+   }
+  },
+  {
+   "siteId": "7333fae9-e49c-4a2f-b09f-9a87acc4390e",
+   "siteName": "Tabarka (block ship)",
+   "country": "United Kingdom",
+   "kind": "wreck",
+   "qid": "Q103771662",
+   "wikidataLabel": "Tabarka",
+   "distanceM": 116,
+   "facts": {
+    "types": [
+     "ship",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "shipwrecking",
+      ""
+     ]
+    ],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Tabarka",
+    "itemDescription": "shipwreck off the Scottish coast"
+   }
+  },
+  {
+   "siteId": "74d089d8-18b5-4b3c-8d43-610fa2db5f43",
+   "siteName": "Antilla (Wreck)",
+   "country": "Aruba",
+   "kind": "wreck",
+   "qid": "Q576959",
+   "wikidataLabel": "MS Antilla",
+   "distanceM": 83,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "recreational dive site",
+     "steamship"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [
+     "Deutsche Werft"
+    ],
+    "registry": [
+     "Nazi Germany"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "MS Antilla",
+    "itemDescription": "ship",
+    "article": "https://en.wikipedia.org/wiki/SS_Antilla_(1939)",
+    "retirement": "1940-05-10T00:00:00Z",
+    "length": "121.4",
+    "tonnage": "4363"
+   }
+  },
+  {
+   "siteId": "74fc722c-7e5e-4769-9ff8-ca14083594e5",
+   "siteName": "SMS Cöln",
+   "country": "United Kingdom",
+   "kind": "wreck",
+   "qid": "Q155159",
+   "wikidataLabel": "SMS Cöln",
+   "distanceM": 225,
+   "facts": {
+    "types": [
+     "cruiser",
+     "light cruiser",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "ship commissioning",
+      "1918-01-17T00:00:00Z"
+     ],
+     [
+      "ship launching",
+      "1916-10-05T00:00:00Z"
+     ],
+     [
+      "shipwrecking",
+      ""
+     ]
+    ],
+    "operators": [
+     "Imperial German Navy"
+    ],
+    "builders": [
+     "Blohm+Voss"
+    ],
+    "registry": [
+     "German Reich"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SMS Cöln",
+    "itemDescription": "1916 Cöln-class cruiser",
+    "article": "https://en.wikipedia.org/wiki/SMS_C%C3%B6ln_(1916)",
+    "length": "155.5"
+   }
+  },
+  {
+   "siteId": "794333fd-cf9a-448c-a98d-cbbc920fb9bb",
+   "siteName": "U-1105 \"Black Panther\" German U-Boat Sub",
+   "country": "United States of America",
+   "kind": "wreck",
+   "qid": "Q321154",
+   "wikidataLabel": "U-1105",
+   "distanceM": 328,
+   "facts": {
+    "types": [
+     "U-boat",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "scuttling",
+      "1949-09-19T00:00:00Z"
+     ],
+     [
+      "capitulation",
+      "1945-05-10T00:00:00Z"
+     ],
+     [
+      "ship launching",
+      "1944-04-20T00:00:00Z"
+     ],
+     [
+      "keel laying",
+      "1943-07-06T00:00:00Z"
+     ],
+     [
+      "ship commissioning",
+      "1944-06-03T00:00:00Z"
+     ],
+     [
+      "order",
+      "1941-10-14T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Royal Navy",
+     "Kriegsmarine",
+     "United States Navy"
+    ],
+    "builders": [
+     "Nordseewerke"
+    ],
+    "registry": [],
+    "heritage": [
+     "National Register of Historic Places listed place"
+    ],
+    "causes": [],
+    "itemLabel": "U-1105",
+    "itemDescription": "1944 Type VII C/41 submarine",
+    "article": "https://en.wikipedia.org/wiki/German_submarine_U-1105"
+   }
+  },
+  {
+   "siteId": "7acedccc-b245-4771-8a58-6090c79db9e5",
+   "siteName": "USCG Duane (Wreck)",
+   "country": "United States",
+   "kind": "wreck",
+   "qid": "Q7866066",
+   "wikidataLabel": "USCGC Duane",
+   "distanceM": 3696,
+   "facts": {
+    "types": [
+     "cutter",
+     "archaeological site",
+     "shipwreck",
+     "artificial reef"
+    ],
+    "events": [
+     [
+      "ship launching",
+      "1936-06-03T00:00:00Z"
+     ],
+     [
+      "scuttling",
+      "1987-11-27T00:00:00Z"
+     ],
+     [
+      "keel laying",
+      "1935-05-01T00:00:00Z"
+     ],
+     [
+      "ship decommissioning",
+      "1985-08-01T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "United States Navy"
+    ],
+    "builders": [
+     "Philadelphia Naval Shipyard"
+    ],
+    "registry": [
+     "United States"
+    ],
+    "heritage": [
+     "National Register of Historic Places listed place"
+    ],
+    "causes": [],
+    "itemLabel": "USCGC Duane",
+    "itemDescription": "1936 Treasury-class cutter",
+    "article": "https://en.wikipedia.org/wiki/USCGC_Duane"
+   }
+  },
+  {
+   "siteId": "7b8720a6-7103-5fb4-a547-c05ed186b7f0",
+   "siteName": "USS NEW HAMPSHIRE",
+   "country": "United States",
+   "kind": "wreck",
+   "qid": "Q11653806",
+   "wikidataLabel": "USS New Hampshire",
+   "distanceM": 39,
+   "facts": {
+    "types": [
+     "ship of the line",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "ship commissioning",
+      "1864-05-13T00:00:00Z"
+     ],
+     [
+      "scuttling",
+      "1922-07-01T00:00:00Z"
+     ],
+     [
+      "ship launching",
+      "1864-04-23T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "United States Navy"
+    ],
+    "builders": [],
+    "registry": [
+     "United States"
+    ],
+    "heritage": [
+     "National Register of Historic Places listed place"
+    ],
+    "causes": [],
+    "itemLabel": "USS New Hampshire",
+    "itemDescription": "New Hampshire named ship",
+    "article": "https://en.wikipedia.org/wiki/USS_New_Hampshire_(1864)",
+    "serviceEntry": "1864-04-23T00:00:00Z"
+   }
+  },
+  {
+   "siteId": "7bebab29-c521-4877-9e58-c16da91bc4fd",
+   "siteName": "USS Massachusetts (BB-2)",
+   "country": "United States of America",
+   "kind": "wreck",
+   "qid": "Q2697074",
+   "wikidataLabel": "USS Massachusetts",
+   "distanceM": 71,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "pre-dreadnought battleship"
+    ],
+    "events": [
+     [
+      "striking",
+      "1920-11-22T00:00:00Z"
+     ],
+     [
+      "ship decommissioning",
+      "1919-03-31T00:00:00Z"
+     ],
+     [
+      "ship decommissioning",
+      "1914-05-23T00:00:00Z"
+     ],
+     [
+      "order",
+      "1890-06-30T00:00:00Z"
+     ],
+     [
+      "ship recommissioning",
+      "1917-06-09T00:00:00Z"
+     ],
+     [
+      "ship reclassification",
+      "1919-03-28T00:00:00Z"
+     ],
+     [
+      "ship commissioning",
+      "1896-06-10T00:00:00Z"
+     ],
+     [
+      "ship recommissioning",
+      "1910-05-02T00:00:00Z"
+     ],
+     [
+      "ship launching",
+      "1893-06-10T00:00:00Z"
+     ],
+     [
+      "ship decommissioning",
+      "1906-01-08T00:00:00Z"
+     ],
+     [
+      "scuttling",
+      "1921-01-06T00:00:00Z"
+     ],
+     [
+      "keel laying",
+      "1891-06-25T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "United States Navy"
+    ],
+    "builders": [
+     "William Cramp & Sons"
+    ],
+    "registry": [
+     "United States"
+    ],
+    "heritage": [
+     "National Register of Historic Places listed place"
+    ],
+    "causes": [],
+    "itemLabel": "USS Massachusetts",
+    "itemDescription": "1893 Indiana-class battleship",
+    "article": "https://en.wikipedia.org/wiki/USS_Massachusetts_(BB-2)",
+    "serviceEntry": "1896-06-10T00:00:00Z",
+    "retirement": "1920-11-22T00:00:00Z",
+    "length": "106.9594"
+   }
+  },
+  {
+   "siteId": "825e1e00-f8b3-58cf-9f40-bcd5fd0e02ce",
+   "siteName": "PENDLETON",
+   "country": "United States",
+   "kind": "wreck",
+   "qid": "Q18217088",
+   "wikidataLabel": "SS Pendleton",
+   "distanceM": 1,
+   "facts": {
+    "types": [
+     "tanker",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "ship launching",
+      "1944-01-21T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "United States Navy"
+    ],
+    "builders": [
+     "Kaiser Company (Portland, Or.)"
+    ],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SS Pendleton",
+    "itemDescription": "1944 T2 tanker",
+    "article": "https://en.wikipedia.org/wiki/SS_Pendleton"
+   }
+  },
+  {
+   "siteId": "85480fdd-b4f3-4264-bcd3-ac0e8ee16f23",
+   "siteName": "Wolfgangsee",
+   "country": "Austria",
+   "kind": "lake",
+   "qid": "Q871584",
+   "wikidataLabel": "Wolfgangsee",
+   "distanceM": 1350,
+   "facts": {
+    "types": [
+     "lake"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Wolfgangsee",
+    "itemDescription": "lake in the Salzkammergut in Upper Austria and Salzburg",
+    "article": "https://en.wikipedia.org/wiki/Lake_Wolfgang",
+    "length": "11500",
+    "depth": "114",
+    "area": "13000000"
+   }
+  },
+  {
+   "siteId": "8c161359-1ca5-4345-830b-4f009aab4b2e",
+   "siteName": "Ingrid Horn",
+   "country": "Sweden",
+   "kind": "wreck",
+   "qid": "Q10659277",
+   "wikidataLabel": "Ingrid Horn",
+   "distanceM": 574,
+   "facts": {
+    "types": [
+     "shipwreck"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "Sweden"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Ingrid Horn"
+   }
+  },
+  {
+   "siteId": "8c196225-fc5e-43b7-b627-b41da4675d1d",
+   "siteName": "Rio de Janeiro Maru",
+   "country": "Federated States of Micronesia",
+   "kind": "wreck",
+   "qid": "Q11281434",
+   "wikidataLabel": "Rio de Janeiro Maru",
+   "distanceM": 35,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "boat"
+    ],
+    "events": [
+     [
+      "sinking",
+      "1944-02-17T00:00:00Z"
+     ]
+    ],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Rio de Janeiro Maru"
+   }
+  },
+  {
+   "siteId": "8cc74f1b-ea4a-4902-89fe-40564f9ba7eb",
+   "siteName": "Relitto Haven",
+   "country": "Italy",
+   "kind": "wreck",
+   "qid": "Q959696",
+   "wikidataLabel": "MT Haven",
+   "distanceM": 2187,
+   "facts": {
+    "types": [
+     "oil tanker",
+     "shipwreck"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "Cyprus"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "MT Haven",
+    "itemDescription": "crude oil carrier that sank off the coast of Genoa, Italy in 1991",
+    "article": "https://en.wikipedia.org/wiki/MT_Haven",
+    "serviceEntry": "1973-01-01T00:00:00Z",
+    "length": "334.02",
+    "tonnage": "109700"
+   }
+  },
+  {
+   "siteId": "8f0745bb-0fbf-4481-a396-fe01d7b1dcbc",
+   "siteName": "Main Beach Wreck - Tassie III",
+   "country": "Australia",
+   "kind": "wreck",
+   "qid": "Q6720117",
+   "wikidataLabel": "MV Tassie III",
+   "distanceM": 30,
+   "facts": {
+    "types": [
+     "shipwreck"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "MV Tassie III",
+    "itemDescription": "motor vessel in United States Army, wrecked in Australia",
+    "article": "https://en.wikipedia.org/wiki/MV_Tassie_III"
+   }
+  },
+  {
+   "siteId": "90f62104-a9a7-4b2e-b3c6-0109b3b5b7b4",
+   "siteName": "SS Tarpon",
+   "country": "United States of America",
+   "kind": "wreck",
+   "qid": "Q7394441",
+   "wikidataLabel": "SS Tarpon",
+   "distanceM": 14,
+   "facts": {
+    "types": [
+     "archaeological site",
+     "shipwreck"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [
+     "National Register of Historic Places listed place"
+    ],
+    "causes": [],
+    "itemLabel": "SS Tarpon",
+    "itemDescription": "archaeological site in Bay County, United States of America",
+    "article": "https://en.wikipedia.org/wiki/SS_Tarpon"
+   }
+  },
+  {
+   "siteId": "9a37565d-1701-41ec-971c-bd1f53b5ff46",
+   "siteName": "Zenobia Wreck, Cyprus",
+   "country": "Cyprus",
+   "kind": "wreck",
+   "qid": "Q2603065",
+   "wikidataLabel": "MS Zenobia",
+   "distanceM": 1064,
+   "facts": {
+    "types": [
+     "roll-on/roll-off ship",
+     "shipwreck"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [
+     "Kockums"
+    ],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "MS Zenobia",
+    "itemDescription": "Challenger-class RO-RO ferry which sank in June 1980",
+    "article": "https://en.wikipedia.org/wiki/MS_Zenobia",
+    "serviceEntry": "1979-01-01T00:00:00Z",
+    "length": "178",
+    "tonnage": "12000"
+   }
+  },
+  {
+   "siteId": "9bd331fe-e49c-43d1-b58d-e631d73eafd1",
+   "siteName": "Antilla Shipwreck",
+   "country": "Aruba",
+   "kind": "wreck",
+   "qid": "Q576959",
+   "wikidataLabel": "MS Antilla",
+   "distanceM": 1459,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "recreational dive site",
+     "steamship"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [
+     "Deutsche Werft"
+    ],
+    "registry": [
+     "Nazi Germany"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "MS Antilla",
+    "itemDescription": "ship",
+    "article": "https://en.wikipedia.org/wiki/SS_Antilla_(1939)",
+    "retirement": "1940-05-10T00:00:00Z",
+    "length": "121.4",
+    "tonnage": "4363"
+   }
+  },
+  {
+   "siteId": "a0005094-194b-4b02-ac1e-1adde4def1f4",
+   "siteName": "Hilma Hooker (Wreck) (43)",
+   "country": "Bonaire, Sint Eustatius and Saba",
+   "kind": "wreck",
+   "qid": "Q1618842",
+   "wikidataLabel": "Hilma Hooker",
+   "distanceM": 79,
+   "facts": {
+    "types": [
+     "cargo ship",
+     "shipwreck"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [
+     "Van der Giessen de Noord"
+    ],
+    "registry": [
+     "Netherlands"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Hilma Hooker",
+    "itemDescription": "ship",
+    "article": "https://en.wikipedia.org/wiki/Hilma_Hooker",
+    "length": "71.79"
+   }
+  },
+  {
+   "siteId": "a259ed05-affe-456d-b20a-d0e268ddea21",
+   "siteName": "SS Umbria",
+   "country": "Sudan",
+   "kind": "wreck",
+   "qid": "Q2478173",
+   "wikidataLabel": "SS Umbria",
+   "distanceM": 19,
+   "facts": {
+    "types": [
+     "ship",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "ship launching",
+      "1911-12-30T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Royal Italian Navy"
+    ],
+    "builders": [
+     "Reiherstieg Schiffswerfte & Maschinenfabrik"
+    ],
+    "registry": [
+     "Germany"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SS Umbria",
+    "itemDescription": "Italian Shipwreck",
+    "article": "https://en.wikipedia.org/wiki/SS_Umbria",
+    "length": "155.45"
+   }
+  },
+  {
+   "siteId": "a9f3fd40-b952-48bd-a240-b8cb011838dc",
+   "siteName": "USCGC Duane (Wreck)",
+   "country": "United States of America",
+   "kind": "wreck",
+   "qid": "Q7866066",
+   "wikidataLabel": "USCGC Duane",
+   "distanceM": 16,
+   "facts": {
+    "types": [
+     "cutter",
+     "archaeological site",
+     "shipwreck",
+     "artificial reef"
+    ],
+    "events": [
+     [
+      "ship launching",
+      "1936-06-03T00:00:00Z"
+     ],
+     [
+      "scuttling",
+      "1987-11-27T00:00:00Z"
+     ],
+     [
+      "keel laying",
+      "1935-05-01T00:00:00Z"
+     ],
+     [
+      "ship decommissioning",
+      "1985-08-01T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "United States Navy"
+    ],
+    "builders": [
+     "Philadelphia Naval Shipyard"
+    ],
+    "registry": [
+     "United States"
+    ],
+    "heritage": [
+     "National Register of Historic Places listed place"
+    ],
+    "causes": [],
+    "itemLabel": "USCGC Duane",
+    "itemDescription": "1936 Treasury-class cutter",
+    "article": "https://en.wikipedia.org/wiki/USCGC_Duane"
+   }
+  },
+  {
+   "siteId": "aa34c434-abf3-44f6-8769-133df28bb359",
+   "siteName": "Fuschlsee",
+   "country": "Austria",
+   "kind": "lake",
+   "qid": "Q877064",
+   "wikidataLabel": "Fuschlsee",
+   "distanceM": 1870,
+   "facts": {
+    "types": [
+     "lake"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Fuschlsee",
+    "itemDescription": "lake in Salzburg, Austria",
+    "article": "https://en.wikipedia.org/wiki/Fuschlsee",
+    "length": "4200",
+    "depth": "37",
+    "area": "2650000"
+   }
+  },
+  {
+   "siteId": "af1d740c-13f6-4738-b47b-f6de8c77709c",
+   "siteName": "Hańcza Parking 3",
+   "country": "Poland",
+   "kind": "lake",
+   "qid": "Q1423135",
+   "wikidataLabel": "Hańcza",
+   "distanceM": 489,
+   "facts": {
+    "types": [
+     "lake"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Hańcza",
+    "itemDescription": "the deepest lake in Poland",
+    "article": "https://en.wikipedia.org/wiki/Ha%C5%84cza",
+    "length": "4500",
+    "depth": "108.5",
+    "area": "3114000"
+   }
+  },
+  {
+   "siteId": "b5f1e901-785b-4269-9894-c22537901749",
+   "siteName": "HMS Pandora - Pandora Entrance - GBR",
+   "country": "Australia",
+   "kind": "wreck",
+   "qid": "Q1565170",
+   "wikidataLabel": "HMS Pandora",
+   "distanceM": 315,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "post ship"
+    ],
+    "events": [
+     [
+      "ship commissioning",
+      "1779-05-01T00:00:00Z"
+     ],
+     [
+      "ship completed",
+      "1779-07-03T00:00:00Z"
+     ],
+     [
+      "ship launching",
+      "1779-05-17T00:00:00Z"
+     ],
+     [
+      "keel laying",
+      "1778-03-02T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Royal Navy"
+    ],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "HMS Pandora",
+    "itemDescription": "1779 Porcupine-class post ship",
+    "article": "https://en.wikipedia.org/wiki/HMS_Pandora_(1779)",
+    "serviceEntry": "1779-01-01T00:00:00Z",
+    "length": "38.5"
+   }
+  },
+  {
+   "siteId": "b9c895c3-44fd-4be8-a9b0-ccbf883b6a2c",
+   "siteName": "The Madeira (Wreck)",
+   "country": "United States",
+   "kind": "wreck",
+   "qid": "Q6726829",
+   "wikidataLabel": "Madeira",
+   "distanceM": 656,
+   "facts": {
+    "types": [
+     "archaeological site",
+     "shipwreck",
+     "schooner barge"
+    ],
+    "events": [
+     [
+      "shipwrecking",
+      "1905-11-28T00:00:00Z"
+     ]
+    ],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "United States"
+    ],
+    "heritage": [
+     "National Register of Historic Places listed place"
+    ],
+    "causes": [],
+    "itemLabel": "Madeira",
+    "itemDescription": "shipwreck",
+    "article": "https://en.wikipedia.org/wiki/Madeira_(ship)",
+    "serviceEntry": "1900-01-01T00:00:00Z"
+   }
+  },
+  {
+   "siteId": "badaaa1f-68f5-4df8-b5c0-901d95fdff49",
+   "siteName": "Kitsugawa Maru (Wreck)",
+   "country": "Guam",
+   "kind": "wreck",
+   "qid": "Q106355015",
+   "wikidataLabel": "Kitsugawa Maru",
+   "distanceM": 238,
+   "facts": {
+    "types": [
+     "shipwreck"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Kitsugawa Maru",
+    "itemDescription": "World War II-era Japanese freighter ship",
+    "article": "https://en.wikipedia.org/wiki/Kizugawa_Maru"
+   }
+  },
+  {
+   "siteId": "bb5a81fd-f431-4d1b-931a-8514594d3276",
+   "siteName": "Shark & Yolanda Reef - Ras Mohammed",
+   "country": "Egypt",
+   "kind": "wreck",
+   "qid": "Q18763256",
+   "wikidataLabel": "The Yolanda",
+   "distanceM": 236,
+   "facts": {
+    "types": [
+     "ship"
+    ],
+    "events": [
+     [
+      "shipwrecking",
+      "1980-04-01T00:00:00Z"
+     ]
+    ],
+    "operators": [],
+    "builders": [
+     "Euskalduna"
+    ],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "The Yolanda",
+    "itemDescription": "Cypriot cargo ship-wreck",
+    "article": "https://en.wikipedia.org/wiki/Yolanda_(ship)",
+    "serviceEntry": "1964-01-01T00:00:00Z",
+    "length": "74.8",
+    "tonnage": "1153"
+   }
+  },
+  {
+   "siteId": "bbecd76f-32bf-40df-ba18-f0c30546f034",
+   "siteName": "Alastor",
+   "country": "United Kingdom",
+   "kind": "wreck",
+   "qid": "Q103909785",
+   "wikidataLabel": "Alastor",
+   "distanceM": 272,
+   "facts": {
+    "types": [
+     "corvette",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "shipwrecking",
+      ""
+     ]
+    ],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Alastor",
+    "itemDescription": "shipwreck off the Scottish coast"
+   }
+  },
+  {
+   "siteId": "cc08e180-dd85-4628-b270-ba72bb0a6f07",
+   "siteName": "Blausee",
+   "country": "Switzerland",
+   "kind": "lake",
+   "qid": "Q689873",
+   "wikidataLabel": "Blausee",
+   "distanceM": 25,
+   "facts": {
+    "types": [
+     "lake"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Blausee",
+    "itemDescription": "small lake in the Kander valley above Kandergrund at 887 m",
+    "article": "https://en.wikipedia.org/wiki/Blausee",
+    "depth": "12",
+    "area": "6400"
+   }
+  },
+  {
+   "siteId": "ceedcb28-0eda-487e-9bb0-1935350b5f1a",
+   "siteName": "Yolanda Reef",
+   "country": "Egypt",
+   "kind": "wreck",
+   "qid": "Q18763256",
+   "wikidataLabel": "The Yolanda",
+   "distanceM": 223,
+   "facts": {
+    "types": [
+     "ship"
+    ],
+    "events": [
+     [
+      "shipwrecking",
+      "1980-04-01T00:00:00Z"
+     ]
+    ],
+    "operators": [],
+    "builders": [
+     "Euskalduna"
+    ],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "The Yolanda",
+    "itemDescription": "Cypriot cargo ship-wreck",
+    "article": "https://en.wikipedia.org/wiki/Yolanda_(ship)",
+    "serviceEntry": "1964-01-01T00:00:00Z",
+    "length": "74.8",
+    "tonnage": "1153"
+   }
+  },
+  {
+   "siteId": "d7296dad-41ea-49c7-bd35-6369cf33f6bd",
+   "siteName": "Furesø",
+   "country": "Denmark",
+   "kind": "lake",
+   "qid": "Q2181714",
+   "wikidataLabel": "Furesø",
+   "distanceM": 1742,
+   "facts": {
+    "types": [
+     "lake",
+     "Special Area of Conservation"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Furesø",
+    "itemDescription": "lake in Denmark",
+    "article": "https://en.wikipedia.org/wiki/Fures%C3%B8_(lake)",
+    "length": "4000",
+    "depth": "37.7",
+    "area": "9350000"
+   }
+  },
+  {
+   "siteId": "d8c8ca98-893e-403c-9993-6123b1ad375b",
+   "siteName": "Le Roraima (épave)",
+   "country": "France",
+   "kind": "wreck",
+   "qid": "Q994565",
+   "wikidataLabel": "SS Roraima",
+   "distanceM": 362,
+   "facts": {
+    "types": [
+     "steamboat",
+     "shipwreck"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [
+     "conflagration",
+     "1902 eruption of Mount Pelée"
+    ],
+    "itemLabel": "SS Roraima",
+    "itemDescription": "steamboat, now a shipwreck in the bay of Saint-Pierre, Martinique",
+    "serviceEntry": "1883-06-05T00:00:00Z",
+    "retirement": "1902-05-11T00:00:00Z",
+    "length": "103.63"
+   }
+  },
+  {
+   "siteId": "da6b790b-d0b3-425f-b1c8-de142127443d",
+   "siteName": "Louis Sheid",
+   "country": "United Kingdom",
+   "kind": "wreck",
+   "qid": "Q7393976",
+   "wikidataLabel": "Louis Sheid",
+   "distanceM": 246,
+   "facts": {
+    "types": [
+     "watercraft",
+     "general cargo ship"
+    ],
+    "events": [
+     [
+      "shipwrecking",
+      "1939-12-07T00:00:00Z"
+     ],
+     [
+      "ship launching",
+      "1920-02-04T00:00:00Z"
+     ]
+    ],
+    "operators": [],
+    "builders": [
+     "Rickmers Werft"
+    ],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "Louis Sheid",
+    "itemDescription": "Belgian ship sunk off Devon on 1939. Now a recreational dive site",
+    "article": "https://en.wikipedia.org/wiki/SS_Louis_Sheid",
+    "serviceEntry": "1920-01-01T00:00:00Z",
+    "length": "130",
+    "tonnage": "6057"
+   }
+  },
+  {
+   "siteId": "db41246d-51f1-4cf7-9871-52c75531c488",
+   "siteName": "SMS Brummer",
+   "country": "United Kingdom",
+   "kind": "wreck",
+   "qid": "Q1546204",
+   "wikidataLabel": "SMS Brummer",
+   "distanceM": 118,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "minelaying cruiser"
+    ],
+    "events": [
+     [
+      "ship commissioning",
+      "1916-04-02T00:00:00Z"
+     ],
+     [
+      "shipwrecking",
+      ""
+     ],
+     [
+      "ship launching",
+      "1915-12-11T00:00:00Z"
+     ],
+     [
+      "keel laying",
+      "1915-04-24T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Imperial German Navy"
+    ],
+    "builders": [
+     "AG Vulcan Stettin"
+    ],
+    "registry": [
+     "German Reich"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SMS Brummer",
+    "itemDescription": "1915 Brummer-class cruiser",
+    "article": "https://en.wikipedia.org/wiki/SMS_Brummer",
+    "serviceEntry": "1916-04-02T00:00:00Z",
+    "length": "140.4"
+   }
+  },
+  {
+   "siteId": "e05e36ea-ef4f-4f5d-9202-da86e5e28b79",
+   "siteName": "Shark &amp; Yolanda Reef",
+   "country": "Egypt",
+   "kind": "wreck",
+   "qid": "Q18763256",
+   "wikidataLabel": "The Yolanda",
+   "distanceM": 220,
+   "facts": {
+    "types": [
+     "ship"
+    ],
+    "events": [
+     [
+      "shipwrecking",
+      "1980-04-01T00:00:00Z"
+     ]
+    ],
+    "operators": [],
+    "builders": [
+     "Euskalduna"
+    ],
+    "registry": [],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "The Yolanda",
+    "itemDescription": "Cypriot cargo ship-wreck",
+    "article": "https://en.wikipedia.org/wiki/Yolanda_(ship)",
+    "serviceEntry": "1964-01-01T00:00:00Z",
+    "length": "74.8",
+    "tonnage": "1153"
+   }
+  },
+  {
+   "siteId": "e514bcc1-19c7-4532-b327-ce1827d3f964",
+   "siteName": "LE RORAIMA",
+   "country": "France",
+   "kind": "wreck",
+   "qid": "Q994565",
+   "wikidataLabel": "SS Roraima",
+   "distanceM": 72,
+   "facts": {
+    "types": [
+     "steamboat",
+     "shipwreck"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [],
+    "registry": [],
+    "heritage": [],
+    "causes": [
+     "conflagration",
+     "1902 eruption of Mount Pelée"
+    ],
+    "itemLabel": "SS Roraima",
+    "itemDescription": "steamboat, now a shipwreck in the bay of Saint-Pierre, Martinique",
+    "serviceEntry": "1883-06-05T00:00:00Z",
+    "retirement": "1902-05-11T00:00:00Z",
+    "length": "103.63"
+   }
+  },
+  {
+   "siteId": "ec04a8d4-0095-4c1d-907c-2e35593e31ef",
+   "siteName": "HMS Maori",
+   "country": "Malta",
+   "kind": "wreck",
+   "qid": "Q495405",
+   "wikidataLabel": "HMS Maori",
+   "distanceM": 449,
+   "facts": {
+    "types": [
+     "destroyer",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "keel laying",
+      "1936-07-06T00:00:00Z"
+     ],
+     [
+      "ship commissioning",
+      "1938-12-05T00:00:00Z"
+     ],
+     [
+      "ship completed",
+      "1938-11-30T00:00:00Z"
+     ],
+     [
+      "ship launching",
+      "1937-09-02T00:00:00Z"
+     ],
+     [
+      "shipwrecking",
+      "1942-02-12T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Royal Navy"
+    ],
+    "builders": [
+     "Fairfield Shipbuilding and Engineering Company"
+    ],
+    "registry": [
+     "United Kingdom"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "HMS Maori",
+    "itemDescription": "1937 Tribal-class destroyer",
+    "article": "https://en.wikipedia.org/wiki/HMS_Maori_(F24)",
+    "serviceEntry": "1938-12-05T00:00:00Z",
+    "length": "114.9"
+   }
+  },
+  {
+   "siteId": "f3ad2f8c-021b-4175-a7b4-78607f7393a4",
+   "siteName": "SS Antilla Wreck",
+   "country": "Netherlands",
+   "kind": "wreck",
+   "qid": "Q576959",
+   "wikidataLabel": "MS Antilla",
+   "distanceM": 1129,
+   "facts": {
+    "types": [
+     "shipwreck",
+     "recreational dive site",
+     "steamship"
+    ],
+    "events": [],
+    "operators": [],
+    "builders": [
+     "Deutsche Werft"
+    ],
+    "registry": [
+     "Nazi Germany"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "MS Antilla",
+    "itemDescription": "ship",
+    "article": "https://en.wikipedia.org/wiki/SS_Antilla_(1939)",
+    "retirement": "1940-05-10T00:00:00Z",
+    "length": "121.4",
+    "tonnage": "4363"
+   }
+  },
+  {
+   "siteId": "ff02fb0c-3322-4dab-8184-fdd1b11fb1c9",
+   "siteName": "Vamar Shipwreck Site",
+   "country": "United States of America",
+   "kind": "wreck",
+   "qid": "Q7912923",
+   "wikidataLabel": "Vamar Shipwreck Site",
+   "distanceM": 0,
+   "facts": {
+    "types": [
+     "gunboat",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "shipwrecking",
+      "1942-03-21T00:00:00Z"
+     ]
+    ],
+    "operators": [],
+    "builders": [],
+    "registry": [
+     "United Kingdom",
+     "United States"
+    ],
+    "heritage": [
+     "National Register of Historic Places listed place"
+    ],
+    "causes": [],
+    "itemLabel": "Vamar Shipwreck Site",
+    "article": "https://en.wikipedia.org/wiki/Vamar_Shipwreck_Site"
+   }
+  },
+  {
+   "siteId": "ffbab9a5-3df8-4bda-b901-9e61aea9d8e4",
+   "siteName": "SMS Markgraf",
+   "country": "United Kingdom",
+   "kind": "wreck",
+   "qid": "Q481485",
+   "wikidataLabel": "SMS Markgraf",
+   "distanceM": 89,
+   "facts": {
+    "types": [
+     "battleship",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "ship launching",
+      "1913-06-04T00:00:00Z"
+     ],
+     [
+      "shipwrecking",
+      "1919-06-21T00:00:00Z"
+     ],
+     [
+      "ship commissioning",
+      "1914-10-01T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Imperial German Navy"
+    ],
+    "builders": [
+     "AG Weser"
+    ],
+    "registry": [
+     "German Reich",
+     "United Kingdom"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "SMS Markgraf",
+    "itemDescription": "1913 König-class battleship",
+    "article": "https://en.wikipedia.org/wiki/SMS_Markgraf",
+    "length": "175.4"
+   }
+  },
+  {
+   "siteId": "ffc43ebd-7885-4a0c-ac10-7f20456337b3",
+   "siteName": "Adelaide (Wreck)",
+   "country": "Australia",
+   "kind": "wreck",
+   "qid": "Q2494128",
+   "wikidataLabel": "HMAS Adelaide",
+   "distanceM": 455,
+   "facts": {
+    "types": [
+     "frigate",
+     "shipwreck"
+    ],
+    "events": [
+     [
+      "ship launching",
+      "1978-06-21T00:00:00Z"
+     ],
+     [
+      "keel laying",
+      "1977-07-29T00:00:00Z"
+     ],
+     [
+      "ship commissioning",
+      "1980-11-15T00:00:00Z"
+     ],
+     [
+      "ship decommissioning",
+      "2008-01-19T00:00:00Z"
+     ]
+    ],
+    "operators": [
+     "Royal Australian Navy",
+     "United States Navy"
+    ],
+    "builders": [
+     "Todd Pacific Shipyards Corporation"
+    ],
+    "registry": [
+     "Australia"
+    ],
+    "heritage": [],
+    "causes": [],
+    "itemLabel": "HMAS Adelaide",
+    "itemDescription": "1978 Adelaide-class frigate",
+    "article": "https://en.wikipedia.org/wiki/HMAS_Adelaide_(FFG_01)"
+   }
+  }
+ ]
+}
