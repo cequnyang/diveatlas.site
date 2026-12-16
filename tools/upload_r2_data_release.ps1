@@ -44,6 +44,7 @@ $appendableStartupDataPaths = @(
     'data/dive-sites-v7.js',
     'data/dive-site-search-locations-v6.json.gz',
     'data/dive-site-summaries-v7.json.gz',
+    'data/dive-site-summaries-v8.json.gz',
     'data/dive-sites-v8.js'
 )
 

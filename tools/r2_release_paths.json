@@ -3,7 +3,7 @@
   "datasets": {
     "dive-sites.js": "data/dive-sites-v7.js",
     "dive-site-search-locations.json.gz": "data/dive-site-search-locations-v6.json.gz",
-    "dive-site-summaries.json.gz": "data/dive-site-summaries-v7.json.gz"
+    "dive-site-summaries.json.gz": "data/dive-site-summaries-v8.json.gz"
   },
   "detailRecords": {
     "local": "data/dive-site-details/v1",
