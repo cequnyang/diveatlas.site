@@ -312,6 +312,35 @@
       'Bagikan situs selam ini', 'Dela den här dykplatsen',
       'Del dette dykkestedet'
     ]],
+    // The shared header's buttons and the title's bookmark, until the trip
+    // panel (with the same words from the map's trip copy) takes them over.
+    ['Share this page', [
+      '分享此页面', 'Compartir esta página',
+      'Diese Seite teilen', 'Partager cette page',
+      'このページを共有', 'Compartilhar esta página',
+      'Condividi questa pagina', 'Поделиться этой страницей',
+      '이 페이지 공유', 'Deze pagina delen',
+      'Bagikan halaman ini', 'Dela den här sidan',
+      'Del denne siden'
+    ]],
+    ['My trips', [
+      '我的行程', 'Mis viajes',
+      'Meine Reisen', 'Mes voyages',
+      'マイトリップ', 'Minhas viagens',
+      'I miei viaggi', 'Мои поездки',
+      '내 여행', 'Mijn reizen',
+      'Perjalanan saya', 'Mina resor',
+      'Mine reiser'
+    ]],
+    ['Save to trip', [
+      '保存到行程', 'Guardar en un viaje',
+      'In einer Reise speichern', 'Enregistrer dans un voyage',
+      '旅行に保存', 'Guardar numa viagem',
+      'Salva in un viaggio', 'Сохранить в поездку',
+      '여행에 저장', 'Opslaan in een reis',
+      'Simpan ke perjalanan', 'Spara i en resa',
+      'Lagre i en reise'
+    ]],
     ['Location hierarchy', [
       '位置层级', 'Jerarquía de ubicación',
       'Standorthierarchie', 'Hiérarchie des lieux',

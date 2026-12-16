@@ -553,8 +553,10 @@
       if (dialog.open) { origin = null; selectionFeedback = null; dialog.close(); }
     });
     let previousLocale = locale();
-    new MutationObserver(() => {
-      if (locale() === previousLocale) return;
+    // Pages without the map fetch a language's trip copy after switching to it
+    // and then send diveatlas:trip-copy-change to show it (relocalize(true)).
+    const relocalize = force => {
+      if (!force && locale() === previousLocale) return;
       previousLocale = locale();
       button.setAttribute('aria-label',tr('myTrips')); button.title = tr('myTrips');
       panel.setAttribute('aria-label',tr('savedSites'));
@@ -591,7 +593,9 @@
         if (selectionFeedback) announce(selectionFeedback,false);
       } else if (!feedback.hidden && lastFeedback) announce(lastFeedback.message,lastFeedback.action);
       updateButtons();
-    }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+    };
+    new MutationObserver(() => relocalize(false)).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+    document.addEventListener('diveatlas:trip-copy-change', () => relocalize(true));
     adapter.onContextChange(remember);
     // Popup content is rebuilt by localization, viewport changes and marker refreshes.
     new MutationObserver(updateButtons).observe(document.body,{childList:true,subtree:true});
