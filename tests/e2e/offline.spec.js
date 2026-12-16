@@ -56,3 +56,53 @@ test('API requests are left to the network',async({page})=>{
   expect(cached.filter(path=>path.startsWith('/api/'))).toEqual([]);
   expect(cached).toContain('/offline.html');
 });
+// One visit only: the page loads before sw.js is in control, so js/offline-support.js
+// hands the page and its files to the worker once it is ready.
+async function visitOnce(page,path){
+  await page.goto(path);
+  await expect.poll(()=>page.evaluate(async p=>{for(const name of await caches.keys())if(name.startsWith('diveatlas-pages-')&&await (await caches.open(name)).match(p))return true;return false;},path),{timeout:30000}).toBe(true);
+  // Let the worker finish saving the page's files.
+  await expect.poll(()=>page.evaluate(async()=>{let n=0;for(const name of await caches.keys())n+=(await (await caches.open(name)).keys()).length;return n;}),{timeout:30000}).toBeGreaterThan(20);
+  await page.waitForTimeout(1500);
+}
+
+test('after a single visit the map opens offline with saved trips and an offline notice',async({page,context})=>{
+  test.setTimeout(120000);
+  await page.addInitScript(([trips,tripValue])=>{if(!localStorage.getItem(trips))localStorage.setItem(trips,tripValue);},
+    [TRIPS,JSON.stringify({version:1,active:'t',trips:[{id:'t',name:'Bali in May',month:5,sites:[{id:'s',name:'Crystal Bay',lat:-8.7,lng:115.4}],context:null}]})]);
+  await page.route(/openfreemap/,route=>route.abort());
+  await visitOnce(page,'/');
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page).not.toHaveTitle(/Offline/);
+  await expect(page.locator('#map')).toBeVisible();
+  await expect(page.locator('#offlineNotice')).toContainText('You’re offline');
+  await page.locator('#savedTripsButton').click();
+  await expect(page.locator('#savedTripsPanel')).toContainText('Crystal Bay');
+  await context.setOffline(false);
+});
+
+test('a dive site opened once opens offline; sign-in links offline show the notice instead',async({page,context})=>{
+  test.setTimeout(90000);
+  await page.route(/openfreemap/,route=>route.abort());
+  await visitOnce(page,'/dive-sites/richelieu-rock/');
+  const title=await page.locator('h1').first().textContent();
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator('h1').first()).toHaveText(title);
+  await expect(page.locator('#offlineNotice')).toBeVisible();
+  await page.evaluate(()=>{const a=document.createElement('a');a.href='/api/auth/google';a.id='testSignIn';a.textContent='Sign in';document.body.append(a);});
+  await page.locator('#testSignIn').click();
+  await expect(page.locator('h1').first()).toHaveText(title);
+  await context.setOffline(false);
+  await expect(page.locator('#offlineNotice')).toBeHidden();
+});
+
+test('share links and API calls never reach the worker caches',async({page})=>{
+  await visitTwice(page,'/contributions/');
+  await page.evaluate(()=>Promise.all([fetch('/api/auth/me').catch(()=>null),fetch('https://share.diveatlas.site/image/compare.jpg?x=1',{mode:'no-cors'}).catch(()=>null)]));
+  await page.evaluate(()=>navigator.serviceWorker.controller.postMessage({type:'diveatlas-keep',urls:['/api/auth/me','https://share.diveatlas.site/trip/abc/']}));
+  await page.waitForTimeout(500);
+  const cached=await page.evaluate(async()=>{const urls=[];for(const name of await caches.keys())for(const r of await (await caches.open(name)).keys())urls.push(r.url);return urls;});
+  expect(cached.filter(url=>url.includes('/api/')||url.includes('share.diveatlas.site'))).toEqual([]);
+});
