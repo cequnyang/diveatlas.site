@@ -14301,9 +14301,13 @@ function closeShareDialog() {
       && DIVE_SEARCH_INDEX.some(item => item.curatedSiteAliasKeys.includes(q));
     const qTokens = q.split(' ').filter(Boolean);
     const scored = [];
+    // Whether some site matched every word as typed, without a fuzzy edit;
+    // destination search then skips its typo fallback.
+    findDiveSites.foundAsTyped = false;
 
     for (const item of DIVE_SEARCH_INDEX) {
       let score = Infinity;
+      let usedFuzzy = false;
       const localizedNameKey = item.localizedNameKeys[currentLang] || (
         item.localizedNameKeys[currentLang] = normalizeDiveSearchText(
           getDiveSiteDisplayName(DIVE_SITES[item.index]).displayName
@@ -14312,6 +14316,7 @@ function closeShareDialog() {
       const localizedNameTokens = localizedNameKey.split(' ').filter(Boolean);
       const tokenScores = qTokens.map(queryToken => {
         let best = Infinity;
+        let bestFuzzy = false;
         item.fieldTokens.forEach((tokens, fieldIndex) => {
           if (fieldIndex === 2) tokens = tokens.concat(localizedNameTokens);
           let matchQuality = diveSearchTokenMatchScore(queryToken, tokens, 0);
@@ -14319,15 +14324,18 @@ function closeShareDialog() {
           if (fieldText === queryToken) matchQuality = Math.min(matchQuality, 0);
           else if (fieldText.startsWith(queryToken)) matchQuality = Math.min(matchQuality, 1);
           else if (fieldText.includes(queryToken)) matchQuality = Math.min(matchQuality, 2);
+          let fuzzy = false;
           if (!Number.isFinite(matchQuality) && !exactCjkAlias) {
             const distance = diveSearchFuzzyDistance(queryToken, tokens);
-            if (Number.isFinite(distance)) matchQuality = 20 + distance;
+            if (Number.isFinite(distance)) { matchQuality = 20 + distance; fuzzy = true; }
           }
           if (Number.isFinite(matchQuality)) {
             // Category priority is intentional: even a fuzzy country match outranks a site-name match.
-            best = Math.min(best, fieldIndex * 100 + matchQuality);
+            const value = fieldIndex * 100 + matchQuality;
+            if (value < best) { best = value; bestFuzzy = fuzzy; }
           }
         });
+        if (bestFuzzy) usedFuzzy = true;
         return best;
       });
       if (tokenScores.every(Number.isFinite)) score = tokenScores.reduce((total, value) => total + value, 0);
@@ -14339,6 +14347,7 @@ function closeShareDialog() {
       }
 
       if (Number.isFinite(score)) {
+        if (!usedFuzzy) findDiveSites.foundAsTyped = true;
         scored.push({
           index: item.index,
           score,
@@ -14863,7 +14872,8 @@ function closeShareDialog() {
     );
     diveSearchAreaCatalog ||= window.DiveAtlasAreaSearch.build(DIVE_SITES,DIVE_SITE_SEARCH_LOCATIONS);
     const destinations = window.DiveAtlasAreaSearch.destinations(diveSearchAreaCatalog, query,
-      siteIndex => diveSiteMatchesSearchFilters(DIVE_SITES[siteIndex]));
+      siteIndex => diveSiteMatchesSearchFilters(DIVE_SITES[siteIndex]),
+      {typos:!(query && findDiveSites.foundAsTyped)});
     // Filter changes refresh the current view; only a new query resets its navigation.
     const destinationState = query;
     const nextMatches = searchResultsMenu.groupDestinations(destinations,siteMatches,destinationState,groupedSearchText().showAll,groupedSearchText().back);

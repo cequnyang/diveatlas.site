@@ -244,10 +244,12 @@
       area.type === 'region' ? countryDisplayName(area.country,lang) || missingCountry[language] || missingCountry.en : ''
     ].filter(Boolean).join(' · ');
   }
-  function destinations(areas, query, acceptsSite = () => true) {
+  // options.typos: false when the same query already finds dive sites as
+  // typed, so a near spelling of a destination does not outrank them.
+  function destinations(areas, query, acceptsSite = () => true, options = {}) {
     // Keep the complete set for expansion. The menu controls the initial preview;
     // counts and extents honor the same active filters.
-    return search(areas,query).map(area => {
+    return search(areas,query,options).map(area => {
       const positions = area.siteIndices.map((index,at) => acceptsSite(index) ? at : -1).filter(at => at >= 0);
       return {...area, siteIndices:positions.map(at => area.siteIndices[at]), points:positions.map(at => area.points[at])};
     }).filter(area => area.siteIndices.length);
@@ -330,12 +332,12 @@
     }
     return total;
   }
-  function search(areas,query) {
+  function search(areas,query,options = {}) {
     const key = normalize(query), tokens = key.split(' ').filter(Boolean);
     if (!tokens.length) return [];
     const exactAlias = area => (area.type === 'country' ? searchAliases(area.name, []) : aliasesFor(area.name, area.country)).some(alias => normalize(alias) === key);
     const matches = areas.filter(area => tokens.every(token => area.search.includes(token)));
-    if (!matches.length) {
+    if (!matches.length && options.typos !== false) {
       const near = [];
       for (const area of areas) {
         const distance = typoDistance(key, area.typoIndex || (area.typoIndex = typoIndex(area.search)));

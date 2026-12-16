@@ -239,3 +239,13 @@ test('misspelled destinations fall back to close spellings without changing exac
   assert.equal(typoDistance('印度尼亚',typoIndex('印度尼西亚')),Infinity);
   assert.equal(typoDistance('raja amapt',typoIndex('Raja Ampat Indonesia')),1);
 });
+
+test('destination typos stay off when the query already finds dive sites as typed',() => {
+  const {destinations} = require('../../js/area-search');
+  const areas = build([site('a','Tifore Island','Indonesia',1,127,'Halmahera'),site('b','Dili Rock','Timor',-8,125,'Dili')],{});
+  // "Tifore" is two edits from "Timor": offered only when no site matches as typed.
+  assert.deepEqual(search(areas,'Tifore').map(area => area.name),['Timor','Dili']);
+  assert.deepEqual(search(areas,'Tifore',{typos:false}),[]);
+  assert.deepEqual(destinations(areas,'Tifore',() => true,{typos:false}),[]);
+  assert.deepEqual(destinations(areas,'Timor',() => true,{typos:false}).map(area => area.name),['Timor','Dili']);
+});

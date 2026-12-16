@@ -20,7 +20,7 @@
   const filterClear = document.getElementById('seoSiteSearchFilterClear');
   const mobileLayoutQuery = window.matchMedia('(max-width: 720px)');
   if (!slot || !section || !searchBox || !input || !results || !resultsScroll || !filterControls) return;
-  if (!window.DiveAtlasAreaSearch) await import('/js/area-search.js?v=40');
+  if (!window.DiveAtlasAreaSearch) await import('/js/area-search.js?v=41');
   await window.DiveAtlasAreaSearch.ready?.().catch(error => console.warn('Search aliases unavailable:', error));
   if (!window.DIVE_SITE_NAME_TRANSLATIONS) await import('/datasets/dive-site-name-translations.js?v=4')
     .catch(error => console.warn('Verified search names unavailable:', error));
@@ -290,6 +290,8 @@
               : site.normalizedName.includes(queryWords.join(' ')) ? 3 : 4;
       ranked.push({ site, rank });
     }
+    // Destination search skips its typo fallback when sites match as typed.
+    findMatches.foundAsTyped = ranked.length > 0;
     if (!ranked.length && queryWords.length) {
       // Nothing matches as typed: offer close spellings (one or two letters
       // off, or swapped) before the empty state. Name matches rank first.
@@ -339,9 +341,10 @@
     const query = input.value.trim();
     const filtersApplied = hasActiveFilters();
     const filters = activeFilters();
+    const siteResults = findMatches(query);
     const destinations = window.DiveAtlasAreaSearch.destinations(areas,query,
-      index => siteMatchesFilters(searchSites[index],filters));
-    commitMatches(menu.groupDestinations(destinations,findMatches(query),state,groupedText().showAll,groupedText().back));
+      index => siteMatchesFilters(searchSites[index],filters),{typos:!findMatches.foundAsTyped});
+    commitMatches(menu.groupDestinations(destinations,siteResults,state,groupedText().showAll,groupedText().back));
 
     if (!query && !filtersApplied) {
       menu.empty(groupedText().prompt);
