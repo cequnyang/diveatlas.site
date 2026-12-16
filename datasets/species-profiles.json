@@ -59,7 +59,19 @@
     "url": "http://www.wikidata.org/entity/Q46459944",
     "checked": "2026-12-15"
    },
-   "photo": null
+   "photo": {
+    "file": "File:Reef manta ray (Manta alfredi) - 49878449092.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Reef_manta_ray_%28Manta_alfredi%29_-_49878449092.jpg/960px-Reef_manta_ray_%28Manta_alfredi%29_-_49878449092.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 720,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Reef_manta_ray_(Manta_alfredi)_-_49878449092.jpg",
+    "title": "Reef manta ray (Manta alfredi) - 49878449092",
+    "creator": "Rickard Zerpe",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "checked": "2026-12-16"
+   },
+   "photo_file": "File:Reef manta ray (Manta alfredi) - 49878449092.jpg"
   },
   "Sphyrna lewini": {
    "description": {
@@ -96,7 +108,19 @@
     "url": "http://www.wikidata.org/entity/Q757353",
     "checked": "2026-12-15"
    },
-   "photo": null
+   "photo": {
+    "file": "File:Great hammerhead feeding, Bimini.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Great_hammerhead_feeding%2C_Bimini.jpg/960px-Great_hammerhead_feeding%2C_Bimini.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 640,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Great_hammerhead_feeding,_Bimini.jpg",
+    "title": "Great hammerhead feeding, Bimini",
+    "creator": "Stevelaycock21",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "checked": "2026-12-16"
+   },
+   "photo_file": "File:Great hammerhead feeding, Bimini.jpg"
   },
   "Triaenodon obesus": {
    "description": {
@@ -156,7 +180,19 @@
     "via": "English Wikipedia taxobox",
     "checked": "2026-12-16"
    },
-   "photo": null
+   "photo": {
+    "file": "File:Tortuga carey (Eretmochelys imbricata), Anilao, Filipinas, 2023-08-22, DD 15.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Tortuga_carey_%28Eretmochelys_imbricata%29%2C_Anilao%2C_Filipinas%2C_2023-08-22%2C_DD_15.jpg/960px-Tortuga_carey_%28Eretmochelys_imbricata%29%2C_Anilao%2C_Filipinas%2C_2023-08-22%2C_DD_15.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 640,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Tortuga_carey_(Eretmochelys_imbricata),_Anilao,_Filipinas,_2023-08-22,_DD_15.jpg",
+    "title": "Tortuga carey (Eretmochelys imbricata), Anilao, Filipinas, 2023-08-22, DD 15",
+    "creator": "Diego Delso",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "checked": "2026-12-16"
+   },
+   "photo_file": "File:Tortuga carey (Eretmochelys imbricata), Anilao, Filipinas, 2023-08-22, DD 15.jpg"
   },
   "Dugong dugon": {
    "description": {
@@ -169,7 +205,19 @@
     "url": "http://www.wikidata.org/entity/Q129544",
     "checked": "2026-12-15"
    },
-   "photo": null
+   "photo": {
+    "file": "File:Dugong. Seekuh. Дюгонь. Rotes Meer.. DSCF0900WI.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Dugong._Seekuh._%D0%94%D1%8E%D0%B3%D0%BE%D0%BD%D1%8C._Rotes_Meer.._DSCF0900WI.jpg/960px-Dugong._Seekuh._%D0%94%D1%8E%D0%B3%D0%BE%D0%BD%D1%8C._Rotes_Meer.._DSCF0900WI.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 659,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Dugong._Seekuh._%D0%94%D1%8E%D0%B3%D0%BE%D0%BD%D1%8C._Rotes_Meer.._DSCF0900WI.jpg",
+    "title": "Dugong. Seekuh. Дюгонь. Rotes Meer.. DSCF0900WI",
+    "creator": "Kora27",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "checked": "2026-12-16"
+   },
+   "photo_file": "File:Dugong. Seekuh. Дюгонь. Rotes Meer.. DSCF0900WI.jpg"
   },
   "Mola mola": {
    "description": {
