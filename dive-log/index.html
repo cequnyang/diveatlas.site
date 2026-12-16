@@ -20,7 +20,7 @@
 <script src="/js/site-header.js?v=13" defer></script>
 <link rel="stylesheet" href="/assets/scroll-wheel.css?v=1">
 <link rel="stylesheet" href="/vendor/maplibre-gl@5.24.1/maplibre-gl.css">
-<link rel="stylesheet" href="/assets/dive-log.css?v=1">
+<link rel="stylesheet" href="/assets/dive-log.css?v=6">
 </head>
 <body class="dive-log-page seo-browse-layout">
 <header class="site-header"><a class="brand" href="/" aria-label="DiveAtlas home"><img src="/assets/diveatlas-logo.svg?v=3" alt="DiveAtlas"></a><div class="top-menu-version" data-version="0.0.1" aria-label="DiveAtlas version 0.0.1" hidden>v0.0.1</div></header>
@@ -38,6 +38,12 @@
     <p class="dive-log__empty" data-dive-log-text="empty">No dives logged yet. Open a dive site on the map and tap “I dived here”.</p>
     <a class="seo-secondary-button" href="/" data-dive-log-text="openMap">Open the map</a>
   </div>
+  <div class="dive-log__share" data-dive-log-share hidden>
+    <button class="seo-secondary-button" type="button" data-dive-log-share-button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7 8m5-5 5 5M3 14v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/></svg><span data-dive-log-text="share">Share my dive log</span></button>
+    <p class="dive-log__share-status" role="status" data-dive-log-share-status></p>
+    <input class="dive-log__share-url" type="url" readonly hidden data-dive-log-share-url aria-label="Share my dive log">
+  </div>
+  <div class="dive-log__shared-cta" data-dive-log-shared-cta hidden><a class="seo-primary-button" href="/dive-log/" data-dive-log-text="sharedCta">Start your own dive log</a></div>
   <div data-dive-log-list></div>
   <p class="dive-log__note" data-dive-log-note>Saved in this browser on this device only. Clearing browser data removes it.</p>
 </main>
@@ -50,7 +56,8 @@
 </nav></footer>
 <script src="/js/dive-log-i18n.js?v=1" defer></script>
 <script src="/js/dive-log.js?v=1" defer></script>
-<script src="/js/dive-log-page.js?v=2" defer></script>
+<script src="/js/dive-log-share.js?v=1" defer></script>
+<script src="/js/dive-log-page.js?v=3" defer></script>
 <script src="/js/data-assets-config.js"></script>
 <script src="/js/data-assets.js"></script>
 <script src="/js/seo-page-controls.js?v=43" defer></script>

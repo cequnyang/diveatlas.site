@@ -42,3 +42,12 @@ html[data-theme='dark'] .leaflet-popup .dive-log-toggle--icon.is-logged { color:
  .dive-site-popup--with-photo .bio-popup-title--share .dive-log-toggle--inline + .saved-trips-save--inline { margin-left:0; }
  .leaflet-popup .dive-log-toggle--icon svg { width:25px; height:25px; }
 }
+/* Sharing: the owner's share button, and the read-only view of a shared log. */
+.dive-log__share { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0 0 6px; }
+.dive-log__share button { gap:6px; }
+.dive-log__share svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.dive-log__share-status { flex:1 1 220px; margin:0; font-size:.86rem; color:var(--muted); }
+.dive-log__share-status:empty { display:none; }
+.dive-log__share-url { flex:1 1 100%; min-width:0; box-sizing:border-box; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:transparent; color:var(--text); font:inherit; font-size:.86rem; }
+.dive-log__shared-cta { margin:0 0 6px; }
+.dive-log__date-text { font-size:.86rem; color:var(--muted); }
