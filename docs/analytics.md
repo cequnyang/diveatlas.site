@@ -24,6 +24,13 @@ Events are sent with `navigator.sendBeacon` only on `diveatlas.site` / `www.dive
 | `share` | A share destination, copy link or native share is clicked | `platform`, `surface` |
 | `map_view` | The visitor picks a map view in Layers | `view` |
 | `welcome_finish` | The first-visit guide is finished or dismissed | `action` (`apply` / `close` / `escape`), `step` |
+| `trip_reminder` | A trip's reminder is switched on | `kind` (`on`) |
+| `site_open` | A dive-site popup or mobile sheet opens on the map (once per site per 30 s, as redraws reopen it) | `kind` (`map` / `search` / `link` / `trip`), `surface` (`popup` / `sheet`) |
+| `search_select` | A map search result is chosen | `kind` (`site` / `area`) |
+| `trip_open` | The trips panel is opened, or a shared trip link loads | `kind` (`own` / `shared`) |
+| `visit` | Once per browser session, on any page | `kind`: days since the previous visit (`new` / `same-day` / `1-6d` / `7-29d` / `30d+`) |
+
+`visit` keeps the date of the last visit (`diveatlas-last-visit`, `YYYY-MM-DD`) in `localStorage` and a once-per-session flag in `sessionStorage`. Neither holds an identifier, and neither is written where events are not sent (other hosts, Do Not Track, Global Privacy Control).
 
 Every event also carries the page type (`map`, `site`, `region`, …) and the interface language.
 
@@ -52,6 +59,22 @@ GROUP BY query ORDER BY searches DESC LIMIT 50;
 SELECT blob7 AS action, blob8 AS step, SUM(_sample_interval) AS visits
 FROM diveatlas_events WHERE index1 = 'welcome_finish'
 GROUP BY action, step;
+
+-- Core metric: dive sites saved or shared per week
+SELECT toStartOfWeek(timestamp) AS week, index1 AS event, SUM(_sample_interval) AS count
+FROM diveatlas_events
+WHERE index1 IN ('trip_save', 'share') AND timestamp > NOW() - INTERVAL '90' DAY
+GROUP BY week, event ORDER BY week;
+
+-- Returning visits: share of sessions whose previous visit was within a week
+SELECT blob9 AS since_last_visit, SUM(_sample_interval) AS sessions
+FROM diveatlas_events WHERE index1 = 'visit' AND timestamp > NOW() - INTERVAL '30' DAY
+GROUP BY since_last_visit;
+
+-- How dive sites get opened
+SELECT blob9 AS source, blob5 AS surface, SUM(_sample_interval) AS opens
+FROM diveatlas_events WHERE index1 = 'site_open' AND timestamp > NOW() - INTERVAL '30' DAY
+GROUP BY source, surface ORDER BY opens DESC;
 ```
 
 Analytics Engine keeps data for three months.

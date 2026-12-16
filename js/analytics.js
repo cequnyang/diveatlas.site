@@ -13,8 +13,14 @@
   const ENDPOINT = '/api/events';
   const HOSTS = new Set(['diveatlas.site', 'www.diveatlas.site']);
   const EVENTS = new Set([
-    'search_no_results', 'site_suggestion_open', 'trip_save', 'share', 'map_view', 'welcome_finish'
+    'search_no_results', 'site_suggestion_open', 'trip_save', 'share', 'map_view', 'welcome_finish',
+    'trip_reminder', 'site_open', 'search_select', 'trip_open', 'visit'
   ]);
+  // The date of the last visit, kept only where events are sent, so a visit
+  // can say how long since the previous one. No identifier is stored.
+  const LAST_VISIT_KEY = 'diveatlas-last-visit';
+  const SESSION_VISIT_KEY = 'diveatlas-visit-sent';
+  const DAY_MS = 24 * 60 * 60 * 1000;
   const PROP_KEYS = new Set(['platform', 'surface', 'view', 'action', 'step', 'q', 'lang', 'kind']);
   const MAX_VALUE = 60;
 
@@ -81,7 +87,31 @@
     if (target.closest('#diveSearchSuggestButton')) send('site_suggestion_open', { surface });
   }, true);
 
+  // One visit event per browser session, with the gap since the last visit:
+  // new, same-day, 1-6d, 7-29d or 30d+.
+  function visitGap(last, now) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(last || '')) return 'new';
+    const days = Math.floor((Date.parse(`${now}T00:00:00Z`) - Date.parse(`${last}T00:00:00Z`)) / DAY_MS);
+    if (!Number.isFinite(days) || days < 0) return 'new';
+    if (days === 0) return 'same-day';
+    if (days < 7) return '1-6d';
+    if (days < 30) return '7-29d';
+    return '30d+';
+  }
+  function sendVisit() {
+    if (!enabled()) return;
+    try {
+      if (window.sessionStorage.getItem(SESSION_VISIT_KEY)) return;
+      window.sessionStorage.setItem(SESSION_VISIT_KEY, '1');
+      const today = new Date().toISOString().slice(0, 10);
+      const kind = visitGap(window.localStorage.getItem(LAST_VISIT_KEY), today);
+      window.localStorage.setItem(LAST_VISIT_KEY, today);
+      send('visit', { kind });
+    } catch (_) {}
+  }
+
   const queued = Array.isArray(window.DiveAtlasAnalytics?.q) ? window.DiveAtlasAnalytics.q : [];
   window.DiveAtlasAnalytics = Object.freeze({ track: send, trackDebounced });
   queued.forEach(([name, props]) => send(name, props));
+  sendVisit();
 })();

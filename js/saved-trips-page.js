@@ -15,7 +15,7 @@
     ['DiveAtlasTripReminder', '/js/trip-reminder.js?v=1'],
     ['DiveAtlasTripCard', '/js/trip-card.js?v=2'],
     ['DiveAtlasShare', '/js/share-dialog.js?v=3'],
-    ['DiveAtlasSavedTrips', '/js/saved-trips.js?v=25']
+    ['DiveAtlasSavedTrips', '/js/saved-trips.js?v=26']
   ];
   const STYLES = ['/assets/map-welcome.css?v=5', '/assets/site-contributions.css?v=3', '/assets/share-dialog.css?v=3', '/assets/saved-trips.css?v=24', '/assets/saved-trips-page.css?v=1'];
 
