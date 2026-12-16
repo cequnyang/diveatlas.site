@@ -27,7 +27,6 @@ test('API calls, the worker itself and the share host are left to the network', 
     'https://share.diveatlas.site/trip/abc/',
     'https://share.diveatlas.site/share/some-site/',
     'https://share.diveatlas.site/image/compare.jpg?a=1',
-    'https://tiles.openfreemap.org/planet/20250101/5/1/2.pbf',
     'https://assets.diveatlas.site/releases/r1/reef_tiles/3/1/2.pbf',
     'https://example.com/anything'
   ]) assert.equal(route(href), null, href);
@@ -40,6 +39,15 @@ test('pages, site files, release data and photos are saved', () => {
   assert.deepEqual({ ...route('https://assets.diveatlas.site/releases/r1/data/a.json') }, { cache: 'diveatlas-data-v1', first: 'cache' });
   assert.equal(route('https://assets.diveatlas.site/site-photos/ab/c.webp').cache, 'diveatlas-photos-v1');
   assert.equal(route('https://unpkg.com/x@1/x.js').first, 'cache');
+});
+
+test('viewed basemap tiles are kept; its style and tile index stay fresh', () => {
+  assert.deepEqual({ ...route('https://tiles.openfreemap.org/planet/20251210_001001_pt/5/1/2.pbf') }, { cache: 'diveatlas-basemap-v1', first: 'cache' });
+  assert.equal(route('https://tiles.openfreemap.org/natural_earth/ne2sr/3/1/2.png').cache, 'diveatlas-basemap-v1');
+  assert.deepEqual({ ...route('https://tiles.openfreemap.org/styles/positron') }, { cache: 'diveatlas-files-v1', first: 'network' });
+  assert.equal(route('https://tiles.openfreemap.org/planet').first, 'network');
+  assert.equal(route('https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf').first, 'cache');
+  assert.equal(route('https://tiles.openfreemap.org/sprites/ofm_f384/ofm@2x.json').cache, 'diveatlas-files-v1');
 });
 
 test('the fetch handler does not answer for API calls, POSTs or the share host', () => {
