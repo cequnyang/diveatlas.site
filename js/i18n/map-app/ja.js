@@ -171,6 +171,7 @@
   MAP_LOCATION_STATUS_COPY: { checking:'この場所を確認中…', noData:'この場所のデータはありません。', unavailable:'この場所のデータを読み込めませんでした。' },
   LENGTH_UNIT_COPY_I18N: { temperatureCoverageNote: '淡色の領域は{distance}以内のデータを使った推定です。濃い色の領域は元のグリッド値を示します。', coralHeatStressResolution: '約 {distance}' },
   DIVE_CATEGORY_COPY: { diveLevel:'難易度', diveSetting:'環境', diveAccess:'エントリー方法', diveFeatures:'水中の特徴' },
+  RECENT_SITES_COPY: { recentSitesTitle:'最近見たサイト', recentSitesClear:'消去', recentSitesClearLabel:'最近見たダイブサイトを消去' },
   DIVE_SEARCH_FILTER_COPY: ['絞り込み', '国', 'すべての国', '難易度', 'すべてのレベル', '特徴', 'すべての特徴', 'すべてクリア', 'ダイブサイトを探すには条件を選択してください。', 'フィルターメニューを閉じる', '上にスワイプしてさらに読み込む'],
   'I18N#1': {"obisCoralSourceSuffix":"統合サンゴ分類群","legendZoomIn":"Z{z}+ まで拡大して表示","legendGrid":"密度グリッド","legendCluster":"クラスタ表示","legendPoint":"個別ポイント","reefPopupTitle":"サンゴ礁範囲","clusterDive":"{count} 件のダイブスポット","clusterFish":"{count} 件の魚類調査ポイント","clusterCoral":"{count} 件のサンゴポイント","fishSurveyTitle":"魚類密度調査","fishSurveyArea":"標準化調査ブロック：250 m²","obisRecords":"OBIS 記録","coralSpecies":"サンゴ種","occurrenceRecords":"{count} 件の occurrence 記録","speciesCount":"{count} 種","moreSpecies":"ほか {count} 種","speciesDetailsLoading":"種の詳細を読み込み中…","speciesDetailsUnavailable":"種の詳細を取得できません","coralDensity":"サンゴ密度","diveSiteGeneric":"ダイブスポット","meterUnit":"m"},
   'I18N#2': {"aggregateMarkerZoomLabel":"{label}、拡大して確認"},
