@@ -11099,12 +11099,13 @@
     showDiveSitePreview({ lodByZoom, overview: true });
   }
 
-  function ensureDiveSiteData() {
-    if (diveSiteDataReady) return Promise.resolve();
-    if (diveSiteDataPromise) return diveSiteDataPromise;
-
-    // The slim catalog in 10-degree areas (js/dive-site-catalog-areas.js),
-    // from the R2 release in production and data/ in local builds.
+  // The slim catalog in 10-degree areas (js/dive-site-catalog-areas.js),
+  // from the R2 release in production and data/ in local builds, the data
+  // shown with every site, and the sites drawn early from the small area
+  // files or the overview. Started once; resolves to whether anything was drawn.
+  let diveSitePreviewStart = null;
+  function startDiveSitePreview() {
+    if (diveSitePreviewStart) return diveSitePreviewStart;
     const catalogModule = import('./dive-site-catalog-areas.js?v=4');
     const supportingData = Promise.all([
       loadLocalScript('datasets/dive-site-depth-overrides.js?v=1'),
@@ -11125,18 +11126,30 @@
     // The whole catalog is one large file. Meanwhile draw the sites in view
     // from their small area files, when the view covers only a few areas, and
     // a zoomed-out view from the overview's clusters.
-    void Promise.all([
+    const areas = Promise.all([
       catalogModule.then(module => module.loadDiveSiteAreas(() => diveSitePreviewAreaKeys(module))),
       supportingData
     ])
       .then(([rows]) => drawDiveSitePreview(rows))
       .catch(error => console.warn('Dive sites in view did not load early:', error));
-    void Promise.all([
+    const overview = Promise.all([
       catalogModule.then(async module => (await diveSiteOverviewWanted()) ? module.loadDiveSiteOverview() : null),
       supportingData
     ])
       .then(([overview]) => overview && drawDiveSiteOverview(overview))
       .catch(error => console.warn('Dive-site overview did not load early:', error));
+    diveSitePreviewStart = { catalogModule, supportingData,
+      drawn: Promise.all([areas, overview]).then(() => Boolean(diveSitePreview)) };
+    return diveSitePreviewStart;
+  }
+
+  // Loads the whole catalog (about 0.9 MB): after the first screen when the
+  // early sites cover it, or at once for search, filters, or a shared or
+  // saved site.
+  function ensureDiveSiteData() {
+    if (diveSiteDataReady) return Promise.resolve();
+    if (diveSiteDataPromise) return diveSiteDataPromise;
+    const { catalogModule, supportingData } = startDiveSitePreview();
 
     diveSiteDataPromise = Promise.all([
       catalogModule
@@ -11239,6 +11252,9 @@
         console.warn('Dive-site data failed to load:', error);
         throw error;
       });
+    // Redraw with the catalog whoever asked for it (a shared site, search or
+    // the idle load); the refresh also restores a shared site.
+    diveSiteDataPromise.then(() => { if (layerVisibility.dive) scheduleDiveRefresh(0); }, () => {});
 
     return diveSiteDataPromise;
   }
@@ -20253,6 +20269,23 @@ function closeShareDialog() {
     );
   }
 
+  // Starts the whole catalog once the page has loaded and the browser is
+  // idle, so it does not compete with the first screen on a slow link.
+  // ensureDiveSiteData redraws with it.
+  function loadDiveSiteCatalogWhenIdle() {
+    if (loadDiveSiteCatalogWhenIdle.armed) return;
+    loadDiveSiteCatalogWhenIdle.armed = true;
+    const load = () => {
+      if (!diveSiteDataReady && !diveSiteDataPromise) void ensureDiveSiteData().catch(() => {});
+    };
+    const whenIdle = () => {
+      if (window.requestIdleCallback) requestIdleCallback(load, { timeout: 3000 });
+      else setTimeout(load, 500);
+    };
+    if (document.readyState === 'complete') whenIdle();
+    else window.addEventListener('load', whenIdle, { once: true });
+  }
+
   function scheduleDiveRefresh(delay = 140) {
     clearTimeout(diveRefreshTimer);
     if (!layerVisibility.dive) {
@@ -20266,6 +20299,31 @@ function closeShareDialog() {
     setMapDataLoading('dive', shouldLoad);
     if (!shouldLoad) releaseOutlookStartupGate();
 
+    // A link to one site needs the catalog to find and open it.
+    const siteRequested = Boolean(sharedMapState.requestedSiteId || sharedMapState.selectedSiteId);
+    if (!diveSiteDataReady && shouldLoad && !diveSiteDataPromise && !siteRequested) {
+      // At startup draw the early sites alone; the whole catalog follows once
+      // the page is idle, or at once when nothing early covers this view.
+      void startDiveSitePreview().drawn.then(drawn => {
+        // Something (a shared site, search) started the catalog meanwhile:
+        // take the path that waits for it and then redraws.
+        if (diveSiteDataPromise || diveSiteDataReady) {
+          scheduleDiveRefresh(0);
+          return;
+        }
+        if (!drawn) {
+          // Starts the catalog, so this refresh takes the path that waits for it.
+          void ensureDiveSiteData().catch(() => {});
+          scheduleDiveRefresh(0);
+          return;
+        }
+        setMapDataLoading('dive', false);
+        releaseOutlookStartupGate();
+        loadDiveSiteCatalogWhenIdle();
+      });
+      if (diveSitePreview) diveRefreshTimer = setTimeout(refreshDiveLayer, delay);
+      return;
+    }
     if (!diveSiteDataReady && shouldLoad) {
       void ensureDiveSiteData()
         .then(() => {
@@ -24554,6 +24612,9 @@ function closeShareDialog() {
       addFishPoint: addFixtureFishPoint,
       addDiveSite: addFixtureDiveSite,
       diveSiteMarkerCount: () => diveSiteMarkerCache.size,
+      // True once the whole catalog has arrived, or when nothing will load it
+      // on its own (the dive layer is off or the view needs no sites).
+      diveCatalogSettled: () => diveSiteDataReady || (!diveSiteDataPromise && !loadDiveSiteCatalogWhenIdle.armed),
       openFixturePopup: id => {
         const marker = testFixtures.get(id);
         const popup = marker?.getPopup?.();

@@ -16,7 +16,7 @@ async function catalogRequestsBeforeApp(page, url) {
     appArrived = true;
     await route.continue();
   });
-  await openMap(page, { url });
+  await openMap(page, { url, waitForDiveCatalog: false });
   await expect.poll(() => page.evaluate(() => Array.isArray(window.DIVE_SITES_DATA))).toBe(true);
   // The map used every file started early: the loader chose as the map does.
   expect(await page.evaluate(() => window.DiveAtlasCatalogEarly.pending())).toEqual([]);

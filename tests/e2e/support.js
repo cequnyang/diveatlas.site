@@ -32,7 +32,7 @@ for (const [cdnUrl] of ['index.html', 'js/map-app.js'].map(file => fs.readFileSy
   }
 }
 
-async function openMap(page, { url = MAP_URL, localStorage = {}, externalAssets = false, disableLegendAutoCollapse = true, theme = 'light' } = {}) {
+async function openMap(page, { url = MAP_URL, localStorage = {}, externalAssets = false, disableLegendAutoCollapse = true, theme = 'light', waitForDiveCatalog = true } = {}) {
   // Most interaction tests need stable panel geometry; the dedicated mobile
   // panel test covers the real idle-collapse timer and its 48px affordance.
   await page.addInitScript(disabled => {
@@ -125,6 +125,11 @@ async function openMap(page, { url = MAP_URL, localStorage = {}, externalAssets 
     window.__DIVEATLAS_TEST__.map.whenReady(resolve);
   }));
   await page.evaluate(() => window.__DIVEATLAS_TEST__.map.invalidateSize({ animate: false }));
+  // The whole dive-site catalog loads once the page is idle and redraws the
+  // dive layer, which would drop fixtures added before it arrives.
+  if (waitForDiveCatalog) {
+    await expect.poll(() => page.evaluate(() => window.__DIVEATLAS_TEST__.diveCatalogSettled()), { timeout: 30_000 }).toBe(true);
+  }
 }
 
 async function setMapView(page, lat, lng, zoom) {
