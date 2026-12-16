@@ -488,3 +488,54 @@ test('trip lists show newest created first and select the displayed trip',async(
   await page.locator('[data-save-trip-site="order-test"]').click();
   await expect(page.locator('.saved-trips-choice .dive-search-result-title')).toHaveText(['new','middle','old']);
 });
+
+test('a trip downloads as GPX waypoints for map apps, in the panel language',async({page})=>{
+  const sites=[{id:'manta',name:'Manta Point',lat:-8.795,lng:115.5267,location:'Nusa Penida'},{id:'liberty',name:'Liberty & Wreck',lat:-8.2741,lng:115.593,location:'Bali'}];
+  const trips={version:1,active:'one',trips:[{id:'one',name:'Bali / October',month:10,sites,context:null}]};
+  await openMap(page,{localStorage:{[KEY]:JSON.stringify(trips)}});
+  await page.locator('#savedTripsButton').click();
+  const button=page.locator('#savedTripsPanel [data-export-gpx]');
+  await expect(button).toHaveText('Download for map apps (GPX)');
+  await expect(button).toHaveAttribute('title',/Google My Maps/);
+  const [download]=await Promise.all([page.waitForEvent('download'),button.click()]);
+  expect(download.suggestedFilename()).toBe('Bali October.gpx');
+  const gpx=require('node:fs').readFileSync(await download.path(),'utf8');
+  expect(gpx.match(/<wpt /g)).toHaveLength(2);
+  expect(gpx).toContain('<wpt lat="-8.795" lon="115.5267">');
+  expect(gpx).toContain('<name>Liberty &amp; Wreck</name>');
+  expect(gpx).toContain('<name>Bali / October</name>');
+  await page.locator('#langSelect').evaluate(el=>{el.value='zh';el.dispatchEvent(new Event('change',{bubbles:true}));});
+  await expect(button).toHaveText('下载到地图应用（GPX）');
+  // No button without sites to export.
+  await page.locator('[data-remove="1"]').click();
+  await page.locator('[data-remove="0"]').click();
+  await expect(page.locator('#savedTripsPanel [data-export-gpx]')).toHaveCount(0);
+});
+
+test('site pages show My trips and the save dialog in the page language and follow a switch',async({page})=>{
+  await page.addInitScript(()=>{ if (!sessionStorage.getItem('lang-set')) { localStorage.setItem('global-coral-map-lang','zh'); sessionStorage.setItem('lang-set','1'); } });
+  // Photos, fonts and tiles from other hosts are not part of this test; they only delay the load event.
+  await page.route(url=>!['localhost','127.0.0.1'].includes(url.hostname),route=>route.abort());
+  await page.goto('/dive-sites/larche-france-989eb04d/',{waitUntil:'domcontentloaded'});
+  const trips=page.locator('#savedTripsButton');
+  // The panel mounts once the page is idle and relabels the header in Chinese.
+  await expect(page.locator('#savedTripsPanel')).toBeAttached();
+  await expect(trips).toHaveAttribute('aria-label',/^我的行程/);
+  await expect(page.locator('#seoShareButton')).toHaveAttribute('aria-label','分享此页面');
+  const save=page.locator('.site-title-actions [data-save-trip-site]');
+  await expect(save).toHaveAttribute('aria-label','保存到行程');
+  await trips.click();
+  const panel=page.locator('#savedTripsPanel');
+  await expect(panel.getByRole('heading',{name:'我的行程'})).toBeVisible();
+  await expect(panel).toContainText('尚无已保存行程');
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  // Switching language fetches that language's trip copy and redraws.
+  await page.locator('#seoLanguageSelect').selectOption('fr',{force:true});
+  await expect(page.locator('html')).toHaveAttribute('lang','fr');
+  await expect(trips).toHaveAttribute('aria-label',/^Mes voyages/);
+  await expect(save).toHaveAttribute('aria-label','Enregistrer dans un voyage');
+  await save.click();
+  await expect(page.locator('.saved-trips-dialog')).toBeVisible();
+  await expect(page.locator('#savedTripsDialogTitle')).toHaveText('Enregistrer dans un voyage');
+});

@@ -106,7 +106,9 @@
     "shareTagline5": "Find the destination that fits your diving.",
     "shareTagline6": "Where next? See how destinations compare.",
     "shareTagline7": "Explore your options. Find your next dive.",
-    "shareCopiedLabel": "Copied"
+    "shareCopiedLabel": "Copied",
+    "suggestionsTitle": "Try a comparison",
+    "suggestionPair": "{left} vs {right}"
   },
   "zh": {
     "shareSelectDestinations": "请选择两个目的地，然后分享比较结果。",
@@ -211,7 +213,9 @@
     "shareTagline5": "找到适合你的潜水目的地。",
     "shareTagline6": "下一站去哪？比较看看。",
     "shareTagline7": "探索不同选择，找到下一站潜水。",
-    "shareCopiedLabel": "已复制"
+    "shareCopiedLabel": "已复制",
+    "suggestionsTitle": "试试这些对比",
+    "suggestionPair": "{left} 对比 {right}"
   },
   "zh-TW": {
     "shareSelectDestinations": "請選擇兩個目的地，然後分享比較結果。",
@@ -316,7 +320,9 @@
     "shareTagline5": "找到適合你的潛水目的地。",
     "shareTagline6": "下一站去哪？比較看看。",
     "shareTagline7": "探索不同選擇，找到下一站潛水。",
-    "shareCopiedLabel": "已複製"
+    "shareCopiedLabel": "已複製",
+    "suggestionsTitle": "試試這些比較",
+    "suggestionPair": "{left} 對比 {right}"
   },
   "es": {
     "shareSelectDestinations": "Selecciona dos destinos para compartir una comparación.",
@@ -421,7 +427,9 @@
     "shareTagline5": "Encuentra el destino que se adapta a tu buceo.",
     "shareTagline6": "¿Dónde ir? Compara los destinos.",
     "shareTagline7": "Explora tus opciones. Encuentra tu próxima inmersión.",
-    "shareCopiedLabel": "Copiado"
+    "shareCopiedLabel": "Copiado",
+    "suggestionsTitle": "Prueba una comparación",
+    "suggestionPair": "{left} vs. {right}"
   },
   "de": {
     "shareSelectDestinations": "Wähle zwei Reiseziele aus, um einen Vergleich zu teilen.",
@@ -526,7 +534,9 @@
     "shareTagline5": "Finde das Reiseziel, das zu deinem Tauchen passt.",
     "shareTagline6": "Wohin als Nächstes? Vergleiche die Ziele.",
     "shareTagline7": "Entdecke deine Möglichkeiten. Finde deinen nächsten Tauchgang.",
-    "shareCopiedLabel": "Kopiert"
+    "shareCopiedLabel": "Kopiert",
+    "suggestionsTitle": "Vergleich ausprobieren",
+    "suggestionPair": "{left} vs. {right}"
   },
   "fr": {
     "shareSelectDestinations": "Sélectionnez deux destinations pour partager une comparaison.",
@@ -631,7 +641,9 @@
     "shareTagline5": "Trouvez la destination adaptée à vos plongées.",
     "shareTagline6": "Où partir ? Comparez les destinations.",
     "shareTagline7": "Explorez vos options. Trouvez votre prochaine plongée.",
-    "shareCopiedLabel": "Copié"
+    "shareCopiedLabel": "Copié",
+    "suggestionsTitle": "Essayez une comparaison",
+    "suggestionPair": "{left} ou {right}"
   },
   "ja": {
     "shareSelectDestinations": "比較を共有するには、目的地を2つ選択してください。",
@@ -736,7 +748,9 @@
     "shareTagline5": "自分のダイビングに合う目的地を見つけよう。",
     "shareTagline6": "次はどこへ？目的地を比べよう。",
     "shareTagline7": "選択肢を広げて、次のダイビングを見つけよう。",
-    "shareCopiedLabel": "コピー済み"
+    "shareCopiedLabel": "コピー済み",
+    "suggestionsTitle": "比較してみる",
+    "suggestionPair": "{left} と {right}"
   },
   "pt": {
     "shareSelectDestinations": "Selecione dois destinos para compartilhar uma comparação.",
@@ -841,7 +855,9 @@
     "shareTagline5": "Encontre o destino que combina com o seu mergulho.",
     "shareTagline6": "Para onde ir? Compare os destinos.",
     "shareTagline7": "Explore as opções. Encontre o seu próximo mergulho.",
-    "shareCopiedLabel": "Copiado"
+    "shareCopiedLabel": "Copiado",
+    "suggestionsTitle": "Experimente uma comparação",
+    "suggestionPair": "{left} vs. {right}"
   },
   "it": {
     "shareSelectDestinations": "Seleziona due destinazioni per condividere un confronto.",
@@ -946,7 +962,9 @@
     "shareTagline5": "Trova la destinazione adatta al tuo modo di immergerti.",
     "shareTagline6": "Dove andare? Confronta le destinazioni.",
     "shareTagline7": "Esplora le opzioni. Trova la tua prossima immersione.",
-    "shareCopiedLabel": "Copiato"
+    "shareCopiedLabel": "Copiato",
+    "suggestionsTitle": "Prova un confronto",
+    "suggestionPair": "{left} o {right}"
   },
   "ru": {
     "shareSelectDestinations": "Выберите два направления, чтобы поделиться сравнением.",
@@ -1051,7 +1069,9 @@
     "shareTagline5": "Найдите направление, подходящее вашему стилю дайвинга.",
     "shareTagline6": "Куда дальше? Сравните направления.",
     "shareTagline7": "Изучите варианты. Найдите следующее погружение.",
-    "shareCopiedLabel": "Скопировано"
+    "shareCopiedLabel": "Скопировано",
+    "suggestionsTitle": "Попробуйте сравнить",
+    "suggestionPair": "{left} и {right}"
   },
   "ko": {
     "shareSelectDestinations": "비교를 공유하려면 여행지 두 곳을 선택하세요.",
@@ -1156,7 +1176,9 @@
     "shareTagline5": "나의 다이빙에 맞는 여행지를 찾아보세요.",
     "shareTagline6": "다음은 어디로? 여행지를 비교해 보세요.",
     "shareTagline7": "선택지를 살펴보고 다음 다이빙을 찾아보세요.",
-    "shareCopiedLabel": "복사됨"
+    "shareCopiedLabel": "복사됨",
+    "suggestionsTitle": "비교해 보기",
+    "suggestionPair": "{left} vs {right}"
   },
   "nl": {
     "shareSelectDestinations": "Selecteer twee bestemmingen om een vergelijking te delen.",
@@ -1261,7 +1283,9 @@
     "shareTagline5": "Vind de bestemming die bij jouw duiken past.",
     "shareTagline6": "Waarheen? Vergelijk de bestemmingen.",
     "shareTagline7": "Verken je opties. Vind je volgende duik.",
-    "shareCopiedLabel": "Gekopieerd"
+    "shareCopiedLabel": "Gekopieerd",
+    "suggestionsTitle": "Probeer een vergelijking",
+    "suggestionPair": "{left} of {right}"
   },
   "id": {
     "shareSelectDestinations": "Pilih dua destinasi untuk membagikan perbandingan.",
@@ -1366,7 +1390,9 @@
     "shareTagline5": "Temukan destinasi yang sesuai dengan gaya menyelammu.",
     "shareTagline6": "Ke mana berikutnya? Bandingkan destinasinya.",
     "shareTagline7": "Jelajahi pilihanmu. Temukan penyelaman berikutnya.",
-    "shareCopiedLabel": "Disalin"
+    "shareCopiedLabel": "Disalin",
+    "suggestionsTitle": "Coba bandingkan",
+    "suggestionPair": "{left} vs {right}"
   },
   "sv": {
     "shareSelectDestinations": "Välj två destinationer för att dela en jämförelse.",
@@ -1471,7 +1497,9 @@
     "shareTagline5": "Hitta resmålet som passar din dykning.",
     "shareTagline6": "Vart härnäst? Jämför resmålen.",
     "shareTagline7": "Utforska alternativen. Hitta ditt nästa dyk.",
-    "shareCopiedLabel": "Kopierad"
+    "shareCopiedLabel": "Kopierad",
+    "suggestionsTitle": "Prova en jämförelse",
+    "suggestionPair": "{left} eller {right}"
   },
   "no": {
     "shareSelectDestinations": "Velg to reisemål for å dele en sammenligning.",
@@ -1576,7 +1604,9 @@
     "shareTagline5": "Finn reisemålet som passer din dykking.",
     "shareTagline6": "Hvor neste gang? Sammenlign reisemålene.",
     "shareTagline7": "Utforsk alternativene. Finn ditt neste dykk.",
-    "shareCopiedLabel": "Kopiert"
+    "shareCopiedLabel": "Kopiert",
+    "suggestionsTitle": "Prøv en sammenligning",
+    "suggestionPair": "{left} eller {right}"
   }
 };
   function language(value) {

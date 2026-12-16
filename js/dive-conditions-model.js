@@ -98,6 +98,51 @@
     return { score, threshold, windows, allYear:false };
   }
 
+  // Suggested exposure protection by typical water temperature (°C), warmest first.
+  // These follow the bands most dive shops and training agencies publish; personal
+  // cold tolerance varies, so the page presents them as a starting point only.
+  const EXPOSURE_SUITS = Object.freeze([
+    Object.freeze({ key:'skin', minTemperature:29, label:'Rash guard or dive skin' }),
+    Object.freeze({ key:'3mm', minTemperature:25, label:'3 mm wetsuit' }),
+    Object.freeze({ key:'5mm', minTemperature:21, label:'5 mm wetsuit' }),
+    Object.freeze({ key:'7mm', minTemperature:16, label:'7 mm wetsuit' }),
+    Object.freeze({ key:'semidry', minTemperature:10, label:'Semi-dry suit or drysuit' }),
+    Object.freeze({ key:'drysuit', minTemperature:-Infinity, label:'Drysuit' })
+  ]);
+
+  function exposureSuit(temperature) {
+    if (temperature == null || temperature === '' || !Number.isFinite(Number(temperature))) return null;
+    return EXPOSURE_SUITS.find(suit => Number(temperature) >= suit.minTemperature);
+  }
+
+  // Groups the twelve months into runs that share one suggested suit, wrapping
+  // December into January like bestOverallWindows. Months without a temperature
+  // break runs and are left out; returns null when no month has a temperature.
+  function exposureSuitPlan(results) {
+    const suits = Array(12).fill(null);
+    for (const result of results || []) {
+      const month = Number(result?.month);
+      if (!Number.isInteger(month) || month < 1 || month > 12) continue;
+      suits[month - 1] = exposureSuit(result.metrics?.temperature?.value ?? result.temperature);
+    }
+    if (suits.every(suit => suit === null)) return null;
+    if (suits.every(suit => suit && suit === suits[0])) {
+      return { allYear:true, runs:[{ start:1, end:12, suit:suits[0] }] };
+    }
+    const same = (a, b) => a !== null && a === b;
+    const runs = [];
+    for (let index = 0; index < 12; index++) {
+      const suit = suits[index];
+      if (!suit || same(suits[(index + 11) % 12], suit)) continue;
+      let end = index;
+      while (same(suits[(end + 1) % 12], suit) && (end + 1) % 12 !== index) end = (end + 1) % 12;
+      runs.push({ start:index + 1, end:end + 1, suit });
+    }
+    // Read from January: a run that wraps the new year (e.g. Nov–Mar) leads.
+    runs.sort((a, b) => (a.start > a.end ? 0 : a.start) - (b.start > b.end ? 0 : b.start));
+    return { allYear:false, runs };
+  }
+
   function confidence(availableCount) {
     return availableCount >= 4 ? 'High' : availableCount >= 2 ? 'Moderate' : availableCount === 1 ? 'Limited' : 'Unavailable';
   }
@@ -127,5 +172,6 @@
       caveat: 'Typical historical conditions — not a live forecast.' });
   }
 
-  return Object.freeze({ METRICS, SCORE_BANDS, classify, scoreBand, metricScore, scoreSuitability, confidence, createResult, bestOverallWindows });
+  return Object.freeze({ METRICS, SCORE_BANDS, classify, scoreBand, metricScore, scoreSuitability, confidence, createResult, bestOverallWindows,
+    EXPOSURE_SUITS, exposureSuit, exposureSuitPlan });
 });

@@ -331,6 +331,28 @@ test('shared document search groups destinations above filtered dive sites', asy
   await destinationNavigation;
 });
 
+test('shared document search offers close spellings when nothing matches as typed', async ({ page }) => {
+  await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({json:record()}));
+  await page.route('**/data/dive-site-details/v2/recommendations.json', route => route.fulfill({
+    json:{schema:'dive-site-recommendations-v1', sites:[record(SECOND, 'Barracuda Point'), record(FIRST, 'Coral Garden')]}
+  }));
+  await page.goto(`/dive-site.html?id=${FIRST}`);
+  const input = page.locator('#seoSiteSearchInput');
+  const results = page.locator('#seoSiteSearchResults [data-result-kind="site"]');
+  // A swapped pair and a dropped letter still find the site.
+  await input.fill('Barracdua Pont');
+  await expect(results).toHaveCount(1);
+  await expect(results.first()).toContainText('Barracuda Point');
+  // Correct spellings keep their exact results only.
+  await input.fill('Coral');
+  await expect(results).toHaveCount(1);
+  await expect(results.first()).toContainText('Coral Garden');
+  // Unrelated text still reaches the empty state and the suggestion.
+  await input.fill('Xqzvw');
+  await expect(results).toHaveCount(0);
+  await expect(page.locator('#seoSiteSearchResults .dive-search-suggestion-button')).toBeVisible();
+});
+
 test('catalog refresh keeps a keyboard-selected record visible after reordering', async ({ page }) => {
   const target = record(SECOND, 'Reef Z target');
   await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({json:record()}));
@@ -1221,4 +1243,107 @@ test('record field labels follow persisted and changed language after evidence r
   await page.locator('#seoLanguageSelect').selectOption('zh', { force:true });
   await expect(depth).toHaveText('来源记录的深度');
   await expect(experience).toHaveText('来源记录的经验等级');
+});
+
+test('nearest airports list the closest scheduled airports with directions', async ({ page }) => {
+  await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record() }));
+  await page.goto(`/dive-site.html?id=${FIRST}`);
+  const section = page.locator('main > .site-airports');
+  await expect(section.locator('h2')).toHaveText('Nearest airports');
+  const items = section.locator('.site-airports__item');
+  // Raja Ampat (-0.55, 130.7): Waisai and Sorong nearby, Ambon as the closest major airport.
+  await expect(items.first()).toHaveAttribute('data-iata', 'RJM');
+  await expect(items.first().locator('.site-airports__place')).toHaveText('Waisai, Indonesia');
+  await expect(items.first().locator('.site-airports__distance')).toHaveText(/^\d+ km$/);
+  const major = items.last();
+  await expect(major).toHaveAttribute('data-iata', 'AMQ');
+  await expect(major.locator('.site-airports__badge')).toHaveText('Major airport');
+  await expect(items.first().getByRole('link', { name:'Directions' })).toHaveAttribute('href',
+    /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&origin=-0\.4\d+%2C130\.7\d+&destination=-0\.55%2C130\.7$/);
+  await expect(section.getByRole('link', { name:'OurAirports' })).toHaveAttribute('href', 'https://ourairports.com/data/');
+  expect(await section.evaluate(node => node.nextElementSibling?.matches('.record-evidence, .source-section, .data-note'))).toBe(true);
+  expect(await page.locator('.site-airports').count()).toBe(1);
+
+  await page.locator('#seoLanguageSelect').selectOption('ja', { force:true });
+  await expect(section.locator('h2')).toHaveText('最寄りの空港');
+  await expect(items.first().locator('.site-airports__place')).toHaveText('Waisai, インドネシア');
+  await expect(major.locator('.site-airports__badge')).toHaveText('主要空港');
+  await expect(items.first().locator('.site-airports__name')).toHaveText('Marinda Airport');
+});
+
+test('nearest airports stay hidden when the airport list cannot load', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('**/datasets/airports.json*', route => route.fulfill({ status:503, body:'Unavailable in test' }));
+  await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record() }));
+  await page.goto(`/dive-site.html?id=${FIRST}`);
+  await expect(page.locator('main .facts-section')).toBeVisible();
+  await page.waitForResponse(response => response.url().includes('/datasets/airports.json'));
+  await page.waitForTimeout(300);
+  await expect(page.locator('.site-airports')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+// A stand-in for the EOT20 runtime: a semidiurnal tide in Raja Ampat's time zone.
+const TIDE_RUNTIME_STUB = `
+const wave = time => 0.8 * Math.cos(2 * Math.PI * (time - Date.UTC(2026, 0, 1, 3)) / (12.42 * 3600000));
+export async function predictAt(lat, lon, now) {
+  return { level_m: wave(now), rising: wave(now + 900000) > wave(now), timezone: 'Asia/Jayapura', series: [], extrema: [] };
+}
+export async function getTideSeries(lat, lon, start, hours) {
+  const series = [];
+  for (let time = start; time <= start + hours * 3600000; time += 600000) series.push({ time_utc: time, level_m: wave(time) });
+  return series;
+}`;
+
+test('tides list the predicted highs and lows for three local days', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('**/js/tides/runtime.js', route => route.fulfill({ contentType:'text/javascript', body:TIDE_RUNTIME_STUB }));
+  await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record() }));
+  await page.goto(`/dive-site.html?id=${FIRST}`);
+  const section = page.locator('main > .site-tides');
+  await expect(section.locator('h2')).toHaveText('Tides');
+  await expect(section.locator('.site-tides__now')).toHaveText(/^Now[+-]\d\.\d\d m[↑↓](Rising|Falling)$/);
+  const days = section.locator('.site-tides__day');
+  await expect(days).toHaveCount(3);
+  await expect(days.nth(0).locator('.site-tides__day-name')).toHaveText('Today');
+  await expect(days.nth(1).locator('.site-tides__day-name')).toHaveText('Tomorrow');
+  const today = await page.evaluate(() => new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Jayapura' }).format(new Date()));
+  await expect(days.nth(0)).toHaveAttribute('data-date', today);
+  for (let index = 0; index < 3; index += 1) {
+    const turns = days.nth(index).locator('.site-tides__turn');
+    expect(await turns.count()).toBeGreaterThanOrEqual(3);
+    await expect(turns.first().locator('.site-tides__kind')).toHaveText(/^(High|Low) tide$/);
+    await expect(turns.first().locator('.site-tides__height')).toHaveText(/^[+-]0\.\d\d m$/);
+  }
+  await expect(section.locator('.site-tides__zone')).toHaveText('Asia/Jayapura (UTC+09:00)');
+  await expect(section.getByRole('link', { name:'EOT20' })).toHaveAttribute('href', 'https://doi.org/10.17882/79489');
+  // Below the facts (and When to dive), above the evidence.
+  expect(await section.evaluate(node => node.previousElementSibling?.matches('.facts-section, .monthly-conditions-section'))).toBe(true);
+  expect(await page.locator('.site-tides').count()).toBe(1);
+
+  await page.locator('#seoLanguageSelect').selectOption('ja', { force:true });
+  await expect(section.locator('h2')).toHaveText('潮汐');
+  await expect(days.nth(0).locator('.site-tides__day-name')).toHaveText('今日');
+  await expect(days.nth(0).locator('.site-tides__kind').first()).toHaveText(/^(満潮|干潮)$/);
+  await expect(section.locator('.site-tides__note')).toContainText('現地時間');
+  expect(errors).toEqual([]);
+});
+
+test('tides stay hidden where the tide model has no prediction', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  let loaded = false;
+  await page.route('**/js/tides/runtime.js', route => {
+    loaded = true;
+    return route.fulfill({ contentType:'text/javascript', body:'export async function predictAt() { return null; } export async function getTideSeries() { return null; }' });
+  });
+  await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record() }));
+  await page.goto(`/dive-site.html?id=${FIRST}`);
+  await expect(page.locator('main .facts-section')).toBeVisible();
+  await expect.poll(() => loaded).toBe(true);
+  await page.waitForTimeout(300);
+  await expect(page.locator('.site-tides')).toHaveCount(0);
+  expect(errors).toEqual([]);
 });

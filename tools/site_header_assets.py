@@ -21,7 +21,7 @@ def shared_header_assets(version: str | None = None) -> str:
     # Same version site-header.js asks for, so the runtime does not refetch it.
     return ('<link rel="stylesheet" href="/assets/site-header.css?v=16">\n'
             '<link rel="stylesheet" href="/assets/search-results-menu.css?v=35">\n'
-            f'<script src="/js/site-header.js?v=18"{release} defer></script>\n')
+            f'<script src="/js/site-header.js?v=19"{release} defer></script>\n')
 
 
 # Every page picks its first-paint theme the same way: the visitor's own toggle
@@ -108,6 +108,32 @@ def install_initial_header_appearance(markup: str) -> str:
     return markup
 
 
+SITE_AIRPORTS_SCRIPT = '<script src="/js/site-airports.js?v=1" defer></script>'
+
+
+def install_site_airports(markup: str) -> str:
+    """Give dive site pages the "Nearest airports" section, generated pages included."""
+    markup = re.sub(r'(/js/site-airports\.js)\?v=\d+', r'\1?v=1', markup)
+    if 'class="detail-section facts-section"' not in markup or '/js/site-airports.js' in markup:
+        return markup
+    if re.search(r'</body\s*>', markup, flags=re.I):
+        return re.sub(r'</body\s*>', lambda match: SITE_AIRPORTS_SCRIPT + '\n' + match.group(), markup, count=1, flags=re.I)
+    return markup + SITE_AIRPORTS_SCRIPT
+
+
+SITE_TIDES_SCRIPT = '<script src="/js/site-tides.js?v=1" defer></script>'
+
+
+def install_site_tides(markup: str) -> str:
+    """Give dive site pages the "Tides" section, generated pages included."""
+    markup = re.sub(r'(/js/site-tides\.js)\?v=\d+', r'\1?v=1', markup)
+    if 'class="detail-section facts-section"' not in markup or '/js/site-tides.js' in markup:
+        return markup
+    if re.search(r'</body\s*>', markup, flags=re.I):
+        return re.sub(r'</body\s*>', lambda match: SITE_TIDES_SCRIPT + '\n' + match.group(), markup, count=1, flags=re.I)
+    return markup + SITE_TIDES_SCRIPT
+
+
 def install_shared_header_assets(markup: str, version: str) -> str:
     """Cover legacy and future pages without rewriting generated source trees."""
     markup = install_initial_detail_appearance(markup)
@@ -123,17 +149,22 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     # too; retaining the old renderer could replace newly bound header nodes.
     markup = re.sub(r'<script\b[^>]*src=["\']/js/seo-browse-header\.js[^"\']*["\'][^>]*>\s*</script>\s*', '', markup)
     markup = install_theme_boot(markup)
-    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=45', markup)
-    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=220', markup)
+    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=46', markup)
+    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=221', markup)
     markup = re.sub(r'(/assets/region-browse\.css)\?v=\d+', r'\1?v=36', markup)
+    # Destination pages: monthly DiveAtlas Rating strip and its copy.
+    markup = re.sub(r'(/js/seo-list-card-ratings\.js)\?v=\d+', r'\1?v=2', markup)
+    markup = re.sub(r'(/js/destination-overview-i18n\.js)\?v=\d+', r'\1?v=6', markup)
     markup = re.sub(r'(/assets/destination-overview\.css)\?v=\d+', r'\1?v=89', markup)
     markup = re.sub(r'(/js/region-browse\.js)\?v=\d+', r'\1?v=35', markup)
-    markup = re.sub(r'(/js/dive-conditions-chart\.js)\?v=\d+', r'\1?v=64', markup)
+    markup = re.sub(r'(/js/dive-conditions-chart\.js)\?v=\d+', r'\1?v=65', markup)
     markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=51', markup)
     markup = re.sub(r'(/js/seo-search-catalog-loader\.js)\?v=\d+', r'\1?v=2', markup)
     markup = re.sub(r'(/assets/seo-site-search\.css)\?v=\d+', r'\1?v=13', markup)
     markup = re.sub(r'(/datasets/dive-site-name-translations\.js)\?v=\d+', r'\1?v=4', markup)
     markup = re.sub(r'(/js/dive-site-name-localization\.js)\?v=\d+', r'\1?v=2', markup)
+    markup = install_site_airports(markup)
+    markup = install_site_tides(markup)
     assets = shared_header_assets(version)
     if re.search(r'</head\s*>', markup, flags=re.I):
         return re.sub(r'</head\s*>', lambda match: assets + match.group(), markup, count=1, flags=re.I)

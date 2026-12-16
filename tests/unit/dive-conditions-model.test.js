@@ -39,3 +39,46 @@ test('result retains provenance, location and explicit unavailable observations'
   assert.equal(result.dataConfidence, 'Moderate');
   assert.equal(result.caveat, 'Typical historical conditions — not a live forecast.');
 });
+
+test('exposure suits follow typical water temperature bands', () => {
+  const { exposureSuit } = require('../../js/dive-conditions-model.js');
+  assert.equal(exposureSuit(30).key, 'skin');
+  assert.equal(exposureSuit(29).key, 'skin');
+  assert.equal(exposureSuit(28.9).key, '3mm');
+  assert.equal(exposureSuit(25).key, '3mm');
+  assert.equal(exposureSuit(22).key, '5mm');
+  assert.equal(exposureSuit(18).key, '7mm');
+  assert.equal(exposureSuit(12).key, 'semidry');
+  assert.equal(exposureSuit(4).key, 'drysuit');
+  assert.equal(exposureSuit(-1.5).key, 'drysuit');
+  assert.equal(exposureSuit(null), null);
+  assert.equal(exposureSuit(''), null);
+  assert.equal(exposureSuit(Number.NaN), null);
+});
+
+test('exposure suit plan groups months and wraps December into January', () => {
+  const { exposureSuitPlan } = require('../../js/dive-conditions-model.js');
+  const months = temperatures => temperatures.map((temperature, index) => ({ month:index + 1, temperature }));
+  // Southern-hemisphere style year: warm Dec–Mar, cooler mid-year.
+  const plan = exposureSuitPlan(months([26, 27, 26, 24, 22, 20, 19, 19, 20, 22, 24, 25]));
+  assert.equal(plan.allYear, false);
+  assert.deepEqual(plan.runs.map(({ start, end, suit }) => [start, end, suit.key]), [
+    [12, 3, '3mm'], [4, 5, '5mm'], [6, 9, '7mm'], [10, 11, '5mm']
+  ]);
+
+  const tropical = exposureSuitPlan(months(Array(12).fill(29.5)));
+  assert.deepEqual(tropical, { allYear:true, runs:[{ start:1, end:12, suit:tropical.runs[0].suit }] });
+  assert.equal(tropical.runs[0].suit.key, 'skin');
+
+  // A missing month breaks a run instead of guessing; a fully empty year has no plan.
+  const gap = exposureSuitPlan(months([23, 23, null, 23, 23, 23, 23, 23, 23, 23, 23, 23]));
+  assert.deepEqual(gap.runs.map(({ start, end }) => [start, end]), [[4, 2]]);
+  const split = exposureSuitPlan(months([18, 18, 22, 22, 22, 18, 18, 18, 18, 18, 18, 18]));
+  assert.deepEqual(split.runs.map(({ start, end, suit }) => [start, end, suit.key]), [[6, 2, '7mm'], [3, 5, '5mm']]);
+  assert.equal(exposureSuitPlan(months(Array(12).fill(null))), null);
+  assert.equal(exposureSuitPlan([]), null);
+
+  // Chart results carry temperature under metrics.
+  const fromMetrics = exposureSuitPlan([{ month:7, metrics:{ temperature:{ value:8 } } }]);
+  assert.deepEqual(fromMetrics.runs.map(({ start, end, suit }) => [start, end, suit.key]), [[7, 7, 'drysuit']]);
+});

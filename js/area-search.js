@@ -244,10 +244,12 @@
       area.type === 'region' ? countryDisplayName(area.country,lang) || missingCountry[language] || missingCountry.en : ''
     ].filter(Boolean).join(' · ');
   }
-  function destinations(areas, query, acceptsSite = () => true) {
+  // options.typos: false when the same query already finds dive sites as
+  // typed, so a near spelling of a destination does not outrank them.
+  function destinations(areas, query, acceptsSite = () => true, options = {}) {
     // Keep the complete set for expansion. The menu controls the initial preview;
     // counts and extents honor the same active filters.
-    return search(areas,query).map(area => {
+    return search(areas,query,options).map(area => {
       const positions = area.siteIndices.map((index,at) => acceptsSite(index) ? at : -1).filter(at => at >= 0);
       return {...area, siteIndices:positions.map(at => area.siteIndices[at]), points:positions.map(at => area.points[at])};
     }).filter(area => area.siteIndices.length);
@@ -275,11 +277,77 @@
     });
     return [...groups.values()].map(area => ({...area,siteIndices:[...area.siteIndices],search:normalize([area.name, area.country, ...aliasesFor(area.name, area.country), ...searchAliases(area.type === 'country' ? area.name : area.country, [])].join(' '))}));
   }
-  function search(areas,query) {
+  // Typo tolerance is a fallback for searches that otherwise find nothing, so
+  // correct spellings keep their ranking. Short words and CJK/Thai text do not
+  // get edits: one changed character there usually names a different place.
+  const noTypoScript = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u;
+  function typoLimit(token) {
+    if (token.length < 4 || noTypoScript.test(token)) return 0;
+    return token.length <= 5 ? 1 : token.length <= 9 ? 2 : 3;
+  }
+  // Optimal string alignment distance: a swapped pair of letters counts as one edit.
+  function editDistance(a, b, max) {
+    if (a === b) return 0;
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let before = null, previous = Array.from({length:b.length + 1}, (_,j) => j);
+    for (let i = 1; i <= a.length; i += 1) {
+      const current = [i];
+      let rowMin = i;
+      for (let j = 1; j <= b.length; j += 1) {
+        let value = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (before && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) value = Math.min(value, before[j - 2] + 1);
+        current[j] = value;
+        rowMin = Math.min(rowMin, value);
+      }
+      if (rowMin > max) return max + 1;
+      before = previous;
+      previous = current;
+    }
+    return previous[b.length];
+  }
+  function typoIndex(text) {
+    const key = normalize(text);
+    return {key, words:[...new Set(key.split(' ').filter(Boolean))]};
+  }
+  // Total edits needed for every query word to match the indexed text, or
+  // Infinity. A word may also match the start of a longer word while typing.
+  function typoDistance(query, index) {
+    const tokens = normalize(query).split(' ').filter(Boolean);
+    if (!tokens.length) return Infinity;
+    let total = 0;
+    for (const token of tokens) {
+      if (index.key.includes(token)) continue;
+      const limit = typoLimit(token);
+      let best = limit + 1;
+      for (const word of index.words) {
+        // People rarely mistype the first letter, and requiring it keeps
+        // unrelated words (invalid/valid) apart.
+        if (word[0] !== token[0] || word.length + limit < token.length) continue;
+        if (word.length <= token.length + limit) best = Math.min(best, editDistance(token, word, limit));
+        if (word.length > token.length) best = Math.min(best, editDistance(token, word.slice(0, token.length), limit));
+        if (best === 1) break;
+      }
+      if (best > limit) return Infinity;
+      total += best;
+    }
+    return total;
+  }
+  function search(areas,query,options = {}) {
     const key = normalize(query), tokens = key.split(' ').filter(Boolean);
     if (!tokens.length) return [];
     const exactAlias = area => (area.type === 'country' ? searchAliases(area.name, []) : aliasesFor(area.name, area.country)).some(alias => normalize(alias) === key);
     const matches = areas.filter(area => tokens.every(token => area.search.includes(token)));
+    if (!matches.length && options.typos !== false) {
+      const near = [];
+      for (const area of areas) {
+        const distance = typoDistance(key, area.typoIndex || (area.typoIndex = typoIndex(area.search)));
+        if (Number.isFinite(distance)) near.push({area, distance, nameDistance:Math.min(typoDistance(key, typoIndex(area.name)), 99)});
+      }
+      // Keep only the closest spellings, so one typo does not list every area
+      // two edits away. Areas whose own name is closest come first.
+      const closest = Math.min(...near.map(item => item.distance));
+      return near.filter(item => item.distance === closest).sort((a,b) => a.nameDistance - b.nameDistance || a.distance - b.distance || b.area.siteIndices.length - a.area.siteIndices.length || a.area.name.localeCompare(b.area.name)).map(item => item.area);
+    }
     // Exact names and aliases affect ranking, not membership: a country query
     // must still expose its regions, and shared names can identify distinct areas.
     // Geographic identity is deduplicated by build(), not by the query spelling.
@@ -298,7 +366,7 @@
     const west = start > 180 ? start - 360 : start;
     return [[Math.min(...points.map(point => point[0])),west],[Math.max(...points.map(point => point[0])),west + 360 - gap]];
   }
-  const api = {build,search,bounds,destinations,resultsText,context,searchAliases,siteSearchAliases,verifiedSiteNames,
+  const api = {build,search,bounds,typoIndex,typoDistance,destinations,resultsText,context,searchAliases,siteSearchAliases,verifiedSiteNames,
     areaDisplayName,countryDisplayName,placeDisplayName,localizedSiteName,ready,text:lang => copy[nameLocale(lang)] || copy.en};
   if (typeof module === 'object' && module.exports) {
     useAliases(require('./area-search-aliases.js'));

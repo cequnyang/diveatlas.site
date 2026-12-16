@@ -48,7 +48,12 @@
       <p><span class="monthly-best-window-dot" aria-hidden="true"></span><strong class="monthly-best-window-label"></strong> <span class="monthly-best-window-months"></span></p>
     </div>
     <div class="monthly-conditions-chart" hidden></div>
-    <div class="monthly-conditions-legend" aria-label="Chart legend"></div>`;
+    <div class="monthly-conditions-legend" aria-label="Chart legend"></div>
+    <div class="monthly-exposure-suit" hidden>
+      <h3 class="monthly-exposure-suit-heading">What to wear</h3>
+      <ul class="monthly-exposure-suit-list"></ul>
+      <p class="monthly-exposure-suit-note">Suggested from typical water temperature at 5 m. Deeper water is often colder, and cold tolerance varies: ask local dive shops.</p>
+    </div>`;
   details.after(chart);
 
   const status = chart.querySelector('.monthly-conditions-status');
@@ -95,7 +100,7 @@
       ['/js/waves-view.js', 'DiveAtlasWavesView'],
       ['/js/temperature-query.js', 'DiveAtlasTemperatureQuery'],
       ['/js/water-clarity-query.js', 'DiveAtlasWaterClarityQuery'],
-      ['/js/dive-conditions-model.js?v=3', 'DiveAtlasConditionsModel'],
+      ['/js/dive-conditions-model.js?v=4', 'DiveAtlasConditionsModel'],
       ['/js/dive-conditions-service.js', 'DiveAtlasConditionsService']
     ];
     for (const [src, globalName] of modules) {
@@ -159,6 +164,29 @@
     return readings.join('; ');
   }
 
+  function renderExposureSuits(results) {
+    const section = chart.querySelector('.monthly-exposure-suit');
+    const plan = window.DiveAtlasConditionsModel?.exposureSuitPlan?.(results.map(result => ({
+      month:result.month, temperature:result.metrics.temperature.value
+    })));
+    section.hidden = !plan;
+    if (!plan) return;
+    const list = section.querySelector('.monthly-exposure-suit-list');
+    list.replaceChildren(...plan.runs.map(({ start, end, suit }) => {
+      const item = document.createElement('li');
+      item.dataset.suit = suit.key;
+      const months = document.createElement('span');
+      months.className = 'monthly-exposure-suit-months';
+      months.textContent = plan.allYear ? translate('All year') :
+        start === end ? MONTHS[start - 1] : `${MONTHS[start - 1]}–${MONTHS[end - 1]}`;
+      const label = document.createElement('strong');
+      label.textContent = translate(suit.label);
+      item.append(months, label);
+      return item;
+    }));
+    section.querySelector('.monthly-exposure-suit-heading').textContent = translate('What to wear');
+  }
+
   function render(results) {
     latestResults = results;
     MONTHS = localizedMonths();
@@ -170,6 +198,7 @@
       summary.querySelector('.monthly-best-window-months').textContent = best.allYear ? translate('All year') :
         best.windows.map(({ start, end }) => start === end ? MONTHS[start - 1] : `${MONTHS[start - 1]}–${MONTHS[end - 1]}`).join(' · ');
     }
+    renderExposureSuits(results);
     const available = results.reduce((count, result) => count + SERIES.filter(series =>
       result.metrics[series.key].value != null && Number.isFinite(Number(result.metrics[series.key].value))).length, 0);
     if (!available) {

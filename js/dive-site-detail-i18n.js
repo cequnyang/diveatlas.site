@@ -28,6 +28,37 @@
       'Siti di immersione correlati', 'Похожие места для дайвинга', '관련 다이빙 포인트',
       'Gerelateerde duiklocaties', 'Situs selam terkait', 'Relaterade dykplatser', 'Relaterte dykkesteder'
     ]],
+    // "Nearest airports" (js/site-airports.js).
+    ['Nearest airports', [
+      '最近的机场', 'Aeropuertos más cercanos', 'Nächstgelegene Flughäfen', 'Aéroports les plus proches',
+      '最寄りの空港', 'Aeroportos mais próximos', 'Aeroporti più vicini', 'Ближайшие аэропорты',
+      '가장 가까운 공항', 'Dichtstbijzijnde luchthavens', 'Bandara terdekat', 'Närmaste flygplatser', 'Nærmeste flyplasser'
+    ]],
+    ['Major airport', [
+      '大型机场', 'Aeropuerto principal', 'Großflughafen', 'Grand aéroport',
+      '主要空港', 'Aeroporto principal', 'Aeroporto principale', 'Крупный аэропорт',
+      '주요 공항', 'Grote luchthaven', 'Bandara utama', 'Större flygplats', 'Stor flyplass'
+    ]],
+    ['Directions', [
+      '路线', 'Cómo llegar', 'Route', 'Itinéraire',
+      'ルート', 'Rotas', 'Indicazioni', 'Маршрут',
+      '경로', 'Route', 'Rute', 'Vägbeskrivning', 'Veibeskrivelse'
+    ]],
+    ['Straight-line distances to airports with scheduled flights. Check transfers and boat access locally.', [
+      '到有定期航班机场的直线距离。请向当地确认接驳和乘船安排。',
+      'Distancias en línea recta a aeropuertos con vuelos regulares. Consulta localmente los traslados y el acceso en barco.',
+      'Luftlinie zu Flughäfen mit Linienflügen. Transfers und Bootszugang vor Ort klären.',
+      'Distances à vol d’oiseau jusqu’aux aéroports desservis par des vols réguliers. Renseignez-vous sur place pour les transferts et l’accès en bateau.',
+      '定期便のある空港までの直線距離です。送迎やボートでのアクセスは現地で確認してください。',
+      'Distâncias em linha reta até aeroportos com voos regulares. Confirme localmente os traslados e o acesso de barco.',
+      'Distanze in linea d’aria dagli aeroporti con voli di linea. Verifica sul posto trasferimenti e accesso in barca.',
+      'Расстояния по прямой до аэропортов с регулярными рейсами. Трансфер и доступ на лодке уточняйте на месте.',
+      '정기 항공편이 있는 공항까지의 직선거리입니다. 이동편과 보트 접근은 현지에서 확인하세요.',
+      'Afstanden hemelsbreed tot luchthavens met lijnvluchten. Vraag ter plaatse naar transfers en boottoegang.',
+      'Jarak garis lurus ke bandara dengan penerbangan terjadwal. Pastikan transfer dan akses kapal di lokasi.',
+      'Fågelvägen till flygplatser med reguljärflyg. Kontrollera transfer och båtresor på plats.',
+      'Avstand i luftlinje til flyplasser med rutefly. Sjekk transport og båttilgang lokalt.'
+    ]],
     ['Representative image · not this dive site', [
       '示意图片 · 非该潜点实景', 'Imagen ilustrativa · no es de este sitio',
       'Beispielbild · nicht von diesem Tauchplatz', 'Image illustrative · pas de ce site',
@@ -280,6 +311,35 @@
       '이 다이빙 포인트 공유', 'Deze duiklocatie delen',
       'Bagikan situs selam ini', 'Dela den här dykplatsen',
       'Del dette dykkestedet'
+    ]],
+    // The shared header's buttons and the title's bookmark, until the trip
+    // panel (with the same words from the map's trip copy) takes them over.
+    ['Share this page', [
+      '分享此页面', 'Compartir esta página',
+      'Diese Seite teilen', 'Partager cette page',
+      'このページを共有', 'Compartilhar esta página',
+      'Condividi questa pagina', 'Поделиться этой страницей',
+      '이 페이지 공유', 'Deze pagina delen',
+      'Bagikan halaman ini', 'Dela den här sidan',
+      'Del denne siden'
+    ]],
+    ['My trips', [
+      '我的行程', 'Mis viajes',
+      'Meine Reisen', 'Mes voyages',
+      'マイトリップ', 'Minhas viagens',
+      'I miei viaggi', 'Мои поездки',
+      '내 여행', 'Mijn reizen',
+      'Perjalanan saya', 'Mina resor',
+      'Mine reiser'
+    ]],
+    ['Save to trip', [
+      '保存到行程', 'Guardar en un viaje',
+      'In einer Reise speichern', 'Enregistrer dans un voyage',
+      '旅行に保存', 'Guardar numa viagem',
+      'Salva in un viaggio', 'Сохранить в поездку',
+      '여행에 저장', 'Opslaan in een reis',
+      'Simpan ke perjalanan', 'Spara i en resa',
+      'Lagre i en reise'
     ]],
     ['Location hierarchy', [
       '位置层级', 'Jerarquía de ubicación',
@@ -1301,6 +1361,14 @@
     ["Current", ["流速", "Corriente", "Strömung", "Courant", "流速", "Corrente", "Corrente", "Течение", "조류", "Stroming", "Arus", "Ström", "Strøm"]],
     ["Waves", ["浪高", "Olas", "Wellen", "Vagues", "波高", "Ondas", "Onde", "Волны", "파도", "Golven", "Gelombang", "Vågor", "Bølger"]],
     ["Score", ["评分", "Puntuación", "Bewertung", "Score", "スコア", "Pontuação", "Punteggio", "Оценка", "점수", "Score", "Skor", "Poäng", "Poeng"]],
+    ["What to wear", ["穿什么潜水服", "Qué ponerse", "Was anziehen", "Quelle combinaison", "推奨スーツ", "O que vestir", "Cosa indossare", "Что надеть", "추천 슈트", "Wat aan te trekken", "Apa yang dipakai", "Vad ska man ha på sig", "Hva bør man ha på seg"]],
+    ["Rash guard or dive skin", ["防晒衣或潜水皮肤衣", "Licra o traje fino de buceo", "Rashguard oder Tauchskin", "Lycra ou combinaison fine", "ラッシュガードまたはダイブスキン", "Lycra ou roupa fina de mergulho", "Lycra o muta sottile", "Лайкра или тонкий гидрокостюм", "래시가드 또는 다이브 스킨", "Rashguard of duikskin", "Rash guard atau dive skin", "Rashguard eller dykskin", "Rashguard eller dykkeskinn"]],
+    ["3 mm wetsuit", ["3 毫米湿式潜水服", "Traje húmedo de 3 mm", "3-mm-Nassanzug", "Combinaison humide 3 mm", "3 mm ウェットスーツ", "Roupa úmida de 3 mm", "Muta umida da 3 mm", "Мокрый гидрокостюм 3 мм", "3mm 웻슈트", "Natpak van 3 mm", "Wetsuit 3 mm", "3 mm våtdräkt", "3 mm våtdrakt"]],
+    ["5 mm wetsuit", ["5 毫米湿式潜水服", "Traje húmedo de 5 mm", "5-mm-Nassanzug", "Combinaison humide 5 mm", "5 mm ウェットスーツ", "Roupa úmida de 5 mm", "Muta umida da 5 mm", "Мокрый гидрокостюм 5 мм", "5mm 웻슈트", "Natpak van 5 mm", "Wetsuit 5 mm", "5 mm våtdräkt", "5 mm våtdrakt"]],
+    ["7 mm wetsuit", ["7 毫米湿式潜水服", "Traje húmedo de 7 mm", "7-mm-Nassanzug", "Combinaison humide 7 mm", "7 mm ウェットスーツ", "Roupa úmida de 7 mm", "Muta umida da 7 mm", "Мокрый гидрокостюм 7 мм", "7mm 웻슈트", "Natpak van 7 mm", "Wetsuit 7 mm", "7 mm våtdräkt", "7 mm våtdrakt"]],
+    ["Semi-dry suit or drysuit", ["半干式或干式潜水服", "Traje semiseco o traje seco", "Halbtrockenanzug oder Trockenanzug", "Combinaison semi-étanche ou étanche", "セミドライスーツまたはドライスーツ", "Roupa semisseca ou roupa seca", "Muta semistagna o stagna", "Полусухой или сухой гидрокостюм", "세미드라이 또는 드라이슈트", "Semidroogpak of droogpak", "Semi-dry suit atau drysuit", "Halvtorrdräkt eller torrdräkt", "Halvtørrdrakt eller tørrdrakt"]],
+    ["Drysuit", ["干式潜水服", "Traje seco", "Trockenanzug", "Combinaison étanche", "ドライスーツ", "Roupa seca", "Muta stagna", "Сухой гидрокостюм", "드라이슈트", "Droogpak", "Drysuit", "Torrdräkt", "Tørrdrakt"]],
+    ["Suggested from typical water temperature at 5 m. Deeper water is often colder, and cold tolerance varies: ask local dive shops.", ["根据 5 米处的典型水温推荐。更深处的水通常更冷，每个人的耐寒程度也不同，请咨询当地潜水店。", "Sugerencia basada en la temperatura típica del agua a 5 m. El agua más profunda suele estar más fría y la tolerancia al frío varía: consulta a los centros de buceo locales.", "Empfehlung anhand der typischen Wassertemperatur in 5 m Tiefe. Tieferes Wasser ist oft kälter, und das Kälteempfinden ist individuell: Frag bei Tauchbasen vor Ort nach.", "Suggestion basée sur la température habituelle de l’eau à 5 m. L’eau plus profonde est souvent plus froide et la tolérance au froid varie : renseignez-vous auprès des clubs de plongée locaux.", "水深 5 m の典型的な水温に基づく目安です。深い場所ほど水温が低いことが多く、寒さの感じ方にも個人差があるため、現地のダイビングショップに確認してください。", "Sugestão com base na temperatura típica da água a 5 m. A água mais funda costuma ser mais fria e a tolerância ao frio varia: consulte as operadoras de mergulho locais.", "Suggerimento basato sulla temperatura tipica dell’acqua a 5 m. L’acqua più profonda è spesso più fredda e la tolleranza al freddo varia: chiedi ai diving locali.", "Рекомендация по типичной температуре воды на глубине 5 м. Глубже вода часто холоднее, а чувствительность к холоду у всех разная: уточните в местных дайв-центрах.", "수심 5m의 일반적인 수온을 기준으로 한 추천입니다. 더 깊은 곳은 대개 더 차갑고 추위를 느끼는 정도도 사람마다 다르니 현지 다이브 숍에 문의하세요.", "Advies op basis van de gebruikelijke watertemperatuur op 5 m. Dieper water is vaak kouder en iedereen verdraagt kou anders: vraag het lokale duikcentra.", "Saran berdasarkan suhu air umum di kedalaman 5 m. Air yang lebih dalam sering lebih dingin dan ketahanan terhadap dingin berbeda-beda: tanyakan ke operator selam setempat.", "Förslag utifrån typisk vattentemperatur på 5 m. Djupare vatten är ofta kallare och köldtålighet varierar: fråga lokala dykcenter.", "Forslag basert på typisk vanntemperatur på 5 m. Dypere vann er ofte kaldere, og kuldetoleranse varierer: spør lokale dykkesentre."]],
     ["Best overall window", ["最佳综合时段", "Mejor periodo general", "Bester Gesamtzeitraum", "Meilleure période globale", "総合的に最適な時期", "Melhor período geral", "Periodo migliore in generale", "Лучший общий период", "종합 최적 시기", "Beste algemene periode", "Periode terbaik keseluruhan", "Bästa perioden totalt", "Beste periode samlet"]],
     ["All year", ["全年", "Todo el año", "Ganzjährig", "Toute l’année", "通年", "O ano todo", "Tutto l’anno", "Круглый год", "연중", "Het hele jaar", "Sepanjang tahun", "Hela året", "Hele året"]],
     ["Historical estimates", ["历史估算", "Estimaciones históricas", "Historische Schätzungen", "Estimations historiques", "過去の推定値", "Estimativas históricas", "Stime storiche", "Исторические оценки", "과거 추정치", "Historische schattingen", "Estimasi historis", "Historiska uppskattningar", "Historiske estimater"]],
@@ -1655,6 +1723,50 @@
       "Menurut DiveAtlas Rating, kondisi di sini dinilai hampir sama sepanjang tahun: {low}–{peak}/100 ({peakLabel}).",
       "Enligt DiveAtlas Rating får förhållandena här ungefär samma betyg hela året: {low}–{peak}/100 ({peakLabel}).",
       "Ifølge DiveAtlas Rating vurderes forholdene her omtrent likt hele året: {low}–{peak}/100 ({peakLabel})."
+    ]],
+    // "Tides" (js/site-tides.js).
+    ['Tides', [
+      '潮汐', 'Mareas', 'Gezeiten', 'Marées', '潮汐', 'Marés', 'Maree', 'Приливы',
+      '조석', 'Getijden', 'Pasang surut', 'Tidvatten', 'Tidevann'
+    ]],
+    ['Now', [
+      '现在', 'Ahora', 'Jetzt', 'Maintenant', '現在', 'Agora', 'Ora', 'Сейчас',
+      '현재', 'Nu', 'Sekarang', 'Nu', 'Nå'
+    ]],
+    ['Rising', [
+      '涨潮中', 'Subiendo', 'Steigend', 'Montante', '上げ潮', 'Subindo', 'In crescita', 'Прилив',
+      '밀물', 'Opkomend', 'Naik', 'Stigande', 'Stigende'
+    ]],
+    ['Falling', [
+      '退潮中', 'Bajando', 'Fallend', 'Descendante', '下げ潮', 'Descendo', 'In calo', 'Отлив',
+      '썰물', 'Afgaand', 'Turun', 'Fallande', 'Synkende'
+    ]],
+    ['High tide', [
+      '高潮', 'Pleamar', 'Hochwasser', 'Marée haute', '満潮', 'Maré alta', 'Alta marea', 'Полная вода',
+      '만조', 'Hoogwater', 'Pasang', 'Högvatten', 'Høyvann'
+    ]],
+    ['Low tide', [
+      '低潮', 'Bajamar', 'Niedrigwasser', 'Marée basse', '干潮', 'Maré baixa', 'Bassa marea', 'Малая вода',
+      '간조', 'Laagwater', 'Surut', 'Lågvatten', 'Lavvann'
+    ]],
+    ['Local time', [
+      '当地时间', 'Hora local', 'Ortszeit', 'Heure locale', '現地時間', 'Hora local', 'Ora locale', 'Местное время',
+      '현지 시간', 'Lokale tijd', 'Waktu setempat', 'Lokal tid', 'Lokal tid'
+    ]],
+    ['Model estimate relative to mean sea level. Reefs, channels and harbours can differ; check local tide tables before diving.', [
+      '相对平均海平面的模型估算。礁区、水道和港口可能不同；下水前请查看当地潮汐表。',
+      'Estimación del modelo respecto al nivel medio del mar. En arrecifes, canales y puertos puede variar; consulta las tablas de mareas locales antes de bucear.',
+      'Modellschätzung relativ zum mittleren Meeresspiegel. An Riffen, in Kanälen und Häfen kann es abweichen; vor dem Tauchen lokale Gezeitentafeln prüfen.',
+      'Estimation du modèle par rapport au niveau moyen de la mer. Récifs, chenaux et ports peuvent différer ; consultez les tables de marée locales avant de plonger.',
+      '平均海面を基準としたモデル推定です。礁、水路、港では異なる場合があります。潜る前に現地の潮汐表を確認してください。',
+      'Estimativa do modelo em relação ao nível médio do mar. Recifes, canais e portos podem diferir; consulte as tábuas de maré locais antes de mergulhar.',
+      'Stima del modello rispetto al livello medio del mare. Su reef, canali e porti può variare; consulta le tavole di marea locali prima di immergerti.',
+      'Модельная оценка относительно среднего уровня моря. У рифов, в проливах и гаванях может отличаться; перед погружением сверьтесь с местными таблицами приливов.',
+      '평균 해수면 기준 모델 추정치입니다. 암초, 수로, 항구에서는 다를 수 있으니 다이빙 전에 현지 조석표를 확인하세요.',
+      'Modelschatting ten opzichte van gemiddeld zeeniveau. Bij riffen, geulen en havens kan het afwijken; raadpleeg voor het duiken lokale getijdentabellen.',
+      'Perkiraan model terhadap permukaan laut rata-rata. Di terumbu, kanal, dan pelabuhan bisa berbeda; periksa tabel pasang surut setempat sebelum menyelam.',
+      'Modelluppskattning i förhållande till medelvattenytan. Vid rev, kanaler och hamnar kan det skilja sig; kontrollera lokala tidvattentabeller före dyket.',
+      'Modellestimat i forhold til middelvann. Ved rev, kanaler og havner kan det avvike; sjekk lokale tidevannstabeller før du dykker.'
     ]],
     ["all year", [
       "全年",

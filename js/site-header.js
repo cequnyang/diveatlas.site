@@ -79,7 +79,7 @@
       if (!compare.nextElementSibling?.classList.contains('top-menu-divider')) menu.insertBefore(divider(), compare.nextElementSibling);
       window.DiveAtlasComparisonCopyReady ||= window.DiveAtlasComparisonCopy
         ? Promise.resolve(window.DiveAtlasComparisonCopy)
-        : loadScript('/js/destination-comparison-i18n.js?v=9').then(() => window.DiveAtlasComparisonCopy);
+        : loadScript('/js/destination-comparison-i18n.js?v=10').then(() => window.DiveAtlasComparisonCopy);
       const localize = () => {
         const copy = window.DiveAtlasComparisonCopy;
         if (copy) items.forEach(item => { item.textContent = copy.text(document.documentElement.lang, item.dataset.sharedNavigation); });
@@ -248,7 +248,7 @@
 
     decorate(header);
     bindAbout(header);
-    loadScript('/js/saved-trips-page.js?v=1').catch(error => console.warn('My trips is unavailable:', error));
+    loadScript('/js/saved-trips-page.js?v=2').catch(error => console.warn('My trips is unavailable:', error));
     return header;
   }
   // About behaves as on the map page: on wider screens its text floats over

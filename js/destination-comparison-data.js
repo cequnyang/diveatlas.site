@@ -149,6 +149,22 @@
       })
     });
   }
+  // Well-known pairs a visitor might weigh against each other, offered while
+  // the page has no pair yet. Keys are public area keys; a pair whose area is
+  // missing from the current index is skipped rather than half-shown.
+  const SUGGESTED_PAIRS = [
+    [["asia","south-eastern asia","indonesia","bali"], ["asia","south-eastern asia","indonesia","komodo national park"]],
+    [["north america","central america","mexico","cozumel"], ["north america","central america","honduras","roatan"]],
+    [["africa","northern africa","egypt","red sea"], ["europe","southern europe","malta","malta and gozo"]],
+    [["asia","south-eastern asia","thailand","koh tao"], ["asia","south-eastern asia","thailand","thailand similan islands"]],
+    [["asia","south-eastern asia","philippines","philippines anilao"], ["asia","south-eastern asia","philippines","philippines malapascua"]],
+    [["south america","ecuador","galapagos islands"], ["north america","central america","costa rica","cocos island"]]
+  ].map(pair => pair.map(key => JSON.stringify(key)));
+  function suggestedPairs(destinations) {
+    const byArea = new Map(destinations.filter(d => d.areaKey).map(d => [d.areaKey, d]));
+    return SUGGESTED_PAIRS.map(pair => pair.map(key => byArea.get(key)))
+      .filter(pair => pair.every(Boolean) && pair[0].id !== pair[1].id);
+  }
   // Compare both range endpoints, not their midpoint: the displayed ranges are
   // site extrema, so their midpoint is not a destination average. Mixed ranges
   // cannot establish a winner. Missing/failed samples never become zero.
@@ -161,5 +177,5 @@
     if (low <= 0 && high <= 0 && (low < 0 || high < 0)) return 1;
     return -1;
   }
-  return { DESTINATIONS, METRICS, preferredRange, selectSites, buildDestinations, summarize, create, createBrowserService };
+  return { DESTINATIONS, METRICS, SUGGESTED_PAIRS, suggestedPairs, preferredRange, selectSites, buildDestinations, summarize, create, createBrowserService };
 });

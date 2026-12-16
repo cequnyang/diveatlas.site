@@ -10,6 +10,13 @@
   const pickers = [document.getElementById('comparisonLeft'), document.getElementById('comparisonRight')];
   const searchPickers = [];
   const selectionStatus = document.getElementById('comparisonSelectionStatus');
+  // A fresh page has no pair; offer a few one-click starting points instead of two blank fields.
+  const suggestionsNode = document.createElement('nav');
+  suggestionsNode.className = 'comparison-suggestions';
+  suggestionsNode.id = 'comparisonSuggestions';
+  suggestionsNode.setAttribute('aria-labelledby', 'comparisonSuggestionsTitle');
+  suggestionsNode.hidden = true;
+  selectionStatus.after(suggestionsNode);
   let catalog = [], destinations = [], initialized = false;
   const failures = new Set();
   const status = document.getElementById('comparisonStatus');
@@ -233,6 +240,30 @@
     }).join('')}</ul></section>`;
     }).join('');
   }
+  function renderSuggestions() {
+    const pairs = initialized && !cardMode && destinations.some(d => !d) ? api.suggestedPairs(catalog) : [];
+    // A stale cached dictionary without these keys would print raw key names.
+    if (!pairs.length || !copy.keys.includes('suggestionsTitle')) { suggestionsNode.hidden = true; suggestionsNode.replaceChildren(); return; }
+    const month = select.value;
+    suggestionsNode.innerHTML = `<p id="comparisonSuggestionsTitle">${escape(t('suggestionsTitle'))}</p><ul>${pairs.map(([left, right]) => {
+      const href = '?' + new URLSearchParams({left:left.id, right:right.id, month});
+      return `<li><a href="${escape(href)}" data-left="${escape(left.id)}" data-right="${escape(right.id)}">${escape(t('suggestionPair', {left:left.name, right:right.name}))}</a></li>`;
+    }).join('')}</ul>`;
+    suggestionsNode.hidden = false;
+  }
+  suggestionsNode.addEventListener('click', event => {
+    const link = event.target.closest('a[data-left]');
+    // Modified clicks keep their ordinary new-tab/window behaviour through the real link.
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (![link.dataset.left, link.dataset.right].every(id => catalog.some(d => d.id === id))) return;
+    event.preventDefault();
+    pickers[0].value = link.dataset.left; pickers[1].value = link.dataset.right;
+    setSelectionStatus(null);
+    syncSelection(); load();
+    // The list disappears once a pair is chosen; keep focus on the page's new title.
+    const title = document.getElementById('comparisonTitle');
+    title.tabIndex = -1; title.focus({preventScroll:true});
+  });
   function updateMonthLabels() {
     [...select.options].forEach(option => { option.textContent = monthName(Number(option.value)); });
     select.dispatchEvent(new Event('diveatlas:wheel-labels-change'));
@@ -249,6 +280,7 @@
     if (!initialized || cardMode) return;
     const selected = [...destinations];
     const token = ++generation, month = Number(select.value);
+    renderSuggestions();
     if (selected.length !== 2 || selected.some(d => !d)) {
       results.clear(); failures.clear();
       renderDestinations(); renderMetrics(); updateMonthLabels();
@@ -330,7 +362,7 @@
     });
     document.querySelectorAll('[data-comparison-text]').forEach(node => { node.textContent = t(node.dataset.comparisonText); });
     document.querySelectorAll('[data-comparison-aria]').forEach(node => { node.setAttribute('aria-label', t(node.dataset.comparisonAria)); });
-    updateMonthLabels(); renderDestinations(); renderMetrics();
+    updateMonthLabels(); renderDestinations(); renderMetrics(); renderSuggestions();
     updateTitle();
     localizeShare();
     status.textContent = t(statusCopy[0], localizedValues({...statusCopy[1],month:monthName(Number(select.value))}));

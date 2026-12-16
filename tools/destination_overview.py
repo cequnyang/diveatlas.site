@@ -116,9 +116,9 @@ def destination_overview(group, breadcrumbs, photo, render_card, feature_tokens,
 </main>
 <script src="/js/dive-site-detail-i18n.js?v=12" defer></script>
 <script src="/js/scroll-wheel.js?v=2" defer></script>
-<script src="/js/destination-overview-i18n.js?v=5" defer></script>
+<script src="/js/destination-overview-i18n.js?v=6" defer></script>
 <script src="/js/destination-overview.js?v=4" defer></script>
-<script src="/js/seo-list-card-ratings.js?v=1" defer></script>'''
+<script src="/js/seo-list-card-ratings.js?v=2" defer></script>'''
     if not is_raja:
         # Strip only the editorial Raja Ampat profile. Unknown conditions must
         # stay unavailable rather than inheriting another destination's numbers.

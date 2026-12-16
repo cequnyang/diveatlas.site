@@ -179,6 +179,7 @@
   MAP_LOCATION_STATUS_COPY: { checking:'正在检查此位置…', noData:'此位置没有可用数据。', unavailable:'无法加载此位置的数据。' },
   LENGTH_UNIT_COPY_I18N: { temperatureCoverageNote: '淡色区域为附近 {distance} 范围内的估算；实色区域为原始网格数据。', coralHeatStressResolution: '约 {distance}' },
   DIVE_CATEGORY_COPY: { diveLevel:'难度等级', diveSetting:'环境', diveAccess:'入水方式', diveFeatures:'水下特征' },
+  RECENT_SITES_COPY: { recentSitesTitle:'最近浏览', recentSitesClear:'清除', recentSitesClearLabel:'清除最近浏览的潜点' },
   DIVE_SEARCH_FILTER_COPY: ['筛选', '国家', '所有国家', '难度', '所有等级', '特征', '所有特征', '清除全部', '选择筛选条件以浏览潜点。', '关闭筛选菜单', '向上滑动以加载更多'],
   'I18N#1': {"obisCoralSourceSuffix":"合并珊瑚类群","legendZoomIn":"放大至 Z{z}+ 显示","legendGrid":"密度方格","legendCluster":"聚合显示","legendPoint":"单点显示","reefPopupTitle":"珊瑚礁范围","clusterDive":"{count} 个潜点","clusterFish":"{count} 个鱼类调查点","clusterCoral":"{count} 个珊瑚记录点","fishSurveyTitle":"鱼类密度调查","fishSurveyArea":"标准化调查区块：250 m²","obisRecords":"条 OBIS 记录","coralSpecies":"种珊瑚","occurrenceRecords":"{count} 条 occurrence 记录","speciesCount":"{count} 种","moreSpecies":"另有 {count} 种","speciesDetailsLoading":"正在加载物种详情…","speciesDetailsUnavailable":"暂未获取到物种详情","coralDensity":"珊瑚记录密度","diveSiteGeneric":"潜点","meterUnit":"米"},
   'I18N#2': {"aggregateMarkerZoomLabel":"{label}，放大查看"},
@@ -279,7 +280,10 @@
       "sharedSnapshotNote": "{date} 的快照。",
       "saveCopy": "保存一份到我的行程",
       "copiedTrip": "已另存为“{name}”。",
-      "synced": "已同步到你的账号。在其他设备登录即可看到这些行程。"
+      "synced": "已同步到你的账号。在其他设备登录即可看到这些行程。",
+      "exportGpx": "下载到地图应用（GPX）",
+      "exportGpxHint": "航点文件，可导入 Google 我的地图、Organic Maps、Garmin 等 GPS 应用",
+      "exportFailed": "无法生成文件，请重试。"
     },
     "zh-TW": {
       "myTrips": "我的行程",
@@ -367,7 +371,10 @@
       "sharedSnapshotNote": "{date} 的快照。",
       "saveCopy": "儲存一份到我的行程",
       "copiedTrip": "已另存為「{name}」。",
-      "synced": "已同步到你的帳號。在其他裝置登入即可看到這些行程。"
+      "synced": "已同步到你的帳號。在其他裝置登入即可看到這些行程。",
+      "exportGpx": "下載到地圖應用程式（GPX）",
+      "exportGpxHint": "航點檔案，可匯入 Google 我的地圖、Organic Maps、Garmin 等 GPS 應用程式",
+      "exportFailed": "無法產生檔案，請再試一次。"
     }
   }
 };

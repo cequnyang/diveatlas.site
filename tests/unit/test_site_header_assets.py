@@ -44,7 +44,7 @@ class SharedHeaderAssetsTests(unittest.TestCase):
             with self.subTest(document=document):
                 result = install_shared_header_assets(document, '1.2.3')
                 self.assertEqual(install_shared_header_assets(result, '1.2.3'), result)
-                self.assertEqual(result.count('/js/site-header.js?v=18'), 1)
+                self.assertEqual(result.count('/js/site-header.js?v=19'), 1)
                 self.assertEqual(result.count('/assets/site-header.css?v=16'), 1)
                 self.assertEqual(result.count('/assets/search-results-menu.css?v=35'), 1)
                 upgraded = install_shared_header_assets(result, '2.0.0')
@@ -70,10 +70,10 @@ class SharedHeaderAssetsTests(unittest.TestCase):
                      'site-directory-page', 'destination-directory-page']:
             with self.subTest(kind=kind):
                 result = page_shell('Test', 'Description', 'https://diveatlas.site/test/', '<main>Body</main>', kind)
-                self.assertIn('/js/site-header.js?v=18', result)
+                self.assertIn('/js/site-header.js?v=19', result)
                 self.assertIn('/assets/site-header.css?v=16', result)
                 if kind != 'seo-site-detail-layout':
-                    self.assertIn('/js/seo-page-controls.js?v=45', result)
+                    self.assertIn('/js/seo-page-controls.js?v=46', result)
 
     def test_cached_generated_pages_upgrade_controller_contract(self):
         old = ('<html><head><link rel="stylesheet" href="/assets/seo-site-search.css?v=11">'
@@ -83,21 +83,45 @@ class SharedHeaderAssetsTests(unittest.TestCase):
                '<script src="/js/seo-site-search.js?v=11" defer></script></body></html>')
         result = install_shared_header_assets(old, '1.2.3')
         self.assertNotIn('seo-browse-header.js', result)
-        self.assertIn('seo-page-controls.js?v=45', result)
+        self.assertIn('seo-page-controls.js?v=46', result)
         self.assertIn('seo-site-search.js?v=51', result)
         self.assertIn('seo-site-search.css?v=13', result)
         self.assertEqual(result.count('/assets/search-results-menu.css?v=35'), 1)
         self.assertNotIn('search-results-menu.css?v=0', result)
-        self.assertEqual(result.count('/js/site-header.js?v=18'), 1)
+        self.assertEqual(result.count('/js/site-header.js?v=19'), 1)
 
     def test_cached_detail_pages_upgrade_glass_and_chart_assets(self):
         old = ('<html><head><link rel="stylesheet" href="/assets/seo.css?v=200"></head>'
                '<body><script src="/js/dive-conditions-chart.js?v=53"></script></body></html>')
         result = install_shared_header_assets(old, '1.2.3')
         self.assertGreater(int(re.search(r'/assets/seo\.css\?v=(\d+)', result).group(1)), 200)
-        self.assertIn('/js/dive-conditions-chart.js?v=64', result)
+        self.assertIn('/js/dive-conditions-chart.js?v=65', result)
         self.assertEqual(install_shared_header_assets(result, '1.2.3'), result)
 
+    def test_dive_site_pages_get_the_nearest_airports_script_once(self):
+        detail = ('<html><head></head><body><main><section class="detail-section facts-section" aria-label="Dive details">'
+                  '</section></main></body></html>')
+        result = install_shared_header_assets(detail, '1.2.3')
+        self.assertEqual(result.count('<script src="/js/site-airports.js?v=1" defer></script>'), 1)
+        self.assertLess(result.index('/js/site-airports.js'), result.index('</body>'))
+        self.assertEqual(install_shared_header_assets(result, '1.2.3'), result)
+        old = result.replace('site-airports.js?v=1', 'site-airports.js?v=0')
+        self.assertIn('site-airports.js?v=1', install_shared_header_assets(old, '1.2.3'))
+        region = '<html><head></head><body><main><h1>Regions</h1></main></body></html>'
+        self.assertNotIn('site-airports.js', install_shared_header_assets(region, '1.2.3'))
+
+
+    def test_dive_site_pages_get_the_tides_script_once(self):
+        detail = ('<html><head></head><body><main><section class="detail-section facts-section" aria-label="Dive details">'
+                  '</section></main></body></html>')
+        result = install_shared_header_assets(detail, '1.2.3')
+        self.assertEqual(result.count('<script src="/js/site-tides.js?v=1" defer></script>'), 1)
+        self.assertLess(result.index('/js/site-tides.js'), result.index('</body>'))
+        self.assertEqual(install_shared_header_assets(result, '1.2.3'), result)
+        old = result.replace('site-tides.js?v=1', 'site-tides.js?v=0')
+        self.assertIn('site-tides.js?v=1', install_shared_header_assets(old, '1.2.3'))
+        region = '<html><head></head><body><main><h1>Regions</h1></main></body></html>'
+        self.assertNotIn('site-tides.js', install_shared_header_assets(region, '1.2.3'))
 
 if __name__ == '__main__':
     unittest.main()
@@ -148,3 +172,11 @@ class SearchNameAssetVersionTests(unittest.TestCase):
         result = install_shared_header_assets(old, 'test')
         self.assertIn('/js/dive-site-name-localization.js?v=2', result)
         self.assertNotIn('/js/dive-site-name-localization.js?v=1', result)
+
+    def test_cached_destination_pages_upgrade_monthly_rating_assets(self):
+        old = ('<html><head></head><body><script src="/js/destination-overview-i18n.js?v=5" defer></script>'
+               '<script src="/js/seo-list-card-ratings.js?v=1" defer></script></body></html>')
+        result = install_shared_header_assets(old, 'test')
+        self.assertIn('/js/destination-overview-i18n.js?v=6', result)
+        self.assertIn('/js/seo-list-card-ratings.js?v=2', result)
+        self.assertEqual(install_shared_header_assets(result, 'test'), result)
