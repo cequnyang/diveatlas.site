@@ -20,7 +20,7 @@
   const filterClear = document.getElementById('seoSiteSearchFilterClear');
   const mobileLayoutQuery = window.matchMedia('(max-width: 720px)');
   if (!slot || !section || !searchBox || !input || !results || !resultsScroll || !filterControls) return;
-  if (!window.DiveAtlasAreaSearch) await import('/js/area-search.js?v=39');
+  if (!window.DiveAtlasAreaSearch) await import('/js/area-search.js?v=40');
   await window.DiveAtlasAreaSearch.ready?.().catch(error => console.warn('Search aliases unavailable:', error));
   if (!window.DIVE_SITE_NAME_TRANSLATIONS) await import('/datasets/dive-site-name-translations.js?v=4')
     .catch(error => console.warn('Verified search names unavailable:', error));
@@ -289,6 +289,24 @@
             : site.normalizedName.startsWith(queryWords.join(' ')) ? 2
               : site.normalizedName.includes(queryWords.join(' ')) ? 3 : 4;
       ranked.push({ site, rank });
+    }
+    if (!ranked.length && queryWords.length) {
+      // Nothing matches as typed: offer close spellings (one or two letters
+      // off, or swapped) before the empty state. Name matches rank first.
+      // Only the closest spellings are kept, as in destination search.
+      const typo = window.DiveAtlasAreaSearch;
+      const near = [];
+      for (const site of searchSites) {
+        if (!siteMatchesFilters(site, filters)) continue;
+        const distance = typo.typoDistance(query, site.typoIndex || (site.typoIndex = typo.typoIndex(site.normalizedSearch)));
+        if (Number.isFinite(distance)) near.push({ site, distance });
+      }
+      const closest = Math.min(...near.map(item => item.distance));
+      for (const { site, distance } of near) {
+        if (distance !== closest) continue;
+        const nameDistance = typo.typoDistance(query, site.typoNameIndex || (site.typoNameIndex = typo.typoIndex(site.normalizedName)));
+        ranked.push({ site, rank: 5 + Math.min(nameDistance, 9) });
+      }
     }
     ranked.sort((a, b) => a.rank - b.rank || a.site.name.localeCompare(b.site.name));
     return ranked.map(result => result.site);
