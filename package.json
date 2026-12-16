@@ -12,6 +12,7 @@
     "sitemap:lastmod": "python tools/seo_build_extras.py update-lastmod",
     "ratings:monthly": "node tools/build_site_monthly_ratings.js",
     "species:sightings": "python tools/build_species_sightings.py",
+    "species:profiles": "python tools/build_species_profiles.py",
     "build:auth-preview": "python tools/prepare_pages.py --output _site --skip-external-data",
     "prepare:local-manifests": "python tools/fetch_local_startup_manifests.py",
     "test:e2e": "playwright test",
