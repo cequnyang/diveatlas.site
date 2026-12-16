@@ -196,12 +196,12 @@ def stage(
             # Keep sidecars versioned for long-lived cache headers in R2.
             sources = [
                 (Path("data/dive-site-search-locations-v6.json.gz"), ROOT / "datasets/dive-site-search-locations.json.gz"),
-                (Path("data/dive-site-summaries-v7.json.gz"), ROOT / "datasets/dive-site-summaries.json.gz"),
+                (Path("data/dive-site-summaries-v8.json.gz"), ROOT / "datasets/dive-site-summaries.json.gz"),
             ]
         elif dive_site_summary_only:
             # Keep R2's existing summary object immutable; publish revised popup
             # copy under a new key so cached clients and rollback remain safe.
-            sources = [(Path("data/dive-site-summaries-v5.json.gz"), ROOT / "datasets/dive-site-summaries.json.gz")]
+            sources = [(Path("data/dive-site-summaries-v8.json.gz"), ROOT / "datasets/dive-site-summaries.json.gz")]
         else:
             sources = [(release_path_for_source(relative), ROOT / relative) for relative in files]
         if not any((manifests_only, temperature_metadata_only, dive_site_catalog_only,

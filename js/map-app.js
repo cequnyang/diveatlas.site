@@ -10896,7 +10896,7 @@
         throw new Error('This browser does not support gzip decompression for dive-site summaries.');
       }
       const summariesUrl = window.DiveAtlasDataAssets?.external
-        ? window.DiveAtlasDataAssets.url('data/dive-site-summaries-v7.json.gz?v=1')
+        ? window.DiveAtlasDataAssets.url('data/dive-site-summaries-v8.json.gz?v=1')
         : 'datasets/dive-site-summaries.json.gz?v=5';
       const response = await fetch(summariesUrl);
       if (!response.ok || !response.body) {
