@@ -19,6 +19,7 @@ Usage:
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
 import math
 import re
@@ -39,17 +40,21 @@ WDQS = "https://query.wikidata.org/sparql"
 USER_AGENT = "DiveAtlasDataBuild/1.0 (open-data enrichment; https://diveatlas.site)"
 RETRIEVED_AT = "2026-12-15"
 
-# Candidate classes. Wrecks: explicit shipwreck items, items whose significant
-# event is a shipwrecking, and wrecks listed as archaeological sites. WDQS cut
-# the 2026-12-15 wreck response off at ~32 MB; the 56,076 complete rows before
-# the cut were kept, so some wrecks are missing from this snapshot.
+# Candidate classes. Wrecks: explicit shipwreck items (P31 Q852190) and items
+# whose significant event is a shipwrecking (P793 Q906512). One query for all of
+# them is too large for WDQS, so they are fetched per class and latitude band,
+# with labels in several languages: many wrecks only have a German, Dutch,
+# Scandinavian or Japanese label.
+WRECK_CLASSES = {"shipwreck": "?item wdt:P31 wd:Q852190 .", "wrecked": "?item wdt:P793 wd:Q906512 ."}
+WRECK_BANDS = [(-90, -30), (-30, 0), (0, 20), (20, 35), (35, 45), (45, 52), (52, 58), (58, 90)]
+WRECK_LANGS = "en de fr es it nl pt sv nb da fi pl el hr ja".split()
+WRECK_BAND_QUERY = """
+SELECT ?item ?coord ?label WHERE {
+  %s ?item wdt:P625 ?coord .
+  FILTER(geof:latitude(?coord) >= %d && geof:latitude(?coord) < %d)
+  ?item rdfs:label ?label . FILTER(LANG(?label) IN (%s))
+}"""
 CANDIDATE_QUERIES = {
-    "wreck": """
-SELECT ?item ?itemLabel ?coord WHERE {
-  { ?item wdt:P31 wd:Q852190 . } UNION { ?item wdt:P793 wd:Q906512 . } UNION { ?item wdt:P31 wd:Q1155015 . }
-  ?item wdt:P625 ?coord .
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
-}""",
     "lake": """
 SELECT ?item ?itemLabel ?coord WHERE {
   ?item wdt:P4511 [] ; wdt:P625 ?coord ; wdt:P31 ?cls .
@@ -130,7 +135,7 @@ def site_is_lake(site: list[Any]) -> bool:
     return setting in {"lake", "quarry", "river"} or bool(re.search(r"lake|quarry|fresh", str(field(site, 7) or ""), re.I))
 
 
-def name_match(site_names: list[str], label: str) -> bool:
+def name_match(site_names: list[str], label: str, exact_only: bool = False) -> bool:
     target = normalize(label)
     if len(target) < 3:
         return False
@@ -140,6 +145,8 @@ def name_match(site_names: list[str], label: str) -> bool:
             continue
         if candidate == target:
             return True
+        if exact_only:
+            continue
         # The Wikidata label may sit inside a longer site name ("Zenobia Wreck,
         # Cyprus"), but never the reverse: "Scapa Flow" must not match
         # "Rysa Little, Scapa Flow".
@@ -148,16 +155,26 @@ def name_match(site_names: list[str], label: str) -> bool:
     return False
 
 
-def match_candidates(kind: str, max_distance_m: float) -> list[dict[str, Any]]:
-    rows = sparql(CANDIDATE_QUERIES[kind], f"candidates-{kind}")
+def match_candidates(kind: str, max_distance_m: float, near_m: float | None = None) -> list[dict[str, Any]]:
+    near_m = max_distance_m if near_m is None else near_m
+    if kind == "wreck":
+        langs = ",".join(f'"{lang}"' for lang in WRECK_LANGS)
+        rows = [row for name, clause in WRECK_CLASSES.items() for lo, hi in WRECK_BANDS
+                for row in sparql(WRECK_BAND_QUERY % (clause, lo, hi, langs), f"wreck-{name}_{lo}_{hi}")]
+    else:
+        rows = sparql(CANDIDATE_QUERIES[kind], f"candidates-{kind}")
     items: dict[str, dict[str, Any]] = {}
     for row in rows:
         qid = row["item"]["value"].rsplit("/", 1)[-1]
-        label = row.get("itemLabel", {}).get("value", "")
+        label = (row.get("label") or row.get("itemLabel") or {}).get("value", "")
         point = parse_point(row.get("coord", {}).get("value", ""))
         if not point or re.fullmatch(r"Q\d+", label):
             continue
-        items.setdefault(qid, {"qid": qid, "label": label, "points": []})["points"].append(point)
+        item = items.setdefault(qid, {"qid": qid, "label": label, "labels": [], "points": []})
+        if label not in item["labels"]:
+            item["labels"].append(label)  # the wreck query returns one row per language label
+        if point not in item["points"]:
+            item["points"].append(point)
     # Grid index by 0.1 degree for fast proximity lookups.
     grid: dict[tuple[int, int], list[dict[str, Any]]] = {}
     for item in items.values():
@@ -172,13 +189,18 @@ def match_candidates(kind: str, max_distance_m: float) -> list[dict[str, Any]]:
         names = [str(site[0])] + [part.strip() for part in str(field(site, 11) or "").split("|") if part.strip()]
         gy, gx = int(math.floor(lat * 10)), int(math.floor(lon * 10))
         best = None
-        for dy in (-1, 0, 1):
-            for dx in (-1, 0, 1):
+        for dy in (-2, -1, 0, 1, 2):
+            for dx in (-2, -1, 0, 1, 2):
                 for item in grid.get((gy + dy, gx + dx), []):
                     distance = haversine_m(lat, lon, item["lat"], item["lon"])
-                    if distance <= max_distance_m and name_match(names, item["label"]):
-                        if best is None or distance < best[0]:
-                            best = (distance, item)
+                    if distance > max_distance_m:
+                        continue
+                    # Wikidata often places a wreck only roughly; beyond the near radius
+                    # the whole site name must equal the wreck's name.
+                    exact = distance > near_m
+                    label = next((l for l in item["labels"] if name_match(names, l, exact) and len(normalize(l)) >= 5 * exact), None)
+                    if label and (best is None or distance < best[0]):
+                        best = (distance, {**item, "label": label})
         if best:
             matches.append({
                 "siteId": str(field(site, 12)).lower(), "siteName": site[0], "country": field(site, 9), "kind": kind,
@@ -217,7 +239,7 @@ def fetch_details(qids: list[str]) -> dict[str, dict[str, Any]]:
     details: dict[str, dict[str, Any]] = {}
     for start in range(0, len(qids), 60):
         chunk = qids[start:start + 60]
-        rows = sparql(DETAIL_QUERY % " ".join(f"wd:{q}" for q in chunk), f"details-{start:05d}-{len(chunk)}-{chunk[0]}")
+        rows = sparql(DETAIL_QUERY % " ".join(f"wd:{q}" for q in chunk), f"details-{hashlib.sha1(' '.join(chunk).encode()).hexdigest()[:16]}")
         for row in rows:
             qid = row["item"]["value"].rsplit("/", 1)[-1]
             entry = details.setdefault(qid, {"types": [], "events": [], "operators": [], "builders": [], "registry": [], "heritage": [], "causes": []})
@@ -225,7 +247,7 @@ def fetch_details(qids: list[str]) -> dict[str, dict[str, Any]]:
                 return row.get(key, {}).get("value", "")
             for key in ("itemLabel", "itemDescription", "article", "inception", "serviceEntry", "retirement",
                         "dissolved", "length", "tonnage", "depth", "area", "deaths"):
-                if val(key) and key not in entry:
+                if val(key) and key not in entry and not re.fullmatch(r"Q\d+", val(key)):
                     entry[key] = val(key)
             for key, bucket in (("typeLabel", "types"), ("operatorLabel", "operators"), ("builderLabel", "builders"),
                                 ("registryLabel", "registry"), ("heritageLabel", "heritage"), ("causeLabel", "causes")):
@@ -240,7 +262,7 @@ def fetch_details(qids: list[str]) -> dict[str, dict[str, Any]]:
 
 
 def fetch() -> None:
-    matches = match_candidates("wreck", 5000) + match_candidates("lake", 3000)
+    matches = match_candidates("wreck", 12000, near_m=5000) + match_candidates("lake", 3000)
     seen: set[str] = set()
     unique = []
     for match in matches:  # one Wikidata context per site; wreck wins over lake
@@ -255,7 +277,7 @@ def fetch() -> None:
         "schema": "dive-site-wikidata-context-v1",
         "retrievedAt": RETRIEVED_AT,
         "licence": "Wikidata structured data is CC0 1.0",
-        "matchRule": "The Wikidata label (generic ship/lake prefixes removed) appears in full in the site name, within 5 km for wrecks or 3 km for lakes.",
+        "matchRule": "A Wikidata label in any of the fetched languages (generic ship/lake prefixes removed) appears in full in the site name within 5 km for wrecks (3 km for lakes), or equals the whole site name within 12 km for wrecks.",
         "matches": sorted(unique, key=lambda m: m["siteId"]),
     }, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Wrote {len(unique)} matches to {MATCHES}")
