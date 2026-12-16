@@ -16,7 +16,10 @@ const OFFLINE_PAGE = '/offline.html';
 const PAGE_TIMEOUT_MS = 6000;
 // Responses a page cannot read (no CORS) count as several MB each against the
 // browser's storage quota, so keep these caches short.
-const LIMITS = { [PAGES]: 60, [FILES]: 300, [DATA]: 300, [PHOTOS]: 40 };
+const LIMITS = { [PAGES]: 80, [FILES]: 500, [DATA]: 300, [PHOTOS]: 40 };
+// Share links and their preview cards are served by the share Worker; leave them alone.
+const SHARE_HOST = 'share.diveatlas.site';
+const CDN_HOSTS = ['unpkg.com', 'cdn.jsdelivr.net', 'fonts.gstatic.com'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(PAGES).then(cache => cache.add(OFFLINE_PAGE)).then(() => self.skipWaiting()));
@@ -88,22 +91,64 @@ function page(event) {
   })();
 }
 
+// Where a request is saved and which copy wins: null leaves it to the network.
+function route(url) {
+  if (url.origin === self.location.origin) {
+    // Sign-in, sync and other API calls always go straight to the network.
+    if (url.pathname.startsWith('/api/') || url.pathname === '/sw.js') return null;
+    return { cache: FILES, first: 'network' };
+  }
+  if (url.hostname === SHARE_HOST) return null;
+  if (url.hostname === 'assets.diveatlas.site') {
+    if (url.pathname.startsWith('/site-photos/')) return { cache: PHOTOS, first: 'cache' };
+    // Map tiles stay with the browser's own cache; there are too many to keep.
+    if (url.pathname.startsWith('/releases/') && !/_tiles\//.test(url.pathname)) return { cache: DATA, first: 'cache' };
+    return null;
+  }
+  if (CDN_HOSTS.includes(url.hostname)) return { cache: FILES, first: 'cache' };
+  if (url.hostname === 'fonts.googleapis.com') return { cache: FILES, first: 'network' };
+  return null;
+}
+
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin === self.location.origin) {
-    // Sign-in, sync and other API calls always go straight to the network.
-    if (url.pathname.startsWith('/api/') || url.pathname === '/sw.js') return;
-    if (request.mode === 'navigate') return event.respondWith(page(event));
-    return event.respondWith(networkFirst(event, FILES));
+  const where = route(url);
+  if (!where) return;
+  if (request.mode === 'navigate') return event.respondWith(page(event));
+  return event.respondWith(where.first === 'cache' ? cacheFirst(event, where.cache) : networkFirst(event, where.cache));
+});
+
+// On a first visit the page and its files load before this worker is in
+// control, so the fetch handler never sees them. The page (js/offline-support.js)
+// sends their addresses once the worker is ready; keep the ones not saved yet.
+async function keep(href, pageUrl) {
+  let url;
+  try { url = new URL(href, self.location.origin); } catch (_) { return; }
+  url.hash = '';
+  const isPage = url.href === pageUrl;
+  const cacheName = isPage ? PAGES : route(url)?.cache;
+  if (!cacheName || await caches.match(url.href, { cacheName })) return;
+  try {
+    const sameOrigin = url.origin === self.location.origin;
+    // Most copies are still in the browser's HTTP cache, so this rarely downloads again.
+    const response = await fetch(url.href, { cache: 'force-cache', credentials: sameOrigin ? 'same-origin' : 'omit' })
+      .catch(() => sameOrigin ? Promise.reject() : fetch(url.href, { cache: 'force-cache', mode: 'no-cors' }));
+    if (isPage && !(response.ok && response.type === 'basic')) return;
+    await save(cacheName, url.href, response);
+  } catch (_) {
+    // Not kept; the fetch handler saves it the next time it is used.
   }
-  if (url.hostname === 'assets.diveatlas.site') {
-    if (url.pathname.startsWith('/site-photos/')) return event.respondWith(cacheFirst(event, PHOTOS));
-    // Map tiles stay with the browser's own cache; there are too many to keep.
-    if (url.pathname.startsWith('/releases/') && !/_tiles\//.test(url.pathname)) return event.respondWith(cacheFirst(event, DATA));
-    return;
-  }
-  if (['unpkg.com', 'cdn.jsdelivr.net', 'fonts.gstatic.com'].includes(url.hostname)) return event.respondWith(cacheFirst(event, FILES));
-  if (url.hostname === 'fonts.googleapis.com') return event.respondWith(networkFirst(event, FILES));
+}
+
+self.addEventListener('message', event => {
+  const data = event.data;
+  if (!data || data.type !== 'diveatlas-keep' || !Array.isArray(data.urls) || !event.source) return;
+  const pageUrl = event.source.url.split('#')[0];
+  // Only the sending page itself is saved as a page; everything else must pass route().
+  const urls = [...new Set(data.urls.filter(url => typeof url === 'string'))].slice(0, 400);
+  event.waitUntil((async () => {
+    for (let i = 0; i < urls.length; i += 6) await Promise.all(urls.slice(i, i + 6).map(url => keep(url, pageUrl)));
+  })());
 });

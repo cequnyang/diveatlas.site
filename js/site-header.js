@@ -341,9 +341,15 @@
   window.addEventListener('diveatlas:detail-error', bootDocumentControls);
   if (!document.body.classList.contains('seo-site-detail-layout')) bootDocumentControls();
 })();
-// Offline support: sw.js keeps pages and files people have opened.
-if ('serviceWorker' in navigator && window.isSecureContext) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(error => console.warn('Offline support is unavailable:', error));
-  }, { once: true });
-}
+// Offline support (sw.js, offline notice) loads after the page has loaded. The
+// larger timing buffer lets a first visit hand all of its files to sw.js.
+(() => {
+  try { performance.setResourceTimingBufferSize(1500); } catch (_) {}
+  const load = () => {
+    if (document.querySelector('script[src^="/js/offline-support.js"]')) return;
+    const script = document.createElement('script');
+    script.src = '/js/offline-support.js?v=1';
+    document.head.append(script);
+  };
+  if (document.readyState === 'complete') load(); else window.addEventListener('load', load, { once: true });
+})();
