@@ -146,3 +146,24 @@ test('mobile cards reserve room for a long recorded name below the rating', asyn
   const expected=await page.evaluate(()=>DiveAtlasSiteDetailI18n.translate('Recorded features','de'));
   for(const label of await page.locator('.site-recommendations__features').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('aria-label')))) expect(label).toBe(expected);
 });
+
+test('destination pages rate every month from the shortlist sites and name the best months', async ({page}) => {
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('/regions/australia/great-barrier-reef/');
+  const block=page.locator('#destination-seasons .destination-rating-months');
+  await expect(block).toBeVisible();
+  await expect(block.getByRole('heading',{name:'DiveAtlas Rating by month'})).toBeVisible();
+  const months=block.getByRole('list',{name:'DiveAtlas Rating by month'}).getByRole('listitem');
+  await expect(months).toHaveCount(12);
+  await expect(months.first()).toContainText(/January: \d+\/100/);
+  await expect(block.locator('.destination-rating-months__best')).toHaveText(/^(Best months: [A-Z][a-z]{2}|Rated about the same all year)/);
+  await expect(block.locator('[data-current]')).toHaveCount(1);
+  await expect(block.locator('.destination-rating-months__note')).toContainText('3 sites below');
+  await page.locator('#seoLanguageSelect').selectOption('de');
+  await expect(block.getByRole('heading')).toHaveText('DiveAtlas Rating nach Monat');
+  await expect(block.locator('.destination-rating-months__note')).toContainText('der 3 Tauchplätze');
+  await page.setViewportSize({width:360,height:740});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
+});

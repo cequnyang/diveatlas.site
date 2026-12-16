@@ -550,7 +550,7 @@ def page_shell(title: str, description: str, canonical: str, body: str, body_cla
 <script src="/js/seo-page-controls.js?v=46" defer></script>
 <script src="/js/seo-site-search.js?v=51" defer></script>
 <script src="/js/seo-search-catalog-loader.js?v=2" defer></script>'''.strip() if has_document_header else ""
-    directory_rating_script = '\n<script src="/js/seo-list-card-ratings.js?v=1" defer></script>' if has_site_directory else ""
+    directory_rating_script = '\n<script src="/js/seo-list-card-ratings.js?v=2" defer></script>' if has_site_directory else ""
     # Photo and map credits take the shared attribution pill.
     return install_attribution_pills(f'''<!doctype html>
 <html lang="en">
