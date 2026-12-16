@@ -469,10 +469,23 @@
 
   // The base filter and tint are read with refraction switched off, so theme
   // changes (which swap --lg-filter and the tint) are picked up on refresh.
-  function refresh(element) {
+  // Surfaces refresh in batches, every read before any write: a style read
+  // after a write makes the browser recompute styles, and refreshing surfaces
+  // one at a time did that four times per surface, about 1.3 s of the
+  // script's start on a phone.
+  function refreshAll(elements) {
+    const pending = [];
+    for (const element of new Set(elements)) {
+      if (!states.has(element)) continue;
+      element.removeAttribute('data-lg-refract');
+      pending.push(element);
+    }
+    for (const read of pending.map(measure)) if (read) draw(read);
+  }
+
+  // Reads only: what draw needs, from the surface's styles with refraction off.
+  function measure(element) {
     const state = states.get(element);
-    if (!state) return;
-    element.removeAttribute('data-lg-refract');
     if (state.findGlass) {
       const own = getComputedStyle(element).backdropFilter;
       state.pseudo = (!own || own === 'none') && getComputedStyle(element, '::before').backdropFilter !== 'none';
@@ -485,10 +498,24 @@
     // A ::before glass layer can reach past its element (the map popup's
     // extends over the tip), so its own box sizes the filter and images.
     const [width, height] = state.pseudo ? pseudoSize(style) : [element.offsetWidth, element.offsetHeight].map(Math.round);
-    if (!width || !height || !base || base === 'none') return;
+    if (!width || !height || !base || base === 'none') return null;
     const shape = state.shape ? state.shape(element, width, height) : {
       top: 0, right: 0, bottom: 0, left: 0, radius: parseFloat(style.borderTopLeftRadius) || 0,
     };
+    // A surface that transitions its background colour (the map welcome
+    // panel) is still fading from the transparent refracted state when it is
+    // read here, so a running transition gives its end colour, not the colour
+    // part way.
+    return {
+      element, state, width, height, shape, blur, rest,
+      background: settledBackground(element, state.pseudo, style),
+      image: style.backgroundImage, size: style.backgroundSize,
+      repeat: style.backgroundRepeat, origin: style.backgroundOrigin,
+    };
+  }
+
+  // Writes only, from what measure read.
+  function draw({ element, state, width, height, shape, blur, rest, background, image, size, repeat, origin }) {
     const bezel = rimWidth(state, width, height);
     const key = `${width}x${height}|${bezel}|${JSON.stringify(shape)}`;
     if (key !== state.key) {
@@ -512,12 +539,8 @@
     for (const parts of filtersOf(state)) parts.body.setAttribute('stdDeviation', blur ? String(parseFloat(blur[1])) : '0');
     state.rest = rest;
     pointFilter(element, state);
-    // The tint image goes under the surface's own background images. A
-    // surface that transitions its background colour (the map welcome panel)
-    // is still fading from the transparent refracted state when it is read
-    // here, so a running transition gives its end colour, not the colour
-    // part way.
-    const tint = rgba(settledBackground(element, state.pseudo, style));
+    // The tint image goes under the surface's own background images.
+    const tint = rgba(background);
     state.tint = tint;
     state.light = 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2] > 150;
     // Keep the backdrop adaptation's fill in the surface's tint colour.
@@ -528,32 +551,31 @@
       state.tintHref = pngUrl(tintImage(width, height, state.map, tint, state.sheen && state.sheen.boost), state.tintHref);
       state.tintUrl = `url("${state.tintHref}")`;
     }
-    const layers = (value, extra) => (style.backgroundImage === 'none' ? extra : `${value}, ${extra}`);
+    const layers = (value, extra) => (image === 'none' ? extra : `${value}, ${extra}`);
     // The backdrop adaptation's fill (see adaptation) lies over the tint.
     const fill = 'linear-gradient(var(--lg-adapt-fill, transparent), var(--lg-adapt-fill, transparent))';
-    element.style.setProperty('--lg-refract-image', layers(style.backgroundImage, `${fill}, ${state.tintUrl}`));
-    element.style.setProperty('--lg-refract-size', layers(style.backgroundSize, '100% 100%, 100% 100%'));
-    element.style.setProperty('--lg-refract-repeat', layers(style.backgroundRepeat, 'no-repeat, no-repeat'));
-    element.style.setProperty('--lg-refract-origin', layers(style.backgroundOrigin, 'border-box, border-box'));
+    element.style.setProperty('--lg-refract-image', layers(image, `${fill}, ${state.tintUrl}`));
+    element.style.setProperty('--lg-refract-size', layers(size, '100% 100%, 100% 100%'));
+    element.style.setProperty('--lg-refract-repeat', layers(repeat, 'no-repeat, no-repeat'));
+    element.style.setProperty('--lg-refract-origin', layers(origin, 'border-box, border-box'));
     element.toggleAttribute('data-lg-refract-pseudo', Boolean(state.pseudo));
     element.setAttribute('data-lg-refract', '');
   }
 
   // Observes refracting surfaces and the lens controls further down.
   const resizeObserver = new ResizeObserver(entries => {
+    const surfaces = [];
     for (const entry of entries) {
       if (lenses.has(entry.target)) refreshLens(entry.target);
-      else refresh(entry.target);
+      else surfaces.push(entry.target);
     }
+    refreshAll(surfaces);
   });
 
   // The popup moves its pointer (and may flip it below) by changing the popup
   // element's style and class after opening; redraw the glass inside it then.
   const shapeObserver = new MutationObserver(records => {
-    for (const record of records) {
-      const glass = record.target.querySelector(':scope > .leaflet-popup-content-wrapper');
-      if (glass) refresh(glass);
-    }
+    refreshAll(records.map(record => record.target.querySelector(':scope > .leaflet-popup-content-wrapper')).filter(Boolean));
   });
 
   // A surface's filters: the plain one, and the dispersive one if any.
@@ -615,6 +637,7 @@
       for (const href of [state.map && state.map.href, state.tintHref]) if (href) URL.revokeObjectURL(href);
       states.delete(element);
     }
+    const added = [];
     for (const target of TARGETS) {
       for (const element of document.querySelectorAll(target.selector)) {
         if (states.has(element)) continue;
@@ -626,9 +649,10 @@
         });
         if (target.shape) shapeObserver.observe(element.closest('.leaflet-popup'), { attributes: true, attributeFilter: ['style', 'class'] });
         resizeObserver.observe(element);
-        refresh(element);
+        added.push(element);
       }
     }
+    refreshAll(added);
   }
 
   let scanQueued = false;
@@ -642,7 +666,7 @@
   }).observe(document.body, { childList: true, subtree: true });
 
   new MutationObserver(() => {
-    for (const element of states.keys()) refresh(element);
+    refreshAll([...states.keys()]);
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   scan();
@@ -1436,9 +1460,9 @@
     return option && list.container.contains(option) ? option : null;
   }
 
-  function watchList(container, kind) {
+  function watchList(container, kind, positioned) {
     // The thumb is placed inside the container.
-    if (getComputedStyle(container).position === 'static') container.style.position = 'relative';
+    if (!positioned) container.style.position = 'relative';
     const thumb = document.createElement('span');
     thumb.className = 'lg-list-thumb';
     thumb.setAttribute('aria-hidden', 'true');
@@ -1540,12 +1564,18 @@
     place(true);
   }
 
+  // Read every new list's position before any is changed, so the style is
+  // computed once rather than once per list.
   function scanLists() {
+    const found = new Map();
     for (const kind of LIST_KINDS) {
       for (const container of document.querySelectorAll(kind.container)) {
-        if (!lists.has(container)) watchList(container, kind);
+        if (!lists.has(container) && !found.has(container)) {
+          found.set(container, [kind, getComputedStyle(container).position !== 'static']);
+        }
       }
     }
+    for (const [container, [kind, positioned]] of found) watchList(container, kind, positioned);
   }
   scanLists();
   // Filter lists and wheels are built when their controls are.
