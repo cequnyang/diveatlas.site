@@ -73,3 +73,50 @@ test('delegated clicks report the share platform', () => {
   listeners.find(listener => listener.type === 'click').handler({ target });
   assert.deepEqual(JSON.parse(beacons[0].blob.text).props, { lang: 'zh', platform: '微信', surface: 'map' });
 });
+
+function storage(initial = {}) {
+  const values = new Map(Object.entries(initial));
+  return { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, String(value)), values };
+}
+
+function loadWithStorage({ last, sessionSent = false, doNotTrack = null, today = '2026-12-15' } = {}) {
+  const local = storage(last ? { 'diveatlas-last-visit': last } : {});
+  const session = storage(sessionSent ? { 'diveatlas-visit-sent': '1' } : {});
+  const beacons = [];
+  const window = { DiveAtlasAnalytics: { q: [] }, localStorage: local, sessionStorage: session };
+  const RealDate = Date;
+  const FixedDate = class extends RealDate { constructor(...args) { super(...(args.length ? args : [`${today}T12:00:00Z`])); } };
+  FixedDate.parse = RealDate.parse;
+  vm.runInNewContext(source, {
+    window, location: { hostname: 'diveatlas.site', pathname: '/' },
+    navigator: { doNotTrack, sendBeacon(url, blob) { beacons.push(JSON.parse(blob.text)); return true; } },
+    document: { documentElement: { lang: 'en' }, addEventListener() {} },
+    Blob: class { constructor(parts) { this.text = parts.join(''); } }, Element: class {},
+    fetch: () => Promise.resolve(), setTimeout, clearTimeout, Date: FixedDate
+  });
+  return { beacons, local, session };
+}
+
+test('a visit reports the gap since the last one and stores only the date', () => {
+  const cases = [[undefined, 'new'], ['2026-12-15', 'same-day'], ['2026-12-12', '1-6d'], ['2026-12-01', '7-29d'], ['2026-10-01', '30d+'], ['garbage', 'new']];
+  for (const [last, kind] of cases) {
+    const { beacons, local } = loadWithStorage({ last });
+    assert.deepEqual(beacons.map(beacon => [beacon.name, beacon.props.kind]), [['visit', kind]], String(last));
+    assert.deepEqual([...local.values], [['diveatlas-last-visit', '2026-12-15']]);
+  }
+});
+
+test('a visit is sent once per browser session and never under Do Not Track', () => {
+  assert.equal(loadWithStorage({ last: '2026-12-01', sessionSent: true }).beacons.length, 0);
+  const dnt = loadWithStorage({ last: '2026-12-01', doNotTrack: '1' });
+  assert.equal(dnt.beacons.length, 0);
+  // Nothing is stored where events are not sent.
+  assert.equal(dnt.local.values.get('diveatlas-last-visit'), '2026-12-01');
+  assert.equal(dnt.session.values.size, 0);
+});
+
+test('accepts the site, search, trip and visit events', () => {
+  const { api, beacons } = load();
+  for (const name of ['site_open', 'search_select', 'trip_open', 'trip_reminder']) api.track(name, { kind: 'x' });
+  assert.deepEqual(beacons.map(beacon => JSON.parse(beacon.blob.text).name), ['site_open', 'search_select', 'trip_open', 'trip_reminder']);
+});

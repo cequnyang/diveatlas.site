@@ -14982,6 +14982,7 @@ function closeShareDialog() {
   function selectDiveSearchMatch(match) {
     if (typeof match === 'number') { focusDiveSearchResult(match);return; }
     if (!match?.points?.length) return;
+    window.DiveAtlasAnalytics?.track('search_select', { kind: 'area' });
     cancelDiveSearchPopup();
     stopSearchMapMovement();
     currentDiveSearchInput().value = match.name;
@@ -15037,7 +15038,23 @@ function closeShareDialog() {
     return cached?.marker || null;
   }
 
-  function restoreSharedSiteDetail(siteId, { openPopup = true } = {}) {
+  // Counts a dive-site popup once per site per 30 s: redraws reopen it. The
+  // source is set just before search, a shared link or a trip opens it.
+  let nextSiteOpenSource = '';
+  const recentSiteOpens = new Map();
+  function trackSiteOpen(popup) {
+    const siteId = popup?._diveAtlasSiteId;
+    if (!siteId) return;
+    const source = nextSiteOpenSource || 'map';
+    nextSiteOpenSource = '';
+    const now = Date.now();
+    if (now - (recentSiteOpens.get(siteId) || 0) < 30000) return;
+    recentSiteOpens.set(siteId, now);
+    window.DiveAtlasAnalytics?.track('site_open', { kind: source, surface: compactLayersPanelQuery.matches ? 'sheet' : 'popup' });
+  }
+
+  function restoreSharedSiteDetail(siteId, { openPopup = true, source = 'link' } = {}) {
+    if (openPopup) nextSiteOpenSource = source;
     const siteIndex = DIVE_SITES.findIndex(site =>
       String(site?.[12] || '').trim().toLowerCase() === String(siteId || '').toLowerCase()
     );
@@ -15080,6 +15097,8 @@ function closeShareDialog() {
   function focusDiveSearchResult(siteIndex) {
     const site = DIVE_SITES[siteIndex];
     if (!site) return;
+    window.DiveAtlasAnalytics?.track('search_select', { kind: 'site' });
+    nextSiteOpenSource = 'search';
 
     const lat = Number(site[1]);
     const lng = Number(site[2]);
@@ -21334,6 +21353,7 @@ function closeShareDialog() {
   map.on('popupopen', event => {
     const popup = event?.popup;
     if (!popup) return;
+    trackSiteOpen(popup);
     const interactionSurface = popup.getElement();
     if (interactionSurface && !interactionSurface._diveAtlasInteractionBoundary) {
       L.DomEvent.disableClickPropagation(interactionSurface);
@@ -25023,7 +25043,7 @@ function closeShareDialog() {
       applyMapState(state);
       if (savedTripSelectedSiteId) {
         const siteId = savedTripSelectedSiteId;
-        void ensureDiveSiteData().then(() => restoreSharedSiteDetail(siteId)).catch(() => {});
+        void ensureDiveSiteData().then(() => restoreSharedSiteDetail(siteId, { source: 'trip' })).catch(() => {});
       }
     },
     closePopup() { if (activeClickPopup?.isOpen?.()) map.closePopup(activeClickPopup); },
