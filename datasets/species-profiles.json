@@ -1,0 +1,162 @@
+{
+ "schema": "species-profiles-v1",
+ "note": "Built by tools/build_species_profiles.py. Descriptions without a source are DiveAtlas's own words; photos are Wikimedia Commons thumbnails whose licence the script checked.",
+ "species": {
+  "Rhincodon typus": {
+   "description": {
+    "text": "The largest fish in the sea, reaching about 18 m, yet it feeds by filtering plankton, fish eggs and small schooling fish from the water. It roams warm open oceans and gathers each year at a few plankton-rich coastal spots, which is where divers and snorkellers usually meet it."
+   },
+   "conservation": {
+    "code": "EN",
+    "source": "IUCN Red List",
+    "via": "English Wikipedia taxobox",
+    "checked": "2026-12-16"
+   },
+   "photo": null
+  },
+  "Mobula birostris": {
+   "description": {
+    "text": "The largest ray, with a wingspan of up to about 7 m. It spends most of its life in the open ocean and is usually seen at offshore islands, seamounts and cleaning stations. A black mouth and dark, T-shaped shoulder markings set it apart from the reef manta."
+   },
+   "conservation": {
+    "code": "EN",
+    "source": "IUCN Red List",
+    "via": "English Wikipedia taxobox",
+    "checked": "2026-12-16"
+   },
+   "photo": null
+  },
+  "Mobula alfredi": {
+   "description": {
+    "text": "Usually 3 to 3.5 m across, the reef manta stays closer to the coast than its oceanic relative and returns to the same cleaning stations and plankton-rich channels year after year. It has a pale mouth and pale, Y-shaped shoulder markings."
+   },
+   "conservation": {
+    "code": "VU",
+    "source": "IUCN Red List",
+    "via": "English Wikipedia taxobox",
+    "checked": "2026-12-16"
+   },
+   "photo": null
+  },
+  "Sphyrna lewini": {
+   "description": {
+    "text": "Named for the notched front edge of its hammer-shaped head, it grows to about 4 m. It can gather in large daytime schools around seamounts and offshore islands, the sight many divers travel for, and spreads out at night to hunt fish and squid."
+   },
+   "conservation": {
+    "code": "CR",
+    "source": "IUCN Red List",
+    "via": "English Wikipedia taxobox",
+    "checked": "2026-12-16"
+   },
+   "photo": null
+  },
+  "Sphyrna mokarran": {
+   "description": {
+    "text": "The largest hammerhead, up to about 6 m long, with a tall, sickle-shaped first dorsal fin and an almost straight front edge to its head. It patrols coral reefs and coastal shelves in warm seas and specialises in hunting stingrays."
+   },
+   "conservation": {
+    "code": "CR",
+    "source": "IUCN Red List",
+    "via": "English Wikipedia taxobox",
+    "checked": "2026-12-16"
+   },
+   "photo": null
+  },
+  "Triaenodon obesus": {
+   "description": {
+    "text": "A slender reef shark, rarely longer than 1.6 m, named for the white tips on its dorsal and tail fins. By day it often rests on sand or in caves, so divers can see it up close; at night it hunts fish, octopus and crustaceans in reef crevices, often in groups."
+   },
+   "conservation": {
+    "code": "VU",
+    "source": "IUCN Red List",
+    "via": "English Wikipedia taxobox",
+    "checked": "2026-12-16"
+   },
+   "photo": null
+  },
+  "Chelonia mydas": {
+   "description": {
+    "text": "A large sea turtle, about 1.5 m long as an adult, named for the greenish fat under its shell rather than the shell's colour. Adults graze on seagrass and algae in shallow bays and lagoons and often rest on the reef between feeds."
+   },
+   "conservation": {
+    "code": "LC",
+    "source": "IUCN Red List",
+    "via": "English Wikipedia taxobox",
+    "checked": "2026-12-16"
+   },
+   "photo": null
+  },
+  "Eretmochelys imbricata": {
+   "description": {
+    "text": "Recognised by its narrow, hooked beak and the saw-toothed rear edge of its shell. It lives on coral reefs and in shallow lagoons in warm seas, where it feeds mainly on sponges."
+   },
+   "conservation": {
+    "code": "CR",
+    "source": "IUCN Red List",
+    "via": "English Wikipedia taxobox",
+    "checked": "2026-12-16"
+   },
+   "photo": null
+  },
+  "Dugong dugon": {
+   "description": {
+    "text": "A plant-eating marine mammal related to manatees, usually under 3 m long, with a fluked tail like a dolphin's. It grazes on seagrass in sheltered, shallow bays and is shy, so sightings are often brief."
+   },
+   "conservation": {
+    "code": "VU",
+    "source": "IUCN Red List",
+    "via": "English Wikipedia taxobox",
+    "checked": "2026-12-16"
+   },
+   "photo": null
+  },
+  "Mola mola": {
+   "description": {
+    "text": "One of the heaviest bony fish, often several hundred kilograms, with tall dorsal and anal fins and a body that looks cut off behind them. It dives deep to feed on small fish, squid and jellies, then visits reef cleaning stations or basks near the surface to shed parasites, which is when divers see it."
+   },
+   "conservation": {
+    "code": "VU",
+    "source": "IUCN Red List",
+    "via": "English Wikipedia taxobox",
+    "checked": "2026-12-16"
+   },
+   "photo": null
+  },
+  "Cheilinus undulatus": {
+   "description": {
+    "text": "One of the largest reef fish, with thick lips, two black lines behind each eye and, on big adults, a bulging hump on the forehead. Large males can pass 2 m, though most are far smaller. It patrols reef slopes and channels, eating molluscs, sea urchins and even crown-of-thorns starfish."
+   },
+   "conservation": {
+    "code": "EN",
+    "source": "IUCN Red List",
+    "via": "English Wikipedia taxobox",
+    "checked": "2026-12-16"
+   },
+   "photo": null
+  },
+  "Hippocampus bargibanti": {
+   "description": {
+    "text": "A seahorse about 2 cm long that lives only on gorgonian sea fans, its colour and knobbly bumps matching the fan's polyps. It lives at roughly 10 to 40 m, and most divers only find one when a guide points it out."
+   },
+   "conservation": {
+    "code": "DD",
+    "source": "IUCN Red List",
+    "via": "English Wikipedia taxobox",
+    "checked": "2026-12-16"
+   },
+   "photo": null
+  },
+  "Synchiropus splendidus": {
+   "description": {
+    "text": "A small dragonet, about 6 cm long, with a bright blue body covered in swirling orange lines. It hides in rubble and branching coral in sheltered lagoons and inshore reefs of the western Pacific. Divers usually look for it at dusk, when pairs rise briefly from the coral to spawn."
+   },
+   "conservation": {
+    "code": "LC",
+    "source": "IUCN Red List",
+    "via": "English Wikipedia taxobox",
+    "checked": "2026-12-16"
+   },
+   "photo": null
+  }
+ }
+}
