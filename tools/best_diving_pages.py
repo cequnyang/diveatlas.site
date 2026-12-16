@@ -221,7 +221,7 @@ def month_page(month: int, ranked: list[dict], steady: list[dict], photos: dict,
   </ol>
   {_steady_list(steady)}
   <p class="season-note">{RATING_NOTE} A destination is listed when {name} is within {PEAK_MARGIN} points of its best month.</p>
-  <p><a href="/best-diving/">Best diving by month</a> · <a href="/regions/">All destinations</a></p>'''
+  <p><a href="/best-diving/">Best diving by month</a> · <a href="/regions/">All destinations</a> · <a href="/species/">Where to see marine life</a></p>'''
     return _page(f"Best Places to Dive in {name} | DiveAtlas", description,
                  f"{seo.BASE_URL}/best-diving/{MONTH_SLUGS[month]}/", main,
                  [f'{seo.BASE_URL}{d["group"]["path"]}' for d in ranked])
@@ -237,7 +237,8 @@ def index_page(rankings: list[list[dict]], steady: list[dict]) -> str:
   <p class="lead">Where to dive in each month of the year, ranked by DiveAtlas Rating. Each month lists the destinations at their seasonal best.</p>
   <ul class="best-diving-month-grid">{"".join(cards)}</ul>
   {_steady_list(steady)}
-  <p class="season-note">{RATING_NOTE}</p>'''
+  <p class="season-note">{RATING_NOTE}</p>
+  <p><a href="/species/">Where to see marine life</a> · <a href="/regions/">All destinations</a></p>'''
     return _page("Best Diving by Month | DiveAtlas",
                  "Find the best dive destinations for every month of the year, ranked by DiveAtlas Rating.",
                  f"{seo.BASE_URL}/best-diving/", main,

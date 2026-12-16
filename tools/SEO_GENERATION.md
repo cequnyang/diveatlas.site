@@ -112,6 +112,8 @@ The pages read `datasets/species-sightings.json`, which `npm run species:sightin
 - Destinations are ranked by days with at least one sighting, not by records, so a survey that logs many rows a day does not dominate. A destination needs 10 sighting days; its month chart needs 30 days across at least 6 months. A species needs 3 listed destinations for a page.
 - As on the best-diving pages, a destination centred within 40 km of a larger one is left out; so is one that shares 80% of its sighting days with a busier listed destination (e.g. a state and one of its islands).
 - Each page credits GBIF.org and its largest contributing datasets with their licences. Pages are English only for now.
+- Destination landing pages show the same data in a **Marine life recorded here** section (`tools/destination_species.py`): each published species recorded there, its sighting days, its busiest months when they stand out, and a month chart, linked to its species page. `prepare_pages.py` installs it at build time, so committed pages follow the current dataset; `python tools/destination_species.py` refreshes the committed pages in place. Its copy is localized by `js/destination-overview-i18n.js`.
+- The shared header menu links to `/species/` (“Browse marine life”), and the best-diving pages link to it at the foot.
 
 ## Build-time extras (`tools/seo_build_extras.py`)
 

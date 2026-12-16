@@ -565,3 +565,20 @@ html[data-comparison-card], html[data-comparison-card] body { width:1200px; heig
 @media (prefers-reduced-transparency: reduce) { [data-comparison-reminder]::after { background: var(--panel-solid); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
 @media (max-width: 600px) { #comparisonShare[data-comparison-reminder]::after { left: auto; right: 0; transform: none; } }
+
+/* Marine life recorded near a destination (tools/destination_species.py). */
+.destination-overview .destination-species { width:100%; border-top:1px solid var(--line); padding-top:24px; }
+.destination-species-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:16px 0 0; padding:0; list-style:none; }
+.destination-species-item { min-width:0; padding:14px; border:1px solid var(--line-soft, var(--line)); border-radius:14px; background:var(--panel); }
+.destination-species-item h3 { margin:0; font-size:16px; line-height:1.35; font-weight:550; }
+.destination-species-item h3 a { color:var(--text); text-decoration:none; }
+.destination-species-item h3 a:hover { text-decoration:underline; text-underline-offset:3px; }
+.destination-species-item p { margin:2px 0 0; color:var(--text-secondary); font-size:12px; line-height:1.6; }
+.destination-species-item .destination-species-item__season { color:var(--text); font-size:13px; }
+.destination-species-months { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); align-items:end; gap:3px; height:52px; margin:10px 0 0; padding:0; list-style:none; }
+.destination-species-months li { position:relative; height:100%; }
+.destination-species-months li::before { content:""; position:absolute; right:0; bottom:14px; left:0; height:max(2px, calc((100% - 14px) * var(--level) / 100)); border-radius:3px 3px 0 0; background:var(--primary); opacity:.28; }
+.destination-species-months li[data-peak]::before { opacity:.85; }
+.destination-species-months span { position:absolute; right:0; bottom:0; left:0; color:var(--muted); font-size:10px; line-height:12px; text-align:center; }
+@media(max-width:1000px) { .destination-species-list { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:650px) { .destination-species-list { grid-template-columns:minmax(0,1fr); } }
