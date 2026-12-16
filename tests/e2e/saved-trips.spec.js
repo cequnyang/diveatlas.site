@@ -488,3 +488,30 @@ test('trip lists show newest created first and select the displayed trip',async(
   await page.locator('[data-save-trip-site="order-test"]').click();
   await expect(page.locator('.saved-trips-choice .dive-search-result-title')).toHaveText(['new','middle','old']);
 });
+test('site pages show My trips and the save dialog in the page language and follow a switch',async({page})=>{
+  await page.addInitScript(()=>{ if (!sessionStorage.getItem('lang-set')) { localStorage.setItem('global-coral-map-lang','zh'); sessionStorage.setItem('lang-set','1'); } });
+  // Photos, fonts and tiles from other hosts are not part of this test; they only delay the load event.
+  await page.route(url=>!['localhost','127.0.0.1'].includes(url.hostname),route=>route.abort());
+  await page.goto('/dive-sites/larche-france-989eb04d/',{waitUntil:'domcontentloaded'});
+  const trips=page.locator('#savedTripsButton');
+  // The panel mounts once the page is idle and relabels the header in Chinese.
+  await expect(page.locator('#savedTripsPanel')).toBeAttached();
+  await expect(trips).toHaveAttribute('aria-label',/^我的行程/);
+  await expect(page.locator('#seoShareButton')).toHaveAttribute('aria-label','分享此页面');
+  const save=page.locator('.site-title-actions [data-save-trip-site]');
+  await expect(save).toHaveAttribute('aria-label','保存到行程');
+  await trips.click();
+  const panel=page.locator('#savedTripsPanel');
+  await expect(panel.getByRole('heading',{name:'我的行程'})).toBeVisible();
+  await expect(panel).toContainText('尚无已保存行程');
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  // Switching language fetches that language's trip copy and redraws.
+  await page.locator('#seoLanguageSelect').selectOption('fr',{force:true});
+  await expect(page.locator('html')).toHaveAttribute('lang','fr');
+  await expect(trips).toHaveAttribute('aria-label',/^Mes voyages/);
+  await expect(save).toHaveAttribute('aria-label','Enregistrer dans un voyage');
+  await save.click();
+  await expect(page.locator('.saved-trips-dialog')).toBeVisible();
+  await expect(page.locator('#savedTripsDialogTitle')).toHaveText('Enregistrer dans un voyage');
+});

@@ -15,7 +15,7 @@
     ['DiveAtlasTripReminder', '/js/trip-reminder.js?v=1'],
     ['DiveAtlasTripCard', '/js/trip-card.js?v=2'],
     ['DiveAtlasShare', '/js/share-dialog.js?v=3'],
-    ['DiveAtlasSavedTrips', '/js/saved-trips.js?v=25']
+    ['DiveAtlasSavedTrips', '/js/saved-trips.js?v=26']
   ];
   const STYLES = ['/assets/map-welcome.css?v=5', '/assets/site-contributions.css?v=3', '/assets/share-dialog.css?v=3', '/assets/saved-trips.css?v=24', '/assets/saved-trips-page.css?v=1'];
 
@@ -152,15 +152,46 @@
     onContextChange() {}
   };
 
-  let ready = null;
+  // The trip copy for languages other than English lives in the map's text
+  // file for that language (see js/saved-trips-i18n.js). The map page loads
+  // it; here it loads with the panel and again whenever the language changes.
+  const PACKS = ['zh', 'ja', 'fr', 'de', 'nl', 'it', 'ru', 'pt', 'sv', 'no', 'es', 'ko', 'id'];
+  const packFor = value => {
+    const base = String(value || '').toLowerCase().split(/[-_]/)[0];
+    const pack = base === 'nb' ? 'no' : base;
+    return PACKS.includes(pack) ? pack : null;
+  };
+  // Resolves true once this page's language has trip copy it did not have before.
+  function loadTripCopy() {
+    const pack = packFor(lang());
+    if (!pack || window.DiveAtlasMapLanguagePacks?.[pack]?.DiveAtlasTripCopy) return Promise.resolve(false);
+    const src = window.DiveAtlasMapLanguage?.packUrl?.(pack) || `/js/i18n/map-app/${pack}.js`;
+    return loadScript(src.startsWith('/') ? src : `/${src}`)
+      .then(() => Boolean(window.DiveAtlasMapLanguagePacks?.[pack]?.DiveAtlasTripCopy))
+      // English copy still works without it.
+      .catch(error => { console.warn('My trips is showing English:', error); return false; });
+  }
+
+  let ready = null, mounted = false;
   function load() {
     ready ||= (async () => {
       STYLES.forEach(addStyle);
-      await Promise.all(SCRIPTS.filter(([name]) => !window[name]).map(([, src]) => loadScript(src)));
+      await Promise.all([
+        ...SCRIPTS.filter(([name]) => !window[name]).map(([, src]) => loadScript(src)),
+        loadTripCopy()
+      ]);
       window.DiveAtlasSavedTrips.mount(adapter);
+      mounted = true;
     })().catch(error => { ready = null; console.warn('My trips is unavailable:', error); throw error; });
     return ready;
   }
+  // Switching language: fetch that language's copy, then have the panel redraw.
+  new MutationObserver(() => {
+    if (!mounted) return;
+    loadTripCopy().then(loaded => {
+      if (loaded) document.dispatchEvent(new CustomEvent('diveatlas:trip-copy-change'));
+    });
+  }).observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
 
   window.DiveAtlasSavedTripsPage = Object.freeze({ load });
 

@@ -248,7 +248,7 @@
 
     decorate(header);
     bindAbout(header);
-    loadScript('/js/saved-trips-page.js?v=1').catch(error => console.warn('My trips is unavailable:', error));
+    loadScript('/js/saved-trips-page.js?v=2').catch(error => console.warn('My trips is unavailable:', error));
     return header;
   }
   // About behaves as on the map page: on wider screens its text floats over
