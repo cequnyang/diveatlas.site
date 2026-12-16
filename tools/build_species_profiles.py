@@ -9,7 +9,9 @@ next time this runs. For each species the script reads, over the network:
   (P141), the species' main image (P18) and its English Wikipedia article.
 - Wikimedia Commons: the image's author, licence and a 960 px thumbnail URL.
   Only CC0, public-domain, CC BY and CC BY-SA files with a named author (or
-  public-domain files) are used; anything else leaves the photo empty.
+  public-domain files) are used. When Wikidata has no image, or its image is
+  not a usable photo (a drawing, too small, the wrong licence), the best-ranked
+  usable photo in the species' Commons category is used instead.
 - English Wikipedia: the first sentences of the article, used only when the
   species has no description yet, and credited on the page (CC BY-SA 4.0).
 
@@ -90,10 +92,10 @@ def accepted_license(short_name: str | None, url: str | None) -> tuple[str, str]
 
 
 def wikidata_items(gbif_keys: list[str], fetch: Fetch) -> dict[str, dict]:
-    """GBIF taxon key -> {item, status, image, article} from one SPARQL query."""
+    """GBIF taxon key -> {item, status, image, article, category} from one SPARQL query."""
     values = " ".join(f'"{key}"' for key in gbif_keys)
-    query = ("SELECT ?g ?x ?s ?i ?a WHERE { VALUES ?g { " + values + " } ?x wdt:P846 ?g. "
-             "OPTIONAL { ?x wdt:P141 ?s } OPTIONAL { ?x wdt:P18 ?i } "
+    query = ("SELECT ?g ?x ?s ?i ?a ?c WHERE { VALUES ?g { " + values + " } ?x wdt:P846 ?g. "
+             "OPTIONAL { ?x wdt:P141 ?s } OPTIONAL { ?x wdt:P18 ?i } OPTIONAL { ?x wdt:P373 ?c } "
              "OPTIONAL { ?a schema:about ?x; schema:isPartOf <https://en.wikipedia.org/> } }")
     payload = fetch("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(query))
     items: dict[str, dict] = {}
@@ -109,17 +111,52 @@ def wikidata_items(gbif_keys: list[str], fetch: Fetch) -> dict[str, dict]:
             "status": IUCN_STATUS.get((value("s") or "").rsplit("/", 1)[-1]),
             "image": "File:" + urllib.parse.unquote(image.rsplit("/", 1)[-1]).replace("_", " ") if image else None,
             "article": value("a"),
+            "category": value("c"),
         }
     return items
 
 
+IMAGEINFO = {"prop": "imageinfo", "iiprop": "url|size|mime|extmetadata", "iiurlwidth": str(THUMB_WIDTH)}
+# File titles that point to something other than a live animal in the wild.
+NOT_A_FIELD_PHOTO = re.compile(
+    r"\b(?:skeleton|specimens?|museum|taxiderm\w*|aquarium|captiv\w*|zoo|dead|carcass|stranded|caught|catch|"
+    r"fisher\w*|market|maps?|range|distribution|drawing|illustration|plate|stamps?|coins?|logo|diagram|jaws?|"
+    r"teeth|eggs?|hatchlings?|x-ray)\b", re.I)
+SEARCH_CANDIDATES = 20
+
+
+def commons_api(params: dict, fetch: Fetch) -> dict:
+    return fetch("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "format": "json", **params}))
+
+
 def commons_photo(file_title: str, scientific: str, fetch: Fetch) -> tuple[dict | None, str]:
     """A photo record for one Commons file, or (None, reason it was refused)."""
-    params = {"action": "query", "format": "json", "prop": "imageinfo", "titles": file_title,
-              "iiprop": "url|size|mime|extmetadata", "iiurlwidth": str(THUMB_WIDTH)}
-    payload = fetch("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(params))
+    payload = commons_api({"titles": file_title, **IMAGEINFO}, fetch)
     pages = list(payload.get("query", {}).get("pages", {}).values())
     info = (pages[0].get("imageinfo") or [None])[0] if pages else None
+    return judge_photo(file_title, info)
+
+
+def category_photo(category: str, fetch: Fetch) -> tuple[dict | None, str]:
+    """The best-ranked usable photo in the species' Commons category, for species whose Wikidata image fails.
+
+    Commons search ranks the category's bitmap files; titles that suggest a
+    specimen, captive animal, map or drawing are skipped.
+    """
+    payload = commons_api({"generator": "search", "gsrnamespace": "6", "gsrlimit": str(SEARCH_CANDIDATES),
+                           "gsrsearch": f'incategory:"{category}" filetype:bitmap', **IMAGEINFO}, fetch)
+    pages = sorted(payload.get("query", {}).get("pages", {}).values(), key=lambda page: page.get("index", 0))
+    for page in pages:
+        title = page.get("title", "")
+        if NOT_A_FIELD_PHOTO.search(title):
+            continue
+        photo, reason = judge_photo(title, (page.get("imageinfo") or [None])[0])
+        if photo:
+            return photo, "ok"
+    return None, f"no usable photo in Category:{category} ({len(pages)} files searched)"
+
+
+def judge_photo(file_title: str, info: dict | None) -> tuple[dict | None, str]:
     if not info:
         return None, "file not found"
     if info.get("mime") not in PHOTO_TYPES:
@@ -190,6 +227,10 @@ def update_profiles(sightings: dict, profiles: dict, fetch: Fetch, today: str,
         if refresh_photos or not entry.get("photo"):
             file_title = entry.get("photo_file") or found.get("image")
             photo, reason = commons_photo(file_title, scientific, fetch) if file_title else (None, "no image on Wikidata")
+            if not photo and not entry.get("photo_file"):
+                # Wikidata's image is missing or unusable: look through the species' Commons category.
+                photo, reason = category_photo(found.get("category") or scientific, fetch)
+                reason = f"no usable image on Wikidata; {reason}" if not photo else reason
             if photo:
                 photo["checked"] = today
             else:  # with --refresh-photos, a file that no longer qualifies is dropped

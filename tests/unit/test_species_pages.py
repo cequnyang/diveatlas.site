@@ -239,6 +239,8 @@ class SpeciesProfileBuildTests(unittest.TestCase):
             ("query.wikidata.org", sparql),
             ("Rhincodon+typus.jpg", imageinfo()),
             ("Mola+mola.jpg", imageinfo(licence="CC BY-NC 2.0", url="https://creativecommons.org/licenses/by-nc/2.0")),
+            ("Mola+mola%22", {"query": {"pages": {}}}),
+            ("Dugong+dugon%22", {"query": {"pages": {}}}),
             ("page/summary/Ocean_sunfish", {"extract": "One. Two. Three. Four."}),
         ])
         payload, log = profiles.update_profiles(sightings_payload, existing, fetch, "2026-12-16")
@@ -254,7 +256,7 @@ class SpeciesProfileBuildTests(unittest.TestCase):
         self.assertEqual(sunfish["description"]["text"], "One. Two. Three.")
         self.assertEqual(sunfish["description"]["source"]["license"], "CC BY-SA 4.0")
         self.assertIsNone(dugong["photo"])
-        self.assertTrue(any("Mola mola: no photo (licence not accepted" in line for line in log))
+        self.assertTrue(any("Mola mola: no photo (no usable image on Wikidata; no usable photo in Category:Mola mola" in line for line in log))
         self.assertTrue(any(line.startswith("Dugong dugon: no conservation status") for line in log))
         self.assertFalse(any("summary/Whale_shark" in url for url in fetch.calls))
 
@@ -271,6 +273,29 @@ class SpeciesProfileBuildTests(unittest.TestCase):
         self.assertIsNone(payload["species"]["Rhincodon typus"]["photo"])
         self.assertIn("Rhincodon typus: no photo (not a photo (image/svg+xml))", log)
         self.assertFalse(any("Other.jpg" in url for url in fetch.calls))
+
+    def test_category_search_replaces_an_unusable_wikidata_image(self):
+        sightings_payload = {"species": [{"scientific": "Sphyrna mokarran", "gbif_key": 1}]}
+        sparql = {"results": {"bindings": [{"g": {"value": "1"}, "c": {"value": "Sphyrna mokarran"},
+                                            "i": {"value": "http://commons.wikimedia.org/wiki/Special:FilePath/Sphyrna%20mokarran.svg"}}]}}
+
+        def page(index, title, **kwargs):
+            return {"index": index, "title": title, "imageinfo": imageinfo(**kwargs)["query"]["pages"]["1"]["imageinfo"]}
+        search = {"query": {"pages": {
+            "9": page(4, "File:Great hammerhead wild.jpg", artist="Diver Two"),
+            "5": page(1, "File:Great hammerhead skeleton.jpg"),
+            "6": page(2, "File:Great hammerhead small.jpg", width=640),
+            "7": page(3, "File:Great hammerhead nc.jpg", licence="CC BY-NC 4.0", url=None),
+            "8": page(5, "File:Great hammerhead later.jpg", artist="Diver Three"),
+        }}}
+        fetch = fake_fetch([("query.wikidata.org", sparql), ("Sphyrna+mokarran.svg", imageinfo(mime="image/svg+xml")),
+                            ("generator=search", search)])
+        payload, log = profiles.update_profiles(sightings_payload, {}, fetch, "2026-12-16")
+        photo = payload["species"]["Sphyrna mokarran"]["photo"]
+        self.assertEqual(photo["file"], "File:Great hammerhead wild.jpg")
+        self.assertEqual(photo["creator"], "Diver Two")
+        self.assertTrue(any('incategory%3A%22Sphyrna+mokarran%22+filetype%3Abitmap' in url for url in fetch.calls))
+        self.assertFalse(any("no photo" in line for line in log))
 
     def test_committed_profiles_cover_every_species_with_known_statuses(self):
         committed = json.loads(profiles.OUTPUT.read_text(encoding="utf-8"))
