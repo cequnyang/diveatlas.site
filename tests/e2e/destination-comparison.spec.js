@@ -261,7 +261,7 @@ test('Chinese comparison labels, source notes, search feedback and saved languag
   await expect(page.locator('#comparisonLeftSearchOptions')).toContainText('没有匹配的选项');
   await search.press('Escape');
   await page.locator('#seoMenuButton').click();
-  await expect(page.locator('#seoMenuDropdown [data-shared-navigation]')).toHaveText(['浏览潜点', '浏览区域', '浏览目的地', '比较目的地']);
+  await expect(page.locator('#seoMenuDropdown [data-shared-navigation]')).toHaveText(['浏览潜点', '浏览区域', '浏览目的地', '浏览海洋生物', '比较目的地']);
   await page.reload(); await ready(page);
   await expect(page.locator('html')).toHaveAttribute('lang','zh');
   await expect(page.locator('#comparisonTitle')).toHaveText('比较 Bali 与 Komodo');
@@ -277,7 +277,7 @@ test('map comparison menu uses the same language preference and updates immediat
   await expect(page.locator('#topMenuDropdown')).toBeHidden();
   await page.locator('#languageMenuButton').click();
   await page.locator('#languageDropdown [data-language="es"]').click();
-  await expect(page.locator('#topMenuDropdown [data-shared-navigation]')).toHaveText(['Ver sitios de buceo', 'Ver regiones', 'Ver destinos de buceo', 'Comparar destinos']);
+  await expect(page.locator('#topMenuDropdown [data-shared-navigation]')).toHaveText(['Ver sitios de buceo', 'Ver regiones', 'Ver destinos de buceo', 'Ver vida marina', 'Comparar destinos']);
 });
 
 
