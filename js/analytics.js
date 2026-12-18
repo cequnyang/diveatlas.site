@@ -14,7 +14,7 @@
   const HOSTS = new Set(['diveatlas.site', 'www.diveatlas.site']);
   const EVENTS = new Set([
     'search_no_results', 'site_suggestion_open', 'trip_save', 'share', 'map_view', 'welcome_finish',
-    'trip_reminder', 'site_open', 'search_select', 'trip_open', 'visit', 'share_visit'
+    'trip_reminder', 'site_open', 'search_select', 'trip_open', 'visit', 'share_visit', 'ui_action', 'perf'
   ]);
   // The date of the last visit, kept only where events are sent, so a visit
   // can say how long since the previous one. No identifier is stored.
@@ -55,11 +55,14 @@
     return clean;
   }
 
-  function send(name, props) {
+  // value: an optional measurement (milliseconds, or CLS x 1000) for perf events.
+  function send(name, props, value) {
     if (!EVENTS.has(name) || !enabled()) return;
     let lang = '';
     try { lang = document.documentElement.lang || ''; } catch (_) {}
-    const body = JSON.stringify({ name, page: pageType(), props: cleanProps({ lang, ...props }) });
+    const payload = { name, page: pageType(), props: cleanProps({ lang, ...props }) };
+    if (Number.isFinite(value) && value >= 0) payload.value = Math.round(value);
+    const body = JSON.stringify(payload);
     try {
       // text/plain keeps the beacon a simple same-origin request.
       const blob = new Blob([body], { type: 'text/plain;charset=UTF-8' });
@@ -136,9 +139,118 @@
     send('share_visit', { kind });
   }
 
+  // Key map and page actions, seen through the controls' own trusted events so
+  // the page code needs no calls. kind: layer, month, filter, popup-tab, scroll.
+  function onChange(event) {
+    if (!event.isTrusted) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    if (target.matches('.layer-toggle-input[data-layer]')) {
+      return send('ui_action', { kind: 'layer', view: target.dataset.layer, action: target.checked ? 'on' : 'off',
+        surface: /^tutorial/.test(target.id) ? 'welcome' : 'layers' });
+    }
+    if (target.matches('select[id$="Month"]')) {
+      const layer = target.id.replace(/Month$/, '');
+      return trackDebounced(`month:${layer}`, 'ui_action', { kind: 'month', view: layer, action: target.value });
+    }
+    const filterHost = target.closest('[id^="diveLayerFilter"][id$="PickerHost"]');
+    if (filterHost) {
+      const filter = filterHost.id.replace(/^diveLayerFilter|PickerHost$/g, '').toLowerCase();
+      trackDebounced(`filter:${filter}`, 'ui_action', { kind: 'filter', view: filter });
+    }
+  }
+  function onClick(event) {
+    if (!event.isTrusted) return;
+    const tab = event.target instanceof Element ? event.target.closest('[data-temperature-tab]') : null;
+    if (tab) send('ui_action', { kind: 'popup-tab', view: 'temperature', action: tab.dataset.temperatureTab });
+  }
+  // How far down a dive-site page visitors read: 50% and 90%, once each.
+  function watchScrollDepth() {
+    if (pageType() !== 'site') return;
+    const marks = [50, 90];
+    let ticking = false;
+    const check = () => {
+      ticking = false;
+      const doc = document.documentElement;
+      const scrollable = doc.scrollHeight - window.innerHeight;
+      if (scrollable < 200) return;
+      const depth = 100 * window.scrollY / scrollable;
+      while (marks.length && depth >= marks[0]) send('ui_action', { kind: 'scroll', action: String(marks.shift()) });
+      if (!marks.length) window.removeEventListener('scroll', onScroll);
+    };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(check); } };
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  // Real-user performance, bucketed and with the raw value for percentiles:
+  // LCP, INP (slowest interaction), CLS, and on the map the time until the
+  // first dive markers show. Sent once per page, when it is hidden.
+  function deviceClass() {
+    try {
+      return window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 768 ? 'mobile' : 'desktop';
+    } catch (_) {
+      return 'desktop';
+    }
+  }
+  function bucket(kind, value) {
+    const limits = {
+      lcp: [[1000, '<1s'], [2500, '1-2.5s'], [4000, '2.5-4s'], [8000, '4-8s']],
+      markers: [[1000, '<1s'], [2500, '1-2.5s'], [4000, '2.5-4s'], [8000, '4-8s']],
+      inp: [[200, '<200ms'], [500, '200-500ms'], [1000, '500ms-1s']],
+      cls: [[100, '<0.1'], [250, '0.1-0.25']]
+    }[kind];
+    const hit = limits.find(([limit]) => value < limit);
+    return hit ? hit[1] : `${kind === 'cls' ? '0.25' : kind === 'inp' ? '1s' : '8s'}+`;
+  }
+  function watchPerformance() {
+    if (!enabled() || typeof PerformanceObserver !== 'function') return;
+    const metrics = {};
+    const observe = (type, handle, options = {}) => {
+      try { new PerformanceObserver(list => list.getEntries().forEach(handle)).observe({ type, buffered: true, ...options }); } catch (_) {}
+    };
+    observe('largest-contentful-paint', entry => { metrics.lcp = entry.startTime; });
+    observe('event', entry => {
+      if (entry.interactionId) metrics.inp = Math.max(metrics.inp || 0, entry.duration);
+    }, { durationThreshold: 40 });
+    observe('layout-shift', entry => {
+      if (!entry.hadRecentInput) metrics.cls = (metrics.cls || 0) + entry.value * 1000;
+    });
+    if (pageType() === 'map') {
+      const started = performance.now();
+      const poll = setInterval(() => {
+        if (document.querySelector('.leaflet-diveSite-pane path, .leaflet-diveSite-pane .map-count-cluster')) {
+          metrics.markers = performance.now();
+          clearInterval(poll);
+        } else if (performance.now() - started > 60000) {
+          clearInterval(poll);
+        }
+      }, 250);
+    }
+    let sent = false;
+    const flush = () => {
+      if (sent || document.visibilityState !== 'hidden') return;
+      sent = true;
+      const device = deviceClass();
+      for (const kind of ['lcp', 'inp', 'cls', 'markers']) {
+        if (!Number.isFinite(metrics[kind])) continue;
+        send('perf', { kind, view: device, action: bucket(kind, metrics[kind]) }, metrics[kind]);
+      }
+    };
+    document.addEventListener('visibilitychange', flush);
+  }
+
   const queued = Array.isArray(window.DiveAtlasAnalytics?.q) ? window.DiveAtlasAnalytics.q : [];
   window.DiveAtlasAnalytics = Object.freeze({ track: send, trackDebounced });
   queued.forEach(([name, props]) => send(name, props));
   sendVisit();
   sendShareVisit();
+  // Measurement must never break the page.
+  try {
+    if (enabled()) {
+      document.addEventListener('change', onChange, true);
+      document.addEventListener('click', onClick, true);
+      watchScrollDepth();
+    }
+    watchPerformance();
+  } catch (_) {}
 })();

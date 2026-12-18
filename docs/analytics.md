@@ -30,6 +30,8 @@ Events are sent with `navigator.sendBeacon` only on `diveatlas.site` / `www.dive
 | `trip_open` | The trips panel is opened, or a shared trip link loads | `kind` (`own` / `shared`) |
 | `visit` | Once per browser session, on any page | `kind`: days since the previous visit (`new` / `same-day` / `1-6d` / `7-29d` / `30d+`) |
 | `share_visit` | A page is opened from a DiveAtlas share link (once per link per browser session) | `kind`: `site` (`shareSiteId`/`shareTarget` in the URL), `map` (map view with `z` and `layers`), `trip` (`?trip=`), `log` (`/dive-log/#log=`) |
+| `ui_action` | A key action, seen through the control's own trusted event | `kind`: `layer` (`view` = layer, `action` = `on`/`off`, `surface` = `layers`/`welcome`), `month` (`view` = layer, `action` = month; debounced), `filter` (`view` = `country`/`difficulty`/`feature`; debounced), `popup-tab` (`view` = `temperature`, `action` = tab), `scroll` (dive-site pages, `action` = `50`/`90`, once each) |
+| `perf` | Once per page, when it is hidden | `kind`: `lcp`, `inp` (slowest interaction), `cls`, `markers` (map: time until dive markers first show); `view`: `mobile`/`desktop`; `action`: bucket. The measurement (ms, CLS × 1000) is sent as `value` and stored as `double2` |
 
 `visit` keeps the date of the last visit (`diveatlas-last-visit`, `YYYY-MM-DD`) in `localStorage` and a once-per-session flag in `sessionStorage`. Neither holds an identifier, and neither is written where events are not sent (other hosts, Do Not Track, Global Privacy Control).
 
@@ -37,7 +39,7 @@ Every event also carries the page type (`map`, `site`, `region`, …) and the in
 
 `workers/auth/src/events.js` validates the event (same-origin `Origin`, ≤2 KB body, allowlisted names and properties) and writes one data point to the `diveatlas_events` Workers Analytics Engine dataset (`EVENTS` binding in `workers/auth/wrangler.jsonc`). It stores the Cloudflare country code but no IP address, user agent, cookie or account ID. Without the binding the endpoint returns 204 and discards events.
 
-Data point layout: `index1` = event; `blob1` = event, `blob2` = page type, `blob3` = country, `blob4…blob11` = `platform, surface, view, action, step, kind, lang, q`; `double1` = 1.
+Data point layout: `index1` = event; `blob1` = event, `blob2` = page type, `blob3` = country, `blob4…blob11` = `platform, surface, view, action, step, kind, lang, q`; `double1` = 1; `double2` = the `perf` measurement (0 for other events).
 
 ### Querying
 
@@ -76,6 +78,11 @@ GROUP BY since_last_visit;
 SELECT index1 AS event, SUM(_sample_interval) AS n
 FROM diveatlas_events WHERE index1 IN ('share', 'share_visit') AND timestamp > NOW() - INTERVAL '30' DAY
 GROUP BY event;
+
+-- Mobile LCP p75
+SELECT blob9 AS kind, quantileWeighted(0.75, double2, _sample_interval) AS p75
+FROM diveatlas_events WHERE index1 = 'perf' AND blob6 = 'mobile' AND timestamp > NOW() - INTERVAL '7' DAY
+GROUP BY kind;
 
 -- How dive sites get opened
 SELECT blob9 AS source, blob5 AS surface, SUM(_sample_interval) AS opens
