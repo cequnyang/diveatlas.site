@@ -37,6 +37,10 @@
       ['views', 'Map views chosen', ['view', 'n']],
       ['noResults', 'Searches with no results', ['query', 'n']],
       ['perf', 'Real-user performance (p50 / p75; LCP, INP and markers in ms, CLS as a score)', ['kind', 'device', 'n', 'p50', 'p75']],
+      ['previews', 'Share cards fetched by link-preview bots', ['platform', 'kind', 'n']],
+      ['depth', 'Dive sites opened per map page', ['sites', 'n']],
+      ['appUse', 'Installed app and offline use (visit: app/browser; offline_use: pages opened offline)', ['event', 'mode', 'n', 'pages']],
+      ['errors', 'Script errors and failed loads', ['kind', 'file', 'type', 'n']],
       ['saves', 'Saved content', ['kind', 'surface', 'n']],
       ['sources', 'Where visits start', ['source', 'n']],
       ['entries', 'Entry pages from search, social, AI and other sites', ['page', 'source', 'n']],
@@ -47,7 +51,7 @@
       if (rows?.error) return `<p class="note">Query failed: ${esc(rows.error)}</p>`;
       if (!rows?.length) return '<p class="note">No data.</p>';
       return `<table><tr>${columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr>${rows.map(row =>
-        `<tr>${columns.map(c => `<td${c === 'n' ? ' class="n"' : ''}>${esc(c === 'day' ? String(row[c]).slice(0, 10) : c === 'n' ? Math.round(row[c]) : row[c])}</td>`).join('')}</tr>`).join('')}</table>`;
+        `<tr>${columns.map(c => `<td${c === 'n' ? ' class="n"' : ''}>${esc(c === 'day' ? String(row[c]).slice(0, 10) : (c === 'n' || c === 'pages') ? Math.round(row[c]) : row[c])}</td>`).join('')}</tr>`).join('')}</table>`;
     }
     // Headline metrics, all computed from the events-by-kind table.
     const pct = (part, whole) => whole ? `${Math.round(100 * part / whole)}%` : '–';
@@ -72,6 +76,7 @@
         ['Saved to a trip', Math.round(total('trip_save')), ''],
         ['Other saves (dive log, GPX, trip copy, app install)', Math.round(total('content_save')), `${pct(total('trip_save') + total('content_save'), visits)} of visits saved something (upper bound)`],
         ['Site opens', Math.round(total('site_open')), ''],
+        ['Pages with a script error', Math.round(total('client_error')), `${pct(total('client_error'), visits)} of visits (upper bound; up to 3 per page)`],
         ['Searches with no results', Math.round(misses), `${pct(misses, misses + picks)} of searches that ended in a pick or no result`]
       ];
       return `<h2>Core metrics</h2><table><tr><th>metric</th><th>n</th><th>rate</th></tr>${rows.map(([name, n, rate]) =>
