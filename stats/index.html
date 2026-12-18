@@ -36,6 +36,8 @@
       ['shares', 'Shares', ['platform', 'surface', 'n']],
       ['views', 'Map views chosen', ['view', 'n']],
       ['noResults', 'Searches with no results', ['query', 'n']],
+      ['perf', 'Real-user performance (p50 / p75; LCP, INP and markers in ms, CLS as a score)', ['kind', 'device', 'n', 'p50', 'p75']],
+      ['actions', 'Key actions', ['kind', 'view', 'action', 'n']],
       ['countries', 'Visits by country', ['country', 'n']]
     ];
     function table(rows, columns) {
@@ -93,6 +95,11 @@
       if (response.status === 503) { out.textContent = 'Stats are not configured: set CF_ACCOUNT_ID and CF_ANALYTICS_TOKEN on the auth Worker.'; return; }
       if (!response.ok) { out.textContent = `Stats failed (HTTP ${response.status}).`; return; }
       const { results } = await response.json();
+      // Perf values arrive in ms (CLS x 1000); show whole ms and CLS as a score.
+      if (Array.isArray(results.perf)) {
+        const show = (kind, value) => kind === 'cls' ? (Number(value) / 1000).toFixed(2) : Math.round(Number(value));
+        results.perf = results.perf.map(row => ({ ...row, p50: show(row.kind, row.p50), p75: show(row.kind, row.p75) }));
+      }
       out.innerHTML = summary(results.events)
         + breakdown(results.events, 'visit', 'Visits by time since the previous visit', ['new', 'same-day', '1-6d', '7-29d', '30d+'])
         + breakdown(results.events, 'share_visit', 'Visits from share links')

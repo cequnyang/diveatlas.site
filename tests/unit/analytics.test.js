@@ -156,3 +156,75 @@ test('a share link is reported once per browser session', () => {
   const again = loadShareVisit({ search: '?trip=abc123', sent: Object.fromEntries(first.session.values) });
   assert.deepEqual(again.shareVisits, []);
 });
+
+function loadActions({ pathname = '/' } = {}) {
+  const beacons = [];
+  const listeners = [];
+  const observers = {};
+  const doc = {
+    documentElement: { lang: 'en', scrollHeight: 3000 }, visibilityState: 'visible',
+    addEventListener(type, handler, capture) { listeners.push({ type, handler, capture }); },
+    querySelector: () => null
+  };
+  const context = {
+    window: { DiveAtlasAnalytics: { q: [] }, innerWidth: 390, scrollY: 0, matchMedia: () => ({ matches: true }),
+      addEventListener() {}, removeEventListener() {} },
+    location: { hostname: 'diveatlas.site', pathname },
+    navigator: { sendBeacon(url, blob) { beacons.push(JSON.parse(blob.text)); return true; } },
+    document: doc,
+    Blob: class { constructor(parts) { this.text = parts.join(''); } },
+    Element: class {},
+    PerformanceObserver: class {
+      constructor(callback) { this.callback = callback; }
+      observe({ type }) { observers[type] = entries => this.callback({ getEntries: () => entries }); }
+    },
+    performance: { now: () => 0 },
+    fetch: () => Promise.resolve(), setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {}, requestAnimationFrame: fn => fn()
+  };
+  vm.runInNewContext(source, context);
+  const element = (props) => Object.assign(new context.Element(), { matches: () => false, closest: () => null, ...props });
+  const fire = (type, target, isTrusted = true) => listeners.filter(l => l.type === type).forEach(l => l.handler({ type, target, isTrusted }));
+  return { beacons, fire, element, observers, doc, listeners };
+}
+
+test('layer toggles, temperature tabs and filters report key actions; scripted changes do not', async () => {
+  const { beacons, fire, element } = loadActions();
+  const toggle = element({ id: 'reefLayerToggle', checked: false, dataset: { layer: 'reef' }, matches: s => s.startsWith('.layer-toggle-input') });
+  fire('change', toggle);
+  fire('change', toggle, false);
+  const tabButton = element({ dataset: { temperatureTab: 'profile' } });
+  fire('click', element({ closest: s => s === '[data-temperature-tab]' ? tabButton : null }));
+  const host = element({ id: 'diveLayerFilterFeaturePickerHost' });
+  fire('change', element({ closest: s => s.startsWith('[id^="diveLayerFilter"]') ? host : null }));
+  await new Promise(resolve => setTimeout(resolve, 1600));
+  const actions = beacons.filter(b => b.name === 'ui_action').map(b => b.props);
+  assert.deepEqual(actions, [
+    { lang: 'en', kind: 'layer', view: 'reef', action: 'off', surface: 'layers' },
+    { lang: 'en', kind: 'popup-tab', view: 'temperature', action: 'profile' },
+    { lang: 'en', kind: 'filter', view: 'feature' }
+  ]);
+});
+
+test('month changes are debounced to the last value per layer', async () => {
+  const { beacons, fire, element } = loadActions();
+  const month = value => element({ id: 'temperatureMonth', value, matches: s => s === 'select[id$="Month"]' });
+  fire('change', month('3'));
+  fire('change', month('7'));
+  await new Promise(resolve => setTimeout(resolve, 1600));
+  assert.deepEqual(beacons.filter(b => b.name === 'ui_action').map(b => [b.props.view, b.props.action]), [['temperature', '7']]);
+});
+
+test('performance is sent once when the page is hidden, bucketed with the raw value', () => {
+  const { beacons, observers, doc, listeners } = loadActions();
+  observers['largest-contentful-paint']([{ startTime: 2100.4 }]);
+  observers.event([{ interactionId: 1, duration: 120 }, { interactionId: 2, duration: 640 }, { interactionId: 0, duration: 900 }]);
+  observers['layout-shift']([{ value: 0.05, hadRecentInput: false }, { value: 0.5, hadRecentInput: true }]);
+  const visibility = listeners.find(l => l.type === 'visibilitychange').handler;
+  visibility();
+  assert.equal(beacons.filter(b => b.name === 'perf').length, 0);
+  doc.visibilityState = 'hidden';
+  visibility();
+  visibility();
+  const perf = beacons.filter(b => b.name === 'perf').map(b => [b.props.kind, b.props.view, b.props.action, b.value]);
+  assert.deepEqual(perf, [['lcp', 'mobile', '1-2.5s', 2100], ['inp', 'mobile', '500ms-1s', 640], ['cls', 'mobile', '<0.1', 50]]);
+});
