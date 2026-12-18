@@ -7,6 +7,7 @@ from unittest import mock
 
 from tools import build_species_profiles as profiles
 from tools import build_species_sightings as sightings
+from tools import fetch_gbif_species as fetcher
 from tools import species_pages as sp
 from tools.attribution_markup import HOST_CLASS, PILL_CLASS
 
@@ -310,6 +311,95 @@ class SpeciesProfileBuildTests(unittest.TestCase):
                 self.assertIsNotNone(profiles.accepted_license(photo["license"], photo.get("license_url")))
                 for key in ("src", "source_page", "creator", "license", "width", "height"):
                     self.assertTrue(photo.get(key), key)
+
+
+class FakeGbif:
+    """Answers species/match, occurrence/search and dataset/<key> from in-memory records."""
+
+    def __init__(self, records, match=None):
+        self.records, self.calls = records, []
+        self.match = match or {"matchType": "EXACT", "rank": "SPECIES", "usageKey": 7, "canonicalName": "Testus fishus",
+                               "species": "Testus fishus", "status": "ACCEPTED"}
+
+    def __call__(self, path, params=None):
+        self.calls.append((path, params))
+        if path == "species/match":
+            return self.match
+        if path.startswith("dataset/"):
+            return {"title": f"Dataset {path.split('/')[1]}", "license": "CC_BY_4_0"}
+        query = dict(params)
+        years = [int(y) for y in query["year"].split(",")] if "," in query["year"] else [int(query["year"])] * 2
+        hits = [r for r in self.records if years[0] <= r["year"] <= years[1]
+                and ("month" not in query or r["month"] == int(query["month"]))]
+        limit, offset = int(query["limit"]), int(query.get("offset", 0))
+        assert offset + limit <= fetcher.SEARCH_CAP
+        return {"count": len(hits), "results": hits[offset:offset + limit], "endOfRecords": offset + limit >= len(hits)}
+
+
+class FetchGbifSpeciesTests(unittest.TestCase):
+    filters = {"hasCoordinate": "true", "year": "2005,2008"}
+
+    def test_queries_only_counted_observation_types_and_splits_large_years(self):
+        records = [{"year": 2005 + i % 4, "month": 1 + i % 12, "day": 1, "decimalLatitude": 1.0, "decimalLongitude": 2.0,
+                    "basisOfRecord": "HUMAN_OBSERVATION", "datasetKey": f"d{i % 2}", "extra": "dropped"} for i in range(40)]
+        gbif = FakeGbif(records)
+        with mock.patch.object(fetcher, "SEARCH_CAP", 8), mock.patch.object(fetcher, "PAGE", 5):
+            windows = fetcher.windows(7, self.filters, gbif)
+            fetched = list(fetcher.records(7, self.filters, gbif, pause=0))
+        self.assertIn({"year": "2005", "month": 1}, windows)  # 10 records in 2005: over the cap, so by month
+        self.assertEqual(len(fetched), 40)
+        self.assertNotIn("extra", fetched[0])
+        search = next(params for path, params in gbif.calls if path == "occurrence/search")
+        self.assertEqual(sorted(v for k, v in search if k == "basisOfRecord"), sorted(sightings.SIGHTING_BASES))
+
+    def test_fetch_species_writes_cache_used_by_the_build(self):
+        records = [{"year": 2006, "month": 3, "day": d, "decimalLatitude": 0.05, "decimalLongitude": 0.0,
+                    "basisOfRecord": "HUMAN_OBSERVATION", "datasetKey": "inat"} for d in range(1, 13)]
+        gbif = FakeGbif(records, match={"matchType": "EXACT", "rank": "SPECIES", "usageKey": 9, "acceptedUsageKey": 7,
+                                        "canonicalName": "Oldus name", "species": "Testus fishus", "status": "SYNONYM"})
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp)
+            entry, keys = fetcher.fetch_species("Testus fishus", cache, self.filters, gbif, pause=0)
+            meta = {}
+            fetcher.update_datasets(keys, meta, gbif)
+            fetcher.update_datasets(keys, meta, gbif)  # known datasets are not fetched again
+            self.assertEqual(entry["taxonKey"], 7)  # a synonym resolves to its accepted taxon
+            self.assertEqual(entry["records"], 12)
+            self.assertEqual(meta, {"inat": {"title": "Dataset inat", "license": "CC_BY_4_0"}})
+            self.assertEqual(sum(1 for path, _ in gbif.calls if path.startswith("dataset/")), 1)
+            rows = list(sightings.read_records(cache / "Testus_fishus.jsonl.gz"))
+        self.assertEqual(len(rows), 12)
+        self.assertEqual(rows[0]["basisOfRecord"], "HUMAN_OBSERVATION")
+
+    def test_inexact_name_match_is_refused(self):
+        with self.assertRaises(LookupError):
+            fetcher.resolve_taxon("Testus fishus", FakeGbif([], match={"matchType": "FUZZY", "rank": "SPECIES", "usageKey": 1}))
+
+    def test_build_skips_species_missing_from_the_cache(self):
+        groups = [group("/regions/a/", "Alpha", 0, 0), group("/regions/b/", "Bravo", 10, 10),
+                  group("/regions/c/", "Charlie", 20, 20)]
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp)
+            rows = [record(lat + 0.05, lat, year=2010 + lat, month=1 + d % 12) for lat in (0, 10, 20) for d in range(12)]
+            with __import__("gzip").open(cache / "Testus_fishus.jsonl.gz", "wt", encoding="utf-8") as handle:
+                handle.writelines(json.dumps(r) + "\n" for r in rows)
+            (cache / "datasets.json").write_text(json.dumps({"inat": {"title": "iNat", "license": "CC0"}}), encoding="utf-8")
+            (cache / "manifest.json").write_text(json.dumps({
+                "filters": {"year": "2005,2026"},
+                "species": {"Testus fishus": {"taxonKey": 7, "fetched_at": "2026-12-20T01:00:00+00:00"}}}), encoding="utf-8")
+            species = {"Testus fishus": ("Test fish", "test fish", "test-fish"), "Missing one": ("Gone", "gone", "gone")}
+            with mock.patch.object(sightings, "SPECIES", species), mock.patch("sys.stderr"):
+                payload = sightings.build(groups, cache)
+        self.assertEqual([s["slug"] for s in payload["species"]], ["test-fish"])
+        self.assertEqual(payload["species"][0]["fetched"], "2026-12-20")
+        self.assertEqual(payload["source"]["fetched_first"], "2026-12-20")
+
+    def test_new_species_have_unique_slugs_and_two_word_names(self):
+        slugs = [slug for _, _, slug in sightings.SPECIES.values()]
+        self.assertEqual(len(slugs), len(set(slugs)))
+        for scientific, (_, _, slug) in sightings.SPECIES.items():
+            self.assertRegex(scientific, r"^[A-Z][a-z]+ [a-z]+$")
+            self.assertRegex(slug, r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
 if __name__ == "__main__":

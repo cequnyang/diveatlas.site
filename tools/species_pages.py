@@ -94,7 +94,7 @@ def _attribution(species: dict, source: dict) -> str:
         for d in species["datasets"])
     more = species["dataset_count"] - len(species["datasets"])
     return (f'<p class="season-note">Occurrence records from <a href="https://www.gbif.org/species/{species["gbif_key"]}">GBIF.org</a>'
-            f' (downloaded {seo.html_text(source["fetched"])}): observations since {source["filters"]["year"].split(",")[0]}'
+            f' (downloaded {seo.html_text(species.get("fetched") or source["fetched"])}): observations since {source["filters"]["year"].split(",")[0]}'
             f' within {source["radius_km"]} km of a DiveAtlas dive site, counted as days with at least one sighting. Tracking'
             f' studies of tagged animals are left out. Busier months partly reflect when more divers visit. Largest of {species["dataset_count"]} contributing datasets: {datasets}'
             + (f" and {more} more." if more > 0 else ".") + "</p>")
@@ -190,10 +190,12 @@ def index_page(all_species: list[dict], groups: dict[str, dict], source: dict) -
         leaders = "".join(f'<li>{seo.html_text(groups[item["path"]]["region"])}</li>' for item in listed[:3])
         cards.append(f'<li class="best-diving-month-card species-card"><h2><a href="{PREFIX}{species["slug"]}/">{seo.html_text(species["name"])}</a></h2>'
                      f'<p><i>{seo.html_text(species["scientific"])}</i></p><ol>{leaders}</ol></li>')
+    first, last = source.get("fetched_first") or source["fetched"], source["fetched"]
+    downloaded = last if first == last else f"{first} to {last}"
     main = f'''  <h1>Where to see marine life</h1>
   <p class="lead">Dive destinations ranked by recorded sightings of sharks, rays, turtles and other species divers travel for.</p>
   <ul class="best-diving-month-grid species-grid">{"".join(cards)}</ul>
-  <p class="season-note">Based on occurrence records from GBIF.org (downloaded {seo.html_text(source["fetched"])}) within {source["radius_km"]} km of DiveAtlas dive sites. Each page lists its sources.</p>'''
+  <p class="season-note">Based on occurrence records from GBIF.org (downloaded {seo.html_text(downloaded)}) within {source["radius_km"]} km of DiveAtlas dive sites. Each page lists its sources.</p>'''
     return _page("Where to See Marine Life: Dive Destinations by Species | DiveAtlas",
                  "Find the best dive destinations for whale sharks, manta rays, hammerheads, turtles and more, ranked by recorded sightings.",
                  f"{seo.BASE_URL}{PREFIX}", main, [f"{seo.BASE_URL}{PREFIX}{s['slug']}/" for s in all_species])

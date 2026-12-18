@@ -57,7 +57,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q46459944",
-    "checked": "2026-12-15"
+    "checked": "2026-12-18"
    },
    "photo": {
     "file": "File:Reef manta ray (Manta alfredi) - 49878449092.jpg",
@@ -82,7 +82,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q873701",
-    "checked": "2026-12-15"
+    "checked": "2026-12-18"
    },
    "photo": {
     "file": "File:Corl0184 (27688326114).jpg",
@@ -106,7 +106,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q757353",
-    "checked": "2026-12-15"
+    "checked": "2026-12-18"
    },
    "photo": {
     "file": "File:Great hammerhead feeding, Bimini.jpg",
@@ -131,7 +131,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q695344",
-    "checked": "2026-12-15"
+    "checked": "2026-12-18"
    },
    "photo": {
     "file": "File:Whitetip-reef-shark.jpg",
@@ -155,7 +155,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q199458",
-    "checked": "2026-12-15"
+    "checked": "2026-12-18"
    },
    "photo": {
     "file": "File:Green sea turtle (Chelonia mydas) Moorea.jpg",
@@ -203,7 +203,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q129544",
-    "checked": "2026-12-15"
+    "checked": "2026-12-18"
    },
    "photo": {
     "file": "File:Dugong. Seekuh. Дюгонь. Rotes Meer.. DSCF0900WI.jpg",
@@ -228,7 +228,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q192285",
-    "checked": "2026-12-15"
+    "checked": "2026-12-18"
    },
    "photo": {
     "file": "File:Mola mola.jpg",
@@ -275,7 +275,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q244011",
-    "checked": "2026-12-15"
+    "checked": "2026-12-18"
    },
    "photo": {
     "file": "File:Hippocampus bargibanti (21800451905).jpg",
@@ -299,7 +299,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q77062",
-    "checked": "2026-12-15"
+    "checked": "2026-12-18"
    },
    "photo": {
     "file": "File:Synchiropus splendidus 02.JPG",
@@ -312,6 +312,736 @@
     "license": "CC BY-SA 3.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
     "checked": "2026-12-15"
+   }
+  },
+  "Galeocerdo cuvier": {
+   "conservation": {
+    "code": "NT",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q188212",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The tiger shark is a species of ground shark, and the only extant member of the genus Galeocerdo and family Galeocerdonidae. It is a large predator, with females capable of attaining a length of over 5 m. Populations are found in many tropical and temperate waters, especially around central Pacific islands.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Tiger shark",
+     "url": "https://en.wikipedia.org/wiki/Tiger_shark",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Tiger shark.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Tiger_shark.jpg/960px-Tiger_shark.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 712,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Tiger_shark.jpg",
+    "title": "Tiger shark",
+    "creator": "Albert kok",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Carcharodon carcharias": {
+   "conservation": {
+    "code": "VU",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q129026",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The great white shark, also known as the white shark, white pointer, or great white, is a large shark. It is closely related to the mako sharks, the porbeagle, and the salmon shark. It is a robustly built species with a grayish upperside and a white underside.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Great white shark",
+     "url": "https://en.wikipedia.org/wiki/Great_white_shark",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Carcharodon carcharias.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Carcharodon_carcharias.jpg/960px-Carcharodon_carcharias.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 720,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Carcharodon_carcharias.jpg",
+    "title": "Carcharodon carcharias",
+    "creator": "Sharkdiver.com",
+    "license": "Public domain",
+    "license_url": "",
+    "checked": "2026-12-18"
+   }
+  },
+  "Carcharias taurus": {
+   "conservation": {
+    "code": "CR",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q625161",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The sand tiger shark, also commonly known as the spotted ragged-tooth shark in South Africa, grey nurse shark in Australia, or blue-nurse sand tiger in India, is a species of shark that inhabits subtropical and temperate waters worldwide. It inhabits the continental shelf, from sandy shorelines and submerged reefs to a depth of around 191 m (627 ft). They dwell in the waters of East Asia, Australia, Western and Southern Africa, the Red sea, and the east coasts of North and South America.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Sand tiger shark",
+     "url": "https://en.wikipedia.org/wiki/Sand_tiger_shark",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Carcharias taurus in UShaka Sea World 1079-a.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Carcharias_taurus_in_UShaka_Sea_World_1079-a.jpg/960px-Carcharias_taurus_in_UShaka_Sea_World_1079-a.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 403,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Carcharias_taurus_in_UShaka_Sea_World_1079-a.jpg",
+    "title": "Carcharias taurus in UShaka Sea World 1079-a",
+    "creator": "Amada44",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Carcharhinus amblyrhynchos": {
+   "description": {
+    "text": "The grey reef shark or gray reef shark is a species of requiem shark, in the family Carcharhinidae. One of the most common reef sharks in the Indo-Pacific, it is found as far east as Easter Island and as far west as South Africa. This species is most often seen in shallow water near the drop-offs of coral reefs.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Grey reef shark",
+     "url": "https://en.wikipedia.org/wiki/Grey_reef_shark",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Grey5b.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Grey5b.jpg/960px-Grey5b.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 720,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Grey5b.jpg",
+    "title": "Grey5b",
+    "creator": "Albert kok",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Carcharhinus melanopterus": {
+   "conservation": {
+    "code": "VU",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q726384",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The blacktip reef shark is a species of requiem shark, in the family Carcharhinidae, which can be easily identified by the prominent black tips on its fins. Among the most abundant sharks inhabiting the tropical coral reefs of the Indian and Pacific Oceans, this species prefers shallow, inshore waters. Its exposed first dorsal fin is a common sight in the region.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Blacktip reef shark",
+     "url": "https://en.wikipedia.org/wiki/Blacktip_reef_shark",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Blacktip reef shark (Carcharhinus melanopterus) Moorea 4.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Blacktip_reef_shark_%28Carcharhinus_melanopterus%29_Moorea_4.jpg/960px-Blacktip_reef_shark_%28Carcharhinus_melanopterus%29_Moorea_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 640,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Blacktip_reef_shark_(Carcharhinus_melanopterus)_Moorea_4.jpg",
+    "title": "Blacktip reef shark (Carcharhinus melanopterus) Moorea 4",
+    "creator": "Charles J. Sharp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Carcharhinus leucas": {
+   "conservation": {
+    "code": "VU",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q190469",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The bull shark, also known as the Zambezi shark in Africa and Lake Nicaragua shark in Nicaragua, is a species of requiem shark commonly found worldwide in warm, shallow waters along coasts and in rivers. It is known for its aggressive nature, and presence mainly in warm, shallow brackish and freshwater systems including estuaries and (usually) lower reaches of rivers. Their aggressive nature has led to ongoing shark-culling efforts near beaches to protect beachgoers, which is one of the causes of bull shark populations continuing to decrease.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Bull shark",
+     "url": "https://en.wikipedia.org/wiki/Bull_shark",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Tiburón toro (Carcharhinus leucas), San Pedro, Belice, 2025-12-17, DD 70.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Tibur%C3%B3n_toro_%28Carcharhinus_leucas%29%2C_San_Pedro%2C_Belice%2C_2025-12-17%2C_DD_70.jpg/960px-Tibur%C3%B3n_toro_%28Carcharhinus_leucas%29%2C_San_Pedro%2C_Belice%2C_2025-12-17%2C_DD_70.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 640,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Tibur%C3%B3n_toro_(Carcharhinus_leucas),_San_Pedro,_Belice,_2025-12-17,_DD_70.jpg",
+    "title": "Tiburón toro (Carcharhinus leucas), San Pedro, Belice, 2025-12-17, DD 70",
+    "creator": "Diego Delso",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Carcharhinus longimanus": {
+   "conservation": {
+    "code": "CR",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q318090",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The oceanic whitetip shark is a large requiem shark inhabiting the pelagic zone of tropical and warm temperate seas. It has a stocky body and iconic elongated rounded fins, with white tips. The species is typically solitary, though they may gather in large numbers at food concentrations.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Oceanic whitetip shark",
+     "url": "https://en.wikipedia.org/wiki/Oceanic_whitetip_shark",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Oceanic Whitetip Shark.png",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Oceanic_Whitetip_Shark.png/960px-Oceanic_Whitetip_Shark.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 720,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Oceanic_Whitetip_Shark.png",
+    "title": "Oceanic Whitetip Shark",
+    "creator": "The original uploader was OldakQuill at English Wikipedia .",
+    "license": "CC BY-SA 3.0",
+    "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "checked": "2026-12-18"
+   }
+  },
+  "Carcharhinus galapagensis": {
+   "conservation": {
+    "code": "LC",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q83722",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The Galapagos shark is a species of requiem shark, in the family Carcharhinidae, found worldwide. It favors clear reef environments around oceanic islands, where it is often the most abundant shark species. A large species that often reaches 3.0 m (9.8 ft), the Galapagos reef shark has a typical fusiform \"reef shark\" shape and is very difficult to distinguish from the dusky shark and the grey reef shark.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Galapagos shark",
+     "url": "https://en.wikipedia.org/wiki/Galapagos_shark",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Carcharhinus galapagensis erscotts hole.jpg",
+    "src": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Carcharhinus_galapagensis_erscotts_hole.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "width": 960,
+    "height": 540,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Carcharhinus_galapagensis_erscotts_hole.jpg",
+    "title": "Carcharhinus galapagensis erscotts hole",
+    "creator": "Andrew J. Green / Reef Life Survey",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Carcharhinus falciformis": {
+   "conservation": {
+    "code": "VU",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q252029",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The silky shark, also known by numerous names such as blackspot shark, gray whaler shark, olive shark, ridgeback shark, sickle shark, sickle-shaped shark and sickle silk shark, is a species of requiem shark, in the family Carcharhinidae, named for the smooth texture of its skin. It is one of the most abundant sharks in the pelagic zone, and can be found around the world in tropical waters. Highly mobile and migratory, this shark is most often found over the edge of the continental shelf down to 50 m (164 ft).",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Silky shark",
+     "url": "https://en.wikipedia.org/wiki/Silky_shark",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Carcharhinus falciformis off Cuba.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Carcharhinus_falciformis_off_Cuba.jpg/960px-Carcharhinus_falciformis_off_Cuba.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 601,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Carcharhinus_falciformis_off_Cuba.jpg",
+    "title": "Carcharhinus falciformis off Cuba",
+    "creator": "Alex Chernikh",
+    "license": "CC BY 2.5",
+    "license_url": "https://creativecommons.org/licenses/by/2.5",
+    "checked": "2026-12-18"
+   }
+  },
+  "Carcharhinus perezii": {
+   "description": {
+    "text": "The Caribbean reef shark is a species of requiem shark, belonging to the family Carcharhinidae. It is found in the tropical waters of the western Atlantic Ocean from Florida to Brazil, and is the most commonly encountered reef shark in the Caribbean Sea. With a robust, streamlined body typical of the requiem sharks, this species is difficult to tell apart from other large members of its family such as the dusky shark and the silky shark.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Caribbean reef shark",
+     "url": "https://en.wikipedia.org/wiki/Caribbean_reef_shark",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Caribbean reef shark.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Caribbean_reef_shark.jpg/960px-Caribbean_reef_shark.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 599,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Caribbean_reef_shark.jpg",
+    "title": "Caribbean reef shark",
+    "creator": "Albert kok",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Negaprion brevirostris": {
+   "conservation": {
+    "code": "VU",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q206495",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The lemon shark is a species of requiem shark from the family Carcharhinidae, known for its yellowish skin, which inspires its common name.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Lemon shark",
+     "url": "https://en.wikipedia.org/wiki/Lemon_shark",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Lemon shark2.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Lemon_shark2.jpg/960px-Lemon_shark2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 601,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Lemon_shark2.jpg",
+    "title": "Lemon shark2",
+    "creator": "Albert kok",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Ginglymostoma cirratum": {
+   "conservation": {
+    "code": "VU",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q756859",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The nurse shark is an elasmobranch fish in the family Ginglymostomatidae. The conservation status of the nurse shark is globally assessed as vulnerable in the IUCN List of Threatened Species. They are considered to be a species of least concern in the United States and in The Bahamas, but considered to be near threatened in the western Atlantic Ocean because of their vulnerable status in South America and reported threats throughout many areas of Central America and the Caribbean.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Nurse shark",
+     "url": "https://en.wikipedia.org/wiki/Nurse_shark",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Saddleback NurseShark.JPG",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Saddleback_NurseShark.JPG/960px-Saddleback_NurseShark.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 638,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Saddleback_NurseShark.JPG",
+    "title": "Saddleback NurseShark",
+    "creator": "User: (WT-shared) Jpatokal at wts wikivoyage",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Stegostoma fasciatum": {
+   "description": {
+    "text": "The zebra shark, also known as the Indo-Pacific leopard shark, is a species of carpet shark and the only extant member of the family Stegostomatidae. It is found throughout the tropical Indo-Pacific, frequenting coral reefs and sandy flats to a depth of 62 m (200 ft). Zebra sharks are distinctive in appearance, with adults possessing five longitudinal ridges on a cylindrical body, a low caudal fin comprising nearly half the total length, and typically a pattern of dark spots on a pale background.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Zebra shark",
+     "url": "https://en.wikipedia.org/wiki/Zebra_shark",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Stegostoma fasciatum mozambique.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Stegostoma_fasciatum_mozambique.jpg/960px-Stegostoma_fasciatum_mozambique.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 720,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Stegostoma_fasciatum_mozambique.jpg",
+    "title": "Stegostoma fasciatum mozambique",
+    "creator": "jon hanson from London",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Alopias vulpinus": {
+   "conservation": {
+    "code": "VU",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q618595",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The common thresher, also known as Atlantic thresher, is the largest species of thresher shark, family Alopiidae, reaching 6 m (20 ft) in length. About half of its length consists of the elongated upper lobe of its caudal fin. With a streamlined body, short pointed snout, and modestly sized eyes, the common thresher resembles the pelagic thresher.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Common thresher",
+     "url": "https://en.wikipedia.org/wiki/Common_thresher",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Requin-renard commun (Alopias vulpinus) (Ifremer 00673-78542).jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Requin-renard_commun_%28Alopias_vulpinus%29_%28Ifremer_00673-78542%29.jpg/960px-Requin-renard_commun_%28Alopias_vulpinus%29_%28Ifremer_00673-78542%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 720,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Requin-renard_commun_(Alopias_vulpinus)_(Ifremer_00673-78542).jpg",
+    "title": "Requin-renard commun (Alopias vulpinus) (Ifremer 00673-78542)",
+    "creator": "Damien Delaunay",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Prionace glauca": {
+   "conservation": {
+    "code": "NT",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q26337",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The blue shark, also known as the great blue shark, is a species of requiem shark in the family Carcharhinidae which inhabits deep waters in the world's temperate and tropical oceans. It is the only living species of genus Prionace. An extinct species, P. clarki, is known from teeth from California of the Late Pliocene.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Blue shark",
+     "url": "https://en.wikipedia.org/wiki/Blue_shark",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Tiburón azul (Prionace glauca), canal Fayal-Pico, islas Azores, Portugal, 2020-07-27, DD 28.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Tibur%C3%B3n_azul_%28Prionace_glauca%29%2C_canal_Fayal-Pico%2C_islas_Azores%2C_Portugal%2C_2020-07-27%2C_DD_28.jpg/960px-Tibur%C3%B3n_azul_%28Prionace_glauca%29%2C_canal_Fayal-Pico%2C_islas_Azores%2C_Portugal%2C_2020-07-27%2C_DD_28.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 651,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Tibur%C3%B3n_azul_(Prionace_glauca),_canal_Fayal-Pico,_islas_Azores,_Portugal,_2020-07-27,_DD_28.jpg",
+    "title": "Tiburón azul (Prionace glauca), canal Fayal-Pico, islas Azores, Portugal, 2020-07-27, DD 28",
+    "creator": "Diego Delso",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Isurus oxyrinchus": {
+   "description": {
+    "text": "The shortfin mako shark, also known as the shortfin mako, blue pointer, or bonito shark, is a species of large mackerel shark. It is commonly referred to as the mako shark, as is the longfin mako shark. The fastest known shark species, able to reach speeds of 74 km/h (46 mph) in bursts, the shortfin mako can attain sizes of more than 4 m (13 ft) in length and weigh over 570 kg (1,260 lb).",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Shortfin mako shark",
+     "url": "https://en.wikipedia.org/wiki/Shortfin_mako_shark",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Isurus oxyrinchus Machoire.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Isurus_oxyrinchus_Machoire.jpg/960px-Isurus_oxyrinchus_Machoire.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 1065,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Isurus_oxyrinchus_Machoire.jpg",
+    "title": "Isurus oxyrinchus Machoire",
+    "creator": "Didier Descouens",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Aetobatus narinari": {
+   "description": {
+    "text": "The spotted eagle ray is a cartilaginous fish of the eagle ray family, Aetobatidae. As traditionally recognized, it is found globally in tropical regions, including the Atlantic, Pacific, and Indian Oceans. Recent authorities have restricted it to the Atlantic with other populations recognized as the ocellated eagle ray and Pacific white-spotted eagle ray.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Spotted eagle ray",
+     "url": "https://en.wikipedia.org/wiki/Spotted_eagle_ray",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Spotted Eagle Ray (Aetobatus narinari)2.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Spotted_Eagle_Ray_%28Aetobatus_narinari%292.jpg/960px-Spotted_Eagle_Ray_%28Aetobatus_narinari%292.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 720,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Spotted_Eagle_Ray_(Aetobatus_narinari)2.jpg",
+    "title": "Spotted Eagle Ray (Aetobatus narinari)2",
+    "creator": "john norton",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Hypanus americanus": {
+   "conservation": {
+    "code": "NT",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q28927075",
+    "checked": "2026-12-18"
+   },
+   "photo": {
+    "file": "File:Hypanus americanus 338802145.jpg",
+    "src": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Hypanus_americanus_338802145.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "width": 960,
+    "height": 720,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Hypanus_americanus_338802145.jpg",
+    "title": "Hypanus americanus 338802145",
+    "creator": "Pauline Walsh Jacobson",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Taeniura lymma": {
+   "conservation": {
+    "code": "LC",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q964954",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The bluespotted ribbontail ray is a species of stingray in the family Dasyatidae. Found from the intertidal zone to a depth of 30 m (100 ft), this species is common throughout the tropical Indian and western Pacific Oceans in nearshore, coral reef–associated habitats. It is a fairly small ray, not exceeding 35 cm (14 in) in width, with a mostly smooth, oval pectoral fin disc, large protruding eyes, and a relatively short and thick tail with a deep fin fold underneath.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Bluespotted ribbontail ray",
+     "url": "https://en.wikipedia.org/wiki/Bluespotted_ribbontail_ray",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Taeniura lymma2a.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Taeniura_lymma2a.jpg/960px-Taeniura_lymma2a.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 720,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Taeniura_lymma2a.jpg",
+    "title": "Taeniura lymma2a",
+    "creator": "Jens Petersen",
+    "license": "CC BY 2.5",
+    "license_url": "https://creativecommons.org/licenses/by/2.5",
+    "checked": "2026-12-18"
+   }
+  },
+  "Zalophus californianus": {
+   "conservation": {
+    "code": "LC",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q379732",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The California sea lion is a coastal eared seal native to western North America. It is one of six species of sea lions. Its natural habitat ranges from southeast Alaska to central Mexico, including the Gulf of California.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "California sea lion",
+     "url": "https://en.wikipedia.org/wiki/California_sea_lion",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Kalifornischer Seelöwe (Zalophus californianus), Territorialverhalten.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Kalifornischer_Seel%C3%B6we_%28Zalophus_californianus%29%2C_Territorialverhalten.jpg/960px-Kalifornischer_Seel%C3%B6we_%28Zalophus_californianus%29%2C_Territorialverhalten.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 640,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Kalifornischer_Seel%C3%B6we_(Zalophus_californianus),_Territorialverhalten.jpg",
+    "title": "Kalifornischer Seelöwe (Zalophus californianus), Territorialverhalten",
+    "creator": "marneejill",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Arctocephalus pusillus": {
+   "conservation": {
+    "code": "LC",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q466597",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "Arctocephalus pusillus, commonly known as the Afro-Australian fur seal, or brown fur seal is a species of fur seal. The species is often referred to as the Cape fur seal, although this name is also used specifically for the nominate subspecies, A. p. pusillus, of southern Africa. The other subspecies, A. p. doriferus, is found in Australia and is known as the Australian fur seal.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Arctocephalus pusillus",
+     "url": "https://en.wikipedia.org/wiki/Arctocephalus_pusillus",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Arctocephalus pusillus (Cape fur seals).jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Arctocephalus_pusillus_%28Cape_fur_seals%29.jpg/960px-Arctocephalus_pusillus_%28Cape_fur_seals%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 720,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Arctocephalus_pusillus_(Cape_fur_seals).jpg",
+    "title": "Arctocephalus pusillus (Cape fur seals)",
+    "creator": "© Hans Hillewaert",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Halichoerus grypus": {
+   "conservation": {
+    "code": "LC",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q27370",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The grey seal, or gray seal in the United States, is a large seal of the family Phocidae, which are commonly referred to as \"true seals\" or \"earless seals\". The only species classified in the genus Halichoerus, it is found on both shores of the North Atlantic Ocean. The name Halichoerus grypus is taken from Ancient Greek via Latin, and means \"hook-nosed sea pig\".",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Grey seal",
+     "url": "https://en.wikipedia.org/wiki/Grey_seal",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Babygreysealdonnanook2026.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Babygreysealdonnanook2026.jpg/960px-Babygreysealdonnanook2026.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 640,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Babygreysealdonnanook2026.jpg",
+    "title": "Babygreysealdonnanook2026",
+    "creator": "Iamthemintman",
+    "license": "CC0 1.0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "checked": "2026-12-18"
+   }
+  },
+  "Trichechus manatus": {
+   "conservation": {
+    "code": "VU",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q40261",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The West Indian manatee, also known as the North American manatee, is a large, aquatic mammal native to warm coastal areas of the Caribbean, from the Eastern United States to northern Brazil. Living alone or in herds, it feeds on underwater plants and uses its whiskers to navigate. It is divided into two subspecies, the Florida manatee in the United States and the Antillean manatee in the Caribbean, of which the Florida manatee is classified as threatened and the Antillean manatee is classified as endangered; both face pressure from habitat loss, pollution, and other human activity.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "West Indian manatee",
+     "url": "https://en.wikipedia.org/wiki/West_Indian_manatee",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Manatee with calf.PD - colour corrected.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Manatee_with_calf.PD_-_colour_corrected.jpg/960px-Manatee_with_calf.PD_-_colour_corrected.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 630,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Manatee_with_calf.PD_-_colour_corrected.jpg",
+    "title": "Manatee with calf.PD - colour corrected",
+    "creator": "Galen Rathbun",
+    "license": "Public domain",
+    "license_url": "",
+    "checked": "2026-12-18"
+   }
+  },
+  "Tursiops truncatus": {
+   "conservation": {
+    "code": "LC",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q174199",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The common bottlenose dolphin or Atlantic bottlenose dolphin is one of three species of bottlenose dolphin in the genus Tursiops. While formerly known simply as the bottlenose dolphin, this term is now applied to the genus Tursiops as a whole. As considerable genetic variation has been described within this species, even between neighboring populations, many experts think additional species may be recognized and split out.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Common bottlenose dolphin",
+     "url": "https://en.wikipedia.org/wiki/Common_bottlenose_dolphin",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Tursiops truncatus 01-cropped.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Tursiops_truncatus_01-cropped.jpg/960px-Tursiops_truncatus_01-cropped.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 709,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Tursiops_truncatus_01-cropped.jpg",
+    "title": "Tursiops truncatus 01-cropped",
+    "creator": "NASA",
+    "license": "Public domain",
+    "license_url": "",
+    "checked": "2026-12-18"
+   }
+  },
+  "Stenella longirostris": {
+   "conservation": {
+    "code": "LC",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q649513",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The spinner dolphin is a small dolphin found in off-shore tropical waters around the world. It is famous for its acrobatic displays in which it rotates around its longitudinal axis as it leaps through the air. It is a member of the family Delphinidae of toothed whales.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Spinner dolphin",
+     "url": "https://en.wikipedia.org/wiki/Spinner_dolphin",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:009 Pod of Spinner dolphins swimming in the Indian ocean Photo by Giles Laurent.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/009_Pod_of_Spinner_dolphins_swimming_in_the_Indian_ocean_Photo_by_Giles_Laurent.jpg/960px-009_Pod_of_Spinner_dolphins_swimming_in_the_Indian_ocean_Photo_by_Giles_Laurent.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 720,
+    "source_page": "https://commons.wikimedia.org/wiki/File:009_Pod_of_Spinner_dolphins_swimming_in_the_Indian_ocean_Photo_by_Giles_Laurent.jpg",
+    "title": "009 Pod of Spinner dolphins swimming in the Indian ocean Photo by Giles Laurent",
+    "creator": "Giles Laurent",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "checked": "2026-12-18"
    }
   }
  }
