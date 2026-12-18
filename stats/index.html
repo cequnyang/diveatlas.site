@@ -37,6 +37,9 @@
       ['views', 'Map views chosen', ['view', 'n']],
       ['noResults', 'Searches with no results', ['query', 'n']],
       ['perf', 'Real-user performance (p50 / p75; LCP, INP and markers in ms, CLS as a score)', ['kind', 'device', 'n', 'p50', 'p75']],
+      ['saves', 'Saved content', ['kind', 'surface', 'n']],
+      ['sources', 'Where visits start', ['source', 'n']],
+      ['entries', 'Entry pages from search, social, AI and other sites', ['page', 'source', 'n']],
       ['actions', 'Key actions', ['kind', 'view', 'action', 'n']],
       ['countries', 'Visits by country', ['country', 'n']]
     ];
@@ -67,6 +70,7 @@
         ['Shares', Math.round(shares), ''],
         ['Visits from share links', Math.round(shareVisits), `${pct(shareVisits, shares)} of shares (share → visit)`],
         ['Saved to a trip', Math.round(total('trip_save')), ''],
+        ['Other saves (dive log, GPX, trip copy, app install)', Math.round(total('content_save')), `${pct(total('trip_save') + total('content_save'), visits)} of visits saved something (upper bound)`],
         ['Site opens', Math.round(total('site_open')), ''],
         ['Searches with no results', Math.round(misses), `${pct(misses, misses + picks)} of searches that ended in a pick or no result`]
       ];

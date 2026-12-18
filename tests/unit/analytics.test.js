@@ -228,3 +228,27 @@ test('performance is sent once when the page is hidden, bucketed with the raw va
   const perf = beacons.filter(b => b.name === 'perf').map(b => [b.props.kind, b.props.view, b.props.action, b.value]);
   assert.deepEqual(perf, [['lcp', 'mobile', '1-2.5s', 2100], ['inp', 'mobile', '500ms-1s', 640], ['cls', 'mobile', '<0.1', 50]]);
 });
+
+function loadEntry(referrer, pathname = '/dive-sites/x/') {
+  const beacons = [];
+  vm.runInNewContext(source, {
+    window: { DiveAtlasAnalytics: { q: [] }, localStorage: storage(), sessionStorage: storage(), addEventListener() {} },
+    URL, location: { hostname: 'diveatlas.site', pathname },
+    navigator: { sendBeacon(url, blob) { beacons.push(JSON.parse(blob.text)); return true; } },
+    document: { referrer, documentElement: { lang: 'en' }, addEventListener() {} },
+    Blob: class { constructor(parts) { this.text = parts.join(''); } }, Element: class {},
+    fetch: () => Promise.resolve(), setTimeout, clearTimeout
+  });
+  const visit = beacons.find(beacon => beacon.name === 'visit');
+  return [visit.props.surface, visit.props.view];
+}
+
+test('a visit records the kind of referrer and the landing path, never the referrer', () => {
+  assert.deepEqual(loadEntry(''), ['direct', '/dive-sites/x/']);
+  assert.deepEqual(loadEntry('https://www.google.com/search?q=secret'), ['search', '/dive-sites/x/']);
+  assert.deepEqual(loadEntry('https://www.baidu.com/s?wd=x'), ['search', '/dive-sites/x/']);
+  assert.deepEqual(loadEntry('https://l.facebook.com/'), ['social', '/dive-sites/x/']);
+  assert.deepEqual(loadEntry('https://chatgpt.com/'), ['ai', '/dive-sites/x/']);
+  assert.deepEqual(loadEntry('https://someblog.example/post'), ['other', '/dive-sites/x/']);
+  assert.deepEqual(loadEntry('https://diveatlas.site/regions/', '/index.html'), ['internal', '/']);
+});

@@ -259,6 +259,7 @@
       country: button.dataset.diveLogCountry,
       region: button.dataset.diveLogRegion
     });
+    if (added) window.DiveAtlasAnalytics?.track('content_save', { kind: 'dive-log', surface: entries.length === 1 ? 'first' : 'more' });
     feedback(added && storageOK ? t('added') : t('unavailable'));
   }, true);
 

@@ -28,8 +28,9 @@ Events are sent with `navigator.sendBeacon` only on `diveatlas.site` / `www.dive
 | `site_open` | A dive-site popup or mobile sheet opens on the map (once per site per 30 s, as redraws reopen it) | `kind` (`map` / `search` / `link` / `trip`), `surface` (`popup` / `sheet`) |
 | `search_select` | A map search result is chosen | `kind` (`site` / `area`) |
 | `trip_open` | The trips panel is opened, or a shared trip link loads | `kind` (`own` / `shared`) |
-| `visit` | Once per browser session, on any page | `kind`: days since the previous visit (`new` / `same-day` / `1-6d` / `7-29d` / `30d+`) |
+| `visit` | Once per browser session, on any page | `kind`: days since the previous visit (`new` / `same-day` / `1-6d` / `7-29d` / `30d+`); `surface`: where the session came from (`direct`, `internal`, `search`, `social`, `ai`, `other`; from the referrer's host, which is not stored); `view`: the landing path |
 | `share_visit` | A page is opened from a DiveAtlas share link (once per link per browser session) | `kind`: `site` (`shareSiteId`/`shareTarget` in the URL), `map` (map view with `z` and `layers`), `trip` (`?trip=`), `log` (`/dive-log/#log=`) |
+| `content_save` | Something kept for later | `kind`: `dive-log` (`surface` = `first`/`more`), `gpx` (`surface` = `own`/`shared`), `trip-copy` (a shared trip saved as one's own), `app-install` (`appinstalled`) |
 | `ui_action` | A key action, seen through the control's own trusted event | `kind`: `layer` (`view` = layer, `action` = `on`/`off`, `surface` = `layers`/`welcome`), `month` (`view` = layer, `action` = month; debounced), `filter` (`view` = `country`/`difficulty`/`feature`; debounced), `popup-tab` (`view` = `temperature`, `action` = tab), `scroll` (dive-site pages, `action` = `50`/`90`, once each) |
 | `perf` | Once per page, when it is hidden | `kind`: `lcp`, `inp` (slowest interaction), `cls`, `markers` (map: time until dive markers first show); `view`: `mobile`/`desktop`; `action`: bucket. The measurement (ms, CLS × 1000) is sent as `value` and stored as `double2` |
 
