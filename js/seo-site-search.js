@@ -353,7 +353,10 @@
     }
     if (!matches.length) {
       menu.empty(groupedText().empty);
-      if (query) appendSuggestion(query);
+      if (query) {
+        appendSuggestion(query);
+        window.DiveAtlasAnalytics?.trackDebounced?.('seo-search', 'search_no_results', { q: query, kind: 'page' });
+      }
       repositionResults();
       return;
     }

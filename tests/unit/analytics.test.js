@@ -120,3 +120,39 @@ test('accepts the site, search, trip and visit events', () => {
   for (const name of ['site_open', 'search_select', 'trip_open', 'trip_reminder']) api.track(name, { kind: 'x' });
   assert.deepEqual(beacons.map(beacon => JSON.parse(beacon.blob.text).name), ['site_open', 'search_select', 'trip_open', 'trip_reminder']);
 });
+
+function loadShareVisit({ pathname = '/', search = '', hash = '', sent = {} } = {}) {
+  const session = storage(sent);
+  const beacons = [];
+  const window = { DiveAtlasAnalytics: { q: [] }, localStorage: storage({ 'diveatlas-last-visit': '2026-12-15' }), sessionStorage: session };
+  vm.runInNewContext(source, {
+    window, URLSearchParams, location: { hostname: 'diveatlas.site', pathname, search, hash },
+    navigator: { sendBeacon(url, blob) { beacons.push(JSON.parse(blob.text)); return true; } },
+    document: { documentElement: { lang: 'en' }, addEventListener() {} },
+    Blob: class { constructor(parts) { this.text = parts.join(''); } }, Element: class {},
+    fetch: () => Promise.resolve(), setTimeout, clearTimeout
+  });
+  return { shareVisits: beacons.filter(beacon => beacon.name === 'share_visit').map(beacon => beacon.props.kind), session };
+}
+
+test('a page opened from a share link reports the kind of share', () => {
+  const cases = [
+    [{ search: '?z=8&layers=d&site=abc&shareSiteId=abc&shareTarget=map' }, ['site']],
+    [{ pathname: '/dive-sites/x/', search: '?shareSiteId=abc&shareTarget=detail' }, ['site']],
+    [{ search: '?language=en&z=6&layers=d,t&c=xyz' }, ['map']],
+    [{ search: '?trip=abc123' }, ['trip']],
+    [{ pathname: '/dive-log/', hash: '#log=abc' }, ['log']],
+    [{}, []],
+    [{ search: '?site=abc' }, []],
+    [{ pathname: '/dive-log/' }, []],
+    [{ pathname: '/regions/x/', search: '?trip=abc' }, []]
+  ];
+  for (const [page, kinds] of cases) assert.deepEqual(loadShareVisit(page).shareVisits, kinds, JSON.stringify(page));
+});
+
+test('a share link is reported once per browser session', () => {
+  const first = loadShareVisit({ search: '?trip=abc123' });
+  assert.deepEqual(first.shareVisits, ['trip']);
+  const again = loadShareVisit({ search: '?trip=abc123', sent: Object.fromEntries(first.session.values) });
+  assert.deepEqual(again.shareVisits, []);
+});

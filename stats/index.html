@@ -44,18 +44,40 @@
       return `<table><tr>${columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr>${rows.map(row =>
         `<tr>${columns.map(c => `<td${c === 'n' ? ' class="n"' : ''}>${esc(c === 'day' ? String(row[c]).slice(0, 10) : c === 'n' ? Math.round(row[c]) : row[c])}</td>`).join('')}</tr>`).join('')}</table>`;
     }
-    // Core metric: dive sites saved or shared, from the events table.
+    // Headline metrics, all computed from the events-by-kind table.
+    const pct = (part, whole) => whole ? `${Math.round(100 * part / whole)}%` : '–';
     function summary(events) {
       if (!Array.isArray(events)) return '';
-      const total = name => events.filter(row => row.event === name).reduce((sum, row) => sum + Number(row.n || 0), 0);
-      const visits = events.filter(row => row.event === 'visit');
-      const returning = visits.filter(row => ['same-day', '1-6d'].includes(row.kind)).reduce((s, r) => s + Number(r.n || 0), 0);
-      const allVisits = total('visit');
-      return `<p><b>Saved + shared:</b> ${Math.round(total('trip_save') + total('share'))} ·
-        <b>Visits:</b> ${Math.round(allVisits)} ·
-        <b>Back within a week:</b> ${allVisits ? Math.round(100 * returning / allVisits) : 0}% ·
-        <b>Site opens:</b> ${Math.round(total('site_open'))} ·
-        <b>Search picks / no results:</b> ${Math.round(total('search_select'))} / ${Math.round(total('search_no_results'))}</p>`;
+      const sum = rows => rows.reduce((total, row) => total + Number(row.n || 0), 0);
+      const total = name => sum(events.filter(row => row.event === name));
+      const kinds = (name, list) => sum(events.filter(row => row.event === name && list.includes(row.kind)));
+      const visits = total('visit');
+      const returning = visits - kinds('visit', ['new']);
+      const withinWeek = kinds('visit', ['same-day', '1-6d']);
+      const shares = total('share');
+      const shareVisits = total('share_visit');
+      const picks = total('search_select');
+      const misses = total('search_no_results');
+      const rows = [
+        ['Visits (sessions)', Math.round(visits), ''],
+        ['Returning visits', Math.round(returning), `${pct(returning, visits)} of visits`],
+        ['Back within a week', Math.round(withinWeek), `${pct(withinWeek, visits)} of visits`],
+        ['Shares', Math.round(shares), ''],
+        ['Visits from share links', Math.round(shareVisits), `${pct(shareVisits, shares)} of shares (share → visit)`],
+        ['Saved to a trip', Math.round(total('trip_save')), ''],
+        ['Site opens', Math.round(total('site_open')), ''],
+        ['Searches with no results', Math.round(misses), `${pct(misses, misses + picks)} of searches that ended in a pick or no result`]
+      ];
+      return `<h2>Core metrics</h2><table><tr><th>metric</th><th>n</th><th>rate</th></tr>${rows.map(([name, n, rate]) =>
+        `<tr><td>${esc(name)}</td><td class="n">${n}</td><td>${esc(rate)}</td></tr>`).join('')}</table>
+        <p class="note">Returning = the browser visited before (any gap). Shares count share-button clicks; share-link visits count pages opened from a dive-site, map-view, trip or dive-log share link.</p>`;
+    }
+    // Small breakdowns of one event by kind, also from the events table.
+    function breakdown(events, name, title, order) {
+      if (!Array.isArray(events)) return '';
+      const rows = events.filter(row => row.event === name)
+        .sort((a, b) => order ? order.indexOf(a.kind) - order.indexOf(b.kind) : Number(b.n) - Number(a.n));
+      return `<h2>${esc(title)}</h2>${table(rows, ['kind', 'n'])}`;
     }
     async function load() {
       out.textContent = 'Loading…';
@@ -71,7 +93,10 @@
       if (response.status === 503) { out.textContent = 'Stats are not configured: set CF_ACCOUNT_ID and CF_ANALYTICS_TOKEN on the auth Worker.'; return; }
       if (!response.ok) { out.textContent = `Stats failed (HTTP ${response.status}).`; return; }
       const { results } = await response.json();
-      out.innerHTML = summary(results.events) + SECTIONS.map(([key, title, columns]) => `<h2>${esc(title)}</h2>${table(results[key], columns)}`).join('');
+      out.innerHTML = summary(results.events)
+        + breakdown(results.events, 'visit', 'Visits by time since the previous visit', ['new', 'same-day', '1-6d', '7-29d', '30d+'])
+        + breakdown(results.events, 'share_visit', 'Visits from share links')
+        + SECTIONS.map(([key, title, columns]) => `<h2>${esc(title)}</h2>${table(results[key], columns)}`).join('');
     }
     days.addEventListener('change', load);
     load();

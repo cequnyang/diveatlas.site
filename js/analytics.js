@@ -14,7 +14,7 @@
   const HOSTS = new Set(['diveatlas.site', 'www.diveatlas.site']);
   const EVENTS = new Set([
     'search_no_results', 'site_suggestion_open', 'trip_save', 'share', 'map_view', 'welcome_finish',
-    'trip_reminder', 'site_open', 'search_select', 'trip_open', 'visit'
+    'trip_reminder', 'site_open', 'search_select', 'trip_open', 'visit', 'share_visit'
   ]);
   // The date of the last visit, kept only where events are sent, so a visit
   // can say how long since the previous one. No identifier is stored.
@@ -110,8 +110,35 @@
     } catch (_) {}
   }
 
+  // A page opened from a DiveAtlas share link, so shares can be compared with
+  // the visits they bring. Kinds: site (dive-site card), map (map view),
+  // trip (?trip=) and log (/dive-log/#log=). Sent once per link per session.
+  function shareArrival() {
+    try {
+      const path = location.pathname || '';
+      const params = new URLSearchParams(location.search || '');
+      if (params.has('shareSiteId') || params.has('shareTarget')) return 'site';
+      const onMap = path === '/' || path === '/index.html';
+      if (onMap && params.get('trip')) return 'trip';
+      if (onMap && params.has('z') && params.has('layers')) return 'map';
+      if (path.startsWith('/dive-log/') && /(?:^#|&)log=/.test(location.hash || '')) return 'log';
+    } catch (_) {}
+    return '';
+  }
+  function sendShareVisit() {
+    const kind = shareArrival();
+    if (!kind || !enabled()) return;
+    try {
+      const key = `diveatlas-share-visit:${kind}:${location.search || ''}${kind === 'log' ? location.hash : ''}`.slice(0, 200);
+      if (window.sessionStorage.getItem(key)) return;
+      window.sessionStorage.setItem(key, '1');
+    } catch (_) {}
+    send('share_visit', { kind });
+  }
+
   const queued = Array.isArray(window.DiveAtlasAnalytics?.q) ? window.DiveAtlasAnalytics.q : [];
   window.DiveAtlasAnalytics = Object.freeze({ track: send, trackDebounced });
   queued.forEach(([name, props]) => send(name, props));
   sendVisit();
+  sendShareVisit();
 })();

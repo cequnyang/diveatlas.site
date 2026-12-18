@@ -18,7 +18,7 @@ Events are sent with `navigator.sendBeacon` only on `diveatlas.site` / `www.dive
 
 | Event | Fired when | Properties |
 | --- | --- | --- |
-| `search_no_results` | Map dive-site search shows no match (debounced 1.5 s, last query only) | `q` (lower-cased query, ≤60 chars), `kind` |
+| `search_no_results` | Dive-site search shows no match (debounced 1.5 s, last query only) | `q` (lower-cased query, ≤60 chars), `kind` (`site` on the map, `page` in the header search on other pages) |
 | `site_suggestion_open` | “Suggest a missing dive site” is clicked | `surface` |
 | `trip_save` | A dive site is added to a trip | `kind` (`first-site` / `added-site`) |
 | `share` | A share destination, copy link or native share is clicked | `platform`, `surface` |
@@ -29,6 +29,7 @@ Events are sent with `navigator.sendBeacon` only on `diveatlas.site` / `www.dive
 | `search_select` | A map search result is chosen | `kind` (`site` / `area`) |
 | `trip_open` | The trips panel is opened, or a shared trip link loads | `kind` (`own` / `shared`) |
 | `visit` | Once per browser session, on any page | `kind`: days since the previous visit (`new` / `same-day` / `1-6d` / `7-29d` / `30d+`) |
+| `share_visit` | A page is opened from a DiveAtlas share link (once per link per browser session) | `kind`: `site` (`shareSiteId`/`shareTarget` in the URL), `map` (map view with `z` and `layers`), `trip` (`?trip=`), `log` (`/dive-log/#log=`) |
 
 `visit` keeps the date of the last visit (`diveatlas-last-visit`, `YYYY-MM-DD`) in `localStorage` and a once-per-session flag in `sessionStorage`. Neither holds an identifier, and neither is written where events are not sent (other hosts, Do Not Track, Global Privacy Control).
 
@@ -71,11 +72,18 @@ SELECT blob9 AS since_last_visit, SUM(_sample_interval) AS sessions
 FROM diveatlas_events WHERE index1 = 'visit' AND timestamp > NOW() - INTERVAL '30' DAY
 GROUP BY since_last_visit;
 
+-- Share → visit: visits from share links per share click
+SELECT index1 AS event, SUM(_sample_interval) AS n
+FROM diveatlas_events WHERE index1 IN ('share', 'share_visit') AND timestamp > NOW() - INTERVAL '30' DAY
+GROUP BY event;
+
 -- How dive sites get opened
 SELECT blob9 AS source, blob5 AS surface, SUM(_sample_interval) AS opens
 FROM diveatlas_events WHERE index1 = 'site_open' AND timestamp > NOW() - INTERVAL '30' DAY
 GROUP BY source, surface ORDER BY opens DESC;
 ```
+
+The admin page `/stats/` shows these headline numbers: visits, returning visits (any gap) and visits back within a week, shares and share → visit rate, trip saves, site opens and the share of searches with no result.
 
 Analytics Engine keeps data for three months.
 
