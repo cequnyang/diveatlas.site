@@ -369,6 +369,7 @@
             await gpxScript;
           }
           window.DiveAtlasTripGpx.download(trip);
+          window.DiveAtlasAnalytics?.track('content_save', { kind: 'gpx', surface: sharedView ? 'shared' : 'own' });
         } catch (_) { announce({key:'exportFailed'}, false); }
       };
     }
@@ -819,6 +820,7 @@
       const id = crypto.randomUUID();
       data.trips.push({id, name, month:trip.month, sites:trip.sites.map(site => ({...site})), context:null, updatedAt:1});
       data.active = id; persist();
+      window.DiveAtlasAnalytics?.track('content_save', { kind: 'trip-copy' });
       leaveSharedView(); render(); updateButtons();
       panel.querySelector('[data-close]').focus();
       announce({key:'copiedTrip', values:{name}}, false);

@@ -14,7 +14,7 @@
   const HOSTS = new Set(['diveatlas.site', 'www.diveatlas.site']);
   const EVENTS = new Set([
     'search_no_results', 'site_suggestion_open', 'trip_save', 'share', 'map_view', 'welcome_finish',
-    'trip_reminder', 'site_open', 'search_select', 'trip_open', 'visit', 'share_visit', 'ui_action', 'perf'
+    'trip_reminder', 'site_open', 'search_select', 'trip_open', 'visit', 'share_visit', 'ui_action', 'perf', 'content_save'
   ]);
   // The date of the last visit, kept only where events are sent, so a visit
   // can say how long since the previous one. No identifier is stored.
@@ -101,6 +101,25 @@
     if (days < 30) return '7-29d';
     return '30d+';
   }
+  // Where a session starts: the referrer's kind (never the referrer itself)
+  // and the landing path, which is a public page address.
+  const SEARCH_HOSTS = /(^|\.)(google|bing|baidu|duckduckgo|yandex|ecosia|yahoo|naver|sogou|so|qwant|brave|startpage|seznam)\.[a-z.]+$/;
+  const SOCIAL_HOSTS = /(^|\.)(facebook|instagram|t|twitter|x|reddit|pinterest|youtube|tiktok|linkedin|weibo|xiaohongshu|zhihu|threads|whatsapp|telegram|line|wechat|weixin|qq|douban|bilibili|vk)\.[a-z.]+$/;
+  function entry() {
+    let surface = 'direct';
+    try {
+      const host = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : '';
+      if (host && !HOSTS.has(host)) {
+        surface = SEARCH_HOSTS.test(host) ? 'search' : SOCIAL_HOSTS.test(host) ? 'social'
+          : /(^|\.)(chatgpt|openai|perplexity|claude|gemini|copilot)\.[a-z.]+$/.test(host) ? 'ai' : 'other';
+      } else if (host) {
+        surface = 'internal';
+      }
+    } catch (_) {}
+    let view = '';
+    try { view = String(location.pathname || '/').replace(/\/index\.html$/, '/').slice(0, MAX_VALUE); } catch (_) {}
+    return { surface, view };
+  }
   function sendVisit() {
     if (!enabled()) return;
     try {
@@ -109,7 +128,7 @@
       const today = new Date().toISOString().slice(0, 10);
       const kind = visitGap(window.localStorage.getItem(LAST_VISIT_KEY), today);
       window.localStorage.setItem(LAST_VISIT_KEY, today);
-      send('visit', { kind });
+      send('visit', { kind, ...entry() });
     } catch (_) {}
   }
 
@@ -244,6 +263,8 @@
   queued.forEach(([name, props]) => send(name, props));
   sendVisit();
   sendShareVisit();
+  // Installing the app is a strong sign someone will come back.
+  try { window.addEventListener('appinstalled', () => send('content_save', { kind: 'app-install' })); } catch (_) {}
   // Measurement must never break the page.
   try {
     if (enabled()) {
