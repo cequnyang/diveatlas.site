@@ -28,9 +28,12 @@ Events are sent with `navigator.sendBeacon` only on `diveatlas.site` / `www.dive
 | `site_open` | A dive-site popup or mobile sheet opens on the map (once per site per 30 s, as redraws reopen it) | `kind` (`map` / `search` / `link` / `trip`), `surface` (`popup` / `sheet`) |
 | `search_select` | A map search result is chosen | `kind` (`site` / `area`) |
 | `trip_open` | The trips panel is opened, or a shared trip link loads | `kind` (`own` / `shared`) |
-| `visit` | Once per browser session, on any page | `kind`: days since the previous visit (`new` / `same-day` / `1-6d` / `7-29d` / `30d+`); `surface`: where the session came from (`direct`, `internal`, `search`, `social`, `ai`, `other`; from the referrer's host, which is not stored); `view`: the landing path |
+| `visit` | Once per browser session, on any page | `kind`: days since the previous visit (`new` / `same-day` / `1-6d` / `7-29d` / `30d+`); `surface`: where the session came from (`direct`, `internal`, `search`, `social`, `ai`, `other`; from the referrer's host, which is not stored); `view`: the landing path; `step`: `app` (installed app, standalone) or `browser` |
 | `share_visit` | A page is opened from a DiveAtlas share link (once per link per browser session) | `kind`: `site` (`shareSiteId`/`shareTarget` in the URL), `map` (map view with `z` and `layers`), `trip` (`?trip=`), `log` (`/dive-log/#log=`) |
 | `content_save` | Something kept for later | `kind`: `dive-log` (`surface` = `first`/`more`), `gpx` (`surface` = `own`/`shared`), `trip-copy` (a shared trip saved as one's own), `app-install` (`appinstalled`) |
+| `client_error` | A script error, unhandled promise rejection, or failed script/stylesheet load (at most 3 per page; browser extensions ignored) | `kind` (`js` / `promise` / `resource`), `view` (file name, `external`, `inline`), `action` (error type such as `typeerror`, or `script`/`link`). Never the message or stack |
+| `visit_depth` | A map page is hidden | `kind`: dive sites opened on it (`0`, `1`, `2-3`, `4-9`, `10+`) |
+| `offline_use` | Back online after pages were opened offline | `kind` (`app` / `browser`); `value`: pages opened offline (counted in `localStorage` as `diveatlas-offline-pages`) |
 | `ui_action` | A key action, seen through the control's own trusted event | `kind`: `layer` (`view` = layer, `action` = `on`/`off`, `surface` = `layers`/`welcome`), `month` (`view` = layer, `action` = month; debounced), `filter` (`view` = `country`/`difficulty`/`feature`; debounced), `popup-tab` (`view` = `temperature`, `action` = tab), `scroll` (dive-site pages, `action` = `50`/`90`, once each) |
 | `perf` | Once per page, when it is hidden | `kind`: `lcp`, `inp` (slowest interaction), `cls`, `markers` (map: time until dive markers first show); `view`: `mobile`/`desktop`; `action`: bucket. The measurement (ms, CLS × 1000) is sent as `value` and stored as `double2` |
 
@@ -92,6 +95,8 @@ GROUP BY source, surface ORDER BY opens DESC;
 ```
 
 The admin page `/stats/` shows these headline numbers: visits, returning visits (any gap) and visits back within a week, shares and share → visit rate, trip saves, site opens and the share of searches with no result.
+
+`share_preview` data points are written by the share-preview Worker (`workers/share-preview/worker.js`, `EVENTS` binding) when a link-preview bot gets a share card page: `blob4` = bot family (`whatsapp`, `facebook`, `x`, `telegram`, …), `blob5` = share kind (`site`, `map`, `trip`, `compare`). The count is written after the response is built and never changes it.
 
 Analytics Engine keeps data for three months.
 

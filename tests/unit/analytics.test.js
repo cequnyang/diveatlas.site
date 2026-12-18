@@ -76,7 +76,7 @@ test('delegated clicks report the share platform', () => {
 
 function storage(initial = {}) {
   const values = new Map(Object.entries(initial));
-  return { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, String(value)), values };
+  return { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, String(value)), removeItem: key => values.delete(key), values };
 }
 
 function loadWithStorage({ last, sessionSent = false, doNotTrack = null, today = '2026-12-15' } = {}) {
@@ -219,7 +219,7 @@ test('performance is sent once when the page is hidden, bucketed with the raw va
   observers['largest-contentful-paint']([{ startTime: 2100.4 }]);
   observers.event([{ interactionId: 1, duration: 120 }, { interactionId: 2, duration: 640 }, { interactionId: 0, duration: 900 }]);
   observers['layout-shift']([{ value: 0.05, hadRecentInput: false }, { value: 0.5, hadRecentInput: true }]);
-  const visibility = listeners.find(l => l.type === 'visibilitychange').handler;
+  const visibility = () => listeners.filter(l => l.type === 'visibilitychange').forEach(l => l.handler());
   visibility();
   assert.equal(beacons.filter(b => b.name === 'perf').length, 0);
   doc.visibilityState = 'hidden';
@@ -251,4 +251,63 @@ test('a visit records the kind of referrer and the landing path, never the refer
   assert.deepEqual(loadEntry('https://chatgpt.com/'), ['ai', '/dive-sites/x/']);
   assert.deepEqual(loadEntry('https://someblog.example/post'), ['other', '/dive-sites/x/']);
   assert.deepEqual(loadEntry('https://diveatlas.site/regions/', '/index.html'), ['internal', '/']);
+});
+
+test('a map page reports how many dive sites it opened, once, when hidden', () => {
+  const { beacons, doc, listeners } = loadActions();
+  const hide = () => listeners.filter(l => l.type === 'visibilitychange').forEach(l => l.handler());
+  doc.visibilityState = 'hidden';
+  hide();
+  hide();
+  assert.deepEqual(beacons.filter(b => b.name === 'visit_depth').map(b => b.props.kind), ['0']);
+});
+
+function loadErrors() {
+  const beacons = [];
+  const windowListeners = [];
+  const window = { DiveAtlasAnalytics: { q: [] }, innerWidth: 1200, matchMedia: () => ({ matches: false }),
+    addEventListener(type, handler) { windowListeners.push({ type, handler }); }, removeEventListener() {} };
+  vm.runInNewContext(source, {
+    window, URL, location: { hostname: 'diveatlas.site', pathname: '/regions/x/', href: 'https://diveatlas.site/regions/x/' },
+    navigator: { onLine: true, sendBeacon(url, blob) { beacons.push(JSON.parse(blob.text)); return true; } },
+    document: { referrer: '', documentElement: { lang: 'en' }, visibilityState: 'visible', addEventListener() {} },
+    Blob: class { constructor(parts) { this.text = parts.join(''); } }, Element: class {},
+    fetch: () => Promise.resolve(), setTimeout, clearTimeout
+  });
+  const fire = (type, event) => windowListeners.filter(l => l.type === type).forEach(l => l.handler(event));
+  return { beacons, fire, window };
+}
+
+test('script errors report kind, file and error type only, at most three per page', () => {
+  const { beacons, fire, window } = loadErrors();
+  fire('error', { target: window, filename: 'https://diveatlas.site/js/map-app.js?v=9', error: { name: 'TypeError', message: 'secret' } });
+  fire('error', { target: window, filename: 'https://diveatlas.site/js/map-app.js?v=9', error: { name: 'TypeError' } });
+  fire('error', { target: window, filename: 'chrome-extension://abc/x.js', error: { name: 'Error' } });
+  fire('error', { target: { tagName: 'SCRIPT', src: 'https://diveatlas.site/js/area-search.js?v=39' } });
+  fire('error', { target: { tagName: 'IMG', src: 'https://diveatlas.site/a.jpg' } });
+  fire('unhandledrejection', { reason: { name: 'AbortError' } });
+  fire('unhandledrejection', { reason: 'x' });
+  const errors = beacons.filter(b => b.name === 'client_error').map(b => [b.props.kind, b.props.view, b.props.action]);
+  assert.deepEqual(errors, [['js', 'map-app.js', 'typeerror'], ['resource', 'area-search.js', 'script'], ['promise', 'promise', 'aborterror']]);
+  assert.ok(!JSON.stringify(beacons).includes('secret'));
+});
+
+test('pages opened offline are counted and sent once back online', () => {
+  const local = storage();
+  const run = onLine => {
+    const beacons = [];
+    vm.runInNewContext(source, {
+      window: { DiveAtlasAnalytics: { q: [] }, localStorage: local, sessionStorage: storage(), matchMedia: () => ({ matches: true }), addEventListener() {} },
+      URL, location: { hostname: 'diveatlas.site', pathname: '/dive-log/' },
+      navigator: { onLine, sendBeacon(url, blob) { beacons.push(JSON.parse(blob.text)); return true; } },
+      document: { referrer: '', documentElement: { lang: 'en' }, addEventListener() {} },
+      Blob: class { constructor(parts) { this.text = parts.join(''); } }, Element: class {},
+      fetch: () => Promise.resolve(), setTimeout, clearTimeout
+    });
+    return beacons.filter(b => b.name === 'offline_use').map(b => [b.props.kind, b.value]);
+  };
+  assert.deepEqual(run(false), []);
+  assert.deepEqual(run(false), []);
+  assert.deepEqual(run(true), [['app', 2]]);
+  assert.deepEqual(run(true), []);
 });
