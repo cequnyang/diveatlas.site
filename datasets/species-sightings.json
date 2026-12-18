@@ -10725,6 +10725,2297 @@
     }
    ],
    "dataset_count": 88
+  },
+  {
+   "slug": "giant-cuttlefish",
+   "name": "Giant cuttlefish",
+   "plural": "giant cuttlefish",
+   "scientific": "Sepia apama",
+   "gbif_key": 12258728,
+   "fetched": "2026-12-18",
+   "days": 1320,
+   "destinations": [
+    {
+     "path": "/regions/australia/new-south-wales/",
+     "days": 822,
+     "months": [
+      55,
+      60,
+      84,
+      108,
+      97,
+      100,
+      78,
+      57,
+      52,
+      35,
+      41,
+      55
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/australia/victoria/",
+     "days": 344,
+     "months": [
+      32,
+      28,
+      39,
+      32,
+      20,
+      33,
+      20,
+      29,
+      31,
+      25,
+      22,
+      33
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/australia/western-australia/",
+     "days": 154,
+     "months": [
+      13,
+      9,
+      22,
+      22,
+      18,
+      11,
+      12,
+      8,
+      6,
+      13,
+      9,
+      11
+     ],
+     "show_months": true
+    }
+   ],
+   "datasets": [
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 1670
+    },
+    {
+     "key": "38f06820-08c5-42b2-94f6-47cc3e83a54a",
+     "title": "Reef Life Survey: Global reef fish dataset",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 90
+    },
+    {
+     "key": "66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2",
+     "title": "Diveboard - Scuba diving citizen science observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 68
+    },
+    {
+     "key": "e8443518-d916-47aa-9ae9-405333745b66",
+     "title": "Reef Life Survey - Survey Records",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 45
+    },
+    {
+     "key": "e3ce628e-9683-4af7-b7a9-47eef785d3bb",
+     "title": "Earth Guardians Weekly Feed",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 8
+    }
+   ],
+   "dataset_count": 9
+  },
+  {
+   "slug": "flamboyant-cuttlefish",
+   "name": "Flamboyant cuttlefish",
+   "plural": "flamboyant cuttlefish",
+   "scientific": "Metasepia pfefferi",
+   "gbif_key": 12237854,
+   "fetched": "2026-12-18",
+   "days": 354,
+   "destinations": [
+    {
+     "path": "/regions/indonesia/lembeh-strait/",
+     "days": 156,
+     "months": [
+      8,
+      13,
+      6,
+      13,
+      10,
+      11,
+      15,
+      20,
+      18,
+      13,
+      14,
+      15
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/philippines/philippines-puerto-galera/",
+     "days": 77,
+     "months": [
+      6,
+      3,
+      14,
+      12,
+      19,
+      7,
+      1,
+      1,
+      2,
+      2,
+      6,
+      4
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/philippines/negros-oriental/",
+     "days": 69,
+     "months": [
+      7,
+      4,
+      6,
+      4,
+      6,
+      3,
+      9,
+      3,
+      10,
+      5,
+      9,
+      3
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/malaysia/sipadan/",
+     "days": 21,
+     "months": [
+      2,
+      1,
+      0,
+      1,
+      1,
+      2,
+      3,
+      4,
+      3,
+      1,
+      0,
+      3
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/indonesia/ambon/",
+     "days": 18,
+     "months": [
+      2,
+      0,
+      0,
+      9,
+      0,
+      0,
+      0,
+      0,
+      1,
+      4,
+      2,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/indonesia/raja-ampat/",
+     "days": 13,
+     "months": [
+      0,
+      4,
+      3,
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      2
+     ],
+     "show_months": false
+    }
+   ],
+   "datasets": [
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 421
+    },
+    {
+     "key": "66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2",
+     "title": "Diveboard - Scuba diving citizen science observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 7
+    },
+    {
+     "key": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+     "title": "NABU|naturgucker",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 1
+    }
+   ],
+   "dataset_count": 3
+  },
+  {
+   "slug": "giant-pacific-octopus",
+   "name": "Giant Pacific octopus",
+   "plural": "giant Pacific octopuses",
+   "scientific": "Enteroctopus dofleini",
+   "gbif_key": 2289485,
+   "fetched": "2026-12-18",
+   "days": 944,
+   "destinations": [
+    {
+     "path": "/regions/canada/british-columbia/",
+     "days": 674,
+     "months": [
+      50,
+      43,
+      52,
+      50,
+      82,
+      65,
+      49,
+      56,
+      76,
+      58,
+      57,
+      36
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/british-columbia-puget-sound/",
+     "days": 87,
+     "months": [
+      6,
+      8,
+      12,
+      7,
+      6,
+      8,
+      7,
+      4,
+      5,
+      7,
+      12,
+      5
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/puget-sound/",
+     "days": 65,
+     "months": [
+      5,
+      1,
+      8,
+      3,
+      7,
+      8,
+      3,
+      5,
+      2,
+      5,
+      9,
+      9
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states/alaska/",
+     "days": 49,
+     "months": [
+      3,
+      1,
+      2,
+      10,
+      11,
+      4,
+      2,
+      10,
+      0,
+      1,
+      3,
+      2
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states/california/",
+     "days": 45,
+     "months": [
+      2,
+      3,
+      5,
+      7,
+      7,
+      4,
+      2,
+      1,
+      1,
+      3,
+      3,
+      7
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/canada/alaska/",
+     "days": 14,
+     "months": [
+      0,
+      0,
+      1,
+      1,
+      3,
+      2,
+      0,
+      5,
+      1,
+      0,
+      1,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/united-states-of-america/alaska/",
+     "days": 10,
+     "months": [
+      0,
+      0,
+      1,
+      2,
+      0,
+      7,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "show_months": false
+    }
+   ],
+   "datasets": [
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 903
+    },
+    {
+     "key": "3c539c5d-6444-4ad1-a50b-6711807ffb80",
+     "title": "Pacific Marine Life dive surveys - species database",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 228
+    },
+    {
+     "key": "310dbb60-e369-4ec2-a6d8-8e4de843b208",
+     "title": "Pacific Multispecies Small Mesh Bottom Trawl Survey",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 53
+    },
+    {
+     "key": "56687a3d-b48f-44e5-b2b8-d55bafff2f33",
+     "title": "Galiano Island BC Canada Marine Zoology 1893–2021",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 27
+    },
+    {
+     "key": "66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2",
+     "title": "Diveboard - Scuba diving citizen science observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 11
+    }
+   ],
+   "dataset_count": 14
+  },
+  {
+   "slug": "mimic-octopus",
+   "name": "Mimic octopus",
+   "plural": "mimic octopuses",
+   "scientific": "Thaumoctopus mimicus",
+   "gbif_key": 4357171,
+   "fetched": "2026-12-18",
+   "days": 158,
+   "destinations": [
+    {
+     "path": "/regions/indonesia/lembeh-strait/",
+     "days": 77,
+     "months": [
+      3,
+      3,
+      3,
+      7,
+      8,
+      5,
+      9,
+      9,
+      13,
+      9,
+      3,
+      5
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/philippines/philippines-puerto-galera/",
+     "days": 49,
+     "months": [
+      5,
+      4,
+      4,
+      7,
+      13,
+      3,
+      0,
+      2,
+      1,
+      2,
+      2,
+      6
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/bali/",
+     "days": 19,
+     "months": [
+      1,
+      0,
+      1,
+      0,
+      4,
+      1,
+      2,
+      1,
+      0,
+      6,
+      3,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/philippines/negros-oriental/",
+     "days": 13,
+     "months": [
+      0,
+      0,
+      1,
+      0,
+      2,
+      2,
+      3,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "show_months": false
+    }
+   ],
+   "datasets": [
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 186
+    },
+    {
+     "key": "66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2",
+     "title": "Diveboard - Scuba diving citizen science observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 1
+    }
+   ],
+   "dataset_count": 2
+  },
+  {
+   "slug": "peacock-mantis-shrimp",
+   "name": "Peacock mantis shrimp",
+   "plural": "peacock mantis shrimp",
+   "scientific": "Odontodactylus scyllarus",
+   "gbif_key": 4316608,
+   "fetched": "2026-12-18",
+   "days": 1124,
+   "destinations": [
+    {
+     "path": "/regions/indonesia/bali/",
+     "days": 258,
+     "months": [
+      27,
+      7,
+      11,
+      23,
+      17,
+      19,
+      24,
+      24,
+      24,
+      28,
+      28,
+      26
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/lembeh-strait/",
+     "days": 169,
+     "months": [
+      19,
+      10,
+      9,
+      12,
+      11,
+      8,
+      14,
+      18,
+      21,
+      19,
+      7,
+      21
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/philippines/philippines-puerto-galera/",
+     "days": 165,
+     "months": [
+      19,
+      7,
+      17,
+      13,
+      25,
+      17,
+      6,
+      10,
+      6,
+      10,
+      23,
+      12
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/raja-ampat/",
+     "days": 76,
+     "months": [
+      16,
+      5,
+      8,
+      7,
+      5,
+      2,
+      2,
+      0,
+      3,
+      7,
+      8,
+      13
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/philippines/negros-oriental/",
+     "days": 59,
+     "months": [
+      8,
+      5,
+      0,
+      3,
+      5,
+      5,
+      5,
+      5,
+      10,
+      4,
+      6,
+      3
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/komodo-national-park/",
+     "days": 55,
+     "months": [
+      2,
+      3,
+      2,
+      3,
+      4,
+      9,
+      9,
+      8,
+      7,
+      2,
+      3,
+      3
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/gili-islands-lombok/",
+     "days": 37,
+     "months": [
+      3,
+      3,
+      2,
+      2,
+      1,
+      2,
+      4,
+      6,
+      3,
+      4,
+      3,
+      4
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/maldives/maldives/",
+     "days": 36,
+     "months": [
+      4,
+      3,
+      4,
+      1,
+      2,
+      1,
+      3,
+      2,
+      6,
+      1,
+      3,
+      6
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/philippines/bohol/",
+     "days": 30,
+     "months": [
+      0,
+      2,
+      2,
+      0,
+      4,
+      2,
+      3,
+      0,
+      4,
+      2,
+      6,
+      5
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/philippines/philippines-malapascua/",
+     "days": 30,
+     "months": [
+      4,
+      1,
+      4,
+      2,
+      2,
+      1,
+      1,
+      2,
+      1,
+      2,
+      7,
+      3
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/malaysia/sipadan/",
+     "days": 29,
+     "months": [
+      7,
+      0,
+      0,
+      2,
+      2,
+      1,
+      2,
+      7,
+      3,
+      1,
+      0,
+      4
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/france/reunion/",
+     "days": 26,
+     "months": [
+      3,
+      1,
+      2,
+      2,
+      6,
+      1,
+      4,
+      2,
+      0,
+      1,
+      2,
+      2
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/indonesia/north-sulawesi/",
+     "days": 26,
+     "months": [
+      0,
+      1,
+      1,
+      5,
+      3,
+      0,
+      5,
+      2,
+      3,
+      4,
+      2,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/kenya/kenya-coast/",
+     "days": 23,
+     "months": [
+      3,
+      2,
+      2,
+      2,
+      0,
+      1,
+      2,
+      1,
+      1,
+      4,
+      3,
+      2
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/united-republic-of-tanzania/tanzania-zanzibar/",
+     "days": 23,
+     "months": [
+      1,
+      3,
+      2,
+      2,
+      1,
+      0,
+      3,
+      2,
+      0,
+      5,
+      3,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/south-africa/south-africa/",
+     "days": 18,
+     "months": [
+      0,
+      0,
+      1,
+      2,
+      5,
+      3,
+      3,
+      0,
+      0,
+      1,
+      3,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/fiji/fiji/",
+     "days": 17,
+     "months": [
+      0,
+      0,
+      0,
+      2,
+      1,
+      1,
+      4,
+      3,
+      3,
+      0,
+      2,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/indonesia/ambon/",
+     "days": 17,
+     "months": [
+      4,
+      0,
+      1,
+      8,
+      1,
+      0,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/indonesia/aceh/",
+     "days": 15,
+     "months": [
+      1,
+      4,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      3,
+      0,
+      1,
+      4
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/japan/okinawa-prefecture/",
+     "days": 15,
+     "months": [
+      0,
+      5,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      4,
+      1,
+      1
+     ],
+     "show_months": false
+    }
+   ],
+   "datasets": [
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 1236
+    },
+    {
+     "key": "66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2",
+     "title": "Diveboard - Scuba diving citizen science observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 39
+    },
+    {
+     "key": "8e9974a4-12e2-475f-9aec-5abdf24a1f50",
+     "title": "Programme CROMIS: carnet de plongée en ligne de la FFESSM-Observations d'espèces subaquatiques collectées par les utilisateurs de CROMIS",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 14
+    },
+    {
+     "key": "25e3e8f1-86ee-440c-adfc-8e63759a6505",
+     "title": "Programme BioObs: observations naturalistes en milieux aquatiques-Observations de BioObs.",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 11
+    },
+    {
+     "key": "0b1150c9-dfa8-4904-8bc5-b79b4e1930e6",
+     "title": "FBIP: SeaKeys_SANBI: Marine images iSpot_2013",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 3
+    }
+   ],
+   "dataset_count": 8
+  },
+  {
+   "slug": "weedy-seadragon",
+   "name": "Weedy seadragon",
+   "plural": "weedy seadragons",
+   "scientific": "Phyllopteryx taeniolatus",
+   "gbif_key": 5200965,
+   "fetched": "2026-12-18",
+   "days": 1069,
+   "destinations": [
+    {
+     "path": "/regions/australia/new-south-wales/",
+     "days": 564,
+     "months": [
+      56,
+      45,
+      46,
+      64,
+      39,
+      35,
+      37,
+      53,
+      39,
+      41,
+      47,
+      62
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/australia/victoria/",
+     "days": 403,
+     "months": [
+      54,
+      43,
+      35,
+      21,
+      17,
+      13,
+      14,
+      17,
+      24,
+      27,
+      60,
+      78
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/australia/western-australia/",
+     "days": 102,
+     "months": [
+      11,
+      16,
+      14,
+      8,
+      10,
+      1,
+      3,
+      9,
+      5,
+      6,
+      5,
+      14
+     ],
+     "show_months": true
+    }
+   ],
+   "datasets": [
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 2076
+    },
+    {
+     "key": "66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2",
+     "title": "Diveboard - Scuba diving citizen science observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 62
+    },
+    {
+     "key": "0d031c51-08fa-4c31-aced-2250d458acd6",
+     "title": "ReefWatch",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 54
+    },
+    {
+     "key": "38f06820-08c5-42b2-94f6-47cc3e83a54a",
+     "title": "Reef Life Survey: Global reef fish dataset",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 13
+    },
+    {
+     "key": "d174513f-b613-4462-b62e-91f2be66ecde",
+     "title": "Redmap",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 12
+    }
+   ],
+   "dataset_count": 11
+  },
+  {
+   "slug": "atlantic-goliath-grouper",
+   "name": "Atlantic goliath grouper",
+   "plural": "Atlantic goliath groupers",
+   "scientific": "Epinephelus itajara",
+   "gbif_key": 2388456,
+   "fetched": "2026-12-18",
+   "days": 542,
+   "destinations": [
+    {
+     "path": "/regions/united-states/florida/",
+     "days": 208,
+     "months": [
+      14,
+      9,
+      14,
+      8,
+      19,
+      31,
+      29,
+      33,
+      22,
+      7,
+      9,
+      13
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/florida-keys/",
+     "days": 203,
+     "months": [
+      11,
+      6,
+      17,
+      8,
+      17,
+      36,
+      28,
+      34,
+      19,
+      6,
+      11,
+      10
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/dry-tortugas/",
+     "days": 77,
+     "months": [
+      3,
+      0,
+      2,
+      3,
+      19,
+      31,
+      13,
+      3,
+      0,
+      1,
+      2,
+      0
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states/southwest-florida/",
+     "days": 17,
+     "months": [
+      0,
+      2,
+      3,
+      0,
+      0,
+      0,
+      2,
+      1,
+      1,
+      0,
+      3,
+      5
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/united-states-of-america/venice-beach/",
+     "days": 16,
+     "months": [
+      1,
+      5,
+      1,
+      0,
+      1,
+      1,
+      0,
+      2,
+      1,
+      0,
+      2,
+      2
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/united-states-of-america/florida-panhandle/",
+     "days": 11,
+     "months": [
+      0,
+      0,
+      0,
+      2,
+      3,
+      0,
+      0,
+      1,
+      3,
+      2,
+      0,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/united-kingdom/cayman-islands/",
+     "days": 10,
+     "months": [
+      1,
+      0,
+      0,
+      2,
+      2,
+      1,
+      1,
+      1,
+      0,
+      2,
+      0,
+      0
+     ],
+     "show_months": false
+    }
+   ],
+   "datasets": [
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 412
+    },
+    {
+     "key": "20e8d7fb-9b3b-43c6-a81d-8ebcd6c0ab11",
+     "title": "National Coral Reef Monitoring Program: Assessment of fish communities in the Dry Tortugas during 2014",
+     "license": "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+     "records": 48
+    },
+    {
+     "key": "3063fd20-83ba-4716-9a5e-07fcea584f06",
+     "title": "Dry Tortugas Reef Visual Census 2012",
+     "license": "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+     "records": 47
+    },
+    {
+     "key": "66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2",
+     "title": "Diveboard - Scuba diving citizen science observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 45
+    },
+    {
+     "key": "f31212ae-87f5-45e3-8c03-87a0cc5cb86f",
+     "title": "Dry Tortugas Reef Visual Census 2010",
+     "license": "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+     "records": 43
+    }
+   ],
+   "dataset_count": 18
+  },
+  {
+   "slug": "bumphead-parrotfish",
+   "name": "Bumphead parrotfish",
+   "plural": "bumphead parrotfish",
+   "scientific": "Bolbometopon muricatum",
+   "gbif_key": 2393443,
+   "fetched": "2026-12-18",
+   "days": 491,
+   "destinations": [
+    {
+     "path": "/regions/australia/great-barrier-reef/",
+     "days": 133,
+     "months": [
+      12,
+      4,
+      8,
+      7,
+      8,
+      12,
+      18,
+      11,
+      17,
+      12,
+      17,
+      7
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/raja-ampat/",
+     "days": 96,
+     "months": [
+      19,
+      5,
+      11,
+      12,
+      8,
+      1,
+      4,
+      1,
+      1,
+      9,
+      13,
+      12
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/palau/palau/",
+     "days": 61,
+     "months": [
+      2,
+      8,
+      8,
+      12,
+      6,
+      8,
+      6,
+      0,
+      6,
+      1,
+      1,
+      3
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/malaysia/sipadan/",
+     "days": 51,
+     "months": [
+      4,
+      2,
+      5,
+      3,
+      4,
+      1,
+      7,
+      8,
+      5,
+      4,
+      2,
+      6
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/france/new-caledonia/",
+     "days": 28,
+     "months": [
+      3,
+      3,
+      4,
+      1,
+      1,
+      1,
+      0,
+      3,
+      2,
+      4,
+      2,
+      4
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/indonesia/bali/",
+     "days": 25,
+     "months": [
+      0,
+      1,
+      2,
+      1,
+      1,
+      4,
+      1,
+      7,
+      2,
+      3,
+      1,
+      2
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/indonesia/komodo-national-park/",
+     "days": 19,
+     "months": [
+      0,
+      0,
+      0,
+      1,
+      3,
+      2,
+      2,
+      3,
+      4,
+      1,
+      3,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/indonesia/manado-bunaken/",
+     "days": 19,
+     "months": [
+      0,
+      0,
+      4,
+      3,
+      4,
+      3,
+      0,
+      1,
+      2,
+      0,
+      1,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/seychelles/seychelles/",
+     "days": 19,
+     "months": [
+      2,
+      2,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      1,
+      3,
+      6
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/australia/ningaloo-reef/",
+     "days": 15,
+     "months": [
+      0,
+      3,
+      0,
+      0,
+      3,
+      1,
+      0,
+      0,
+      2,
+      2,
+      4,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/indonesia/banda-sea/",
+     "days": 13,
+     "months": [
+      2,
+      1,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      1,
+      4,
+      3,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/solomon-islands/solomon-islands/",
+     "days": 12,
+     "months": [
+      1,
+      0,
+      2,
+      2,
+      0,
+      2,
+      0,
+      3,
+      0,
+      1,
+      1,
+      0
+     ],
+     "show_months": false
+    }
+   ],
+   "datasets": [
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 440
+    },
+    {
+     "key": "66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2",
+     "title": "Diveboard - Scuba diving citizen science observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 21
+    },
+    {
+     "key": "73e4ef3f-804d-4f5f-9592-a9fb6f31df7b",
+     "title": "Australian Institute of Marine Science (AIMS) Long-term Monitoring Program: Visual Census Fish Data (Great Barrier Reef), Australia (1992 to present)",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 20
+    },
+    {
+     "key": "941c9436-9171-4e26-b623-74765d5e3362",
+     "title": "SPC CoFish Fish Observations Palau 2007",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 20
+    },
+    {
+     "key": "8e9974a4-12e2-475f-9aec-5abdf24a1f50",
+     "title": "Programme CROMIS: carnet de plongée en ligne de la FFESSM-Observations d'espèces subaquatiques collectées par les utilisateurs de CROMIS",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 12
+    }
+   ],
+   "dataset_count": 16
+  },
+  {
+   "slug": "ribbon-eel",
+   "name": "Ribbon eel",
+   "plural": "ribbon eels",
+   "scientific": "Rhinomuraena quaesita",
+   "gbif_key": 2404128,
+   "fetched": "2026-12-18",
+   "days": 741,
+   "destinations": [
+    {
+     "path": "/regions/indonesia/bali/",
+     "days": 174,
+     "months": [
+      20,
+      3,
+      9,
+      16,
+      10,
+      22,
+      16,
+      13,
+      17,
+      20,
+      12,
+      16
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/lembeh-strait/",
+     "days": 148,
+     "months": [
+      12,
+      9,
+      8,
+      11,
+      15,
+      10,
+      12,
+      12,
+      15,
+      16,
+      13,
+      15
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/philippines/philippines-puerto-galera/",
+     "days": 104,
+     "months": [
+      13,
+      4,
+      5,
+      14,
+      23,
+      7,
+      2,
+      7,
+      0,
+      6,
+      12,
+      11
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/fiji/fiji/",
+     "days": 55,
+     "months": [
+      2,
+      3,
+      4,
+      0,
+      6,
+      4,
+      12,
+      3,
+      9,
+      4,
+      2,
+      6
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/komodo-national-park/",
+     "days": 32,
+     "months": [
+      0,
+      3,
+      0,
+      2,
+      3,
+      4,
+      4,
+      4,
+      6,
+      0,
+      4,
+      2
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/aceh/",
+     "days": 27,
+     "months": [
+      7,
+      1,
+      1,
+      5,
+      1,
+      0,
+      2,
+      0,
+      3,
+      1,
+      2,
+      4
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/indonesia/ambon/",
+     "days": 25,
+     "months": [
+      2,
+      0,
+      2,
+      8,
+      1,
+      0,
+      0,
+      2,
+      1,
+      4,
+      4,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/philippines/negros-oriental/",
+     "days": 23,
+     "months": [
+      4,
+      1,
+      1,
+      1,
+      3,
+      4,
+      3,
+      0,
+      2,
+      3,
+      0,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/malaysia/sipadan/",
+     "days": 22,
+     "months": [
+      4,
+      2,
+      1,
+      0,
+      2,
+      0,
+      0,
+      5,
+      2,
+      1,
+      3,
+      2
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/indonesia/manado-bunaken/",
+     "days": 18,
+     "months": [
+      1,
+      1,
+      0,
+      4,
+      3,
+      2,
+      0,
+      0,
+      2,
+      2,
+      2,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/south-africa/kwazulu-natal/",
+     "days": 18,
+     "months": [
+      1,
+      1,
+      0,
+      4,
+      3,
+      4,
+      0,
+      0,
+      0,
+      1,
+      3,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/thailand/thailand-similan-islands/",
+     "days": 15,
+     "months": [
+      3,
+      4,
+      4,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/indonesia/alor-archipelago/",
+     "days": 14,
+     "months": [
+      0,
+      0,
+      0,
+      1,
+      2,
+      1,
+      1,
+      3,
+      1,
+      5,
+      0,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/indonesia/raja-ampat/",
+     "days": 14,
+     "months": [
+      1,
+      1,
+      1,
+      2,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      2,
+      4
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/japan/okinawa-prefecture/",
+     "days": 11,
+     "months": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      2,
+      1,
+      1,
+      5,
+      0,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/mauritius/mauritius/",
+     "days": 11,
+     "months": [
+      4,
+      0,
+      1,
+      0,
+      2,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      2
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/france/new-caledonia/",
+     "days": 10,
+     "months": [
+      1,
+      2,
+      1,
+      1,
+      2,
+      2,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/indonesia/sumbawa/",
+     "days": 10,
+     "months": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      2,
+      2,
+      4,
+      1,
+      0,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/united-republic-of-tanzania/tanzania-zanzibar/",
+     "days": 10,
+     "months": [
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      1,
+      2,
+      0,
+      1,
+      0,
+      1
+     ],
+     "show_months": false
+    }
+   ],
+   "datasets": [
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 852
+    },
+    {
+     "key": "66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2",
+     "title": "Diveboard - Scuba diving citizen science observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 25
+    },
+    {
+     "key": "0b1150c9-dfa8-4904-8bc5-b79b4e1930e6",
+     "title": "FBIP: SeaKeys_SANBI: Marine images iSpot_2013",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 8
+    },
+    {
+     "key": "8e9974a4-12e2-475f-9aec-5abdf24a1f50",
+     "title": "Programme CROMIS: carnet de plongée en ligne de la FFESSM-Observations d'espèces subaquatiques collectées par les utilisateurs de CROMIS",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 5
+    },
+    {
+     "key": "6ac3f774-d9fb-4796-b3e9-92bf6c81c084",
+     "title": "NABU|naturgucker",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 2
+    }
+   ],
+   "dataset_count": 7
+  },
+  {
+   "slug": "giant-frogfish",
+   "name": "Giant frogfish",
+   "plural": "giant frogfish",
+   "scientific": "Antennarius commerson",
+   "gbif_key": 9688944,
+   "fetched": "2026-12-18",
+   "days": 819,
+   "destinations": [
+    {
+     "path": "/regions/united-states-of-america/hawaii-oahu/",
+     "days": 261,
+     "months": [
+      40,
+      24,
+      36,
+      38,
+      10,
+      19,
+      22,
+      10,
+      14,
+      15,
+      21,
+      12
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/philippines/philippines-puerto-galera/",
+     "days": 98,
+     "months": [
+      13,
+      7,
+      7,
+      21,
+      10,
+      3,
+      5,
+      2,
+      4,
+      8,
+      9,
+      9
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/philippines/negros-oriental/",
+     "days": 64,
+     "months": [
+      2,
+      4,
+      7,
+      5,
+      6,
+      6,
+      5,
+      7,
+      2,
+      5,
+      11,
+      4
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/france/new-caledonia/",
+     "days": 52,
+     "months": [
+      13,
+      6,
+      3,
+      0,
+      2,
+      1,
+      1,
+      0,
+      3,
+      3,
+      10,
+      10
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/lembeh-strait/",
+     "days": 51,
+     "months": [
+      2,
+      1,
+      3,
+      4,
+      4,
+      3,
+      2,
+      6,
+      7,
+      10,
+      4,
+      5
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/hawaii/",
+     "days": 44,
+     "months": [
+      3,
+      2,
+      2,
+      10,
+      3,
+      2,
+      6,
+      4,
+      4,
+      1,
+      2,
+      5
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/philippines/bohol/",
+     "days": 42,
+     "months": [
+      1,
+      6,
+      5,
+      1,
+      4,
+      6,
+      3,
+      0,
+      0,
+      2,
+      7,
+      7
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/indonesia/bali/",
+     "days": 39,
+     "months": [
+      4,
+      2,
+      5,
+      2,
+      5,
+      6,
+      4,
+      1,
+      1,
+      3,
+      3,
+      3
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/hawaii-big-island/",
+     "days": 33,
+     "months": [
+      0,
+      0,
+      0,
+      6,
+      8,
+      3,
+      3,
+      7,
+      1,
+      1,
+      3,
+      1
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/egypt/red-sea/",
+     "days": 21,
+     "months": [
+      1,
+      2,
+      3,
+      1,
+      4,
+      1,
+      1,
+      3,
+      1,
+      0,
+      2,
+      2
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/malaysia/sipadan/",
+     "days": 19,
+     "months": [
+      3,
+      1,
+      0,
+      0,
+      6,
+      1,
+      0,
+      3,
+      2,
+      0,
+      1,
+      2
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/indonesia/komodo-national-park/",
+     "days": 18,
+     "months": [
+      0,
+      4,
+      1,
+      0,
+      3,
+      2,
+      1,
+      3,
+      1,
+      1,
+      1,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/philippines/southern-leyte/",
+     "days": 16,
+     "months": [
+      3,
+      1,
+      3,
+      3,
+      2,
+      0,
+      1,
+      0,
+      0,
+      0,
+      2,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/philippines/philippines-malapascua/",
+     "days": 15,
+     "months": [
+      3,
+      1,
+      4,
+      2,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/philippines/cebu/",
+     "days": 14,
+     "months": [
+      0,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      0,
+      0,
+      3,
+      3,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/south-africa/kwazulu-natal/",
+     "days": 12,
+     "months": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      3,
+      0,
+      1,
+      1,
+      1,
+      2,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/france/reunion/",
+     "days": 10,
+     "months": [
+      0,
+      0,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/indonesia/manado-bunaken/",
+     "days": 10,
+     "months": [
+      1,
+      0,
+      0,
+      0,
+      4,
+      3,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1
+     ],
+     "show_months": false
+    }
+   ],
+   "datasets": [
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 1023
+    },
+    {
+     "key": "66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2",
+     "title": "Diveboard - Scuba diving citizen science observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 7
+    },
+    {
+     "key": "0b1150c9-dfa8-4904-8bc5-b79b4e1930e6",
+     "title": "FBIP: SeaKeys_SANBI: Marine images iSpot_2013",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 7
+    },
+    {
+     "key": "8e9974a4-12e2-475f-9aec-5abdf24a1f50",
+     "title": "Programme CROMIS: carnet de plongée en ligne de la FFESSM-Observations d'espèces subaquatiques collectées par les utilisateurs de CROMIS",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 3
+    },
+    {
+     "key": "25e3e8f1-86ee-440c-adfc-8e63759a6505",
+     "title": "Programme BioObs: observations naturalistes en milieux aquatiques-Observations de BioObs.",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 2
+    }
+   ],
+   "dataset_count": 7
   }
  ]
 }

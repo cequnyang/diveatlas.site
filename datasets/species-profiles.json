@@ -1043,6 +1043,268 @@
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
     "checked": "2026-12-18"
    }
+  },
+  "Sepia apama": {
+   "photo": {
+    "file": "File:Australian Giant Cuttlefish, Connewarre VIC 3227, Australia imported from iNaturalist photo 241358025.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Australian_Giant_Cuttlefish%2C_Connewarre_VIC_3227%2C_Australia_imported_from_iNaturalist_photo_241358025.jpg/960px-Australian_Giant_Cuttlefish%2C_Connewarre_VIC_3227%2C_Australia_imported_from_iNaturalist_photo_241358025.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 640,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Australian_Giant_Cuttlefish,_Connewarre_VIC_3227,_Australia_imported_from_iNaturalist_photo_241358025.jpg",
+    "title": "Australian Giant Cuttlefish, Connewarre VIC 3227, Australia imported from iNaturalist photo 241358025",
+    "creator": "(c) Rod Lowther, some rights reserved (CC BY)",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Metasepia pfefferi": {
+   "description": {
+    "text": "Ascarosepion pfefferi, also known as the flamboyant cuttlefish, is a species of cuttlefish occurring in tropical Indo-Pacific waters off northern Australia, southern New Guinea, as well as numerous islands of the Philippines, Indonesia, and Malaysia.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Ascarosepion pfefferi",
+     "url": "https://en.wikipedia.org/wiki/Ascarosepion_pfefferi",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Ascarosepion pfefferi (13532420473).jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Ascarosepion_pfefferi_%2813532420473%29.jpg/960px-Ascarosepion_pfefferi_%2813532420473%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 640,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Ascarosepion_pfefferi_(13532420473).jpg",
+    "title": "Ascarosepion pfefferi (13532420473)",
+    "creator": "Christian Gloor from Wakatobi Dive Resort, Indonesia",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Enteroctopus dofleini": {
+   "conservation": {
+    "code": "LC",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q912404",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The giant Pacific octopus, also known as the North Pacific giant octopus, is a large marine cephalopod belonging to the genus Enteroctopus and Enteroctopodidae family.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Giant Pacific octopus",
+     "url": "https://en.wikipedia.org/wiki/Giant_Pacific_octopus",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Enteroctopus dolfeini.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Enteroctopus_dolfeini.jpg/960px-Enteroctopus_dolfeini.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 720,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Enteroctopus_dolfeini.jpg",
+    "title": "Enteroctopus dolfeini",
+    "creator": "NOAA/R. N. Lea [1]",
+    "license": "Public domain",
+    "license_url": "",
+    "checked": "2026-12-18"
+   }
+  },
+  "Thaumoctopus mimicus": {
+   "conservation": {
+    "code": "LC",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q132999",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The mimic octopus is a species of octopus from the Indo-Pacific region. Like other octopuses, it uses its chromatophores to disguise itself. It is noteworthy for being able to impersonate a wide variety of other marine animals.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Mimic octopus",
+     "url": "https://en.wikipedia.org/wiki/Mimic_octopus",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Thaumoctopus mimicus.jpg",
+    "src": "https://upload.wikimedia.org/wikipedia/commons/4/49/Thaumoctopus_mimicus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "width": 960,
+    "height": 960,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Thaumoctopus_mimicus.jpg",
+    "title": "Thaumoctopus mimicus",
+    "creator": "OpenCage",
+    "license": "CC BY-SA 2.5",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+    "checked": "2026-12-18"
+   }
+  },
+  "Odontodactylus scyllarus": {
+   "description": {
+    "text": "Odontodactylus scyllarus, commonly known as the peacock mantis shrimp, harlequin mantis shrimp, painted mantis shrimp, clown mantis shrimp, rainbow mantis shrimp, peacock odontodactyl, thumb splitter, or simply mantis shrimp, is a large odontodactylid stomatopod native to the epipelagic seabed across the Indo-Pacific, ranging from the Marianas to East Africa, and as far South as Northern KwaZulu Natal in South Africa. It is one of roughly 480 species of mantis shrimp, which are well known for their raptorial claws, exceptional vision, and their unique way of interacting with other marine species.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Odontodactylus scyllarus",
+     "url": "https://en.wikipedia.org/wiki/Odontodactylus_scyllarus",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Odontodactylus scyllarus Réunion.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Odontodactylus_scyllarus_R%C3%A9union.jpg/960px-Odontodactylus_scyllarus_R%C3%A9union.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 640,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Odontodactylus_scyllarus_R%C3%A9union.jpg",
+    "title": "Odontodactylus scyllarus Réunion",
+    "creator": "Cédric Péneau",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Phyllopteryx taeniolatus": {
+   "conservation": {
+    "code": "VU",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q1120403",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The common seadragon or weedy seadragon is a marine fish of the order Syngnathiformes, which also includes the similar pipefishes, seahorses, and trumpetfishes among other species. Adult common seadragons are a reddish colour, with yellow and purple striped markings; they have small, leaf-like appendages that resemble kelp or seaweed fronds, providing camouflage, as well as a number of short spines for protection. As with seahorses and the other syngnathids, the seadragon has a similarly tubular snout and a fused, toothless jaw into which it captures small invertebrate prey at lightning speed.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Common seadragon",
+     "url": "https://en.wikipedia.org/wiki/Common_seadragon",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Phyllopteryx taeniolatus1.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Phyllopteryx_taeniolatus1.jpg/960px-Phyllopteryx_taeniolatus1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 720,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Phyllopteryx_taeniolatus1.jpg",
+    "title": "Phyllopteryx taeniolatus1",
+    "creator": "Richard Ling <wikipedia@rling.com> --> Rling",
+    "license": "CC BY-SA 3.0",
+    "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "checked": "2026-12-18"
+   }
+  },
+  "Epinephelus itajara": {
+   "conservation": {
+    "code": "VU",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q1920243",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The Atlantic goliath grouper, the jewfish or itajara, is a saltwater fish of the grouper family and one of the largest species of bony fish. The species can be found in the West Atlantic ranging from northeastern Florida, south throughout the Gulf of Mexico and the Caribbean Sea, and along South America to Brazil. In the East Pacific it ranges from Mexico to Peru.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Atlantic goliath grouper",
+     "url": "https://en.wikipedia.org/wiki/Atlantic_goliath_grouper",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Itajara.JPG",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Itajara.JPG/960px-Itajara.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 682,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Itajara.JPG",
+    "title": "Itajara",
+    "creator": "Albert kok",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Bolbometopon muricatum": {
+   "conservation": {
+    "code": "VU",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q2343773",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The green humphead parrotfish is the largest species of parrotfish, growing to lengths of 1.3 m (4.3 ft) and weighing up to 46 kg (101 lb), though some sources report a total length of 1.5 m and weight of 75 kg (165 lb). It is the only species in the monotypic genus Bolbometopon. Fossil remains of Bolbometopon sp. are known from the Late Miocene of Sri Lanka.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Green humphead parrotfish",
+     "url": "https://en.wikipedia.org/wiki/Green_humphead_parrotfish",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Bumphead parrotfish (Bolbometopon muricatum) (49509140173).jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Bumphead_parrotfish_%28Bolbometopon_muricatum%29_%2849509140173%29.jpg/960px-Bumphead_parrotfish_%28Bolbometopon_muricatum%29_%2849509140173%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 720,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Bumphead_parrotfish_(Bolbometopon_muricatum)_(49509140173).jpg",
+    "title": "Bumphead parrotfish (Bolbometopon muricatum) (49509140173)",
+    "creator": "Rickard Zerpe",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Rhinomuraena quaesita": {
+   "conservation": {
+    "code": "LC",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q917209",
+    "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The ribbon eel, also known as the leaf-nosed moray eel or bernis eel, is a species of moray eel, the only member of the genus Rhinomuraena. The ribbon eel is found in sand burrows and reefs in the Indo-Pacific Ocean. Although generally placed in the moray eel family Muraenidae, it has several distinctive features leading some to place it in its own family, Rhinomuraenidae.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Ribbon eel",
+     "url": "https://en.wikipedia.org/wiki/Ribbon_eel",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   },
+   "photo": {
+    "file": "File:Anguila listón azul (Rhinomuraena quaesita), Anilao, Filipinas, 2023-08-23, DD 60.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Anguila_list%C3%B3n_azul_%28Rhinomuraena_quaesita%29%2C_Anilao%2C_Filipinas%2C_2023-08-23%2C_DD_60.jpg/960px-Anguila_list%C3%B3n_azul_%28Rhinomuraena_quaesita%29%2C_Anilao%2C_Filipinas%2C_2023-08-23%2C_DD_60.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 640,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Anguila_list%C3%B3n_azul_(Rhinomuraena_quaesita),_Anilao,_Filipinas,_2023-08-23,_DD_60.jpg",
+    "title": "Anguila listón azul (Rhinomuraena quaesita), Anilao, Filipinas, 2023-08-23, DD 60",
+    "creator": "Diego Delso",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "checked": "2026-12-18"
+   }
+  },
+  "Antennarius commerson": {
+   "photo": {
+    "file": "File:Ranisapo de Commerson (Antennarius commerson), Zanzíbar, Tanzania, 2024-05-31, DD 10.jpg",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Ranisapo_de_Commerson_%28Antennarius_commerson%29%2C_Zanz%C3%ADbar%2C_Tanzania%2C_2024-05-31%2C_DD_10.jpg/960px-Ranisapo_de_Commerson_%28Antennarius_commerson%29%2C_Zanz%C3%ADbar%2C_Tanzania%2C_2024-05-31%2C_DD_10.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 960,
+    "height": 960,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Ranisapo_de_Commerson_(Antennarius_commerson),_Zanz%C3%ADbar,_Tanzania,_2024-05-31,_DD_10.jpg",
+    "title": "Ranisapo de Commerson (Antennarius commerson), Zanzíbar, Tanzania, 2024-05-31, DD 10",
+    "creator": "Diego Delso",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "checked": "2026-12-18"
+   }
   }
  }
 }
