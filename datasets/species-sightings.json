@@ -8,7 +8,7 @@
    "occurrenceStatus": "PRESENT",
    "year": "2005,2026"
   },
-  "fetched": "2026-12-18",
+  "fetched": "2026-12-19",
   "fetched_first": "2026-12-08",
   "radius_km": 25,
   "max_uncertainty_m": 35000
@@ -10725,6 +10725,854 @@
     }
    ],
    "dataset_count": 88
+  },
+  {
+   "slug": "humpback-whale",
+   "name": "Humpback whale",
+   "plural": "humpback whales",
+   "scientific": "Megaptera novaeangliae",
+   "gbif_key": 5220086,
+   "fetched": "2026-12-19",
+   "days": 16452,
+   "destinations": [
+    {
+     "path": "/regions/united-states-of-america/monterey-bay/",
+     "days": 3632,
+     "months": [
+      91,
+      74,
+      195,
+      319,
+      366,
+      377,
+      434,
+      430,
+      429,
+      409,
+      312,
+      196
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states/california/",
+     "days": 1949,
+     "months": [
+      52,
+      66,
+      67,
+      99,
+      181,
+      254,
+      270,
+      262,
+      190,
+      225,
+      169,
+      114
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/australia/new-south-wales/",
+     "days": 1602,
+     "months": [
+      7,
+      1,
+      3,
+      8,
+      42,
+      311,
+      363,
+      258,
+      252,
+      275,
+      78,
+      4
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/hawaii/",
+     "days": 1583,
+     "months": [
+      362,
+      390,
+      427,
+      169,
+      2,
+      0,
+      2,
+      1,
+      1,
+      3,
+      47,
+      179
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states/massachusetts/",
+     "days": 1136,
+     "months": [
+      12,
+      8,
+      13,
+      94,
+      123,
+      154,
+      214,
+      218,
+      131,
+      102,
+      46,
+      21
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/france/reunion/",
+     "days": 1122,
+     "months": [
+      2,
+      4,
+      4,
+      4,
+      15,
+      75,
+      262,
+      326,
+      268,
+      137,
+      16,
+      9
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/mexico/los-cabos/",
+     "days": 1078,
+     "months": [
+      260,
+      244,
+      254,
+      76,
+      3,
+      0,
+      0,
+      1,
+      1,
+      7,
+      42,
+      190
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/mexico/puerto-vallarta/",
+     "days": 1074,
+     "months": [
+      333,
+      273,
+      164,
+      16,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      28,
+      257
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/california-channel-islands/",
+     "days": 774,
+     "months": [
+      6,
+      26,
+      32,
+      66,
+      87,
+      121,
+      121,
+      106,
+      57,
+      70,
+      56,
+      26
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/hawaii-oahu/",
+     "days": 364,
+     "months": [
+      95,
+      114,
+      79,
+      27,
+      3,
+      0,
+      0,
+      1,
+      0,
+      1,
+      8,
+      36
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/france/guadeloupe/",
+     "days": 351,
+     "months": [
+      17,
+      84,
+      106,
+      107,
+      34,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      2
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/french-polynesia/french-polynesia/",
+     "days": 263,
+     "months": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      13,
+      64,
+      85,
+      82,
+      18,
+      0
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/australia/victoria/",
+     "days": 246,
+     "months": [
+      3,
+      0,
+      1,
+      0,
+      16,
+      114,
+      72,
+      15,
+      10,
+      8,
+      7,
+      0
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/portugal/azores/",
+     "days": 241,
+     "months": [
+      9,
+      9,
+      32,
+      62,
+      69,
+      24,
+      20,
+      3,
+      4,
+      5,
+      1,
+      3
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states/virginia/",
+     "days": 232,
+     "months": [
+      74,
+      64,
+      13,
+      6,
+      4,
+      0,
+      1,
+      1,
+      1,
+      2,
+      22,
+      44
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/hawaii-kauai/",
+     "days": 224,
+     "months": [
+      54,
+      101,
+      36,
+      11,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      2,
+      18
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/san-diego-la-jolla/",
+     "days": 219,
+     "months": [
+      7,
+      7,
+      24,
+      18,
+      19,
+      7,
+      11,
+      4,
+      14,
+      32,
+      51,
+      25
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/mexico/socorro-islands/",
+     "days": 128,
+     "months": [
+      5,
+      46,
+      52,
+      24,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "show_months": false
+    },
+    {
+     "path": "/regions/mexico/cabo-pulmo/",
+     "days": 121,
+     "months": [
+      19,
+      33,
+      40,
+      12,
+      2,
+      0,
+      0,
+      0,
+      0,
+      1,
+      5,
+      9
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states/alaska/",
+     "days": 113,
+     "months": [
+      0,
+      0,
+      0,
+      0,
+      9,
+      24,
+      40,
+      23,
+      15,
+      2,
+      0,
+      0
+     ],
+     "show_months": true
+    }
+   ],
+   "datasets": [
+    {
+     "key": "6cb6ab2b-b5ac-4134-9b25-574dcfcbef09",
+     "title": "Happywhale - Humpback whale in North Pacific Ocean",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 71684
+    },
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 9403
+    },
+    {
+     "key": "519461fd-3978-4f40-b73a-7dac4a50e21b",
+     "title": "Happywhale - Humpback whale in South Pacific Ocean",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 3893
+    },
+    {
+     "key": "2144434e-9e31-4558-8616-a2a301d02dc8",
+     "title": "Happywhale - Humpback whale in Indian Ocean",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 3341
+    },
+    {
+     "key": "310043e0-12ed-4778-bac5-7fac688b9495",
+     "title": "Collecte de données sur les mammifères marins et tortues marines par l'équipe Quiétude - Observations de cétacés et tortues marines dans l'Ouest de La Réunion (Quiétude / CEDTM, 2017-2020)",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 1390
+    }
+   ],
+   "dataset_count": 179
+  },
+  {
+   "slug": "loggerhead-sea-turtle",
+   "name": "Loggerhead sea turtle",
+   "plural": "loggerhead sea turtles",
+   "scientific": "Caretta caretta",
+   "gbif_key": 8894817,
+   "fetched": "2026-12-18",
+   "days": 4784,
+   "destinations": [
+    {
+     "path": "/regions/portugal/azores/",
+     "days": 1000,
+     "months": [
+      9,
+      19,
+      40,
+      115,
+      169,
+      169,
+      178,
+      137,
+      100,
+      40,
+      16,
+      8
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/israel/israel/",
+     "days": 765,
+     "months": [
+      42,
+      28,
+      43,
+      65,
+      79,
+      93,
+      80,
+      68,
+      73,
+      86,
+      68,
+      40
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/spain/balearic-islands/",
+     "days": 430,
+     "months": [
+      10,
+      18,
+      25,
+      22,
+      28,
+      70,
+      72,
+      77,
+      50,
+      33,
+      19,
+      6
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/north-carolina/",
+     "days": 342,
+     "months": [
+      20,
+      39,
+      40,
+      41,
+      35,
+      28,
+      16,
+      27,
+      27,
+      28,
+      25,
+      16
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/mexico/quintana-roo/",
+     "days": 337,
+     "months": [
+      6,
+      30,
+      24,
+      41,
+      65,
+      47,
+      60,
+      29,
+      8,
+      6,
+      11,
+      10
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/australia/new-south-wales/",
+     "days": 297,
+     "months": [
+      29,
+      41,
+      59,
+      40,
+      18,
+      8,
+      7,
+      7,
+      16,
+      24,
+      23,
+      25
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/greece/ionian-islands/",
+     "days": 236,
+     "months": [
+      0,
+      0,
+      2,
+      3,
+      15,
+      42,
+      65,
+      55,
+      41,
+      12,
+      0,
+      1
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/south-florida/",
+     "days": 196,
+     "months": [
+      6,
+      4,
+      9,
+      10,
+      19,
+      38,
+      48,
+      40,
+      11,
+      2,
+      2,
+      7
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/florida-panhandle/",
+     "days": 152,
+     "months": [
+      1,
+      5,
+      1,
+      6,
+      25,
+      19,
+      40,
+      30,
+      6,
+      7,
+      8,
+      4
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/spain/santa-cruz-de-tenerife/",
+     "days": 139,
+     "months": [
+      7,
+      6,
+      11,
+      8,
+      12,
+      9,
+      9,
+      16,
+      14,
+      16,
+      18,
+      13
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/france/herault/",
+     "days": 119,
+     "months": [
+      12,
+      5,
+      5,
+      11,
+      8,
+      7,
+      11,
+      6,
+      8,
+      13,
+      17,
+      16
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/france/alpes-maritimes/",
+     "days": 106,
+     "months": [
+      1,
+      1,
+      3,
+      8,
+      8,
+      22,
+      25,
+      16,
+      14,
+      5,
+      2,
+      1
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/greece/crete/",
+     "days": 105,
+     "months": [
+      1,
+      0,
+      2,
+      0,
+      8,
+      15,
+      24,
+      26,
+      20,
+      8,
+      1,
+      0
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states/virginia/",
+     "days": 95,
+     "months": [
+      0,
+      0,
+      0,
+      5,
+      19,
+      16,
+      19,
+      16,
+      7,
+      10,
+      2,
+      1
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/turkey/mugla/",
+     "days": 93,
+     "months": [
+      1,
+      0,
+      1,
+      5,
+      14,
+      14,
+      14,
+      18,
+      12,
+      13,
+      1,
+      0
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/france/port-cros/",
+     "days": 91,
+     "months": [
+      1,
+      1,
+      2,
+      4,
+      3,
+      14,
+      25,
+      26,
+      9,
+      4,
+      2,
+      0
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/new-jersey/",
+     "days": 74,
+     "months": [
+      0,
+      0,
+      1,
+      0,
+      2,
+      8,
+      10,
+      32,
+      8,
+      11,
+      2,
+      0
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/south-africa/south-africa/",
+     "days": 71,
+     "months": [
+      11,
+      5,
+      3,
+      5,
+      4,
+      5,
+      4,
+      3,
+      2,
+      1,
+      15,
+      13
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/albania/vlore/",
+     "days": 68,
+     "months": [
+      4,
+      5,
+      7,
+      9,
+      7,
+      9,
+      7,
+      10,
+      3,
+      6,
+      0,
+      1
+     ],
+     "show_months": true
+    },
+    {
+     "path": "/regions/united-states-of-america/florida-keys/",
+     "days": 68,
+     "months": [
+      2,
+      3,
+      3,
+      8,
+      8,
+      13,
+      12,
+      8,
+      1,
+      2,
+      4,
+      4
+     ],
+     "show_months": true
+    }
+   ],
+   "datasets": [
+    {
+     "key": "a61223ac-8660-40ec-9e66-977400a68725",
+     "title": "monicet",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 1909
+    },
+    {
+     "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+     "title": "iNaturalist Research-grade Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 1312
+    },
+    {
+     "key": "6c8d87be-829d-4364-b2bc-578258761cc2",
+     "title": "INPA - Observations",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 865
+    },
+    {
+     "key": "a0c41c55-4f00-43a1-adaf-9f6a07d4fff6",
+     "title": "UNCW Marine Mammal Aerial Surveys 2006-2007",
+     "license": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+     "records": 491
+    },
+    {
+     "key": "f32ac9c1-54f8-45ff-ad97-fe49adbf0dfc",
+     "title": "Registro de varamientos de tortugas marinas en las Illes Balears",
+     "license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+     "records": 466
+    }
+   ],
+   "dataset_count": 149
   },
   {
    "slug": "giant-cuttlefish",
