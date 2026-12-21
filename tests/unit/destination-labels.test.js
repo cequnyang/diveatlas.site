@@ -118,6 +118,55 @@ test('only destinations within 150 km of a label join its +N group, however clos
   assert.deepEqual(placed[0].group.map(other => other.id), ['utila']);
 });
 
+test('a destination under a cluster has no dot: its name stands 4px outside the cluster, in the same four places', () => {
+  const cluster = { left: 380, top: 280, right: 420, bottom: 320, pad: 6, kind: 'marker', icon: true };
+  const at = { id: 'raja', x: 400, y: 300, w: 70, h: 12, rank: 100, anchor: cluster };
+  assert.equal(labels.ANCHOR_GAP, 4);
+  // Right: 4px past the edge, vertically centred on the cluster.
+  assert.deepEqual(labels.textRect(at, 'right'), { left: 424, top: 294, right: 494, bottom: 306 });
+  assert.equal(labels.textRect(at, 'left').right, 376);
+  const above = labels.textRect(at, 'above');
+  assert.equal(above.bottom, 276);
+  assert.equal((above.left + above.right) / 2, 400);
+  assert.equal(labels.textRect(at, 'below').top, 324);
+  // No dot: the label's box is the text alone.
+  assert.deepEqual(labels.labelBox(at, 'right'), labels.textRect(at, 'right'));
+  // Its own cluster is no obstacle (the text is 4px from it, inside the 6px pad), another marker still is.
+  const [first] = labels.placeLabels([at], { width: 800, height: 600, obstacles: [cluster] });
+  assert.equal(first.side, 'right');
+  const other = { left: 440, top: 280, right: 480, bottom: 320, pad: 6, kind: 'marker', icon: true };
+  const [moved] = labels.placeLabels([at], { width: 800, height: 600, obstacles: [cluster, other] });
+  assert.equal(moved.side, 'left');
+  // Nowhere to stand: hidden.
+  const walls = ['right', 'left', 'above', 'below'].map(side => ({ ...labels.textRect(at, side), pad: 0 }));
+  assert.deepEqual(labels.placeLabels([at], { width: 800, height: 600, obstacles: [cluster, ...walls] }), []);
+  // The other rules still apply to it: chrome keeps 8px.
+  const chrome = { left: 424 - 8 + 1, top: 200, right: 600, bottom: 400, pad: 8, kind: 'chrome' };
+  assert.equal(labels.placeLabels([at], { width: 800, height: 600, obstacles: [cluster, chrome] })[0].side, 'left');
+});
+
+test('destinations under one cluster show one name, the biggest, with the others behind it as +N', () => {
+  const cluster = { left: 380, top: 280, right: 420, bottom: 320, pad: 6, kind: 'marker', icon: true };
+  const under = (id, rank, x = 400, y = 300) => ({ ...item(id, x, y, rank, 70), anchor: cluster });
+  const widthFor = (entry, more) => 70 + (more ? 4 + 8 * String(more).length : 0);
+  const items = [under('small', 5), under('raja', 112), under('mid', 20), item('elsewhere', 150, 150, 40, 70)];
+  const placed = labels.layoutLabels(items, { width: 800, height: 600, obstacles: [cluster], widthFor });
+  const names = placed.map(entry => entry.id).sort();
+  assert.deepEqual(names, ['elsewhere', 'raja']);
+  const raja = placed.find(entry => entry.id === 'raja');
+  assert.deepEqual(raja.group.map(entry => entry.id), ['mid', 'small']);
+  // The name is sized for its +2 and stands against the cluster.
+  assert.equal(raja.item.w, widthFor(null, 2));
+  assert.equal(raja.left, cluster.right + labels.ANCHOR_GAP);
+  // Another cluster's destinations are a separate name.
+  const second = { left: 100, top: 100, right: 140, bottom: 140, pad: 6, kind: 'marker', icon: true };
+  const both = labels.layoutLabels([under('a', 9), { ...item('b', 120, 120, 8, 70), anchor: second }], { width: 800, height: 600, obstacles: [cluster, second], widthFor });
+  assert.deepEqual(both.map(entry => entry.group.length), [0, 0]);
+  // Names compete with dot labels in one ranking and cap.
+  const capped = labels.layoutLabels([under('raja', 112), item('plain', 600, 100, 50, 70)], { width: 800, height: 600, obstacles: [cluster], maxLabels: 1, widthFor });
+  assert.deepEqual(capped.map(entry => entry.id), ['raja']);
+});
+
 test('country lookup keys read as names', () => {
   assert.equal(labels.titleCase('saudi arabia'), 'Saudi Arabia');
   assert.equal(labels.titleCase('bonaire sint eustatius and saba'), 'Bonaire Sint Eustatius and Saba');
@@ -126,7 +175,7 @@ test('country lookup keys read as names', () => {
 test('label sizes in the code match the label CSS', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   // 12px names (11px on phones), line-height 1, weight 600, .01em tracking; "+N" 11px / 500.
-  assert.match(html, /\.destination-map-label__text \{[^}]*padding:7px 4px; margin:0;[^}]*font-size:12px; line-height:1;/);
+  assert.match(html, /\.destination-map-label \.destination-map-label__text \{[^}]*padding:7px 4px; margin:0;[^}]*font-size:12px; line-height:1;/);
   assert.match(html, /\.destination-map-label--compact \.destination-map-label__text \{ font-size:11px; \}/);
   assert.match(html, /\.destination-map-label__name \{[^}]*line-height:1; font-weight:600; letter-spacing:\.01em;[^}]*text-shadow:var\(--destination-label-halo\)/);
   assert.match(html, /\.destination-map-label__more \{ font-size:11px; line-height:1; font-weight:500; color:var\(--text-secondary\);/);

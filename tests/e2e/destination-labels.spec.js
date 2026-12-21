@@ -33,15 +33,16 @@ async function cardSettled(page) {
 }
 // Labels are laid out again as site markers and basemap text arrive: wait until they stay put,
 // then describe the first one nothing covers ({ plain }: one that gathers no "+N").
-async function target(page, { plain = false, more = false } = {}) {
+async function target(page, { plain = false, more = false, dot = false } = {}) {
   const layout = () => page.evaluate(() => [...document.querySelectorAll('.destination-map-label__text')].map(a => { const b = a.getBoundingClientRect(); return `${a.textContent}@${Math.round(b.left)},${Math.round(b.top)}`; }).join('|'));
   let last = '';
   let steady = 0;
   await expect.poll(async () => { const now = await layout(); steady = Boolean(now) && now === last ? steady + 1 : 0; last = now; return steady; }, { intervals:[1000], timeout:30_000 }).toBeGreaterThanOrEqual(3);
-  const found = await page.evaluate(({ plain, more }) => {
+  const found = await page.evaluate(({ plain, more, dot }) => {
     for (const [index, a] of [...document.querySelectorAll('.destination-map-label__text')].entries()) {
       if (plain && a.querySelector('.destination-map-label__more')) continue;
       if (more && !a.querySelector('.destination-map-label__more')) continue;
+      if (dot && !a.previousElementSibling?.classList.contains('destination-map-label__dot')) continue;
       const box = a.getBoundingClientRect();
       const x = box.left + box.width / 2, y = box.top + box.height / 2;
       if (x > 0 && y > 0 && x < innerWidth && y < innerHeight && document.elementFromPoint(x, y)?.closest('a') === a) {
@@ -49,7 +50,7 @@ async function target(page, { plain = false, more = false } = {}) {
       }
     }
     return null;
-  }, { plain, more });
+  }, { plain, more, dot });
   expect(found).not.toBeNull();
   return found;
 }
@@ -119,7 +120,7 @@ test('a label is a dot on its destination and a small name beside it, clear of m
 test('a dot sits on its destination: the label icon is a point at the destination', async ({ page }) => {
   await openMap(page, VIEW);
   await expect(labels(page).first()).toBeVisible({ timeout:20_000 });
-  const label = await target(page);
+  const label = await target(page, { dot:true });
   // Moving the map moves the dot with the destination; the dot is the icon's own origin.
   const dot = labels(page).nth(label.index).locator('xpath=preceding-sibling::a[contains(@class, "destination-map-label__dot")]');
   const before = await dot.boundingBox();
@@ -277,4 +278,37 @@ test('in a dense view a label gathers its neighbours as "+N" and lists them', as
   if (isMobile) await rows.nth(1).locator('.destination-popup-row__guide').tap();
   else await rows.nth(1).locator('.destination-popup-row__guide').click();
   await expect(page).toHaveURL(new RegExp(`${guideHref.replace(/\//g, '\\/')}$`));
+});
+
+test('a destination under a cluster has no dot: its name stands 4px outside the cluster', async ({ page, isMobile }) => {
+  // Raja Ampat's centre lies under a cluster at this zoom.
+  await openMap(page, '&lat=-1&lng=130.6&z=7');
+  await expect(labels(page).first()).toBeVisible({ timeout:30_000 });
+  const anchored = page.locator('.destination-map-label--anchored');
+  await expect(anchored.first().locator('.destination-map-label__text')).toBeVisible();
+  let steady = 0;
+  let last = '';
+  await expect.poll(async () => { const now = await anchored.evaluateAll(list => list.map(e => e.textContent).join('|')); steady = now && now === last ? steady + 1 : 0; last = now; return steady; }, { intervals:[1000], timeout:30_000 }).toBeGreaterThanOrEqual(3);
+  const result = await page.evaluate(() => {
+    const out = [];
+    for (const icon of document.querySelectorAll('.destination-map-label--anchored')) {
+      const name = icon.querySelector('.destination-map-label__name').getBoundingClientRect();
+      let nearest = Infinity;
+      for (const marker of document.querySelectorAll('.leaflet-diveSite-pane .leaflet-marker-icon')) {
+        const box = marker.getBoundingClientRect();
+        if (!box.width) continue;
+        nearest = Math.min(nearest, Math.max(box.left - name.right, name.left - box.right, box.top - name.bottom, name.top - box.bottom));
+      }
+      out.push({ dots: icon.querySelectorAll('.destination-map-label__dot').length, nearest, text: icon.textContent });
+    }
+    return out;
+  });
+  expect(result.length).toBeGreaterThan(0);
+  for (const label of result) {
+    expect(label.dots).toBe(0);
+    // 4px from the cluster it stands against (and not nearer to any other marker).
+    expect(label.nearest).toBeGreaterThan(3);
+    expect(label.nearest).toBeLessThan(5);
+  }
+  expect(await labels(page).count()).toBeLessThanOrEqual(isMobile ? 5 : 10);
 });

@@ -16301,7 +16301,7 @@ function closeShareDialog() {
     destinationLabelsRequested = true;
     // Wait for an idle moment so the first map data is not kept waiting.
     const idle = window.requestIdleCallback?.bind(window) || (callback => setTimeout(callback, 1200));
-    new Promise(resolve => idle(resolve, { timeout: 3000 })).then(() => import('./destination-labels.js?v=10')).then(() => {
+    new Promise(resolve => idle(resolve, { timeout: 3000 })).then(() => import('./destination-labels.js?v=12')).then(() => {
       destinationLabels = window.DiveAtlasDestinationLabels.attach({
         map, L,
         visible: () => layerVisibility.dive && map.hasLayer(diveSiteLayer),

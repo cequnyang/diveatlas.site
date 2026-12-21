@@ -25,6 +25,10 @@
   const DOT_BOX = DOT + 3;
   const DOT_TEXT_GAP = 5;
   const DOT_STACK_GAP = 4;
+  // A name anchored to a marker or cluster stands this far outside its edge.
+  const ANCHOR_GAP = 4;
+  // A destination's centre within this of a marker's box is under that marker.
+  const ANCHOR_SLACK = 2;
   // Space kept between two labels, and from markers, the basemap's own text and the page chrome.
   const LABEL_GAP = 8;
   const MARKER_GAP = 6;
@@ -57,7 +61,18 @@
   // above, below. item.w x item.h is the text (name and "+N"); the dot never moves.
   const SIDES = ['right', 'left', 'above', 'below'];
   function textRect(item, side) {
-    const { x, y, w, h } = item;
+    const { x, y, w, h, anchor } = item;
+    if (anchor) {
+      // Under a marker or cluster: no dot of its own, the name stands against its edge.
+      const cx = (anchor.left + anchor.right) / 2;
+      const cy = (anchor.top + anchor.bottom) / 2;
+      let left = cx - w / 2;
+      let top = cy - h / 2;
+      if (side === 'right') left = anchor.right + ANCHOR_GAP;
+      else if (side === 'left') left = anchor.left - ANCHOR_GAP - w;
+      else top = side === 'above' ? anchor.top - ANCHOR_GAP - h : anchor.bottom + ANCHOR_GAP;
+      return { left, top, right: left + w, bottom: top + h };
+    }
     const reach = DOT / 2 + DOT_TEXT_GAP;
     const stack = DOT / 2 + DOT_STACK_GAP;
     let left;
@@ -73,6 +88,7 @@
   // The label's box: the dot and the text together.
   function labelBox(item, side) {
     const text = textRect(item, side);
+    if (item.anchor) return text;
     const r = DOT_BOX / 2;
     return {
       left: Math.min(text.left, item.x - r), top: Math.min(text.top, item.y - r),
@@ -98,7 +114,8 @@
       for (const side of SIDES) {
         const box = labelBox(item, side);
         if (box.left < edge || box.top < edge || box.right > width - edge || box.bottom > height - edge) continue;
-        if (obstacles.some(other => overlaps(box, other, other.pad ?? markerGap))) continue;
+        // Its own marker or cluster (the one it stands against) is not an obstacle.
+        if (obstacles.some(other => other !== item.anchor && overlaps(box, other, other.pad ?? markerGap))) continue;
         if (placed.some(other => overlaps(box, other.box, gap))) continue;
         placed.push({ item, box, side });
         break;
@@ -143,13 +160,27 @@
   // makes it wider, so place again with the wider boxes until the layout holds.
   // widthFor(item, n) gives an item's text width with n gathered (0: none).
   function layoutLabels(items, { width, height, obstacles = [], maxLabels = Infinity, widthFor = item => item.w, distance = ATTACH_DISTANCE, maxKm = ATTACH_KM }) {
-    const extra = new Map();
+    // Destinations under one marker or cluster share a single name: the one with the most
+    // sites, with the others gathered behind it as "+N".
+    const byAnchor = new Map();
+    const alone = [];
+    for (const item of items) {
+      if (!item.anchor) alone.push(item);
+      else byAnchor.set(item.anchor, [...(byAnchor.get(item.anchor) || []), item]);
+    }
+    const byRank = (a, b) => b.rank - a.rank || String(a.id).localeCompare(String(b.id));
+    items = [...alone, ...[...byAnchor.values()].map(list => {
+      const [lead, ...members] = list.sort(byRank);
+      return { ...lead, members };
+    })];
+    const extra = new Map(items.map(item => [item.id, item.members?.length || 0]));
     let placed = [];
     let groups = new Map();
     for (let round = 0; round < 4; round += 1) {
       const sized = items.map(item => ({ ...item, w: widthFor(item, extra.get(item.id) || 0) }));
       placed = placeLabels(sized, { width, height, obstacles, maxLabels });
       groups = attachUnplaced(sized, placed, { width, height, distance, maxKm });
+      for (const entry of placed) groups.set(entry.id, [...(entry.item.members || []), ...groups.get(entry.id)].sort(byRank));
       // Done once no placed label needs another width for its count.
       const stable = placed.every(entry => entry.item.w === widthFor(entry.item, groups.get(entry.id).length));
       for (const entry of placed) extra.set(entry.id, groups.get(entry.id).length);
@@ -163,7 +194,7 @@
       const item = { ...entry.item, w };
       const box = labelBox(item, entry.side);
       if (w > entry.item.w && (box.left < 2 || box.right > width - 2 || box.top < 2 || box.bottom > height - 2
-        || obstacles.some(other => overlaps(box, other, other.pad ?? MARKER_GAP))
+        || obstacles.some(other => other !== item.anchor && overlaps(box, other, other.pad ?? MARKER_GAP))
         || out.some(other => overlaps(box, other.box, LABEL_GAP)))) continue;
       out.push({ ...entry, ...textRect(item, entry.side), item, group, box });
     }
@@ -266,7 +297,7 @@
         for (const element of markerPane.querySelectorAll('.leaflet-marker-icon, .leaflet-interactive')) {
           const rect = element.getBoundingClientRect();
           if (!rect.width && !rect.height) continue;
-          boxes.push(relativeBox(rect, origin, MARKER_GAP, 'marker'));
+          boxes.push({ ...relativeBox(rect, origin, MARKER_GAP, 'marker'), icon: element.classList.contains('leaflet-marker-icon') });
         }
       }
       return boxes;
@@ -402,10 +433,13 @@
       const label = esc(copy.open.replace('{name}', item.name));
       const more = group.length ? `<span class="destination-map-label__more" aria-hidden="true">${esc(moreText(group.length))}</span>` : '';
       const link = `href="/regions/${esc(item.entry.p)}/" data-ui-action="destination_from_label" data-destination="${esc(item.entry.p)}"`;
+      // Under a marker or cluster the name stands against that marker's edge instead of a dot's.
+      const anchor = item.anchor;
+      const dot = anchor ? '' : `<a class="destination-map-label__dot" ${link} tabindex="-1" aria-hidden="true"></a>`;
+      const reach = anchor ? ` style="--dl-reach:${(anchor.right - anchor.left) / 2 + ANCHOR_GAP}px;--dl-stack:${(anchor.bottom - anchor.top) / 2 + ANCHOR_GAP}px"` : '';
       return L.divIcon({
-        className: `destination-map-label destination-map-label--${side}${nameSize < NAME_SIZE ? ' destination-map-label--compact' : ''}`,
-        html: `<a class="destination-map-label__dot" ${link} tabindex="-1" aria-hidden="true"></a>`
-          + `<a class="destination-map-label__text" ${link} aria-label="${label}">`
+        className: `destination-map-label destination-map-label--${side}${anchor ? ' destination-map-label--anchored' : ''}${nameSize < NAME_SIZE ? ' destination-map-label--compact' : ''}`,
+        html: `${dot}<a class="destination-map-label__text" ${link} aria-label="${label}"${reach}>`
           + `<span class="destination-map-label__name">${esc(item.name)}</span>${more}</a>`,
         iconSize: [0, 0],
         iconAnchor: [0, 0]
@@ -526,6 +560,34 @@
         selectRow(key);
       });
     }
+    // Desktop: the card keeps CHROME_GAP clear of the floating chrome (header, layers panel,
+    // legend, controls). It is moved the shortest way, horizontally or vertically, to a place
+    // that is clear and inside the map; the popup's own position is left alone (CSS translate).
+    function clearChrome() {
+      const element = popup?.getElement();
+      if (!element || !active || element.classList.contains('diveatlas-mobile-sheet')) return;
+      element.style.translate = '';
+      const origin = map.getContainer().getBoundingClientRect();
+      const box = relativeBox(element.getBoundingClientRect(), origin, 0, 'card');
+      const chrome = chromeObstacles(origin);
+      if (!chrome.some(other => overlaps(box, other, CHROME_GAP))) return;
+      const size = map.getSize();
+      const dxs = [0];
+      const dys = [0];
+      for (const other of chrome) {
+        dxs.push(other.right + CHROME_GAP - box.left, other.left - CHROME_GAP - box.right);
+        dys.push(other.bottom + CHROME_GAP - box.top, other.top - CHROME_GAP - box.bottom);
+      }
+      let best = null;
+      for (const dx of dxs) for (const dy of dys) {
+        const moved = { left: box.left + dx, right: box.right + dx, top: box.top + dy, bottom: box.bottom + dy };
+        if (moved.left < 4 || moved.top < 4 || moved.right > size.x - 4 || moved.bottom > size.y - 4) continue;
+        if (chrome.some(other => overlaps(moved, other, CHROME_GAP))) continue;
+        const cost = Math.abs(dx) + Math.abs(dy) * 1.2;
+        if (!best || cost < best.cost) best = { dx, dy, cost };
+      }
+      if (best && (best.dx || best.dy)) element.style.translate = `${best.dx}px ${best.dy}px`;
+    }
     function selectRow(key) {
       if (!active || !active.group.length || key === active.selected) return;
       const row = rowsOf(active).find(candidate => candidate.id === key);
@@ -568,6 +630,9 @@
       drawOutline(item);
       bindPopupElement();
       markActive();
+      // Managed placement may still pan the map: place the card against the chrome now and again shortly.
+      root.requestAnimationFrame?.(clearChrome);
+      setTimeout(clearChrome, 450);
       if (!previewed.has(item.id)) {
         previewed.add(item.id);
         root.DiveAtlasAnalytics?.track('ui_action', { kind: 'destination_label_preview', surface: mode });
@@ -670,6 +735,8 @@
       fontFamily = root.getComputedStyle(map.getContainer()).fontFamily || 'sans-serif';
       const compact = isCompact();
       nameSize = compact ? NAME_SIZE_COMPACT : NAME_SIZE;
+      const blockers = obstacles();
+      const markers = blockers.filter(box => box.icon);
       const items = [];
       for (const entry of entries) {
         // Use the world copy nearest the view centre.
@@ -679,20 +746,29 @@
         const name = displayName(entry, language);
         const item = { id: entry.key, entry, name, lat: entry.y, lng, x: point.x, y: point.y, h: nameSize, rank: active?.key === entry.key ? 1e9 : entry.s };
         item.w = textWidth(item, 0);
+        // A destination whose centre lies under a visible marker or cluster is represented by it.
+        let nearest = Infinity;
+        for (const box of markers) {
+          if (point.x < box.left - ANCHOR_SLACK || point.x > box.right + ANCHOR_SLACK || point.y < box.top - ANCHOR_SLACK || point.y > box.bottom + ANCHOR_SLACK) continue;
+          const d = Math.hypot(point.x - (box.left + box.right) / 2, point.y - (box.top + box.bottom) / 2);
+          if (d < nearest) { nearest = d; item.anchor = box; }
+        }
         items.push(item);
       }
       const placed = layoutLabels(items, {
-        width: size.x, height: size.y, obstacles: obstacles(),
+        width: size.x, height: size.y, obstacles: blockers,
         maxLabels: compact ? MAX_LABELS_COMPACT : MAX_LABELS,
         widthFor: (item, more) => textWidth(item, more)
       });
       // Panning keeps each label beside its destination: redraw only when the set changes.
-      const signature = `${language}|${nameSize}|${placed.map(({ item, group, side }) => `${item.id}:${item.lng}:${side}:${group.map(other => other.id).join('+')}`).join(',')}`;
+      const signature = `${language}|${nameSize}|${placed.map(({ item, group, side }) => `${item.id}:${item.lng}:${side}:${item.anchor ? `${Math.round((item.anchor.left + item.anchor.right) / 2 - item.x)},${Math.round((item.anchor.top + item.anchor.bottom) / 2 - item.y)},${Math.round(item.anchor.right - item.anchor.left)}` : ''}:${group.map(other => other.id).join('+')}`).join(',')}`;
       if (signature === shown) return;
       layer.clearLayers();
       shown = signature;
       for (const { item, group, side } of placed) {
-        const marker = L.marker([item.lat, item.lng], { pane: PANE, icon: labelIcon(item, group, side), interactive: false, keyboard: false });
+        // The icon's origin is the destination's point, or the centre of the marker it is anchored to.
+        const origin = item.anchor ? map.containerPointToLatLng([(item.anchor.left + item.anchor.right) / 2, (item.anchor.top + item.anchor.bottom) / 2]) : [item.lat, item.lng];
+        const marker = L.marker(origin, { pane: PANE, icon: labelIcon(item, group, side), interactive: false, keyboard: false });
         marker.addTo(layer);
         wire(marker.getElement(), item, group);
       }
@@ -712,6 +788,7 @@
     // and another popup closes it by itself). Programmatic moves, such as a sheet
     // centring its point, do not.
     map.on('dragstart click', () => { if (active) hidePreview(); });
+    map.on('moveend', () => { if (active) clearChrome(); });
     // On touch, a tap on open map only dismisses the preview sheet: it does not
     // also drop a location pin. Taps on markers, popups and controls go through as usual.
     map.getContainer().addEventListener('click', event => {
@@ -727,7 +804,7 @@
   }
 
   const api = { attach, placeLabels, attachUnplaced, layoutLabels, decodeHull, smooth, kmBetween, shortName, titleCase, visibleAtZoom,
-    MIN_ZOOM, MAX_ZOOM, ATTACH_KM, DOT_BOX, LABEL_GAP, MARKER_GAP, CHROME_GAP, BASEMAP_GAP, MAX_LABELS, MAX_LABELS_COMPACT, textRect, labelBox, SIDES };
+    MIN_ZOOM, MAX_ZOOM, ATTACH_KM, ANCHOR_GAP, DOT_BOX, LABEL_GAP, MARKER_GAP, CHROME_GAP, BASEMAP_GAP, MAX_LABELS, MAX_LABELS_COMPACT, textRect, labelBox, SIDES };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.DiveAtlasDestinationLabels = api;
 })(typeof window === 'object' ? window : globalThis);
