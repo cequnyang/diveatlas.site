@@ -194,6 +194,8 @@ test('layer toggles, temperature tabs and filters report key actions; scripted c
   fire('change', toggle, false);
   const tabButton = element({ dataset: { temperatureTab: 'profile' } });
   fire('click', element({ closest: s => s === '[data-temperature-tab]' ? tabButton : null }));
+  const speciesLink = element({ dataset: { siteSpeciesLink: 'whale-shark' } });
+  fire('click', element({ closest: s => s === 'a[data-site-species-link]' ? speciesLink : null }));
   const host = element({ id: 'diveLayerFilterFeaturePickerHost' });
   fire('change', element({ closest: s => s.startsWith('[id^="diveLayerFilter"]') ? host : null }));
   await new Promise(resolve => setTimeout(resolve, 1600));
@@ -201,6 +203,7 @@ test('layer toggles, temperature tabs and filters report key actions; scripted c
   assert.deepEqual(actions, [
     { lang: 'en', kind: 'layer', view: 'reef', action: 'off', surface: 'layers' },
     { lang: 'en', kind: 'popup-tab', view: 'temperature', action: 'profile' },
+    { lang: 'en', kind: 'species_from_site_page', view: 'whale-shark' },
     { lang: 'en', kind: 'filter', view: 'feature' }
   ]);
 });

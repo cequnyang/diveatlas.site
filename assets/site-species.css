@@ -1,0 +1,19 @@
+/* "Marine life recorded nearby" on static dive-site pages (tools/detail_page_extras.py).
+   Cards follow the destination pages' "Marine life recorded here" (assets/destination-overview.css). */
+.site-species { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
+.site-species-note { max-width: 78ch; margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.site-species-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; }
+.site-species-item { min-width: 0; padding: 12px 14px; border: 1px solid var(--line-soft, var(--line)); border-radius: 14px; background: var(--panel); }
+.site-species-item h3 { margin: 0; font-size: 15px; line-height: 1.35; font-weight: 550; }
+.site-species-item h3 a { color: var(--text); text-decoration: none; }
+.site-species-item h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.site-species-item p { margin: 2px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.site-species-item .site-species-item__season { color: var(--text); font-size: 13px; }
+.site-species-months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; gap: 3px; height: 48px; margin: 8px 0 0; padding: 0; list-style: none; }
+.site-species-months li { position: relative; height: 100%; }
+.site-species-months li::before { content: ""; position: absolute; right: 0; bottom: 14px; left: 0; height: max(2px, calc((100% - 14px) * var(--level) / 100)); border-radius: 3px 3px 0 0; background: var(--primary); opacity: .28; }
+.site-species-months li[data-peak]::before { opacity: .85; }
+.site-species-months span { position: absolute; right: 0; bottom: 0; left: 0; color: var(--muted); font-size: 10px; line-height: 12px; text-align: center; }
+.site-species-source { max-width: 78ch; margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+@media (max-width: 760px) { .site-species-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .site-species-list { grid-template-columns: minmax(0, 1fr); } }

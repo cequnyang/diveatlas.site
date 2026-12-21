@@ -169,7 +169,7 @@
   }
 
   // Key map and page actions, seen through the controls' own trusted events so
-  // the page code needs no calls. kind: layer, month, filter, popup-tab, scroll.
+  // the page code needs no calls. kind: layer, month, filter, popup-tab, scroll, species_from_site_page.
   function onChange(event) {
     if (!event.isTrusted) return;
     const target = event.target instanceof Element ? event.target : null;
@@ -192,6 +192,8 @@
     if (!event.isTrusted) return;
     const tab = event.target instanceof Element ? event.target.closest('[data-temperature-tab]') : null;
     if (tab) send('ui_action', { kind: 'popup-tab', view: 'temperature', action: tab.dataset.temperatureTab });
+    const species = event.target instanceof Element ? event.target.closest('a[data-site-species-link]') : null;
+    if (species) send('ui_action', { kind: 'species_from_site_page', view: species.dataset.siteSpeciesLink });
   }
   // How far down a dive-site page visitors read: 50% and 90%, once each.
   function watchScrollDepth() {

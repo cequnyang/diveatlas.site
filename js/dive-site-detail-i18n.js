@@ -1783,6 +1783,15 @@
       "hela året",
       "hele året"
     ]],
+    // "Marine life recorded nearby" (tools/detail_page_extras.py, renderSiteSpecies below).
+    ["Marine life recorded nearby", ["附近记录到的海洋生物", "Vida marina registrada cerca", "In der Nähe erfasste Meereslebewesen", "Faune marine observée à proximité", "近くで記録された海の生き物", "Vida marinha registada nas proximidades", "Vita marina registrata nelle vicinanze", "Морские обитатели, отмеченные поблизости", "근처에서 기록된 해양 생물", "Zeeleven waargenomen in de buurt", "Biota laut yang tercatat di sekitar", "Marint liv registrerat i närheten", "Liv i havet registrert i nærheten"]],
+    ["Wildlife that people have logged near this site. These are records from the surrounding area, not a promise you will see them on your dive.", ["人们在这个潜点附近记录到的野生动物。这些是周边区域的记录，并不保证你下水时一定能看到它们。", "Fauna que la gente ha registrado cerca de este sitio. Son registros de la zona circundante, no una promesa de que la verás en tu inmersión.", "Tiere, die Menschen in der Nähe dieses Platzes gemeldet haben. Das sind Funde aus der Umgebung, keine Garantie, dass du sie bei deinem Tauchgang siehst.", "Animaux signalés près de ce site. Ce sont des observations de la zone environnante, pas une promesse de les voir pendant votre plongée.", "このスポットの近くで記録された野生生物です。周辺エリアの記録であり、潜ったときに必ず会えることを約束するものではありません。", "Fauna que as pessoas registaram perto deste local. São registos da zona envolvente, não uma garantia de que os verá no seu mergulho.", "Fauna segnalata vicino a questo sito. Sono registrazioni dell’area circostante, non la promessa di vederla durante l’immersione.", "Животные, которых отмечали рядом с этим местом. Это данные по окрестностям, а не гарантия, что вы увидите их при погружении.", "이 포인트 근처에서 사람들이 기록한 야생 생물입니다. 주변 지역의 기록이며, 다이빙 중 반드시 볼 수 있다는 뜻은 아닙니다.", "Dieren die mensen in de buurt van deze plek hebben vastgelegd. Dit zijn waarnemingen uit de omgeving, geen garantie dat je ze tijdens je duik ziet.", "Satwa yang dicatat orang di dekat lokasi ini. Ini catatan dari area sekitar, bukan janji bahwa Anda akan melihatnya saat menyelam.", "Djur som människor har registrerat nära den här platsen. Det är fynd från omgivningen, inget löfte om att du ser dem under ditt dyk.", "Dyr som folk har registrert i nærheten av dette stedet. Dette er funn fra området rundt, ikke et løfte om at du ser dem på dykket ditt."]],
+    ["Sighted on {count} days", ["有 {count} 天记录到目击", "Avistado en {count} días", "An {count} Tagen gesichtet", "Observé {count} jours", "{count} 日の目撃記録", "Avistado em {count} dias", "Avvistato in {count} giorni", "Замечен в {count} дн.", "{count}일 관찰 기록", "Op {count} dagen gezien", "Terlihat pada {count} hari", "Sett {count} dagar", "Sett {count} dager"]],
+    ["Most sightings: {months}", ["目击最多：{months}", "Más avistamientos: {months}", "Die meisten Sichtungen: {months}", "Plus d’observations : {months}", "目撃が多い月：{months}", "Mais avistamentos: {months}", "Più avvistamenti: {months}", "Чаще всего: {months}", "가장 많이 관찰: {months}", "Meeste waarnemingen: {months}", "Paling sering terlihat: {months}", "Flest observationer: {months}", "Flest observasjoner: {months}"]],
+    ["Sighted in most months", ["大多数月份都有目击", "Avistado en la mayoría de los meses", "In den meisten Monaten gesichtet", "Observé la plupart des mois", "ほとんどの月で目撃", "Avistado na maioria dos meses", "Avvistato nella maggior parte dei mesi", "Встречается в большинстве месяцев", "대부분의 달에 관찰", "In de meeste maanden gezien", "Terlihat hampir setiap bulan", "Sett under de flesta månader", "Sett i de fleste måneder"]],
+    ["Days with a sighting, by month: {months}", ["按月统计的目击天数：{months}", "Días con avistamiento por mes: {months}", "Tage mit Sichtung nach Monat: {months}", "Jours avec observation, par mois : {months}", "月別の目撃日数：{months}", "Dias com avistamento, por mês: {months}", "Giorni con avvistamenti, per mese: {months}", "Дни с наблюдениями по месяцам: {months}", "월별 관찰 일수: {months}", "Dagen met een waarneming, per maand: {months}", "Hari dengan pengamatan, per bulan: {months}", "Dagar med observation per månad: {months}", "Dager med observasjon per måned: {months}"]],
+    ["Occurrence records from", ["目击记录来自", "Registros de presencia de", "Fundmeldungen von", "Données d’occurrence de", "出現記録の出典：", "Registos de ocorrência de", "Dati di presenza da", "Данные о находках:", "출현 기록 출처:", "Waarnemingsgegevens van", "Catatan kemunculan dari", "Fynddata från", "Funndata fra"]],
+    [", downloaded {date}: days with at least one sighting since {year} within {km} km of this site. Busier months partly reflect when more divers visit. Only species with a DiveAtlas guide are shown; each guide lists its sources and licences.", ["，下载于{date}：统计自{year}年以来、距本潜点{km}公里内至少有一次目击的天数。目击较多的月份也部分反映了潜水员较多的时段。仅显示有DiveAtlas物种指南的物种，各指南列出了数据来源与许可。", ", descargados el {date}: días con al menos un avistamiento desde {year} a menos de {km} km de este sitio de buceo. Los meses con más avistamientos reflejan en parte cuándo hay más buceadores. Solo se muestran especies con guía de DiveAtlas; cada guía indica sus fuentes y licencias.", ", abgerufen am {date}: Tage mit mindestens einer Sichtung seit {year} im Umkreis von {km} km um diesen Tauchplatz. Monate mit mehr Sichtungen spiegeln teils wider, wann mehr Taucher vor Ort sind. Gezeigt werden nur Arten mit einem DiveAtlas-Artenporträt; jedes nennt seine Quellen und Lizenzen.", ", téléchargées le {date} : jours avec au moins une observation depuis {year} à moins de {km} km de ce site de plongée. Les mois les plus riches reflètent en partie la fréquentation des plongeurs. Seules les espèces dotées d’un guide DiveAtlas sont affichées ; chaque guide cite ses sources et licences.", "（{date}取得）。{year}年以降、このダイビングスポットから{km}km以内で1回以上目撃された日数です。目撃の多い月はダイバーの多い時期も一部反映しています。DiveAtlasの種ガイドがある生き物のみを表示し、各ガイドに出典とライセンスを記載しています。", ", descarregados em {date}: dias com pelo menos um avistamento desde {year} a menos de {km} km deste local de mergulho. Os meses com mais avistamentos refletem em parte quando há mais mergulhadores. Só aparecem espécies com guia DiveAtlas; cada guia indica as fontes e licenças.", ", scaricati il {date}: giorni con almeno un avvistamento dal {year} entro {km} km da questo sito di immersione. I mesi con più avvistamenti riflettono in parte quando ci sono più subacquei. Sono mostrate solo le specie con una guida DiveAtlas; ogni guida indica fonti e licenze.", ", загружено {date}: дни хотя бы с одним наблюдением с {year} г. в пределах {km} км от этого места погружения. Месяцы с большим числом наблюдений отчасти отражают время, когда здесь больше дайверов. Показаны только виды с путеводителем DiveAtlas; в каждом указаны источники и лицензии.", " · {date} 다운로드. {year}년 이후 이 다이빙 포인트 {km}km 이내에서 한 번 이상 관찰된 날의 수입니다. 관찰이 많은 달은 다이버가 많은 시기도 일부 반영합니다. DiveAtlas 종 가이드가 있는 생물만 표시하며, 각 가이드에 출처와 라이선스가 있습니다.", ", gedownload op {date}: dagen met minstens één waarneming sinds {year} binnen {km} km van deze duikplek. Maanden met meer waarnemingen weerspiegelen deels wanneer er meer duikers zijn. Alleen soorten met een DiveAtlas-gids worden getoond; elke gids noemt zijn bronnen en licenties.", ", diunduh {date}: hari dengan setidaknya satu pengamatan sejak {year} dalam radius {km} km dari lokasi selam ini. Bulan dengan lebih banyak pengamatan sebagian mencerminkan saat penyelam lebih banyak. Hanya spesies dengan panduan DiveAtlas yang ditampilkan; setiap panduan mencantumkan sumber dan lisensinya.", ", hämtade {date}: dagar med minst en observation sedan {year} inom {km} km från den här dykplatsen. Månader med fler observationer speglar delvis när fler dykare är på plats. Endast arter med en DiveAtlas-guide visas; varje guide anger sina källor och licenser.", ", hentet {date}: dager med minst én observasjon siden {year} innen {km} km fra dette dykkestedet. Måneder med flere observasjoner gjenspeiler delvis når flere dykkere er der. Bare arter med en DiveAtlas-guide vises; hver guide oppgir kilder og lisenser."]]
   ];
 
   const translations = new Map(rows.map(([source, values]) => [source,
@@ -1963,15 +1972,66 @@
     }
   }
 
+  // "Marine life recorded nearby" (tools/detail_page_extras.py) is written in
+  // English at build time; its counts, months and source note are worded here.
+  function renderSiteSpecies() {
+    const section = document.querySelector('.site-species');
+    if (!section) return;
+    section.setAttribute('data-i18n-ignore', '');
+    const fill = (text, values) => text.replace(/\{(\w+)\}/g, (match, key) => key in values ? values[key] : match);
+    const heading = section.querySelector('#site-species-heading');
+    if (heading) heading.textContent = translate('Marine life recorded nearby');
+    const note = section.querySelector('.site-species-note');
+    if (note) {
+      if (!note.dataset.source) note.dataset.source = note.textContent.trim();
+      note.textContent = translate(note.dataset.source);
+    }
+    section.querySelectorAll('.site-species-item').forEach(item => {
+      const days = item.querySelector('.site-species-item__days');
+      if (days) days.textContent = fill(translate('Sighted on {count} days'), { count: Number(days.dataset.count).toLocaleString(languageKey(currentLanguage)) });
+      const season = item.querySelector('.site-species-item__season');
+      if (season?.dataset.siteSpeciesPeak) {
+        const months = season.dataset.siteSpeciesPeak.split(',').map(Number).filter(month => month >= 1 && month <= 12);
+        season.textContent = fill(translate('Most sightings: {months}'), { months: seasonRanges(months) });
+      } else if (season) {
+        season.textContent = translate('Sighted in most months');
+      }
+      const chart = item.querySelector('.site-species-months[data-counts]');
+      if (chart) {
+        const counts = chart.dataset.counts.split(',');
+        chart.setAttribute('aria-label', fill(translate('Days with a sighting, by month: {months}'),
+          { months: counts.map((count, index) => `${seasonMonth(index + 1, 'short')} ${count}`).join(', ') }));
+        chart.querySelectorAll('li span').forEach((label, index) => { label.textContent = seasonMonth(index + 1, 'narrow'); });
+      }
+    });
+    const source = section.querySelector('.site-species-source');
+    const intro = source?.querySelector('.site-species-source__intro');
+    const tail = source?.querySelector('.site-species-source__tail');
+    if (intro && tail) {
+      const { siteSpeciesDate: date, siteSpeciesYear: year, siteSpeciesKm: km } = section.dataset;
+      let formatted = date;
+      try { formatted = new Intl.DateTimeFormat(seasonLocale(), { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`)); } catch (_) {}
+      if (!tail.dataset.template) {
+        tail.dataset.template = tail.textContent.replace(/^, downloaded [^:]*:/, ', downloaded {date}:')
+          .replace(`since ${year} within ${km} km`, 'since {year} within {km} km');
+      }
+      if (!intro.dataset.source) intro.dataset.source = intro.textContent.trim();
+      intro.textContent = translate(intro.dataset.source);
+      tail.textContent = fill(translate(tail.dataset.template), { date: formatted, year, km });
+    }
+  }
+
   function setLanguage(language) {
     currentLanguage = language || document.documentElement.lang || 'en';
     visit(document);
     renderSeason();
+    renderSiteSpecies();
     updatePageTitle();
   }
 
   visit(document);
   renderSeason();
+  renderSiteSpecies();
   const observer = new MutationObserver(records => {
     const added = [];
     const changedAttributes = new Set();

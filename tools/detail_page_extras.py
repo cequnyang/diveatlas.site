@@ -10,6 +10,10 @@ only in the Pages artifact, like the other build-time extras:
   ``datasets/dive-site-monthly-ratings.json.gz``, which
   ``tools/build_site_monthly_ratings.js`` precomputes with the same sampling
   code as the rating card (the outlook grids themselves live in R2).
+* ``SiteSpecies`` adds "Marine life recorded nearby": the species GBIF.org has
+  sighting days for within a few km of the site, from ``datasets/site-species.json``
+  (``tools/build_site_species.py``, which needs the git-ignored GBIF cache; the
+  committed dataset does not).
 * ``NearbyFallback`` fills the "Nearby" recommendations of pages whose site has
   no recorded region, or is alone in it. The generator groups nearby sites by
   recorded region only, so those pages said "No nearby sites" even when other
@@ -297,3 +301,100 @@ def card_link(candidate: dict) -> str:
         "categories": {"features": "|".join(candidate.get("features") or [])},
         "characteristics": "",
     })
+
+
+SITE_SPECIES = Path("datasets/site-species.json")
+SITE_SPECIES_SCHEMA = "site-species-v1"
+SITE_SPECIES_STYLESHEET = "/assets/site-species.css?v=1"
+SITE_SPECIES_MARKER = 'class="detail-section site-species"'
+INTRO_END = re.compile(r'<p class="site-intro-detail">.*?</p>', re.S)
+SHORT_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def _species_card(slug: str, name: str, scientific: str, days: int, months: list[int] | None) -> str:
+    try:
+        from .destination_species import season
+    except ImportError:
+        from destination_species import season
+    season_line, chart = "", ""
+    if months:
+        kind, peaks = season(months)
+        if kind == "peak":
+            season_line = (f'<p class="site-species-item__season" data-site-species-peak="{",".join(str(m + 1) for m in peaks)}">'
+                           f'Most sightings: {month_ranges([m + 1 for m in peaks])}</p>')
+        elif kind == "spread":
+            season_line = '<p class="site-species-item__season" data-site-species-spread>Sighted in most months</p>'
+        top = max(months) or 1
+        summary = ", ".join(f"{SHORT_MONTHS[index]} {count}" for index, count in enumerate(months))
+        bars = "".join(
+            f'<li style="--level:{round(100 * count / top)}"{" data-peak" if index in peaks else ""}>'
+            f'<span>{SHORT_MONTHS[index][0]}</span></li>' for index, count in enumerate(months))
+        chart = (f'<ol class="site-species-months" role="img" data-counts="{",".join(map(str, months))}" '
+                 f'aria-label="Days with a sighting, by month: {summary}">{bars}</ol>')
+    return (f'<li class="site-species-item"><h3><a href="/species/{_text(slug)}/" data-site-species-link="{_text(slug)}">{_text(name)}</a></h3>'
+            f'<p><i>{_text(scientific)}</i></p>'
+            f'<p class="site-species-item__days" data-count="{days}">Sighted on {days:,} days</p>{season_line}{chart}</li>')
+
+
+class SiteSpecies:
+    """Species recorded near each dive site, limited to species whose page is published."""
+
+    def __init__(self, root: Path = ROOT) -> None:
+        self.installed = 0
+        path = root / SITE_SPECIES
+        self.table: list[list[str]] = []
+        self.sites: dict[str, list] = {}
+        self.source: dict = {}
+        if not path.is_file():
+            return
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        if payload.get("schema") != SITE_SPECIES_SCHEMA:
+            raise ValueError(f"{SITE_SPECIES} has an unknown schema.")
+        self.source, self.table, self.sites = payload["source"], payload["species"], payload["sites"]
+        self.published = {entry[0] for entry in self.table if (root / "species" / entry[0] / "index.html").is_file()}
+
+    def section(self, slug: str) -> str:
+        cards = []
+        for entry in self.sites.get(slug, ()):
+            species_slug, name, scientific = self.table[entry[0]]
+            if species_slug in self.published:
+                cards.append(_species_card(species_slug, name, scientific, entry[1], entry[2] if len(entry) > 2 else None))
+        if not cards:
+            return ""
+        source = self.source
+        year = str(source["filters"]["year"]).split(",")[0]
+        fetched = source["fetched"]
+        year_f, month_f, day_f = (int(part) for part in fetched.split("-"))
+        label = f"{SHORT_MONTHS[month_f - 1]} {day_f}, {year_f}"
+        km = source["radius_km"]
+        return (
+            f'<section {SITE_SPECIES_MARKER} id="site-species" aria-labelledby="site-species-heading" '
+            f'data-site-species-date="{_text(fetched)}" data-site-species-year="{_text(year)}" data-site-species-km="{_text(km)}">'
+            '<h2 id="site-species-heading">Marine life recorded nearby</h2>'
+            '<p class="site-species-note">Wildlife that people have logged near this site. These are records from the surrounding area, '
+            'not a promise you will see them on your dive.</p>'
+            f'<ul class="site-species-list">{"".join(cards)}</ul>'
+            '<p class="site-species-source"><span class="site-species-source__intro">Occurrence records from</span> <a href="https://www.gbif.org/" target="_blank" rel="noopener noreferrer">GBIF.org</a><span class="site-species-source__tail">, '
+            f'downloaded {label}: days with at least one sighting since {_text(year)} within {_text(km)} km of this site. '
+            'Busier months partly reflect when more divers visit. Only species with a DiveAtlas guide are shown; each guide lists its sources and licences.</span></p>'
+            '</section>'
+        )
+
+    def install(self, relative: Path, markup: str) -> str:
+        if not self.sites or SITE_SPECIES_MARKER in markup or relative.name != "index.html" or len(relative.parts) != 3:
+            return markup
+        section = self.section(relative.parts[1])
+        intro = INTRO_END.search(markup)
+        if not section or not intro:
+            return markup
+        self.installed += 1
+        return _insert_stylesheet_for(SITE_SPECIES_STYLESHEET, markup[:intro.end()] + "\n  " + section + markup[intro.end():])
+
+
+def _insert_stylesheet_for(stylesheet: str, markup: str) -> str:
+    if stylesheet.split("?")[0] in markup:
+        return markup
+    head_end = markup.find("</head>")
+    if head_end < 0:
+        return markup
+    return markup[:head_end] + f'  <link rel="stylesheet" href="{stylesheet}">\n' + markup[head_end:]
