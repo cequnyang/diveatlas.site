@@ -261,6 +261,35 @@ class SpeciesProfileBuildTests(unittest.TestCase):
         self.assertTrue(any(line.startswith("Dugong dugon: no conservation status") for line in log))
         self.assertFalse(any("summary/Whale_shark" in url for url in fetch.calls))
 
+    def test_status_and_article_missing_on_the_gbif_item_come_from_name_synonym_or_article_match(self):
+        sightings_payload = {"species": [{"scientific": "Sepia apama", "name": "Giant cuttlefish", "gbif_key": 5},
+                                         {"scientific": "Stegostoma fasciatum", "name": "Zebra shark", "gbif_key": 6}]}
+        photo = {"src": "x.jpg", "license": "CC BY 4.0"}
+        existing = {"schema": profiles.SCHEMA, "species": {"Sepia apama": {"photo": photo}, "Stegostoma fasciatum": {"photo": photo}}}
+        by_gbif = {"results": {"bindings": [{"g": {"value": "5"}, "x": {"value": "http://www.wikidata.org/entity/Q5"}}]}}
+        entity = "http://www.wikidata.org/entity/"
+        fallback = {"results": {"bindings": [
+            {"n": {"value": "Stegostoma fasciatum"}, "k": {"value": "3"}, "x": {"value": entity + "Q60"},
+             "a": {"value": "https://en.wikipedia.org/wiki/Zebra_shark"}},
+            {"n": {"value": "Stegostoma fasciatum"}, "k": {"value": "2"}, "x": {"value": entity + "Q61"},
+             "s": {"value": entity + "Q96377276"}},
+            {"n": {"value": "Sepia apama"}, "k": {"value": "1"}, "x": {"value": entity + "Q50"},
+             "s": {"value": entity + "Q719675"}, "a": {"value": "https://en.wikipedia.org/wiki/Giant_cuttlefish"}},
+        ]}}
+        fetch = fake_fetch([
+            ("P1420", fallback),
+            ("query.wikidata.org", by_gbif),
+            ("page/summary/Giant_cuttlefish", {"extract": "Big cuttlefish."}),
+            ("page/summary/Zebra_shark", {"extract": "Spotted shark."}),
+        ])
+        payload, log = profiles.update_profiles(sightings_payload, existing, fetch, "2026-12-20")
+        cuttlefish, shark = payload["species"]["Sepia apama"], payload["species"]["Stegostoma fasciatum"]
+        self.assertEqual((cuttlefish["conservation"]["code"], cuttlefish["conservation"]["url"]), ("NT", entity + "Q50"))
+        self.assertEqual(cuttlefish["description"]["text"], "Big cuttlefish.")
+        self.assertEqual((shark["conservation"]["code"], shark["conservation"]["url"]), ("EN", entity + "Q61"))
+        self.assertEqual(shark["description"]["text"], "Spotted shark.")
+        self.assertEqual(log, [])
+
     def test_existing_photo_is_kept_unless_refreshed_and_pinned_file_wins(self):
         sightings_payload = {"species": [{"scientific": "Rhincodon typus", "gbif_key": 1}]}
         kept = {"src": "https://upload.wikimedia.org/old.jpg"}

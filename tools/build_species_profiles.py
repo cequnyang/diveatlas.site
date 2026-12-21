@@ -47,6 +47,7 @@ WIKIPEDIA_TEXT_LICENSE = ("CC BY-SA 4.0", "https://creativecommons.org/licenses/
 IUCN_STATUS = {
     "Q211005": "LC", "Q719675": "NT", "Q278113": "VU", "Q11394": "EN",
     "Q219127": "CR", "Q239509": "EW", "Q237350": "EX", "Q3245245": "DD",
+    "Q96377276": "EN",  # the newer "endangered" status item many shark and ray entries now use
 }
 STATUS_LABELS = {
     "LC": "Least Concern", "NT": "Near Threatened", "VU": "Vulnerable", "EN": "Endangered",
@@ -114,6 +115,39 @@ def wikidata_items(gbif_keys: list[str], fetch: Fetch) -> dict[str, dict]:
             "category": value("c"),
         }
     return items
+
+
+def wikidata_fallback(species: list[dict], fetch: Fetch) -> dict[str, dict]:
+    """Scientific name -> {item, status, article} for species whose GBIF key found too little.
+
+    A species' GBIF key can sit on another item than the one holding its status or article (a renamed
+    species, a recently split one). This looks the species up by its scientific name, then through a
+    taxon synonym (P1420) of that name, then by an English Wikipedia article titled with its common
+    name, and takes each field from the first match in that order.
+    """
+    if not species:
+        return {}
+    def literal(text: str) -> str:
+        return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    values = " ".join(f"({literal(s['scientific'])} {literal(s.get('name') or s['scientific'])}@en)" for s in species)
+    query = ("SELECT ?n ?k ?x ?s ?a WHERE { VALUES (?n ?t) { " + values + " } "
+             "{ ?x wdt:P225 ?n. BIND(1 AS ?k) } UNION "
+             "{ ?y wdt:P225 ?n. { ?y wdt:P1420 ?x } UNION { ?x wdt:P1420 ?y } BIND(2 AS ?k) } UNION "
+             "{ ?w schema:about ?x; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?t. BIND(3 AS ?k) } "
+             "OPTIONAL { ?x wdt:P141 ?s } "
+             "OPTIONAL { ?a schema:about ?x; schema:isPartOf <https://en.wikipedia.org/> } }")
+    payload = fetch("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(query))
+    rows = [row for row in payload["results"]["bindings"] if "n" in row and "x" in row]
+    rows.sort(key=lambda row: int(row.get("k", {}).get("value", 9)))
+    found: dict[str, dict] = {}
+    for row in rows:
+        entry = found.setdefault(row["n"]["value"], {})
+        status = IUCN_STATUS.get(row.get("s", {}).get("value", "").rsplit("/", 1)[-1])
+        if status and "status" not in entry:
+            entry.update(status=status, status_item=row["x"]["value"])
+        if row.get("a") and "article" not in entry:
+            entry["article"] = row["a"]["value"]
+    return found
 
 
 IMAGEINFO = {"prop": "imageinfo", "iiprop": "url|size|mime|extmetadata", "iiurlwidth": str(THUMB_WIDTH)}
@@ -208,11 +242,21 @@ def update_profiles(sightings: dict, profiles: dict, fetch: Fetch, today: str,
     entries = dict(profiles.get("species", {}))
     species = sightings["species"]
     wikidata = wikidata_items([str(s["gbif_key"]) for s in species], fetch)
+    short = [s for s in species if (not wikidata.get(str(s["gbif_key"]), {}).get("status")
+                                    and not (entries.get(s["scientific"]) or {}).get("conservation"))
+             or (not wikidata.get(str(s["gbif_key"]), {}).get("article")
+                 and not ((entries.get(s["scientific"]) or {}).get("description") or {}).get("text"))]
+    fallback = wikidata_fallback(short, fetch)
     log = []
     for item in species:
         scientific = item["scientific"]
         entry = dict(entries.get(scientific) or {})
-        found = wikidata.get(str(item["gbif_key"]), {})
+        found = dict(wikidata.get(str(item["gbif_key"]), {}))
+        extra = fallback.get(scientific, {})
+        if not found.get("status") and extra.get("status"):
+            found["status"], found["item"] = extra["status"], extra["status_item"]
+        if not found.get("article") and extra.get("article"):
+            found["article"] = extra["article"]
         if found.get("status"):
             entry["conservation"] = {"code": found["status"], "source": "IUCN Red List", "via": "Wikidata",
                                      "url": found["item"], "checked": today}

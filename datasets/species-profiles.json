@@ -9,8 +9,9 @@
    "conservation": {
     "code": "EN",
     "source": "IUCN Red List",
-    "via": "English Wikipedia taxobox",
-    "checked": "2026-12-16"
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q80378",
+    "checked": "2026-12-20"
    },
    "photo": {
     "file": "File:Whale shark Georgia aquarium.jpg",
@@ -32,8 +33,9 @@
    "conservation": {
     "code": "EN",
     "source": "IUCN Red List",
-    "via": "English Wikipedia taxobox",
-    "checked": "2026-12-16"
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q321976",
+    "checked": "2026-12-20"
    },
    "photo": {
     "file": "File:Manta birostris-Thailand3.jpg",
@@ -57,7 +59,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q46459944",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "photo": {
     "file": "File:Reef manta ray (Manta alfredi) - 49878449092.jpg",
@@ -82,7 +84,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q873701",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "photo": {
     "file": "File:Corl0184 (27688326114).jpg",
@@ -106,7 +108,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q757353",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "photo": {
     "file": "File:Great hammerhead feeding, Bimini.jpg",
@@ -131,7 +133,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q695344",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "photo": {
     "file": "File:Whitetip-reef-shark.jpg",
@@ -155,7 +157,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q199458",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "photo": {
     "file": "File:Green sea turtle (Chelonia mydas) Moorea.jpg",
@@ -203,7 +205,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q129544",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "photo": {
     "file": "File:Dugong. Seekuh. Дюгонь. Rotes Meer.. DSCF0900WI.jpg",
@@ -228,7 +230,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q192285",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "photo": {
     "file": "File:Mola mola.jpg",
@@ -250,8 +252,9 @@
    "conservation": {
     "code": "EN",
     "source": "IUCN Red List",
-    "via": "English Wikipedia taxobox",
-    "checked": "2026-12-16"
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q179377",
+    "checked": "2026-12-20"
    },
    "photo": {
     "file": "File:Cheilinus undulatus - R Vasconcellos - 582969181.jpeg",
@@ -275,7 +278,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q244011",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "photo": {
     "file": "File:Hippocampus bargibanti (21800451905).jpg",
@@ -299,7 +302,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q77062",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "photo": {
     "file": "File:Synchiropus splendidus 02.JPG",
@@ -320,7 +323,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q188212",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The tiger shark is a species of ground shark, and the only extant member of the genus Galeocerdo and family Galeocerdonidae. It is a large predator, with females capable of attaining a length of over 5 m. Populations are found in many tropical and temperate waters, especially around central Pacific islands.",
@@ -351,7 +354,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q129026",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The great white shark, also known as the white shark, white pointer, or great white, is a large shark. It is closely related to the mako sharks, the porbeagle, and the salmon shark. It is a robustly built species with a grayish upperside and a white underside.",
@@ -382,7 +385,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q625161",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The sand tiger shark, also commonly known as the spotted ragged-tooth shark in South Africa, grey nurse shark in Australia, or blue-nurse sand tiger in India, is a species of shark that inhabits subtropical and temperate waters worldwide. It inhabits the continental shelf, from sandy shorelines and submerged reefs to a depth of around 191 m (627 ft). They dwell in the waters of East Asia, Australia, Western and Southern Africa, the Red sea, and the east coasts of North and South America.",
@@ -429,6 +432,13 @@
     "license": "CC BY-SA 3.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
     "checked": "2026-12-18"
+   },
+   "conservation": {
+    "code": "EN",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q163523",
+    "checked": "2026-12-20"
    }
   },
   "Carcharhinus melanopterus": {
@@ -437,7 +447,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q726384",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The blacktip reef shark is a species of requiem shark, in the family Carcharhinidae, which can be easily identified by the prominent black tips on its fins. Among the most abundant sharks inhabiting the tropical coral reefs of the Indian and Pacific Oceans, this species prefers shallow, inshore waters. Its exposed first dorsal fin is a common sight in the region.",
@@ -468,7 +478,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q190469",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The bull shark, also known as the Zambezi shark in Africa and Lake Nicaragua shark in Nicaragua, is a species of requiem shark commonly found worldwide in warm, shallow waters along coasts and in rivers. It is known for its aggressive nature, and presence mainly in warm, shallow brackish and freshwater systems including estuaries and (usually) lower reaches of rivers. Their aggressive nature has led to ongoing shark-culling efforts near beaches to protect beachgoers, which is one of the causes of bull shark populations continuing to decrease.",
@@ -499,7 +509,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q318090",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The oceanic whitetip shark is a large requiem shark inhabiting the pelagic zone of tropical and warm temperate seas. It has a stocky body and iconic elongated rounded fins, with white tips. The species is typically solitary, though they may gather in large numbers at food concentrations.",
@@ -530,7 +540,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q83722",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The Galapagos shark is a species of requiem shark, in the family Carcharhinidae, found worldwide. It favors clear reef environments around oceanic islands, where it is often the most abundant shark species. A large species that often reaches 3.0 m (9.8 ft), the Galapagos reef shark has a typical fusiform \"reef shark\" shape and is very difficult to distinguish from the dusky shark and the grey reef shark.",
@@ -561,7 +571,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q252029",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The silky shark, also known by numerous names such as blackspot shark, gray whaler shark, olive shark, ridgeback shark, sickle shark, sickle-shaped shark and sickle silk shark, is a species of requiem shark, in the family Carcharhinidae, named for the smooth texture of its skin. It is one of the most abundant sharks in the pelagic zone, and can be found around the world in tropical waters. Highly mobile and migratory, this shark is most often found over the edge of the continental shelf down to 50 m (164 ft).",
@@ -608,6 +618,13 @@
     "license": "CC BY-SA 3.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
     "checked": "2026-12-18"
+   },
+   "conservation": {
+    "code": "EN",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q592165",
+    "checked": "2026-12-20"
    }
   },
   "Negaprion brevirostris": {
@@ -616,7 +633,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q206495",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The lemon shark is a species of requiem shark from the family Carcharhinidae, known for its yellowish skin, which inspires its common name.",
@@ -647,7 +664,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q756859",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The nurse shark is an elasmobranch fish in the family Ginglymostomatidae. The conservation status of the nurse shark is globally assessed as vulnerable in the IUCN List of Threatened Species. They are considered to be a species of least concern in the United States and in The Bahamas, but considered to be near threatened in the western Atlantic Ocean because of their vulnerable status in South America and reported threats throughout many areas of Central America and the Caribbean.",
@@ -694,6 +711,13 @@
     "license": "CC BY-SA 2.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
     "checked": "2026-12-18"
+   },
+   "conservation": {
+    "code": "EN",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q107055371",
+    "checked": "2026-12-20"
    }
   },
   "Alopias vulpinus": {
@@ -702,7 +726,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q618595",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The common thresher, also known as Atlantic thresher, is the largest species of thresher shark, family Alopiidae, reaching 6 m (20 ft) in length. About half of its length consists of the elongated upper lobe of its caudal fin. With a streamlined body, short pointed snout, and modestly sized eyes, the common thresher resembles the pelagic thresher.",
@@ -733,7 +757,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q26337",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The blue shark, also known as the great blue shark, is a species of requiem shark in the family Carcharhinidae which inhabits deep waters in the world's temperate and tropical oceans. It is the only living species of genus Prionace. An extinct species, P. clarki, is known from teeth from California of the Late Pliocene.",
@@ -780,6 +804,13 @@
     "license": "CC BY-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
     "checked": "2026-12-18"
+   },
+   "conservation": {
+    "code": "EN",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q192158",
+    "checked": "2026-12-20"
    }
   },
   "Aetobatus narinari": {
@@ -804,6 +835,13 @@
     "license": "CC BY 2.0",
     "license_url": "https://creativecommons.org/licenses/by/2.0",
     "checked": "2026-12-18"
+   },
+   "conservation": {
+    "code": "EN",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q655565",
+    "checked": "2026-12-20"
    }
   },
   "Hypanus americanus": {
@@ -812,7 +850,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q28927075",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "photo": {
     "file": "File:Hypanus americanus 338802145.jpg",
@@ -825,6 +863,16 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0",
     "checked": "2026-12-18"
+   },
+   "description": {
+    "text": "The southern stingray is a whiptail stingray found in tropical and subtropical waters of the Western Atlantic Ocean from New Jersey to southern Brazil. It has a flat, diamond-shaped disc, with a mud brown, olive, and grey dorsal surface and white underbelly. The barb on its tail is serrated and covered in a venomous mucus, used for self-defense.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Southern stingray",
+     "url": "https://en.wikipedia.org/wiki/Southern_stingray",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
    }
   },
   "Taeniura lymma": {
@@ -833,7 +881,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q964954",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The bluespotted ribbontail ray is a species of stingray in the family Dasyatidae. Found from the intertidal zone to a depth of 30 m (100 ft), this species is common throughout the tropical Indian and western Pacific Oceans in nearshore, coral reef–associated habitats. It is a fairly small ray, not exceeding 35 cm (14 in) in width, with a mostly smooth, oval pectoral fin disc, large protruding eyes, and a relatively short and thick tail with a deep fin fold underneath.",
@@ -864,7 +912,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q379732",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The California sea lion is a coastal eared seal native to western North America. It is one of six species of sea lions. Its natural habitat ranges from southeast Alaska to central Mexico, including the Gulf of California.",
@@ -895,7 +943,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q466597",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "Arctocephalus pusillus, commonly known as the Afro-Australian fur seal, or brown fur seal is a species of fur seal. The species is often referred to as the Cape fur seal, although this name is also used specifically for the nominate subspecies, A. p. pusillus, of southern Africa. The other subspecies, A. p. doriferus, is found in Australia and is known as the Australian fur seal.",
@@ -926,7 +974,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q27370",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The grey seal, or gray seal in the United States, is a large seal of the family Phocidae, which are commonly referred to as \"true seals\" or \"earless seals\". The only species classified in the genus Halichoerus, it is found on both shores of the North Atlantic Ocean. The name Halichoerus grypus is taken from Ancient Greek via Latin, and means \"hook-nosed sea pig\".",
@@ -957,7 +1005,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q40261",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The West Indian manatee, also known as the North American manatee, is a large, aquatic mammal native to warm coastal areas of the Caribbean, from the Eastern United States to northern Brazil. Living alone or in herds, it feeds on underwater plants and uses its whiskers to navigate. It is divided into two subspecies, the Florida manatee in the United States and the Antillean manatee in the Caribbean, of which the Florida manatee is classified as threatened and the Antillean manatee is classified as endangered; both face pressure from habitat loss, pollution, and other human activity.",
@@ -988,7 +1036,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q174199",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The common bottlenose dolphin or Atlantic bottlenose dolphin is one of three species of bottlenose dolphin in the genus Tursiops. While formerly known simply as the bottlenose dolphin, this term is now applied to the genus Tursiops as a whole. As considerable genetic variation has been described within this species, even between neighboring populations, many experts think additional species may be recognized and split out.",
@@ -1019,7 +1067,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q649513",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The spinner dolphin is a small dolphin found in off-shore tropical waters around the world. It is famous for its acrobatic displays in which it rotates around its longitudinal axis as it leaps through the air. It is a member of the family Delphinidae of toothed whales.",
@@ -1056,6 +1104,23 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0",
     "checked": "2026-12-18"
+   },
+   "conservation": {
+    "code": "NT",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q1632342",
+    "checked": "2026-12-20"
+   },
+   "description": {
+    "text": "The giant cuttlefish, also known as the Australian giant cuttlefish, is the world's largest cuttlefish species, growing to 50 cm (20 in) in mantle length and up to 100 cm (39 in) in total length. They can weigh over 10.5 kg (23 lb). Like all cuttlefish species, the giant cuttlefish has eight arms and two feeding tentacles, as well as blue blood and three hearts.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Giant cuttlefish",
+     "url": "https://en.wikipedia.org/wiki/Giant_cuttlefish",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
    }
   },
   "Metasepia pfefferi": {
@@ -1080,6 +1145,13 @@
     "license": "CC BY 2.0",
     "license_url": "https://creativecommons.org/licenses/by/2.0",
     "checked": "2026-12-18"
+   },
+   "conservation": {
+    "code": "DD",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q1754577",
+    "checked": "2026-12-20"
    }
   },
   "Enteroctopus dofleini": {
@@ -1088,7 +1160,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q912404",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The giant Pacific octopus, also known as the North Pacific giant octopus, is a large marine cephalopod belonging to the genus Enteroctopus and Enteroctopodidae family.",
@@ -1119,7 +1191,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q132999",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The mimic octopus is a species of octopus from the Indo-Pacific region. Like other octopuses, it uses its chromatophores to disguise itself. It is noteworthy for being able to impersonate a wide variety of other marine animals.",
@@ -1174,7 +1246,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q1120403",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The common seadragon or weedy seadragon is a marine fish of the order Syngnathiformes, which also includes the similar pipefishes, seahorses, and trumpetfishes among other species. Adult common seadragons are a reddish colour, with yellow and purple striped markings; they have small, leaf-like appendages that resemble kelp or seaweed fronds, providing camouflage, as well as a number of short spines for protection. As with seahorses and the other syngnathids, the seadragon has a similarly tubular snout and a fused, toothless jaw into which it captures small invertebrate prey at lightning speed.",
@@ -1205,7 +1277,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q1920243",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The Atlantic goliath grouper, the jewfish or itajara, is a saltwater fish of the grouper family and one of the largest species of bony fish. The species can be found in the West Atlantic ranging from northeastern Florida, south throughout the Gulf of Mexico and the Caribbean Sea, and along South America to Brazil. In the East Pacific it ranges from Mexico to Peru.",
@@ -1236,7 +1308,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q2343773",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The green humphead parrotfish is the largest species of parrotfish, growing to lengths of 1.3 m (4.3 ft) and weighing up to 46 kg (101 lb), though some sources report a total length of 1.5 m and weight of 75 kg (165 lb). It is the only species in the monotypic genus Bolbometopon. Fossil remains of Bolbometopon sp. are known from the Late Miocene of Sri Lanka.",
@@ -1267,7 +1339,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q917209",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The ribbon eel, also known as the leaf-nosed moray eel or bernis eel, is a species of moray eel, the only member of the genus Rhinomuraena. The ribbon eel is found in sand burrows and reefs in the Indo-Pacific Ocean. Although generally placed in the moray eel family Muraenidae, it has several distinctive features leading some to place it in its own family, Rhinomuraenidae.",
@@ -1304,6 +1376,23 @@
     "license": "CC BY-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
     "checked": "2026-12-18"
+   },
+   "conservation": {
+    "code": "LC",
+    "source": "IUCN Red List",
+    "via": "Wikidata",
+    "url": "http://www.wikidata.org/entity/Q1115448",
+    "checked": "2026-12-20"
+   },
+   "description": {
+    "text": "Commerson's frogfish or the giant frogfish, Antennarius commerson, is a species of euryhaline ray-finned fish belonging to the family Antennariidae, the frogfishes. This fish is found in the Indo-Pacific region.",
+    "source": {
+     "name": "Wikipedia",
+     "title": "Commerson's frogfish",
+     "url": "https://en.wikipedia.org/wiki/Commerson%27s_frogfish",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
    }
   },
   "Megaptera novaeangliae": {
@@ -1312,7 +1401,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q132905",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The humpback whale is a species of baleen whale. It is a rorqual and is the only species in the genus Megaptera. Adults range in length from 14–17 m (46–56 ft) and weigh up to 40 metric tons.",
@@ -1343,7 +1432,7 @@
     "source": "IUCN Red List",
     "via": "Wikidata",
     "url": "http://www.wikidata.org/entity/Q192095",
-    "checked": "2026-12-19"
+    "checked": "2026-12-20"
    },
    "description": {
     "text": "The loggerhead sea turtle, loggerhead turtle or loggerhead, is a species of sea turtle distributed throughout the world. It is a marine reptile, belonging to the family Cheloniidae. The average loggerhead measures around 90 cm (35 in) in carapace length when fully grown.",
