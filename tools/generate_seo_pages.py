@@ -1452,6 +1452,12 @@ def build(args: argparse.Namespace) -> dict[str, object]:
     ET.indent(urlset, space="  ")
     xml = ET.tostring(urlset, encoding="unicode", xml_declaration=False)
     SITEMAP.write_text('<?xml version="1.0" encoding="UTF-8"?>\n' + xml + "\n", encoding="utf-8", newline="\n")
+    # Destinations recorded under several country spellings share one page; the others redirect to it.
+    try:
+        from .destination_index import write_redirects
+    except ImportError:
+        from destination_index import write_redirects
+    write_redirects(regions, ROOT)
 
     return {
         "site_count": len(selected),

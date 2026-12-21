@@ -3,7 +3,7 @@
 // the first area search, site popup or destination label, never on first load.
 (function (root) {
   'use strict';
-  const INDEX_URL = '/regions/destination-index.json?v=1';
+  const INDEX_URL = '/regions/destination-index.json?v=2';
   const copy = {
     en: { guide: 'Guide →', open: 'Open {name} guide →', line: '{place} · guide →', nearby: 'Marine life recorded nearby', best: 'Best months' },
     zh: { guide: '指南 →', open: '打开{name}指南 →', line: '{place} · 指南 →', nearby: '附近记录到的海洋生物', best: '最佳月份' },
@@ -27,18 +27,21 @@
   const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const text = lang => copy[lang] || copy[String(lang || '').split('-')[0]] || copy.en;
   let destinations = null;
+  // Keys of destinations folded into another (same place, another country spelling) -> that destination's key.
+  let aliases = {};
   let loading = null;
 
   // Resolves to the index (or null if it cannot be fetched); fetched once.
   function load() {
     loading ||= (root.fetch ? root.fetch(INDEX_URL).then(response => response.ok ? response.json() : null) : Promise.resolve(null))
-      .then(data => { destinations = data?.destinations || null; return destinations; })
+      .then(data => { destinations = data?.destinations || null; aliases = data?.aliases || {}; return destinations; })
       .catch(() => { loading = null; return null; });
     return loading;
   }
   // Synchronous; null until load() has finished or when the place has no destination page.
   function find(country, region) {
-    const entry = destinations?.[keyOf(country, region)];
+    const key = keyOf(country, region);
+    const entry = destinations?.[key] || destinations?.[aliases[key]];
     return entry ? { ...entry, href: `/regions/${entry.p}/` } : null;
   }
   const speciesName = slug => { const words = String(slug).replace(/-/g, ' '); return words.charAt(0).toUpperCase() + words.slice(1); };

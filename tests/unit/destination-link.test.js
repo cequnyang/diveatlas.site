@@ -33,6 +33,9 @@ test('lookup matches country and region the way the map names them', async () =>
   assert.equal(links.find('Vlorë'.toUpperCase() && 'Albania', 'VLORE')?.href, '/regions/albania/vlore/');
   assert.equal(links.find('Mexico', 'Nowhere Bay'), null);
   assert.equal(links.find('', ''), null);
+  // A place recorded under another country spelling links to the page it was folded into.
+  assert.equal(links.find('United States of America', 'California')?.href, '/regions/united-states/california/');
+  assert.equal(links.find('Netherlands', 'Curaçao')?.href, '/regions/curacao/curacao/');
 });
 
 test('area search regions resolve through the same key', () => {
