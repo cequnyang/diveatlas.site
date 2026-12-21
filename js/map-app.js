@@ -16301,12 +16301,15 @@ function closeShareDialog() {
     destinationLabelsRequested = true;
     // Wait for an idle moment so the first map data is not kept waiting.
     const idle = window.requestIdleCallback?.bind(window) || (callback => setTimeout(callback, 1200));
-    new Promise(resolve => idle(resolve, { timeout: 3000 })).then(() => import('./destination-labels.js?v=3')).then(() => {
+    new Promise(resolve => idle(resolve, { timeout: 3000 })).then(() => import('./destination-labels.js?v=5')).then(() => {
       destinationLabels = window.DiveAtlasDestinationLabels.attach({
         map, L,
         visible: () => layerVisibility.dive && map.hasLayer(diveSiteLayer),
         lang: () => currentLanguageChoice,
-        obstaclePanes: ['diveSitePane', 'speciesPane', 'fishDensityPane', 'diveSiteJumpPointerPane']
+        obstaclePanes: ['diveSitePane', 'speciesPane', 'fishDensityPane', 'diveSiteJumpPointerPane'],
+        // The preview is a map popup like a site's: the same glass, placement and mobile sheet.
+        createPopup: options => createMapInfoPopup(options),
+        openPopup: (ownerKey, popup, latlng) => openManagedPopup(ownerKey, popup, latlng)
       });
       destinationLabels.sync();
     }, error => { destinationLabelsRequested = false; console.warn('Destination labels unavailable:', error); });

@@ -59,21 +59,42 @@ test('outlines decode from offsets in hundredths of a degree, shifted to the sho
   assert.ok(rounded.every(([a, b]) => a > 0 && a < 1 && b > 0 && b < 1 || a === 0 || b === 0 || a === 1 || b === 1));
 });
 
-test('the preview card sits beside its label, clear of markers and other labels when it can be', () => {
-  const anchor = { left: 400, top: 300, right: 480, bottom: 333 };
-  const card = { w: 240, h: 160 };
-  const free = labels.placeCard(anchor, card, { width: 1200, height: 800 });
-  assert.equal(free.left, 488);
-  const marker = { left: 500, top: 300, right: 540, bottom: 340 };
-  const left = labels.placeCard(anchor, card, { width: 1200, height: 800, obstacles: [marker] });
-  assert.equal(left.left, 400 - 8 - 240);
-  // At the right edge it stays on the map and never covers its own label.
-  const edge = labels.placeCard({ left: 1100, top: 300, right: 1190, bottom: 333 }, card, { width: 1200, height: 800 });
-  assert.ok(edge.left + card.w <= 1192 && edge.left + card.w <= 1100);
-  // Covering a label beats covering a marker.
-  const everywhere = [{ left: 488, top: 200, right: 730, bottom: 335 }, { left: 150, top: 200, right: 392, bottom: 335 }, { left: 320, top: 340, right: 560, bottom: 510 }];
-  const spot = labels.placeCard(anchor, card, { width: 1200, height: 800, obstacles: everywhere.slice(0, 2), labels: everywhere.slice(2) });
-  assert.equal(spot.top, 341);
+test('labels keep 10px from each other and 6px from markers, and stop at the cap', () => {
+  const row = Array.from({ length: 20 }, (_, i) => item(`d${i}`, 60 + i * 40, 300, 100 - i));
+  const placed = labels.placeLabels(row, { width: 1000, height: 600 });
+  for (const a of placed) for (const b of placed) {
+    if (a === b) continue;
+    const A = boxOf(a), B = boxOf(b);
+    const gapX = Math.max(B.left - A.right, A.left - B.right), gapY = Math.max(B.top - A.bottom, A.top - B.bottom);
+    assert.ok(Math.max(gapX, gapY) >= labels.LABEL_GAP, `${a.id} too close to ${b.id}`);
+  }
+  const marker = { left: 200, top: 190, right: 240, bottom: 230 };
+  const [near] = labels.placeLabels([item('a', 220, 210, 5)], { width: 800, height: 600, obstacles: [marker] });
+  const box = boxOf(near);
+  assert.ok(Math.max(box.left - marker.right, marker.left - box.right, box.top - marker.bottom, marker.top - box.bottom) >= labels.MARKER_GAP);
+  const many = Array.from({ length: 30 }, (_, i) => item(`m${i}`, 40 + (i % 6) * 150, 40 + Math.floor(i / 6) * 110, 50 - i));
+  assert.equal(labels.placeLabels(many, { width: 1000, height: 700, maxLabels: 12 }).length, 12);
+  assert.deepEqual(labels.placeLabels(many, { width: 1000, height: 700, maxLabels: 6 }).map(entry => entry.id), ['m0', 'm1', 'm2', 'm3', 'm4', 'm5']);
+});
+
+test('dense destinations gather under the nearest label within 120px as +N, largest first', () => {
+  const widthFor = (entry, more) => 60 + (more ? 4 + 8 * String(more).length + 8 : 0);
+  const items = [
+    item('big', 300, 300, 90), item('two', 300, 420, 40), item('near', 310, 440, 20), item('mid', 300, 340, 15),
+    item('far', 700, 300, 10), item('lost', 300, 590, 5), item('off', -50, 300, 1)
+  ];
+  // Room for two labels: the rest gather under the nearest one or stay hidden.
+  const placed = labels.layoutLabels(items, { width: 800, height: 620, maxLabels: 2, widthFor });
+  const group = id => placed.find(entry => entry.id === id).group.map(other => other.id);
+  assert.deepEqual(placed.map(entry => entry.id).sort(), ['big', 'two']);
+  assert.deepEqual(group('big'), ['mid']);
+  assert.deepEqual(group('two'), ['near']);
+  // A label with a group is sized for its "+N".
+  assert.equal(placed[0].item.w, widthFor(null, 1));
+  // Too far from any label (far, lost), or off the map (off): hidden.
+  assert.ok(!placed.flatMap(entry => entry.group).some(other => ['lost', 'off', 'far'].includes(other.id)));
+  const one = labels.layoutLabels(items, { width: 800, height: 620, maxLabels: 1, widthFor });
+  assert.deepEqual(one[0].group.map(other => other.id), ['two', 'mid']);
 });
 
 test('country lookup keys read as names', () => {
@@ -83,8 +104,8 @@ test('country lookup keys read as names', () => {
 
 test('label sizes in the code match the label CSS', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(html, /\.destination-map-label__name \{ font-size:14px; line-height:17px; font-weight:600; letter-spacing:\.2px;/);
-  assert.match(html, /\.destination-map-label__meta \{ font-size:11px; line-height:14px; font-weight:600;/);
-  assert.match(html, /\.destination-map-label a \{[^}]*padding:1px 3px;/);
-  assert.equal(labels.LABEL_HEIGHT, 17 + 14 + 2);
+  assert.match(html, /\.destination-map-label__name \{ font-size:12px; line-height:15px; font-weight:600; letter-spacing:\.1px;/);
+  assert.match(html, /\.destination-map-label__more \{ font-size:11px; line-height:15px; font-weight:600;/);
+  assert.match(html, /\.destination-map-label a \{[^}]*gap:4px;[^}]*padding:1px 3px;/);
+  assert.equal(labels.LABEL_HEIGHT, 15 + 2);
 });

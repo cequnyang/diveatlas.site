@@ -13,8 +13,22 @@ async function openMap(page, query = '') {
 const setView = (page, lat, lng, zoom) =>
   page.evaluate(([lat, lng, zoom]) => window.__DIVEATLAS_TEST__.map.setView([lat, lng], zoom, { animate:false }), [lat, lng, zoom]);
 const labels = page => page.locator('.destination-map-label a');
-const card = page => page.locator('.destination-preview');
+// The destination's popup: the dive-site popup's container (a bottom sheet on phones).
+const card = page => page.locator('.leaflet-popup.destination-popup-container');
+// Its guide button (one destination) or its first row's guide link (a list).
+const guideButton = (page, href) => card(page).locator(`.destination-popup-open[href="${href}"], .destination-popup-row__guide[href="${href}"]`).first();
+const sitePopups = page => page.locator('.leaflet-popup:not(.destination-popup-container)');
 const outline = page => page.locator('.destination-area-outline');
+// Wait for the popup (on phones, a sheet that slides in) to stop moving.
+async function cardSettled(page) {
+  let last = '';
+  await expect.poll(async () => {
+    const box = JSON.stringify(await card(page).boundingBox());
+    const same = box === last;
+    last = box;
+    return same;
+  }, { intervals:[250] }).toBe(true);
+}
 // A point on open map: no marker, label, control or panel under it.
 const emptyMapPoint = page => page.evaluate(() => {
   const map = document.getElementById('map') || document.querySelector('.leaflet-container');
@@ -47,7 +61,9 @@ test('labels name destinations at zoom 6, stay clear of markers and each other, 
   const redSea = page.locator(`.destination-map-label a[href="${RED_SEA}"]`);
   await expect(redSea).toBeVisible({ timeout:20_000 });
   await expect(redSea.locator('.destination-map-label__name')).toHaveText('Red Sea');
-  await expect(redSea.locator('.destination-map-label__meta')).toHaveText(/^\d+ sites · guide$/);
+  // Name only: no second line, and smaller than a cluster marker.
+  await expect(redSea.locator('.destination-map-label__meta')).toHaveCount(0);
+  expect((await redSea.boundingBox()).height).toBeLessThanOrEqual(18);
   await expect(redSea).toHaveAttribute('data-ui-action', 'destination_from_label');
   // Give the dive markers time to settle, then check the placement.
   await page.waitForTimeout(1500);
@@ -95,7 +111,8 @@ test('hovering or focusing a label outlines its area and shows a preview card', 
   await expect(card(page)).toBeVisible();
   await expect(card(page)).toContainText('Red Sea');
   await expect(card(page)).toContainText('Egypt');
-  await expect(card(page).locator('.destination-preview__open')).toHaveAttribute('href', RED_SEA);
+  await expect(card(page)).toHaveClass(/dive-site-popup/);
+  await expect(guideButton(page, RED_SEA)).toBeVisible();
   // The card is hoverable: moving onto it keeps it open.
   await card(page).hover();
   await page.waitForTimeout(500);
@@ -122,16 +139,17 @@ test('a first tap previews without navigating; a map tap dismisses; the card but
   await redSea.tap();
   await expect(card(page)).toBeVisible();
   await expect(outline(page)).toHaveCount(1);
-  await expect(page.locator('.leaflet-popup')).toHaveCount(0);
+  await expect(sitePopups(page)).toHaveCount(0);
   expect(new URL(page.url()).pathname).toBe('/');
   // A tap on open map dismisses it.
+  await cardSettled(page);
   const empty = await emptyMapPoint(page);
   await page.touchscreen.tap(empty.x, empty.y);
   await expect(card(page)).toBeHidden();
   await expect(outline(page)).toHaveCount(0);
   await redSea.tap();
   await expect(card(page)).toBeVisible();
-  await card(page).locator('.destination-preview__open').tap();
+  await guideButton(page, RED_SEA).tap();
   await expect(page).toHaveURL(new RegExp(`${RED_SEA.replace(/\//g, '\\/')}$`));
 });
 
@@ -154,7 +172,7 @@ test('site markers and clusters still take taps while a preview is open', async 
   await expect(card(page)).toBeVisible();
   // A marker the card does not cover, then a real tap on it (Playwright checks the marker itself takes it).
   const index = await page.evaluate(() => {
-    const card = document.querySelector('.destination-preview').getBoundingClientRect();
+    const card = document.querySelector('.leaflet-popup.destination-popup-container').getBoundingClientRect();
     const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
     return [...document.querySelectorAll('.leaflet-diveSite-pane .leaflet-marker-icon')].findIndex(element => {
       const box = element.getBoundingClientRect();
@@ -168,7 +186,7 @@ test('site markers and clusters still take taps while a preview is open', async 
   else await marker.click();
   await expect(card(page)).toBeHidden();
   await expect.poll(async () => page.evaluate(start => window.__DIVEATLAS_TEST__.map.getZoom() !== start
-    || Boolean(document.querySelector('.leaflet-popup')), zoom)).toBe(true);
+    || Boolean(document.querySelector('.leaflet-popup:not(.destination-popup-container)')), zoom)).toBe(true);
 });
 
 test('labels follow the dive-site layer toggle', { tag:'@desktop-only' }, async ({ page }) => {
@@ -179,4 +197,37 @@ test('labels follow the dive-site layer toggle', { tag:'@desktop-only' }, async 
   await expect(labels(page)).toHaveCount(0);
   await toggle.check({ force:true });
   await expect(labels(page).first()).toBeVisible({ timeout:5_000 });
+});
+
+test('in a dense view a label gathers its neighbours as "+N" and lists them', async ({ page, isMobile }) => {
+  await openMap(page, '&lat=20.5&lng=-78&z=5');
+  const more = page.locator('.destination-map-label__more');
+  await expect(more.first()).toBeVisible({ timeout:20_000 });
+  // At most 6 labels on a phone, 12 on a wider screen.
+  expect(await labels(page).count()).toBeLessThanOrEqual(isMobile ? 6 : 12);
+  const label = page.locator('.destination-map-label a', { has:more }).first();
+  const extra = Number((await label.locator('.destination-map-label__more').textContent()).replace(/\D/g, ''));
+  expect(extra).toBeGreaterThan(0);
+  const href = await label.getAttribute('href');
+  if (isMobile) await label.tap();
+  else await label.hover();
+  const rows = card(page).locator('.destination-popup-row');
+  await expect(rows).toHaveCount(extra + 1);
+  await cardSettled(page);
+  // The label's own destination comes first and is outlined.
+  await expect(rows.first().locator('.destination-popup-row__main')).toHaveAttribute('href', href);
+  await expect(rows.first()).toHaveClass(/is-selected/);
+  await expect(outline(page)).toHaveCount(1);
+  // Pointing at (or first tapping) another row outlines that one instead, without navigating.
+  if (isMobile) await rows.nth(1).locator('.destination-popup-row__main').tap();
+  else await rows.nth(1).hover();
+  await expect(rows.nth(1)).toHaveClass(/is-selected/);
+  await expect(rows.first()).not.toHaveClass(/is-selected/);
+  await expect(outline(page)).toHaveCount(1);
+  expect(new URL(page.url()).pathname).toBe('/');
+  // The row's guide link opens that destination's guide.
+  const target = await rows.nth(1).locator('.destination-popup-row__guide').getAttribute('href');
+  if (isMobile) await rows.nth(1).locator('.destination-popup-row__guide').tap();
+  else await rows.nth(1).locator('.destination-popup-row__guide').click();
+  await expect(page).toHaveURL(new RegExp(`${target.replace(/\//g, '\\/')}$`));
 });

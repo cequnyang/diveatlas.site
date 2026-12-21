@@ -76,7 +76,7 @@ test('popup markup: guide line, chips limited, nearby label, no emoji', () => {
 test('all page languages have every string', () => {
   for (const lang of ['en', 'zh', 'zh-TW', 'ja', 'fr', 'de', 'es', 'it', 'pt', 'ru', 'ko', 'nl', 'sv', 'no', 'id']) {
     const t = links.text(lang);
-    for (const key of ['guide', 'open', 'line', 'nearby', 'best', 'labelLine', 'count', 'openGuide']) assert.ok(t[key], `${lang}.${key}`);
+    for (const key of ['guide', 'open', 'line', 'nearby', 'best', 'labelLine', 'count', 'openGuide', 'places']) assert.ok(t[key], `${lang}.${key}`);
     assert.ok(t.open.includes('{name}') && t.line.includes('{place}'), lang);
     assert.ok(t.labelLine.includes('{count}') && t.count.includes('{count}'), lang);
     assert.notEqual(links.text('xx'), undefined);
