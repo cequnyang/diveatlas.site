@@ -11,24 +11,31 @@
   const MIN_ZOOM = 5;
   // From zoom 10 single sites take over and the labels are hidden.
   const MAX_ZOOM = 10;
-  // Keep in step with the .destination-map-label CSS in index.html: one line
-  // (name 12px / line-height 15px, "+N" 11px), 1px + 3px of padding, and a 6px dot
-  // with a 4px gap before the name.
-  const NAME_FONT = '600 12px';
-  const NAME_LETTER_SPACING = 0.1;
-  const MORE_FONT = '600 11px';
+  // Keep in step with the .destination-map-label CSS in index.html: the name is
+  // 11px on phones and 12px otherwise (line-height 1, weight 600, 0.01em
+  // tracking), "+N" 11px / 500 after a 4px gap, and a 7px dot with a 1.5px ring.
+  const NAME_SIZE = 12;
+  const NAME_SIZE_COMPACT = 11;
+  const NAME_WEIGHT = 600;
+  const NAME_TRACKING = 0.01;
+  const MORE_FONT = '500 11px';
   const MORE_GAP = 4;
-  const LABEL_HEIGHT = 15 + 2;
-  const DOT = 6;
-  const LABEL_CHROME = 6 + DOT + 4;
-  // Space kept between two labels, and between a label and a marker.
-  const LABEL_GAP = 10;
+  const DOT = 7;
+  // The dot's box includes its ring.
+  const DOT_BOX = DOT + 3;
+  const DOT_TEXT_GAP = 5;
+  const DOT_STACK_GAP = 4;
+  // Space kept between two labels, and from markers, the basemap's own text and the page chrome.
+  const LABEL_GAP = 8;
   const MARKER_GAP = 6;
+  const CHROME_GAP = 8;
+  const BASEMAP_GAP = 3;
   // At most this many labels in view, on a phone-sized map and otherwise.
-  const MAX_LABELS_COMPACT = 6;
-  const MAX_LABELS = 12;
-  const COMPACT_WIDTH = 720;
-  // An unplaced destination joins the nearest label within this distance.
+  const MAX_LABELS_COMPACT = 5;
+  const MAX_LABELS = 10;
+  // Phones: a coarse pointer or a map narrower than this.
+  const COMPACT_WIDTH = 768;
+  // An unplaced destination joins the nearest label within this distance...
   const ATTACH_DISTANCE = 120;
   // ...and only if its centre is also within this many kilometres of that label's.
   const ATTACH_KM = 150;
@@ -38,34 +45,48 @@
   const MIN_AREA_PX = 28;
   const HOVER_DELAY = 90;
   const HIDE_DELAY = 300;
+  // Page chrome that floats over the map, measured at every placement.
+  const CHROME_SELECTORS = ['#topMenuBar', '#bioLegend', '.leaflet-control-container .leaflet-control', '.attribution-pill__toggle', '.leaflet-popup.diveatlas-mobile-sheet'];
 
   const visibleAtZoom = zoom => zoom >= MIN_ZOOM && zoom < MAX_ZOOM;
   const overlaps = (a, b, gap) =>
     a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom + gap && b.top < a.bottom + gap;
 
-  // Places beside the destination centre to try, nearest first: right of it (the
-  // text then starts next to the point, like a map place name), left, under,
-  // over, then the same further out, clear of a cluster bubble and its 6px margin.
-  function spots(item) {
+  // The four places for the name around the fixed dot, in the order tried: right
+  // of it (the text starts next to the point, like a map place name), left,
+  // above, below. item.w x item.h is the text (name and "+N"); the dot never moves.
+  const SIDES = ['right', 'left', 'above', 'below'];
+  function textRect(item, side) {
     const { x, y, w, h } = item;
-    const out = [];
-    for (const d of [6, 22, 32]) {
-      out.push(
-        { left: x + d + 2, top: y - h / 2, side: 'right' },
-        { left: x - d - 2 - w, top: y - h / 2, side: 'left' },
-        { left: x - w / 2, top: y + d, side: 'below' },
-        { left: x - w / 2, top: y - d - h, side: 'above' }
-      );
+    const reach = DOT / 2 + DOT_TEXT_GAP;
+    const stack = DOT / 2 + DOT_STACK_GAP;
+    let left;
+    let top = y - h / 2;
+    if (side === 'right') left = x + reach;
+    else if (side === 'left') left = x - reach - w;
+    else {
+      left = x - w / 2;
+      top = side === 'above' ? y - stack - h : y + stack;
     }
-    return out;
+    return { left, top, right: left + w, bottom: top + h };
+  }
+  // The label's box: the dot and the text together.
+  function labelBox(item, side) {
+    const text = textRect(item, side);
+    const r = DOT_BOX / 2;
+    return {
+      left: Math.min(text.left, item.x - r), top: Math.min(text.top, item.y - r),
+      right: Math.max(text.right, item.x + r), bottom: Math.max(text.bottom, item.y + r)
+    };
   }
 
   // The label text: a combined name such as "Gili Islands | Lombok" shows its first part.
   const shortName = name => String(name || '').split(' | ')[0].trim() || String(name || '');
 
   // Greedy placement, largest destinations (most sites) first, up to maxLabels.
-  // A label is left out when every spot would come too close to a placed label
-  // or a marker, or leave the map, or when a bigger destination of the same name
+  // A label is left out when its dot and text, in each of the four places, would come
+  // too close to a placed label or an obstacle (a marker, the basemap's text, page chrome:
+  // each with its own pad), or leave the map, or when a bigger destination of the same name
   // is already labelled nearby (some places have one guide per spelling of their country).
   function placeLabels(items, { width, height, obstacles = [], gap = LABEL_GAP, markerGap = MARKER_GAP, edge = 2,
     sameNameDistance = 320, maxLabels = Infinity }) {
@@ -74,16 +95,16 @@
     for (const item of sorted) {
       if (placed.length >= maxLabels) break;
       if (item.name && placed.some(({ item: other }) => other.name === item.name && Math.hypot(other.x - item.x, other.y - item.y) < sameNameDistance)) continue;
-      for (const spot of spots(item)) {
-        const box = { left: spot.left, top: spot.top, right: spot.left + item.w, bottom: spot.top + item.h };
+      for (const side of SIDES) {
+        const box = labelBox(item, side);
         if (box.left < edge || box.top < edge || box.right > width - edge || box.bottom > height - edge) continue;
-        if (obstacles.some(other => overlaps(box, other, markerGap))) continue;
+        if (obstacles.some(other => overlaps(box, other, other.pad ?? markerGap))) continue;
         if (placed.some(other => overlaps(box, other.box, gap))) continue;
-        placed.push({ item, box, side: spot.side });
+        placed.push({ item, box, side });
         break;
       }
     }
-    return placed.map(({ item, box, side }) => ({ id: item.id, item, left: box.left, top: box.top, side }));
+    return placed.map(({ item, box, side }) => ({ id: item.id, item, side, box, ...textRect(item, side) }));
   }
 
   // Distance from a point to a box (0 inside it).
@@ -109,8 +130,7 @@
       let best = null;
       for (const entry of placed) {
         if (Number.isFinite(item.lat) && Number.isFinite(entry.item.lat) && kmBetween(item, entry.item) > maxKm) continue;
-        const box = { left: entry.left, top: entry.top, right: entry.left + entry.item.w, bottom: entry.top + entry.item.h };
-        const d = Math.min(distanceToBox(item.x, item.y, box), Math.hypot(item.x - entry.item.x, item.y - entry.item.y));
+        const d = Math.min(distanceToBox(item.x, item.y, entry.box), Math.hypot(item.x - entry.item.x, item.y - entry.item.y));
         if (d <= distance && (!best || d < best.d)) best = { d, entry };
       }
       if (best) groups.get(best.entry.id).push(item);
@@ -121,7 +141,7 @@
 
   // Placement with gathering: a label that gathers others shows "+N", which
   // makes it wider, so place again with the wider boxes until the layout holds.
-  // widthFor(item, n) gives an item's label width with n gathered (0: none).
+  // widthFor(item, n) gives an item's text width with n gathered (0: none).
   function layoutLabels(items, { width, height, obstacles = [], maxLabels = Infinity, widthFor = item => item.w, distance = ATTACH_DISTANCE, maxKm = ATTACH_KM }) {
     const extra = new Map();
     let placed = [];
@@ -140,12 +160,14 @@
     for (const entry of placed) {
       const group = groups.get(entry.id);
       const w = widthFor(entry.item, group.length);
-      const box = { left: entry.left, top: entry.top, right: entry.left + w, bottom: entry.top + entry.item.h };
-      if (w > entry.item.w && (box.right > width - 2 || obstacles.some(other => overlaps(box, other, MARKER_GAP))
+      const item = { ...entry.item, w };
+      const box = labelBox(item, entry.side);
+      if (w > entry.item.w && (box.left < 2 || box.right > width - 2 || box.top < 2 || box.bottom > height - 2
+        || obstacles.some(other => overlaps(box, other, other.pad ?? MARKER_GAP))
         || out.some(other => overlaps(box, other.box, LABEL_GAP)))) continue;
-      out.push({ ...entry, item: { ...entry.item, w }, group, box });
+      out.push({ ...entry, ...textRect(item, entry.side), item, group, box });
     }
-    return out.map(({ box, ...entry }) => entry);
+    return out;
   }
 
   // The outline in index field h (see tools/destination_index.py): corner
@@ -184,7 +206,7 @@
   const titleCase = text => String(text || '').split(' ')
     .map((word, index) => (index && SMALL_WORDS.has(word) ? word : word.charAt(0).toUpperCase() + word.slice(1))).join(' ');
 
-  function attach({ map, L, visible, lang, obstaclePanes = [], createPopup, openPopup }) {
+  function attach({ map, L, visible, lang, obstaclePanes = [], basemap, createPopup, openPopup }) {
     const destinations = root.DiveAtlasDestinations;
     const document = root.document;
     const pane = map.getPane(PANE) || map.createPane(PANE);
@@ -228,11 +250,15 @@
       return context.measureText(text).width + letterSpacing * [...text].length;
     }
     const moreText = n => `+${n}`;
-    const labelWidth = (item, more) => Math.ceil(measure(item.name, NAME_FONT, NAME_LETTER_SPACING)
-      + (more ? MORE_GAP + measure(moreText(more), MORE_FONT) : 0) + LABEL_CHROME);
-    function obstacles() {
-      const container = map.getContainer();
-      const origin = container.getBoundingClientRect();
+    // Phones: a coarse pointer or a narrow map. Their names are a point smaller.
+    let nameSize = NAME_SIZE;
+    const isCompact = () => map.getSize().x < COMPACT_WIDTH || Boolean(root.matchMedia?.('(pointer: coarse)').matches);
+    const textWidth = (item, more) => Math.ceil(measure(item.name, `${NAME_WEIGHT} ${nameSize}px`, nameSize * NAME_TRACKING)
+      + (more ? MORE_GAP + measure(moreText(more), MORE_FONT) : 0));
+
+    // ----- Obstacles: everything a label's dot and text must keep clear of -----
+    const relativeBox = (rect, origin, pad, kind) => ({ left: rect.left - origin.left, top: rect.top - origin.top, right: rect.right - origin.left, bottom: rect.bottom - origin.top, pad, kind });
+    function markerObstacles(origin) {
       const boxes = [];
       for (const name of obstaclePanes) {
         const markerPane = map.getPane(name);
@@ -240,22 +266,149 @@
         for (const element of markerPane.querySelectorAll('.leaflet-marker-icon, .leaflet-interactive')) {
           const rect = element.getBoundingClientRect();
           if (!rect.width && !rect.height) continue;
-          boxes.push({ left: rect.left - origin.left, top: rect.top - origin.top, right: rect.right - origin.left, bottom: rect.bottom - origin.top });
+          boxes.push(relativeBox(rect, origin, MARKER_GAP, 'marker'));
         }
       }
       return boxes;
     }
-    function labelIcon(item, group, left, top, side) {
+    // Floating page chrome, measured afresh each time: it changes with the screen size and open panels.
+    function chromeObstacles(origin) {
+      const boxes = [];
+      for (const selector of CHROME_SELECTORS) {
+        for (const element of document.querySelectorAll(selector)) {
+          const rect = element.getBoundingClientRect();
+          if (rect.width < 2 || rect.height < 2) continue;
+          boxes.push(relativeBox(rect, origin, CHROME_GAP, 'chrome'));
+        }
+      }
+      return boxes;
+    }
+    // The basemap's own place names. The basemap is a MapLibre map behind the Leaflet layer
+    // (basemap() returns it). It does not expose the boxes of its rendered text, so each
+    // rendered point label that queryRenderedFeatures reports (MapLibre returns only symbols
+    // that survived its own collision pass) is boxed from its text size: the layer's
+    // text-size at this zoom, ~0.55em per character (0.68em for upper case), wrapped at the
+    // layer's text-max-width. Anything unreadable leaves the box out; a basemap that is not
+    // ready or throws gives no boxes.
+    const textLayerCache = new WeakMap();
+    const boundBasemaps = new WeakSet();
+    let resyncTimer = null;
+    function textLayers(gl) {
+      if (textLayerCache.has(gl)) return textLayerCache.get(gl);
+      const layers = (gl.getStyle?.().layers || []).filter(layer => layer.type === 'symbol' && layer.layout && layer.layout['text-field']);
+      if (layers.length) textLayerCache.set(gl, layers);
+      return layers;
+    }
+    function basemapObstacles(origin) {
+      let gl;
+      try { gl = basemap?.(); } catch (error) { return []; }
+      if (!gl || typeof gl.queryRenderedFeatures !== 'function') return [];
+      if (!boundBasemaps.has(gl) && typeof gl.on === 'function') {
+        boundBasemaps.add(gl);
+        // The basemap draws its text after its tiles arrive: place the labels again then.
+        gl.on('idle', () => { clearTimeout(resyncTimer); resyncTimer = setTimeout(sync, 250); });
+      }
+      try {
+        if (gl.isStyleLoaded && !gl.isStyleLoaded()) return [];
+        const layers = textLayers(gl);
+        if (!layers.length) return [];
+        const byId = new Map(layers.map(layer => [layer.id, layer]));
+        const zoom = gl.getZoom();
+        const boxes = [];
+        const seen = new Set();
+        for (const feature of gl.queryRenderedFeatures({ layers: [...byId.keys()] })) {
+          if (feature.geometry?.type !== 'Point') continue;
+          const props = feature.properties || {};
+          const text = props['name:latin'] || props.name_en || props.name;
+          if (!text) continue;
+          const [lng, lat] = feature.geometry.coordinates;
+          const point = map.latLngToContainerPoint([lat, lng]);
+          const key = `${text}|${Math.round(point.x)}|${Math.round(point.y)}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          const box = basemapTextBox(byId.get(feature.layer.id) || feature.layer, String(text), point, zoom);
+          if (box) boxes.push({ ...box, pad: BASEMAP_GAP, kind: 'basemap', text: String(text) });
+        }
+        return boxes;
+      } catch (error) {
+        return [];
+      }
+    }
+    function basemapTextBox(layer, text, point, zoom) {
+      const layout = layer.layout || {};
+      const size = styleNumber(layout['text-size'], zoom, 13);
+      const maxWidth = styleNumber(layout['text-max-width'], zoom, 10);
+      const upper = layout['text-transform'] === 'uppercase';
+      const full = [...text].length * size * (upper ? 0.68 : 0.55);
+      const width = Math.min(full, maxWidth * size);
+      const height = Math.ceil(full / (maxWidth * size) || 1) * size * 1.2;
+      const offset = Array.isArray(layout['text-offset']) && layout['text-offset'].every(n => typeof n === 'number') ? layout['text-offset'] : [0, 0];
+      let cx = point.x + offset[0] * size;
+      let cy = point.y + offset[1] * size;
+      const anchor = typeof layout['text-anchor'] === 'string' ? layout['text-anchor'] : 'center';
+      if (anchor.includes('left')) cx += width / 2;
+      else if (anchor.includes('right')) cx -= width / 2;
+      if (anchor.startsWith('top')) cy += height / 2;
+      else if (anchor.startsWith('bottom')) cy -= height / 2;
+      return { left: cx - width / 2, top: cy - height / 2, right: cx + width / 2, bottom: cy + height / 2 };
+    }
+    // A number, or the value at the zoom of a zoom interpolate/step expression or legacy stops.
+    function styleNumber(value, zoom, fallback) {
+      if (typeof value === 'number') return value;
+      const stops = Array.isArray(value?.stops) ? value.stops
+        : Array.isArray(value) && value[0] === 'interpolate' ? value.slice(3).reduce((out, item, index, all) => (index % 2 ? out : [...out, [item, all[index + 1]]]), [])
+          : Array.isArray(value) && value[0] === 'step' ? [[-Infinity, value[2]], ...value.slice(3).reduce((out, item, index, all) => (index % 2 ? out : [...out, [item, all[index + 1]]]), [])]
+            : null;
+      if (!stops?.length || !stops.every(([z, v]) => typeof z === 'number' && typeof v === 'number')) return fallback;
+      if (Array.isArray(value) && value[0] === 'step') {
+        let result = stops[0][1];
+        for (const [z, v] of stops) if (zoom >= z) result = v;
+        return result;
+      }
+      if (zoom <= stops[0][0]) return stops[0][1];
+      for (let i = 1; i < stops.length; i += 1) {
+        if (zoom <= stops[i][0]) {
+          const [z0, v0] = stops[i - 1];
+          const [z1, v1] = stops[i];
+          return v0 + (v1 - v0) * (zoom - z0) / (z1 - z0);
+        }
+      }
+      return stops[stops.length - 1][1];
+    }
+    // The basemap's symbols settle over a few hundred milliseconds after a move, and
+    // not always before its 'idle': while its boxes keep changing, look again soon.
+    let basemapHash = '';
+    let basemapLooks = 0;
+    function obstacles() {
+      const origin = map.getContainer().getBoundingClientRect();
+      const basemapBoxes = basemapObstacles(origin);
+      const hash = basemapBoxes.map(box => `${Math.round(box.left)},${Math.round(box.top)},${Math.round(box.right)}`).join(';');
+      if (hash !== basemapHash && basemapLooks < 8) {
+        basemapLooks += 1;
+        clearTimeout(resyncTimer);
+        resyncTimer = setTimeout(sync, 500);
+      } else if (hash === basemapHash) {
+        basemapLooks = 0;
+      }
+      basemapHash = hash;
+      return [...markerObstacles(origin), ...chromeObstacles(origin), ...basemapBoxes];
+    }
+    // The icon is a point at the destination: the dot sits on it and never moves; the
+    // text is placed beside it by CSS from the side class. The text's link has a
+    // transparent hit area of at least 24px, the dot a round one.
+    function labelIcon(item, group, side) {
       const copy = destinations.text(lang());
       const esc = destinations.escapeHtml;
       const label = esc(copy.open.replace('{name}', item.name));
       const more = group.length ? `<span class="destination-map-label__more" aria-hidden="true">${esc(moreText(group.length))}</span>` : '';
+      const link = `href="/regions/${esc(item.entry.p)}/" data-ui-action="destination_from_label" data-destination="${esc(item.entry.p)}"`;
       return L.divIcon({
-        className: `destination-map-label destination-map-label--${side}`,
-        html: `<a href="/regions/${esc(item.entry.p)}/" data-ui-action="destination_from_label" data-destination="${esc(item.entry.p)}" aria-label="${label}">`
+        className: `destination-map-label destination-map-label--${side}${nameSize < NAME_SIZE ? ' destination-map-label--compact' : ''}`,
+        html: `<a class="destination-map-label__dot" ${link} tabindex="-1" aria-hidden="true"></a>`
+          + `<a class="destination-map-label__text" ${link} aria-label="${label}">`
           + `<span class="destination-map-label__name">${esc(item.name)}</span>${more}</a>`,
-        iconSize: [item.w, item.h],
-        iconAnchor: [item.x - left, item.y - top]
+        iconSize: [0, 0],
+        iconAnchor: [0, 0]
       });
     }
 
@@ -434,10 +587,14 @@
       hideTimer = setTimeout(hidePreview, HIDE_DELAY);
     }
 
+    // The dot and the text are both links to the guide and behave alike.
     function wire(element, item, group) {
-      const link = element?.querySelector('a');
-      if (!link) return;
+      const main = element?.querySelector('.destination-map-label__text');
+      if (!main) return;
       element.dataset.destinationKey = item.id;
+      for (const link of element.querySelectorAll('a')) bindLink(link, link === main, item, group);
+    }
+    function bindLink(link, isMain, item, group) {
       let down = null;
       let pointerType = 'mouse';
       link.addEventListener('pointerdown', event => {
@@ -477,6 +634,7 @@
         clearTimeout(showTimer);
         if (active?.key === item.id && active.mode === 'hover') scheduleHide();
       });
+      if (!isMain) return;
       link.addEventListener('focus', () => {
         if (link.matches(':focus-visible')) showPreview(item, group, 'hover');
       });
@@ -510,6 +668,8 @@
       const centerLng = map.getCenter().lng;
       const language = lang();
       fontFamily = root.getComputedStyle(map.getContainer()).fontFamily || 'sans-serif';
+      const compact = isCompact();
+      nameSize = compact ? NAME_SIZE_COMPACT : NAME_SIZE;
       const items = [];
       for (const entry of entries) {
         // Use the world copy nearest the view centre.
@@ -517,22 +677,22 @@
         if (!bounds.contains([entry.y, lng])) continue;
         const point = map.latLngToContainerPoint([entry.y, lng]);
         const name = displayName(entry, language);
-        const item = { id: entry.key, entry, name, lat: entry.y, lng, x: point.x, y: point.y, h: LABEL_HEIGHT, rank: entry.s };
-        item.w = labelWidth(item, 0);
+        const item = { id: entry.key, entry, name, lat: entry.y, lng, x: point.x, y: point.y, h: nameSize, rank: active?.key === entry.key ? 1e9 : entry.s };
+        item.w = textWidth(item, 0);
         items.push(item);
       }
       const placed = layoutLabels(items, {
         width: size.x, height: size.y, obstacles: obstacles(),
-        maxLabels: size.x <= COMPACT_WIDTH ? MAX_LABELS_COMPACT : MAX_LABELS,
-        widthFor: (item, more) => labelWidth(item, more)
+        maxLabels: compact ? MAX_LABELS_COMPACT : MAX_LABELS,
+        widthFor: (item, more) => textWidth(item, more)
       });
       // Panning keeps each label beside its destination: redraw only when the set changes.
-      const signature = `${language}|${placed.map(({ item, group, left, top }) => `${item.id}:${item.lng}:${Math.round(item.x - left)}:${Math.round(item.y - top)}:${group.map(other => other.id).join('+')}`).join(',')}`;
+      const signature = `${language}|${nameSize}|${placed.map(({ item, group, side }) => `${item.id}:${item.lng}:${side}:${group.map(other => other.id).join('+')}`).join(',')}`;
       if (signature === shown) return;
       layer.clearLayers();
       shown = signature;
-      for (const { item, group, left, top, side } of placed) {
-        const marker = L.marker([item.lat, item.lng], { pane: PANE, icon: labelIcon(item, group, left, top, side), interactive: false, keyboard: false });
+      for (const { item, group, side } of placed) {
+        const marker = L.marker([item.lat, item.lng], { pane: PANE, icon: labelIcon(item, group, side), interactive: false, keyboard: false });
         marker.addTo(layer);
         wire(marker.getElement(), item, group);
       }
@@ -563,11 +723,11 @@
     }, true);
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && active) hidePreview(); });
 
-    return { sync, hide, hidePreview };
+    return { sync, hide, hidePreview, obstacles };
   }
 
   const api = { attach, placeLabels, attachUnplaced, layoutLabels, decodeHull, smooth, kmBetween, shortName, titleCase, visibleAtZoom,
-    MIN_ZOOM, MAX_ZOOM, ATTACH_KM, LABEL_HEIGHT, LABEL_GAP, MARKER_GAP, MAX_LABELS, MAX_LABELS_COMPACT };
+    MIN_ZOOM, MAX_ZOOM, ATTACH_KM, DOT_BOX, LABEL_GAP, MARKER_GAP, CHROME_GAP, BASEMAP_GAP, MAX_LABELS, MAX_LABELS_COMPACT, textRect, labelBox, SIDES };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.DiveAtlasDestinationLabels = api;
 })(typeof window === 'object' ? window : globalThis);

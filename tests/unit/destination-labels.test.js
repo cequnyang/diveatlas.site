@@ -6,8 +6,9 @@ const path = require('node:path');
 const labels = require('../../js/destination-labels.js');
 
 const root = path.resolve(__dirname, '../..');
-const item = (id, x, y, rank, w = 60) => ({ id, x, y, rank, w, h: 18 });
-const boxOf = placed => ({ left: placed.left, top: placed.top, right: placed.left + placed.item.w, bottom: placed.top + placed.item.h });
+const item = (id, x, y, rank, w = 60) => ({ id, x, y, rank, w, h: 12 });
+// A placed label's box: its dot and text together.
+const boxOf = placed => placed.box;
 const overlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
 test('labels show from zoom 5 up to, not including, zoom 10', () => {
@@ -23,9 +24,11 @@ test('the destination with more sites wins a contested spot, and no labels overl
 });
 
 test('labels keep clear of markers and the map edge, or are left out', () => {
-  const marker = { left: 180, top: 180, right: 220, bottom: 220 };
+  const marker = { left: 240, top: 180, right: 280, bottom: 220 };
   const [placed] = labels.placeLabels([item('a', 200, 200, 5)], { width: 800, height: 600, obstacles: [marker] });
   assert.ok(placed && !overlap(boxOf(placed), marker));
+  // A marker on the destination's own point covers the dot: nothing is shown.
+  assert.deepEqual(labels.placeLabels([item('a', 200, 200, 5)], { width: 800, height: 600, obstacles: [{ left: 180, top: 180, right: 220, bottom: 220 }] }), []);
   const walled = [{ left: 0, top: 0, right: 800, bottom: 600 }];
   assert.deepEqual(labels.placeLabels([item('a', 200, 200, 5)], { width: 800, height: 600, obstacles: walled }), []);
   assert.deepEqual(labels.placeLabels([item('edge', 2, 2, 5, 300)], { width: 100, height: 100 }), []);
@@ -68,13 +71,15 @@ test('labels keep 10px from each other and 6px from markers, and stop at the cap
     const gapX = Math.max(B.left - A.right, A.left - B.right), gapY = Math.max(B.top - A.bottom, A.top - B.bottom);
     assert.ok(Math.max(gapX, gapY) >= labels.LABEL_GAP, `${a.id} too close to ${b.id}`);
   }
-  const marker = { left: 200, top: 190, right: 240, bottom: 230 };
+  const marker = { left: 250, top: 190, right: 290, bottom: 230 };
   const [near] = labels.placeLabels([item('a', 220, 210, 5)], { width: 800, height: 600, obstacles: [marker] });
   const box = boxOf(near);
   assert.ok(Math.max(box.left - marker.right, marker.left - box.right, box.top - marker.bottom, marker.top - box.bottom) >= labels.MARKER_GAP);
   const many = Array.from({ length: 30 }, (_, i) => item(`m${i}`, 40 + (i % 6) * 150, 40 + Math.floor(i / 6) * 110, 50 - i));
-  assert.equal(labels.placeLabels(many, { width: 1000, height: 700, maxLabels: 12 }).length, 12);
-  assert.deepEqual(labels.placeLabels(many, { width: 1000, height: 700, maxLabels: 6 }).map(entry => entry.id), ['m0', 'm1', 'm2', 'm3', 'm4', 'm5']);
+  assert.equal(labels.placeLabels(many, { width: 1000, height: 700, maxLabels: 10 }).length, 10);
+  assert.deepEqual(labels.placeLabels(many, { width: 1000, height: 700, maxLabels: 5 }).map(entry => entry.id), ['m0', 'm1', 'm2', 'm3', 'm4']);
+  assert.equal(labels.MAX_LABELS, 10);
+  assert.equal(labels.MAX_LABELS_COMPACT, 5);
 });
 
 test('dense destinations gather under the nearest label within 120px as +N, largest first', () => {
@@ -120,10 +125,75 @@ test('country lookup keys read as names', () => {
 
 test('label sizes in the code match the label CSS', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(html, /\.destination-map-label__name \{ font-size:12px; line-height:15px; font-weight:600; letter-spacing:\.1px;/);
-  assert.match(html, /\.destination-map-label__more \{ font-size:11px; line-height:15px; font-weight:600;/);
-  assert.match(html, /\.destination-map-label a \{[^}]*gap:4px;[^}]*padding:1px 3px;/);
-  assert.match(html, /\.destination-map-label a::before \{[^}]*width:6px; height:6px;[^}]*box-shadow:0 0 0 1\.5px var\(--destination-label-halo\)/);
-  assert.match(html, /--destination-label-ink:var\(--primary\)/);
-  assert.equal(labels.LABEL_HEIGHT, 15 + 2);
+  // 12px names (11px on phones), line-height 1, weight 600, .01em tracking; "+N" 11px / 500.
+  assert.match(html, /\.destination-map-label__text \{[^}]*padding:7px 4px; margin:0;[^}]*font-size:12px; line-height:1;/);
+  assert.match(html, /\.destination-map-label--compact \.destination-map-label__text \{ font-size:11px; \}/);
+  assert.match(html, /\.destination-map-label__name \{[^}]*line-height:1; font-weight:600; letter-spacing:\.01em;[^}]*text-shadow:var\(--destination-label-halo\)/);
+  assert.match(html, /\.destination-map-label__more \{ font-size:11px; line-height:1; font-weight:500; color:var\(--text-secondary\);/);
+  // The dot: 7px, 1.5px ring in the panel colour, a 0.5px edge outside it; 9px when hovered or selected.
+  assert.match(html, /\.destination-map-label__dot \{[^}]*width:7px; height:7px;[^}]*box-shadow:0 0 0 1\.5px var\(--destination-dot-ring\), 0 0 0 2px rgb\(15 23 42 \/ 25%\)/);
+  assert.match(html, /\.destination-map-label\.is-active \.destination-map-label__dot \{ width:9px; height:9px;/);
+  // Thin halo only, the text colours of the design, and a hit area of 24px or more.
+  assert.match(html, /--destination-label-halo:0 0 1px var\(--panel-solid\), 0 0 1px var\(--panel-solid\), 0 0 2px var\(--panel-solid\);/);
+  assert.match(html, /--destination-label-ink:color-mix\(in srgb, var\(--primary\) 80%, #0B1F44\)/);
+  assert.match(html, /--destination-dot:#7AB0FF; --destination-dot-ring:#0E1A22; --destination-label-ink:#9CC3FF;/);
+  assert.match(html, /\.destination-map-label__dot::after \{[^}]*width:24px; height:24px;/);
+  // The code's constants match: dot 7px plus its ring, 5px / 4px from the dot, 8px between labels.
+  assert.equal(labels.DOT_BOX, 10);
+  assert.equal(labels.LABEL_GAP, 8);
+  assert.equal(labels.MARKER_GAP, 6);
+  assert.equal(labels.CHROME_GAP, 8);
+  assert.equal(labels.BASEMAP_GAP, 3);
+});
+
+test('the name goes right of the fixed dot, then left, above and below, and the dot never moves', () => {
+  const at = { id: 'a', x: 200, y: 200, w: 60, h: 12, rank: 1 };
+  assert.deepEqual(labels.SIDES, ['right', 'left', 'above', 'below']);
+  // Text starts 5px right of the 7px dot, vertically centred.
+  assert.deepEqual(labels.textRect(at, 'right'), { left: 208.5, top: 194, right: 268.5, bottom: 206 });
+  // Ends 5px left of the dot.
+  assert.equal(labels.textRect(at, 'left').right, 191.5);
+  // Centred above and below with a 4px gap.
+  const above = labels.textRect(at, 'above');
+  assert.equal(above.bottom, 200 - 3.5 - 4);
+  assert.equal((above.left + above.right) / 2, 200);
+  assert.equal(labels.textRect(at, 'below').top, 200 + 3.5 + 4);
+  const place = obstacles => labels.placeLabels([at], { width: 800, height: 600, obstacles });
+  const wall = (left, top, right, bottom) => ({ left, top, right, bottom, pad: 0 });
+  assert.equal(place([])[0].side, 'right');
+  // Something on the right: left; then also on the left: above; then below.
+  assert.equal(place([wall(260, 180, 300, 220)])[0].side, 'left');
+  assert.equal(place([wall(260, 180, 300, 220), wall(100, 180, 150, 220)])[0].side, 'above');
+  assert.equal(place([wall(260, 180, 300, 220), wall(100, 180, 150, 220), wall(170, 150, 230, 185)])[0].side, 'below');
+  // Nothing fits (or the dot itself is covered): the dot and the text are both left out.
+  assert.deepEqual(place([wall(260, 180, 300, 220), wall(100, 180, 150, 220), wall(170, 150, 230, 185), wall(170, 215, 230, 250)]), []);
+  assert.deepEqual(place([wall(190, 190, 210, 210)]), []);
+  // The anchor is the destination's own point whichever side is used.
+  for (const side of labels.SIDES) {
+    const box = labels.labelBox(at, side);
+    assert.ok(box.left <= 195 && box.right >= 205 && box.top <= 195 && box.bottom >= 205, side);
+  }
+});
+
+test('obstacles keep their own pads: markers 6, chrome 8, basemap text 3, other labels 8', () => {
+  const at = { id: 'a', x: 200, y: 200, w: 60, h: 12, rank: 1 };
+  const gapBetween = (a, b) => Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom);
+  const withObstacle = pad => {
+    // A box exactly `pad` px from the right-hand spot's text: it is just clear.
+    const wall = { left: 268.5 + pad, top: 150, right: 330, bottom: 250, pad };
+    const [placed] = labels.placeLabels([at], { width: 800, height: 600, obstacles: [wall] });
+    const closer = { ...wall, left: wall.left - 0.5 };
+    const [moved] = labels.placeLabels([at], { width: 800, height: 600, obstacles: [closer] });
+    return { placed, moved, wall };
+  };
+  for (const [pad, name] of [[labels.MARKER_GAP, 'marker'], [labels.CHROME_GAP, 'chrome'], [labels.BASEMAP_GAP, 'basemap']]) {
+    const { placed, moved, wall } = withObstacle(pad);
+    assert.equal(placed.side, 'right', `${name}: clear at ${pad}px stays on the right`);
+    assert.ok(gapBetween(placed.box, wall) >= pad, name);
+    assert.equal(moved.side, 'left', `${name}: 0.5px closer than ${pad}px moves it`);
+  }
+  // Two labels keep 8px between their boxes.
+  const placed = labels.placeLabels([at, { ...at, id: 'b', y: 226, rank: 0 }], { width: 800, height: 600 });
+  assert.equal(placed.length, 2);
+  assert.ok(gapBetween(placed[0].box, placed[1].box) >= labels.LABEL_GAP);
 });

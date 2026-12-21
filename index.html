@@ -1654,19 +1654,32 @@
     .dive-popup-destination__chip { padding:1px 7px; border:1px solid var(--border-subtle, var(--line-soft)); border-radius:999px; color:var(--text); text-decoration:none; font-size:10px; }
     .dive-popup-destination__chip:hover { border-color:var(--primary); color:var(--primary); }
     .dive-popup-destination__more { font-size:10px; }
-    /* Destination name labels on the map (js/destination-labels.js): quiet one-line place names under the
-       site markers, with a halo in the panel colour. Sizes and gaps are mirrored in destination-labels.js. */
-    :root { --destination-label-ink:var(--primary); --destination-label-halo:rgb(255 255 255 / 92%); }
-    [data-theme="dark"] { --destination-label-ink:#9ccaff; --destination-label-halo:rgb(13 17 23 / 90%); }
+    /* Destination labels on the map (js/destination-labels.js): a dot fixed on the destination and its
+       name beside it (the text link's 7px / 4px padding is its hit area: 5px/4px gaps are measured to the text), in the same quiet scale as the basemap's place names. Sizes and gaps are mirrored in
+       destination-labels.js. The icon is a point at the destination; the text is placed from the side class. */
+    :root {
+      --destination-dot:var(--primary); --destination-dot-ring:var(--panel-solid);
+      --destination-label-ink:color-mix(in srgb, var(--primary) 80%, #0B1F44);
+      --destination-label-selected:var(--primary);
+      --destination-label-halo:0 0 1px var(--panel-solid), 0 0 1px var(--panel-solid), 0 0 2px var(--panel-solid);
+    }
+    [data-theme="dark"] { --destination-dot:#7AB0FF; --destination-dot-ring:#0E1A22; --destination-label-ink:#9CC3FF; --destination-label-selected:#7AB0FF; }
     .destination-map-label { pointer-events:none; }
-    .destination-map-label--left { text-align:right; }
-    .destination-map-label a { pointer-events:auto; display:inline-flex; align-items:baseline; gap:4px; box-sizing:border-box; padding:1px 3px; border-radius:4px; white-space:nowrap; text-align:left; text-decoration:none; color:var(--destination-label-ink); -webkit-tap-highlight-color:transparent;
-      text-shadow:0 0 2px var(--destination-label-halo), 1px 0 0 var(--destination-label-halo), -1px 0 0 var(--destination-label-halo), 0 1px 0 var(--destination-label-halo), 0 -1px 0 var(--destination-label-halo), 1px 1px 0 var(--destination-label-halo), -1px -1px 0 var(--destination-label-halo), 1px -1px 0 var(--destination-label-halo), -1px 1px 0 var(--destination-label-halo), 0 0 5px var(--destination-label-halo); }
-    .destination-map-label a::before { content:''; flex:0 0 6px; align-self:center; width:6px; height:6px; border-radius:50%; background:currentColor; box-shadow:0 0 0 1.5px var(--destination-label-halo); }
-    .destination-map-label__name { font-size:12px; line-height:15px; font-weight:600; letter-spacing:.1px; text-underline-offset:2px; transition:color .15s ease; }
-    .destination-map-label__more { font-size:11px; line-height:15px; font-weight:600; opacity:.72; }
-    .destination-map-label a:hover .destination-map-label__name, .destination-map-label a:focus-visible .destination-map-label__name, .destination-map-label.is-active .destination-map-label__name { text-decoration:underline; }
-    .destination-map-label a:focus-visible { outline:2px solid var(--primary); outline-offset:1px; }
+    .destination-map-label__dot { position:absolute; left:0; top:0; box-sizing:border-box; width:7px; height:7px; margin:-3.5px 0 0 -3.5px; border-radius:50%; pointer-events:auto; background:var(--destination-dot); box-shadow:0 0 0 1.5px var(--destination-dot-ring), 0 0 0 2px rgb(15 23 42 / 25%); transition:width .12s ease, height .12s ease, margin .12s ease, box-shadow .12s ease; -webkit-tap-highlight-color:transparent; }
+    .destination-map-label__dot::after { content:''; position:absolute; left:50%; top:50%; width:24px; height:24px; transform:translate(-50%, -50%); border-radius:50%; }
+    .destination-map-label__text { position:absolute; display:flex; align-items:baseline; gap:4px; box-sizing:content-box; padding:7px 4px; margin:0; pointer-events:auto; white-space:nowrap; text-decoration:none; font:inherit; font-size:12px; line-height:1; color:var(--destination-label-ink); -webkit-tap-highlight-color:transparent; }
+    .destination-map-label--compact .destination-map-label__text { font-size:11px; }
+    .destination-map-label--right .destination-map-label__text { left:4.5px; top:0; transform:translateY(-50%); }
+    .destination-map-label--left .destination-map-label__text { right:4.5px; top:0; transform:translateY(-50%); }
+    .destination-map-label--above .destination-map-label__text { left:0; bottom:.5px; transform:translateX(-50%); }
+    .destination-map-label--below .destination-map-label__text { left:0; top:.5px; transform:translateX(-50%); }
+    .destination-map-label__name { display:inline-block; font-size:inherit; line-height:1; font-weight:600; letter-spacing:.01em; text-underline-offset:2px; text-shadow:var(--destination-label-halo); transition:color .12s ease; }
+    .destination-map-label__more { font-size:11px; line-height:1; font-weight:500; color:var(--text-secondary); text-shadow:var(--destination-label-halo); }
+    .destination-map-label a:hover .destination-map-label__name, .destination-map-label a:focus-visible .destination-map-label__name { text-decoration:underline; text-decoration-thickness:1px; }
+    .destination-map-label:has(a:hover) .destination-map-label__dot, .destination-map-label:has(a:focus-visible) .destination-map-label__dot { width:9px; height:9px; margin:-4.5px 0 0 -4.5px; }
+    .destination-map-label.is-active .destination-map-label__dot { width:9px; height:9px; margin:-4.5px 0 0 -4.5px; box-shadow:0 0 0 1.5px var(--destination-dot-ring), 0 0 0 4.5px color-mix(in srgb, var(--primary) 22%, transparent); }
+    .destination-map-label.is-active .destination-map-label__name { color:var(--destination-label-selected); }
+    .destination-map-label a:focus-visible { outline:2px solid var(--primary); outline-offset:-3px; border-radius:4px; }
     /* The area a previewed destination covers, under the labels and markers. */
     .destination-area-outline { stroke:var(--primary); fill:var(--primary); }
     /* The destination preview is a dive-site popup / mobile sheet; only its own rows are styled here.
