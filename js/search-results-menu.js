@@ -217,7 +217,12 @@
               item.originalName ? `<span class="dive-search-result-original">${highlight(item.originalName, queries)}</span>` : "",
               meta ? `<span class="dive-search-result-meta">${meta}</span>` : "",
             ].join("");
-            return `${prefix}<button type="button" class="dive-search-result${item.kind ? ' has-result-kind' : ''}" role="option" id="${surface.id}-option-${index}" data-result-index="${index}" data-match-index="${index}" data-search-query="${escapeHtml(query)}"${item.kind ? ` data-result-kind="${escapeHtml(item.kind)}"` : ''}${attributes}${description} aria-selected="${index === activeIndex}" aria-posinset="${index + 1}" aria-setsize="${total}">${icon}<span class="dive-search-result-copy">${content}</span></button>${groupEnd ? '</div>' : ''}`;
+            const button = `<button type="button" class="dive-search-result${item.kind ? ' has-result-kind' : ''}" role="option" id="${surface.id}-option-${index}" data-result-index="${index}" data-match-index="${index}" data-search-query="${escapeHtml(query)}"${item.kind ? ` data-result-kind="${escapeHtml(item.kind)}"` : ''}${attributes}${description} aria-selected="${index === activeIndex}" aria-posinset="${index + 1}" aria-setsize="${total}">${icon}<span class="dive-search-result-copy">${content}</span></button>`;
+            // A real link beside the row (not inside the button): the row still moves the map, the link opens the guide.
+            const guide = item.guide
+              ? `<div class="dive-search-result-row has-guide">${button}<a class="dive-search-result-guide" href="${escapeHtml(item.guide.href)}" data-ui-action="${escapeHtml(item.guide.action || '')}" aria-label="${escapeHtml(item.guide.aria || item.guide.label)}">${escapeHtml(item.guide.label)}</a></div>`
+              : button;
+            return `${prefix}${guide}${groupEnd ? '</div>' : ''}`;
           })
           .join("") +
         (items.length < total

@@ -80,7 +80,7 @@
       <p class="tutorial-intro" id="mapWelcomeIntro"></p>
       <nav class="map-welcome-steps" aria-label="Guide"><button type="button" data-action="destination"><span class="map-welcome-number">1</span><span data-copy="2"></span></button><button type="button" data-action="month"><span class="map-welcome-number">2</span><span data-copy="4"></span></button><button type="button" data-action="review"><span class="map-welcome-number">3</span><span data-copy="6"></span></button></nav>
       <div class="map-welcome-content">
-        <section id="mapWelcomeDestinationPanel" class="map-welcome-step" aria-labelledby="mapWelcomeDestinationTitle"><div><h3 id="mapWelcomeDestinationTitle" data-copy="2" tabindex="-1"></h3><p id="mapWelcomeMapHint"></p><div class="map-welcome-search-area"><div class="map-welcome-search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input id="mapWelcomeSearch" type="search" role="combobox" autocomplete="off" aria-autocomplete="list" aria-controls="diveSearchResultsScroll" aria-expanded="false"></div></div><p class="map-welcome-area map-welcome-destination-value"></p></div></section>
+        <section id="mapWelcomeDestinationPanel" class="map-welcome-step" aria-labelledby="mapWelcomeDestinationTitle"><div><h3 id="mapWelcomeDestinationTitle" data-copy="2" tabindex="-1"></h3><p id="mapWelcomeMapHint"></p><div class="map-welcome-search-area"><div class="map-welcome-search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input id="mapWelcomeSearch" type="search" role="combobox" autocomplete="off" aria-autocomplete="list" aria-controls="diveSearchResultsScroll" aria-expanded="false"></div></div><p class="map-welcome-area map-welcome-destination-value"></p><a class="tutorial-button map-welcome-guide" data-ui-action="destination_from_welcome" hidden></a></div></section>
         <section id="mapWelcomeMonthPanel" class="map-welcome-step" hidden aria-labelledby="mapWelcomeMonthTitle"><div><h3 id="mapWelcomeMonthTitle" data-copy="4" tabindex="-1"></h3><p data-copy="5"></p><label class="map-welcome-field" for="mapWelcomeMonth" data-copy="4"></label><div class="temperature-select-hit-area"><select id="mapWelcomeMonth"></select></div><p class="map-welcome-note" data-copy="13"></p></div><div class="map-welcome-context"><span class="map-welcome-context-label" data-copy="2"></span><strong class="map-welcome-destination-value"></strong></div></section>
         <section id="mapWelcomeReviewPanel" class="map-welcome-step" hidden aria-labelledby="mapWelcomeReviewTitle"><div><h3 id="mapWelcomeReviewTitle" tabindex="-1"></h3><dl class="map-welcome-summary"><div><dt data-copy="2"></dt><dd class="map-welcome-destination-value"></dd></div><div id="mapWelcomeMonthSummary"><dt data-copy="4"></dt><dd id="mapWelcomeMonthValue"></dd></div></dl><p data-copy="7"></p></div></section>
       </div>
@@ -198,6 +198,11 @@
       const destination = selectedDestination && selectedDestination.lat === lat && selectedDestination.lng === lng
         ? selectedDestination.name : '';
       if (!destination) selectedDestination = null;
+      // A secondary link to the destination's guide, only while that search area is the map view.
+      const guideLink = section.querySelector('.map-welcome-guide');
+      const guide = destination && selectedDestination?.guide;
+      guideLink.hidden = !guide;
+      if (guide) { guideLink.href = guide.href;guideLink.textContent = guide.label; }
       values.forEach(el => { el.textContent = destination || flow()[1]; });
       // Use the same geographic labels as the conditions popup. A newer
       // viewport or language wins if the local lookup completes out of order.
@@ -341,9 +346,9 @@
         if (section.hidden) return;
         root.DiveAtlasSheetMotion.exit(section, () => { if (generation === closeGeneration) hide(); });
       },
-      syncDestination(name) {
+      syncDestination(name, guide = null) {
         searchInput.value = name;
-        selectedDestination = { name, ...getMapArea() };
+        selectedDestination = { name, guide, ...getMapArea() };
         syncMapArea();
       },
       open({restore = false} = {}) {

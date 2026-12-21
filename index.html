@@ -1638,6 +1638,22 @@
     .dive-location-coordinate-tooltip { position:absolute; z-index:20; top:calc(100% + 4px); left:0; max-width:min(240px,calc(100vw - 80px)); padding:5px 8px; border:1px solid var(--line-soft); border-radius:6px; background:var(--panel-solid); color:var(--text); box-shadow:0 5px 16px rgb(0 0 0 / 18%); font-size:10px; font-variant-numeric:tabular-nums; line-height:1.25; white-space:nowrap; }
     /* Keep the coordinate popover above the adjacent rating row without changing popup layout. */
     .dive-site-popup .dive-popup-location { z-index: 2; }
+    .dive-search-result-row { position:relative; }
+    .dive-search-result-row.has-guide .dive-search-result { padding-right:84px; }
+    .dive-search-result-guide { position:absolute; top:50%; right:12px; transform:translateY(-50%); padding:4px 6px; border-radius:6px; color:var(--primary); font-size:12px; font-weight:600; text-decoration:none; white-space:nowrap; }
+    .dive-search-result-guide:hover { text-decoration:underline; }
+    .dive-search-result-guide:focus-visible { outline:2px solid var(--primary); outline-offset:1px; }
+    .dive-popup-destination { margin:0 0 6px; font-size:11px; line-height:1.35; color:var(--muted); }
+    .dive-popup-destination[hidden] { display:none; }
+    .dive-popup-destination__link { display:inline-flex; align-items:center; gap:4px; max-width:100%; color:var(--primary); text-decoration:none; font-weight:600; }
+    .dive-popup-destination__link:hover { text-decoration:underline; }
+    .dive-popup-destination__link .dive-destination-pin { flex:0 0 12px; width:12px; height:12px; }
+    .dive-popup-destination__life { display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; margin-top:4px; }
+    .dive-popup-destination__label, .dive-popup-destination__months { font-size:10px; }
+    .dive-popup-destination__chips { display:inline-flex; flex-wrap:wrap; gap:4px; }
+    .dive-popup-destination__chip { padding:1px 7px; border:1px solid var(--border-subtle, var(--line-soft)); border-radius:999px; color:var(--text); text-decoration:none; font-size:10px; }
+    .dive-popup-destination__chip:hover { border-color:var(--primary); color:var(--primary); }
+    .dive-popup-destination__more { font-size:10px; }
     .dive-site-popup .dive-popup-rating { position: relative; z-index: 1; }
     .dive-site-popup .dive-popup-location + .dive-popup-summary {
       padding-top: 4px;
@@ -7260,7 +7276,7 @@
   <link rel="stylesheet" href="/assets/dive-log.css?v=5">
 <link rel="stylesheet" href="assets/liquid-glass.css?v=77">
 <link rel="stylesheet" href="/assets/site-header.css?v=16">
-<link rel="stylesheet" href="assets/map-welcome.css?v=5">
+<link rel="stylesheet" href="assets/map-welcome.css?v=6">
 <script src="/js/site-header.js?v=20" defer></script>
 <script type="module" src="/js/dive-site-reviewed-thumbnails.js"></script>
 </head>
@@ -8235,10 +8251,11 @@ ZSD·2016–2025</span></span>
 <script id="embeddedObisData" type="application/octet-stream" data-encoding="gzip-base64"></script>
     <script>window.DiveAtlasAreaSearchOnDemand = true;</script>
     <script src="js/area-search.js?v=41"></script>
+    <script src="js/destination-link.js?v=1"></script>
     <script src="js/mobile-sheet-motion.js?v=2"></script>
-    <script src="js/search-results-menu.js?v=20"></script>
+    <script src="js/search-results-menu.js?v=21"></script>
     <script src="js/recent-dive-sites.js?v=1"></script>
-    <script src="js/map-welcome.js?v=7"></script>
+    <script src="js/map-welcome.js?v=8"></script>
     <script src="js/map-language.js"></script>
     <script src="js/saved-trips-i18n.js?v=8"></script>
     <script src="js/trip-cloud.js?v=2"></script>

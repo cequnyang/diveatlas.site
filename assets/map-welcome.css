@@ -178,3 +178,6 @@
 @media (max-width:720px) and (prefers-reduced-motion:reduce) {
   #mapWelcome { transition:none; }
 }
+
+.map-welcome-guide { display: inline-block; margin-top: 8px; text-decoration: none; }
+.map-welcome-guide[hidden] { display: none; }
