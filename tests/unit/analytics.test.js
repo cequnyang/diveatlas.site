@@ -317,10 +317,10 @@ test('pages opened offline are counted and sent once back online', () => {
 
 test('guide and species links on the map report where they were clicked', () => {
   const { beacons, fire, element } = loadActions();
-  for (const action of ['destination_from_search', 'destination_from_welcome', 'destination_from_popup', 'species_from_popup', 'other_thing']) {
+  for (const action of ['destination_from_search', 'destination_from_welcome', 'destination_from_popup', 'destination_from_label', 'species_from_popup', 'other_thing']) {
     const link = element({ dataset: { uiAction: action } });
     fire('click', element({ closest: s => s === 'a[data-ui-action]' ? link : null }));
   }
   assert.deepEqual(beacons.filter(b => b.name === 'ui_action').map(b => b.props.kind),
-    ['destination_from_search', 'destination_from_welcome', 'destination_from_popup', 'species_from_popup']);
+    ['destination_from_search', 'destination_from_welcome', 'destination_from_popup', 'destination_from_label', 'species_from_popup']);
 });
