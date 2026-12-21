@@ -298,14 +298,20 @@ class SpeciesProfileBuildTests(unittest.TestCase):
         self.assertTrue(any('incategory%3A%22Sphyrna+mokarran%22+filetype%3Abitmap' in url for url in fetch.calls))
         self.assertFalse(any("no photo" in line for line in log))
 
-    def test_committed_profiles_cover_every_species_with_known_statuses(self):
+    def test_committed_profiles_cover_every_species_and_are_valid(self):
+        # A species whose status or description Wikidata/Wikipedia don't have yet is listed by
+        # tools/build_species_profiles.py and shown without that part; only wrong data blocks a deploy.
         committed = json.loads(profiles.OUTPUT.read_text(encoding="utf-8"))
         self.assertEqual(committed["schema"], profiles.SCHEMA)
         listed = json.loads(sp.DATASET.read_text(encoding="utf-8"))["species"]
         for item in listed:
-            entry = committed["species"].get(item["scientific"], {})
-            self.assertIn(entry.get("conservation", {}).get("code"), profiles.STATUS_LABELS, item["scientific"])
-            self.assertTrue(entry.get("description", {}).get("text"), item["scientific"])
+            self.assertIn(item["scientific"], committed["species"])
+            entry = committed["species"][item["scientific"]]
+            status = entry.get("conservation")
+            if status:
+                self.assertIn(status.get("code"), profiles.STATUS_LABELS, item["scientific"])
+            if "description" in entry:
+                self.assertTrue(entry["description"].get("text"), item["scientific"])
             photo = entry.get("photo")
             if photo:
                 self.assertIsNotNone(profiles.accepted_license(photo["license"], photo.get("license_url")))
