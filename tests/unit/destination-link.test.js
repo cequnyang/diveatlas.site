@@ -25,6 +25,19 @@ test('index stays small', () => {
   assert.ok(fs.statSync(path.join(root, 'regions/destination-index.json')).size < 90000);
 });
 
+test('area outlines are short, close to their destination and mostly present', () => {
+  const entries = Object.values(index.destinations);
+  assert.ok(entries.filter(entry => entry.h).length > entries.length * 0.9);
+  for (const entry of entries.filter(entry => entry.h)) {
+    assert.ok(entry.h.length % 2 === 0 && entry.h.length >= 8 && entry.h.length <= 24 && entry.h.every(Number.isInteger), entry.p);
+    let lat = Math.round(entry.y * 100);
+    for (let i = 0; i < entry.h.length; i += 2) {
+      lat += entry.h[i];
+      assert.ok(Math.abs(lat / 100 - entry.y) < 20, entry.p);
+    }
+  }
+});
+
 test('lookup matches country and region the way the map names them', async () => {
   global.fetch = async () => ({ ok: true, json: async () => index });
   await links.load();
@@ -63,8 +76,9 @@ test('popup markup: guide line, chips limited, nearby label, no emoji', () => {
 test('all page languages have every string', () => {
   for (const lang of ['en', 'zh', 'zh-TW', 'ja', 'fr', 'de', 'es', 'it', 'pt', 'ru', 'ko', 'nl', 'sv', 'no', 'id']) {
     const t = links.text(lang);
-    for (const key of ['guide', 'open', 'line', 'nearby', 'best']) assert.ok(t[key], `${lang}.${key}`);
+    for (const key of ['guide', 'open', 'line', 'nearby', 'best', 'labelLine', 'count', 'openGuide']) assert.ok(t[key], `${lang}.${key}`);
     assert.ok(t.open.includes('{name}') && t.line.includes('{place}'), lang);
+    assert.ok(t.labelLine.includes('{count}') && t.count.includes('{count}'), lang);
     assert.notEqual(links.text('xx'), undefined);
   }
 });

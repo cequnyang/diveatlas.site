@@ -1,4 +1,5 @@
 import json
+import math
 import sys
 import unittest
 from pathlib import Path
@@ -58,6 +59,38 @@ class DestinationIndexTests(unittest.TestCase):
         self.assertEqual(payload["aliases"], {"united states of america|texas": "united states|texas", "|red sea": "egypt|red sea"})
         self.assertIn("saudi arabia|red sea", payload["destinations"])
         self.assertIn("australia|texas", payload["destinations"])
+
+    def test_area_hull_is_padded_short_and_skips_one_spot(self):
+        def decode(entry):
+            lat, lon, points = round(entry["y"] * 100), round(entry["x"] * 100), []
+            for i in range(0, len(entry["h"]), 2):
+                lat += entry["h"][i]
+                lon += entry["h"][i + 1]
+                points.append((lat / 100, lon / 100))
+            return points
+        ring = [site(10 + 0.5 * math.sin(k / 5), 120 + 0.5 * math.cos(k / 5), str(k)) for k in range(40)]
+        groups = [{"country": "A", "region": "B", "path": "/regions/a/b/", "sites": ring},
+                  {"country": "A", "region": "C", "path": "/regions/a/c/", "sites": [site(1, 1, "x"), site(1, 1, "y"), site(1.1, 1, "z")]}]
+        payload = di.build_index(groups, None)["destinations"]
+        entry = payload["a|b"]
+        points = decode(entry)
+        self.assertLessEqual(len(points), di.HULL_MAX_POINTS)
+        self.assertGreaterEqual(len(points), 5)
+        # Padded outward: every corner lies beyond the 0.5 degree ring of sites.
+        self.assertTrue(all(math.hypot(lat - 10, (lon - 120) * math.cos(math.radians(10))) > 0.5 for lat, lon in points))
+        self.assertTrue(all(math.hypot(lat - 10, (lon - 120) * math.cos(math.radians(10))) < 0.75 for lat, lon in points))
+        self.assertNotIn("h", payload["a|c"])
+
+    def test_area_hull_crosses_the_antimeridian_and_drops_strays(self):
+        sites = [site(-17 + 0.1 * (k % 3), 179.9 + 0.1 * (k % 4) - (360 if k % 2 else 0), str(k)) for k in range(12)]
+        sites.append(site(-40, 175, "stray"))
+        hull = di.area_hull(sites, (-17.1, 179.95))
+        lat, lon = round(-17.1 * 100), round(179.95 * 100)
+        for i in range(0, len(hull), 2):
+            lat += hull[i]
+            lon += hull[i + 1]
+            self.assertLess(abs(lon / 100 - 179.95), 1)
+            self.assertLess(abs(lat / 100 + 17.1), 1)
 
     def test_directional_region_names_read_on_their_own(self):
         self.assertEqual(di.display_name("Israel", "Southern"), "Southern Israel")

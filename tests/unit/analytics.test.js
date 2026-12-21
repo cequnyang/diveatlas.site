@@ -317,10 +317,17 @@ test('pages opened offline are counted and sent once back online', () => {
 
 test('guide and species links on the map report where they were clicked', () => {
   const { beacons, fire, element } = loadActions();
-  for (const action of ['destination_from_search', 'destination_from_welcome', 'destination_from_popup', 'destination_from_label', 'species_from_popup', 'other_thing']) {
+  for (const action of ['destination_from_search', 'destination_from_welcome', 'destination_from_popup', 'destination_from_label', 'species_from_popup', 'species_from_label', 'other_thing']) {
     const link = element({ dataset: { uiAction: action } });
     fire('click', element({ closest: s => s === 'a[data-ui-action]' ? link : null }));
   }
   assert.deepEqual(beacons.filter(b => b.name === 'ui_action').map(b => b.props.kind),
-    ['destination_from_search', 'destination_from_welcome', 'destination_from_popup', 'destination_from_label', 'species_from_popup']);
+    ['destination_from_search', 'destination_from_welcome', 'destination_from_popup', 'destination_from_label', 'species_from_popup', 'species_from_label']);
+});
+
+test('a destination label preview is sent as a ui_action with its kind and surface', () => {
+  const { api, beacons } = load();
+  api.track('ui_action', { kind: 'destination_label_preview', surface: 'touch' });
+  assert.deepEqual(beacons.map(beacon => JSON.parse(beacon.blob.text)),
+    [{ name: 'ui_action', page: 'map', props: { lang: 'zh', kind: 'destination_label_preview', surface: 'touch' } }]);
 });

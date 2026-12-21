@@ -17,6 +17,14 @@ js/area-search.js):
   m  optional bitmask of the best months (bit 0 = January), when the monthly
      ratings cover the destination and the good season is narrower than the year
   sp optional top species slugs by days sighted; the species page is /species/<slug>/
+  h  optional area outline: the convex hull of the sites (all merged sites
+     included; strays far beyond the rest left out), padded outward by HULL_PAD_KM and cut to at most HULL_MAX_POINTS
+     corners, as a flat list of whole hundredths of a degree: the first corner's
+     latitude and longitude offsets from y, x, then each next corner's offsets from
+     the one before ([dy0, dx0, dy1, dx1, ...]; / 100 gives degrees). Longitudes are
+     unwrapped around x, so an outline across the antimeridian stays in one piece.
+     Left out when the sites have fewer than 3 distinct positions: the map then
+     draws a circle around the centre instead.
 
 The top-level "aliases" maps the key of a destination folded into another (see
 merge_plan) to the key of the destination it now belongs to; its page redirects there.
@@ -38,6 +46,13 @@ TOP_SPECIES = 3
 MAX_BEST_MONTHS = 7
 MERGE_KM = 1500
 KEEP_APART = {"red sea"}
+HULL_PAD_KM = 7
+HULL_MAX_POINTS = 12
+# Corners whose removal changes the outline's area by less than this share are dropped.
+HULL_MIN_CORNER_SHARE = 0.015
+# Sites further from the centre than both of these are left out of the outline.
+HULL_MIN_REACH_KM = 100
+HULL_REACH_FACTOR = 3
 DIRECTIONAL_REGIONS = {"north", "south", "east", "west", "northern", "southern", "eastern", "western", "central"}
 
 
@@ -77,6 +92,67 @@ def _distance_km(a: tuple[float, float], b: tuple[float, float]) -> float:
 def _centre(sites: list[dict]) -> tuple[float, float]:
     return (statistics.median(float(site["lat"]) for site in sites),
             statistics.median(float(site["lon"]) for site in sites))
+
+
+def _convex_hull(points: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """Andrew's monotone chain; counter-clockwise, without collinear points."""
+    points = sorted(set(points))
+    if len(points) < 3:
+        return points
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lower: list[tuple[float, float]] = []
+    upper: list[tuple[float, float]] = []
+    for point in points:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], point) <= 0:
+            lower.pop()
+        lower.append(point)
+    for point in reversed(points):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], point) <= 0:
+            upper.pop()
+        upper.append(point)
+    return lower[:-1] + upper[:-1]
+
+
+def _polygon_area(points: list[tuple[float, float]]) -> float:
+    return abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(points, points[1:] + points[:1]))) / 2
+
+
+def area_hull(sites: list[dict], centre: tuple[float, float]) -> list[int] | None:
+    """The destination's outline for the map (field h, see the module docstring)."""
+    lat0, lon0 = centre
+    distinct = {(round(float(site["lat"]), 5), round(float(site["lon"]), 5)) for site in sites}
+    if len(distinct) < 3:
+        return None
+    kx, ky = 111.32 * math.cos(math.radians(lat0)), 110.57
+    kx = max(kx, 1.0)
+    # Local kilometres around the centre, longitudes unwrapped towards it.
+    local = [((lon + 360 * round((lon0 - lon) / 360) - lon0) * kx, (lat - lat0) * ky) for lat, lon in distinct]
+    # A stray site far beyond the rest (a mislabelled region) would stretch the
+    # outline across the sea: keep the sites within reach of the bulk.
+    distances = sorted(math.hypot(x, y) for x, y in local)
+    reach = max(HULL_MIN_REACH_KM, HULL_REACH_FACTOR * distances[int(0.8 * (len(distances) - 1))])
+    local = [point for point in local if math.hypot(*point) <= reach]
+    if len(local) < 3:
+        return None
+    hull = _convex_hull(local)
+    # Pad outward: the hull of a ring of points around every corner.
+    ring = [(math.cos(2 * math.pi * k / 16), math.sin(2 * math.pi * k / 16)) for k in range(16)]
+    outline = _convex_hull([(x + HULL_PAD_KM * cx, y + HULL_PAD_KM * cy) for x, y in hull for cx, cy in ring])
+    total = _polygon_area(outline)
+    while len(outline) > 4:
+        losses = [_polygon_area([outline[i - 1], outline[i], outline[(i + 1) % len(outline)]]) for i in range(len(outline))]
+        smallest = min(range(len(outline)), key=losses.__getitem__)
+        if len(outline) <= HULL_MAX_POINTS and losses[smallest] >= HULL_MIN_CORNER_SHARE * total:
+            break
+        outline.pop(smallest)
+    flat: list[int] = []
+    previous = (round(lat0 * 100), round(lon0 * 100))
+    for x, y in outline:
+        point = (round((lat0 + y / ky) * 100), round((lon0 + x / kx) * 100))
+        flat += [point[0] - previous[0], point[1] - previous[1]]
+        previous = point
+    return flat
 
 
 def merge_plan(groups: list[dict]) -> list[tuple[dict, list[dict]]]:
@@ -139,6 +215,9 @@ def build_index(groups: list[dict], species=None, ratings: dict[str, list] | Non
             "y": round(statistics.median(float(site["lat"]) for site in sites), 2),
             "x": round(statistics.median(float(site["lon"]) for site in sites), 2),
         }
+        hull = area_hull(sites, (float(entry["y"]), float(entry["x"])))
+        if hull:
+            entry["h"] = hull
         if ratings and score_of:
             mask = best_month_mask(sites, ratings, min_rated_sites, peak_margin, score_of)
             if mask:
