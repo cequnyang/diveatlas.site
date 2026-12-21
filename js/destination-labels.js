@@ -1,16 +1,13 @@
-// Destination name labels on the main map. Between zoom 5 and 10, while dive
-// sites are shown, the names of nearby destinations link to their guide pages
+// Destination name labels on the main map. At every zoom, while dive sites are
+// shown, the names of nearby destinations link to their guide pages
 // (/regions/<p>/). Where they are too dense, a label gathers its unplaced
 // neighbours as "+N". Hovering or focusing a label (or a first tap on a touch
 // screen) outlines the area the destination covers and opens a map popup (a
 // bottom sheet on phones) with the destination, or the list of gathered ones.
-// js/map-app.js imports this file, and it fetches the destination index, only
-// once the map first reaches zoom 5.
+// js/map-app.js imports this file, and it fetches the destination index, lazily
+// once the dive-site layer is on, at an idle moment after the first map data.
 (function (root) {
   'use strict';
-  const MIN_ZOOM = 5;
-  // From zoom 10 single sites take over and the labels are hidden.
-  const MAX_ZOOM = 10;
   // Keep in step with the .destination-map-label CSS in index.html: the name is
   // 11px on phones and 12px otherwise (line-height 1, weight 600, 0.01em
   // tracking), "+N" 11px / 500 after a 4px gap, and a 7px dot with a 1.5px ring.
@@ -52,7 +49,6 @@
   // Page chrome that floats over the map, measured at every placement.
   const CHROME_SELECTORS = ['#topMenuBar', '#bioLegend', '.leaflet-control-container .leaflet-control', '.attribution-pill__toggle', '.leaflet-popup.diveatlas-mobile-sheet'];
 
-  const visibleAtZoom = zoom => zoom >= MIN_ZOOM && zoom < MAX_ZOOM;
   const overlaps = (a, b, gap) =>
     a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom + gap && b.top < a.bottom + gap;
 
@@ -715,7 +711,7 @@
     }
     function sync() {
       clearTimeout(settleTimer);
-      if (!visible() || !visibleAtZoom(map.getZoom())) {
+      if (!visible()) {
         hide();
         return;
       }
@@ -803,8 +799,8 @@
     return { sync, hide, hidePreview, obstacles };
   }
 
-  const api = { attach, placeLabels, attachUnplaced, layoutLabels, decodeHull, smooth, kmBetween, shortName, titleCase, visibleAtZoom,
-    MIN_ZOOM, MAX_ZOOM, ATTACH_KM, ANCHOR_GAP, DOT_BOX, LABEL_GAP, MARKER_GAP, CHROME_GAP, BASEMAP_GAP, MAX_LABELS, MAX_LABELS_COMPACT, textRect, labelBox, SIDES };
+  const api = { attach, placeLabels, attachUnplaced, layoutLabels, decodeHull, smooth, kmBetween, shortName, titleCase,
+    ATTACH_KM, ANCHOR_GAP, DOT_BOX, LABEL_GAP, MARKER_GAP, CHROME_GAP, BASEMAP_GAP, MAX_LABELS, MAX_LABELS_COMPACT, textRect, labelBox, SIDES };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.DiveAtlasDestinationLabels = api;
 })(typeof window === 'object' ? window : globalThis);

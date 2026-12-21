@@ -14,15 +14,17 @@ async function openSite(page, query) {
   await expect(page.locator('.leaflet-popup.dive-site-popup').first()).toBeVisible({ timeout:15_000 });
 }
 
-test('the destination index is not fetched until a popup or search needs it', async ({ page }) => {
+test('the destination index is not fetched in the page load: the map labels, a popup or a search fetch it later', async ({ page }) => {
   const requests = [];
-  page.on('request', request => { if (request.url().includes('destination-index')) requests.push(request.url()); });
-  // Stay at the world view: from zoom 5 the map labels fetch the index (destination-labels.spec.js).
+  let loaded = false;
+  page.on('load', () => { loaded = true; });
+  page.on('request', request => { if (request.url().includes('destination-index')) requests.push({ url: request.url(), afterLoad: loaded }); });
   await page.route(/https:\/\/(ipwho\.is|ipinfo\.io)\//, route => route.abort());
   await page.addInitScript(() => localStorage.setItem('global-coral-map-welcome-suppressed-v1', '1'));
   await page.goto('/?__diveatlas_test=1');
   await page.waitForLoadState('networkidle');
-  expect(requests).toHaveLength(0);
+  // The map labels (any zoom, js/destination-labels.js) ask for it at an idle moment after the first map data.
+  expect(requests.every(request => request.afterLoad)).toBe(true);
 });
 
 test('search lists a Guide link for a region with a destination page that opens it', async ({ page }) => {
