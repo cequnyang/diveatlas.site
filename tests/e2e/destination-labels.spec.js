@@ -110,6 +110,9 @@ test('a label is a dot on its destination and a small name beside it, clear of m
     });
     return { count, labels:labelBoxes.length };
   });
+  // A destination's dot never shows without its name: each icon holds either both or (under a cluster) just the name.
+  const nameless = await page.evaluate(() => [...document.querySelectorAll('.destination-map-label')].filter(icon => !icon.querySelector('.destination-map-label__text .destination-map-label__name')?.textContent).length);
+  expect(nameless).toBe(0);
   expect(overlaps.labels).toBeGreaterThan(1);
   expect(overlaps.count).toBe(0);
 });
