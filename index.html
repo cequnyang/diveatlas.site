@@ -1656,16 +1656,16 @@
     .dive-popup-destination__more { font-size:10px; }
     /* Destination name labels on the map (js/destination-labels.js): quiet one-line place names under the
        site markers, with a halo in the panel colour. Sizes and gaps are mirrored in destination-labels.js. */
-    :root { --destination-label-ink:#10243e; --destination-label-halo:rgb(255 255 255 / 92%); }
-    [data-theme="dark"] { --destination-label-ink:#f0f6fc; --destination-label-halo:rgb(13 17 23 / 90%); }
+    :root { --destination-label-ink:var(--primary); --destination-label-halo:rgb(255 255 255 / 92%); }
+    [data-theme="dark"] { --destination-label-ink:#9ccaff; --destination-label-halo:rgb(13 17 23 / 90%); }
     .destination-map-label { pointer-events:none; }
     .destination-map-label--left { text-align:right; }
     .destination-map-label a { pointer-events:auto; display:inline-flex; align-items:baseline; gap:4px; box-sizing:border-box; padding:1px 3px; border-radius:4px; white-space:nowrap; text-align:left; text-decoration:none; color:var(--destination-label-ink); -webkit-tap-highlight-color:transparent;
       text-shadow:0 0 2px var(--destination-label-halo), 1px 0 0 var(--destination-label-halo), -1px 0 0 var(--destination-label-halo), 0 1px 0 var(--destination-label-halo), 0 -1px 0 var(--destination-label-halo), 1px 1px 0 var(--destination-label-halo), -1px -1px 0 var(--destination-label-halo), 1px -1px 0 var(--destination-label-halo), -1px 1px 0 var(--destination-label-halo), 0 0 5px var(--destination-label-halo); }
+    .destination-map-label a::before { content:''; flex:0 0 6px; align-self:center; width:6px; height:6px; border-radius:50%; background:currentColor; box-shadow:0 0 0 1.5px var(--destination-label-halo); }
     .destination-map-label__name { font-size:12px; line-height:15px; font-weight:600; letter-spacing:.1px; text-underline-offset:2px; transition:color .15s ease; }
-    .destination-map-label__more { font-size:11px; line-height:15px; font-weight:600; color:var(--muted); }
-    .destination-map-label a:hover .destination-map-label__name, .destination-map-label a:focus-visible .destination-map-label__name, .destination-map-label.is-active .destination-map-label__name { color:var(--primary); text-decoration:underline; }
-    [data-theme="dark"] .destination-map-label a:hover .destination-map-label__name, [data-theme="dark"] .destination-map-label a:focus-visible .destination-map-label__name, [data-theme="dark"] .destination-map-label.is-active .destination-map-label__name { color:#9ccaff; }
+    .destination-map-label__more { font-size:11px; line-height:15px; font-weight:600; opacity:.72; }
+    .destination-map-label a:hover .destination-map-label__name, .destination-map-label a:focus-visible .destination-map-label__name, .destination-map-label.is-active .destination-map-label__name { text-decoration:underline; }
     .destination-map-label a:focus-visible { outline:2px solid var(--primary); outline-offset:1px; }
     /* The area a previewed destination covers, under the labels and markers. */
     .destination-area-outline { stroke:var(--primary); fill:var(--primary); }
@@ -1689,6 +1689,8 @@
     .destination-popup-row__guide { flex:0 0 auto; padding:5px 4px; color:var(--primary); font-size:11px; font-weight:600; text-decoration:none; white-space:nowrap; }
     .destination-popup-row__guide:hover { text-decoration:underline; }
     .diveatlas-mobile-sheet .destination-popup-row__main, .diveatlas-mobile-sheet .destination-popup-row__guide { min-height:44px; box-sizing:border-box; align-content:center; display:grid; }
+    /* The sheet title keeps the 18px / 700 of the dive-site sheet title: the linked name is not scaled up by 1.35em. */
+    .diveatlas-mobile-sheet .destination-popup .bio-popup-title, .diveatlas-mobile-sheet.destination-popup-container .bio-popup-title .dive-popup-detail-link { font-size:18px; font-weight:700; }
     .diveatlas-mobile-sheet .destination-popup-row__name { font-size:14px; }
     .diveatlas-mobile-sheet .destination-popup-row__meta { font-size:12px; }
     .diveatlas-mobile-sheet .destination-popup-open { min-height:44px; font-size:14px; }

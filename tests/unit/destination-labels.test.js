@@ -97,6 +97,22 @@ test('dense destinations gather under the nearest label within 120px as +N, larg
   assert.deepEqual(one[0].group.map(other => other.id), ['two', 'mid']);
 });
 
+test('only destinations within 150 km of a label join its +N group, however close they look', () => {
+  const at = (id, x, y, rank, lat, lng) => ({ ...item(id, x, y, rank), lat, lng });
+  // Roatan (Honduras) and Providencia Island (Colombia) are ~600 km apart but 90px apart at a low zoom.
+  const roatan = at('roatan', 300, 300, 50, 16.35, -86.5);
+  const providencia = at('providencia', 330, 380, 10, 13.35, -81.37);
+  assert.ok(labels.kmBetween(roatan, providencia) > 500);
+  let placed = labels.layoutLabels([roatan, providencia], { width: 800, height: 620, maxLabels: 1 });
+  assert.deepEqual(placed.map(entry => entry.id), ['roatan']);
+  assert.deepEqual(placed[0].group, []);
+  // A neighbour 60 km away does join it.
+  const utila = at('utila', 330, 380, 10, 16.1, -86.9);
+  assert.ok(labels.kmBetween(roatan, utila) < labels.ATTACH_KM);
+  placed = labels.layoutLabels([roatan, utila], { width: 800, height: 620, maxLabels: 1 });
+  assert.deepEqual(placed[0].group.map(other => other.id), ['utila']);
+});
+
 test('country lookup keys read as names', () => {
   assert.equal(labels.titleCase('saudi arabia'), 'Saudi Arabia');
   assert.equal(labels.titleCase('bonaire sint eustatius and saba'), 'Bonaire Sint Eustatius and Saba');
@@ -107,5 +123,7 @@ test('label sizes in the code match the label CSS', () => {
   assert.match(html, /\.destination-map-label__name \{ font-size:12px; line-height:15px; font-weight:600; letter-spacing:\.1px;/);
   assert.match(html, /\.destination-map-label__more \{ font-size:11px; line-height:15px; font-weight:600;/);
   assert.match(html, /\.destination-map-label a \{[^}]*gap:4px;[^}]*padding:1px 3px;/);
+  assert.match(html, /\.destination-map-label a::before \{[^}]*width:6px; height:6px;[^}]*box-shadow:0 0 0 1\.5px var\(--destination-label-halo\)/);
+  assert.match(html, /--destination-label-ink:var\(--primary\)/);
   assert.equal(labels.LABEL_HEIGHT, 15 + 2);
 });

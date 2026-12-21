@@ -12,13 +12,15 @@
   // From zoom 10 single sites take over and the labels are hidden.
   const MAX_ZOOM = 10;
   // Keep in step with the .destination-map-label CSS in index.html: one line
-  // (name 12px / line-height 15px, "+N" 11px) and 1px + 3px of padding.
+  // (name 12px / line-height 15px, "+N" 11px), 1px + 3px of padding, and a 6px dot
+  // with a 4px gap before the name.
   const NAME_FONT = '600 12px';
   const NAME_LETTER_SPACING = 0.1;
   const MORE_FONT = '600 11px';
   const MORE_GAP = 4;
   const LABEL_HEIGHT = 15 + 2;
-  const LABEL_CHROME = 6;
+  const DOT = 6;
+  const LABEL_CHROME = 6 + DOT + 4;
   // Space kept between two labels, and between a label and a marker.
   const LABEL_GAP = 10;
   const MARKER_GAP = 6;
@@ -28,6 +30,8 @@
   const COMPACT_WIDTH = 720;
   // An unplaced destination joins the nearest label within this distance.
   const ATTACH_DISTANCE = 120;
+  // ...and only if its centre is also within this many kilometres of that label's.
+  const ATTACH_KM = 150;
   const PANE = 'destinationLabelPane';
   const AREA_PANE = 'destinationAreaPane';
   // Outlines smaller than this on screen are drawn as a circle of this size instead.
@@ -85,15 +89,26 @@
   // Distance from a point to a box (0 inside it).
   const distanceToBox = (x, y, box) => Math.hypot(Math.max(box.left - x, 0, x - box.right), Math.max(box.top - y, 0, y - box.bottom));
 
+  // Great-circle distance in kilometres between two {lat, lng} centres.
+  function kmBetween(a, b) {
+    const rad = Math.PI / 180;
+    const h = Math.sin((b.lat - a.lat) * rad / 2) ** 2
+      + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin((b.lng - a.lng) * rad / 2) ** 2;
+    return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+
   // Each destination in view that got no label joins the nearest label within
-  // ATTACH_DISTANCE (largest first within a label); the rest stay hidden.
-  function attachUnplaced(items, placed, { width, height, distance = ATTACH_DISTANCE }) {
+  // ATTACH_DISTANCE on screen and maxKm on the ground (largest first within a
+  // label); the rest stay hidden: two places that merely look close at a low zoom
+  // are not neighbours.
+  function attachUnplaced(items, placed, { width, height, distance = ATTACH_DISTANCE, maxKm = ATTACH_KM }) {
     const groups = new Map(placed.map(entry => [entry.id, []]));
     const taken = new Set(placed.map(entry => entry.id));
     for (const item of items) {
       if (taken.has(item.id) || item.x < 0 || item.y < 0 || item.x > width || item.y > height) continue;
       let best = null;
       for (const entry of placed) {
+        if (Number.isFinite(item.lat) && Number.isFinite(entry.item.lat) && kmBetween(item, entry.item) > maxKm) continue;
         const box = { left: entry.left, top: entry.top, right: entry.left + entry.item.w, bottom: entry.top + entry.item.h };
         const d = Math.min(distanceToBox(item.x, item.y, box), Math.hypot(item.x - entry.item.x, item.y - entry.item.y));
         if (d <= distance && (!best || d < best.d)) best = { d, entry };
@@ -107,14 +122,14 @@
   // Placement with gathering: a label that gathers others shows "+N", which
   // makes it wider, so place again with the wider boxes until the layout holds.
   // widthFor(item, n) gives an item's label width with n gathered (0: none).
-  function layoutLabels(items, { width, height, obstacles = [], maxLabels = Infinity, widthFor = item => item.w, distance = ATTACH_DISTANCE }) {
+  function layoutLabels(items, { width, height, obstacles = [], maxLabels = Infinity, widthFor = item => item.w, distance = ATTACH_DISTANCE, maxKm = ATTACH_KM }) {
     const extra = new Map();
     let placed = [];
     let groups = new Map();
     for (let round = 0; round < 4; round += 1) {
       const sized = items.map(item => ({ ...item, w: widthFor(item, extra.get(item.id) || 0) }));
       placed = placeLabels(sized, { width, height, obstacles, maxLabels });
-      groups = attachUnplaced(sized, placed, { width, height, distance });
+      groups = attachUnplaced(sized, placed, { width, height, distance, maxKm });
       // Done once no placed label needs another width for its count.
       const stable = placed.every(entry => entry.item.w === widthFor(entry.item, groups.get(entry.id).length));
       for (const entry of placed) extra.set(entry.id, groups.get(entry.id).length);
@@ -521,9 +536,9 @@
         marker.addTo(layer);
         wire(marker.getElement(), item, group);
       }
-      // A previewed destination that lost its label loses its preview too.
-      if (active && !placed.some(({ item }) => item.id === active.key)) hidePreview();
-      else markActive();
+      // A previewed destination stays open when the layout changes under it (a sheet
+      // centring its point moves the map and can drop its label): the popup and outline are its own.
+      markActive();
     }
 
     // Labels are placed around the markers of one zoom level: hide them while
@@ -551,8 +566,8 @@
     return { sync, hide, hidePreview };
   }
 
-  const api = { attach, placeLabels, attachUnplaced, layoutLabels, decodeHull, smooth, shortName, titleCase, visibleAtZoom,
-    MIN_ZOOM, MAX_ZOOM, LABEL_HEIGHT, LABEL_GAP, MARKER_GAP, MAX_LABELS, MAX_LABELS_COMPACT };
+  const api = { attach, placeLabels, attachUnplaced, layoutLabels, decodeHull, smooth, kmBetween, shortName, titleCase, visibleAtZoom,
+    MIN_ZOOM, MAX_ZOOM, ATTACH_KM, LABEL_HEIGHT, LABEL_GAP, MARKER_GAP, MAX_LABELS, MAX_LABELS_COMPACT };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.DiveAtlasDestinationLabels = api;
 })(typeof window === 'object' ? window : globalThis);

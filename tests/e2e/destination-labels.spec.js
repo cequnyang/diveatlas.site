@@ -205,12 +205,27 @@ test('in a dense view a label gathers its neighbours as "+N" and lists them', as
   await expect(more.first()).toBeVisible({ timeout:20_000 });
   // At most 6 labels on a phone, 12 on a wider screen.
   expect(await labels(page).count()).toBeLessThanOrEqual(isMobile ? 6 : 12);
-  const label = page.locator('.destination-map-label a', { has:more }).first();
+  // Labels are laid out again as site markers arrive: wait until they stay put.
+  const layout = () => page.evaluate(() => [...document.querySelectorAll('.destination-map-label a')].map(a => { const b = a.getBoundingClientRect(); return `${a.textContent}@${Math.round(b.left)},${Math.round(b.top)}`; }).join('|'));
+  let last = '';
+  await expect.poll(async () => { const now = await layout(); const same = now === last; last = now; return same; }, { intervals:[1000], timeout:30_000 }).toBe(true);
+  // The first "+N" label that nothing (the header, a panel) covers.
+  const target = await page.evaluate(() => {
+    for (const [index, a] of [...document.querySelectorAll('.destination-map-label a')].entries()) {
+      if (!a.querySelector('.destination-map-label__more')) continue;
+      const box = a.getBoundingClientRect();
+      const x = box.left + box.width / 2, y = box.top + box.height / 2;
+      if (x > 0 && y > 0 && x < innerWidth && y < innerHeight && document.elementFromPoint(x, y)?.closest('a') === a) return { index, x, y };
+    }
+    return null;
+  });
+  expect(target).not.toBeNull();
+  const label = labels(page).nth(target.index);
   const extra = Number((await label.locator('.destination-map-label__more').textContent()).replace(/\D/g, ''));
   expect(extra).toBeGreaterThan(0);
   const href = await label.getAttribute('href');
-  if (isMobile) await label.tap();
-  else await label.hover();
+  if (isMobile) await page.touchscreen.tap(target.x, target.y);
+  else await page.mouse.move(target.x, target.y);
   const rows = card(page).locator('.destination-popup-row');
   await expect(rows).toHaveCount(extra + 1);
   await cardSettled(page);
@@ -226,8 +241,8 @@ test('in a dense view a label gathers its neighbours as "+N" and lists them', as
   await expect(outline(page)).toHaveCount(1);
   expect(new URL(page.url()).pathname).toBe('/');
   // The row's guide link opens that destination's guide.
-  const target = await rows.nth(1).locator('.destination-popup-row__guide').getAttribute('href');
+  const guideHref = await rows.nth(1).locator('.destination-popup-row__guide').getAttribute('href');
   if (isMobile) await rows.nth(1).locator('.destination-popup-row__guide').tap();
   else await rows.nth(1).locator('.destination-popup-row__guide').click();
-  await expect(page).toHaveURL(new RegExp(`${target.replace(/\//g, '\\/')}$`));
+  await expect(page).toHaveURL(new RegExp(`${guideHref.replace(/\//g, '\\/')}$`));
 });
