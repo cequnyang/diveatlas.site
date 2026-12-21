@@ -1656,9 +1656,9 @@
     .dive-popup-destination__more { font-size:10px; }
     /* Destination name labels on the map (js/destination-labels.js): quiet links under the site markers. */
     .destination-map-label { pointer-events:none; }
-    .destination-map-label a { pointer-events:auto; display:inline-flex; align-items:center; gap:3px; box-sizing:border-box; height:18px; padding:0 3px; white-space:nowrap; font-weight:600; font-size:11px; line-height:1; letter-spacing:.01em; color:var(--text); text-decoration:none; text-shadow:0 0 2px var(--panel-solid), 0 0 2px var(--panel-solid), 0 0 3px var(--panel-solid), 0 0 4px var(--panel-solid); opacity:.88; }
-    .destination-map-label a:hover, .destination-map-label a:focus-visible { opacity:1; color:var(--primary); text-decoration:underline; }
-    .destination-map-label .dive-destination-pin { flex:0 0 11px; width:11px; height:11px; color:var(--primary); filter:drop-shadow(0 0 1px var(--panel-solid)); }
+    .destination-map-label a { pointer-events:auto; display:inline-flex; align-items:center; gap:4px; box-sizing:border-box; height:24px; padding:0 9px 0 7px; border:1px solid var(--glass-border, var(--line)); border-radius:999px; background:color-mix(in srgb, var(--panel-solid) 90%, transparent); box-shadow:0 2px 8px rgb(15 23 42 / 14%); white-space:nowrap; font-weight:600; font-size:12px; line-height:1; color:var(--text); text-decoration:none; transition:border-color .15s ease, color .15s ease, box-shadow .15s ease; }
+    .destination-map-label a:hover, .destination-map-label a:focus-visible { color:var(--primary); border-color:color-mix(in srgb, var(--primary) 45%, transparent); box-shadow:0 3px 12px rgb(15 23 42 / 20%); outline:none; }
+    .destination-map-label .dive-destination-pin { flex:0 0 12px; width:12px; height:12px; color:var(--primary); }
     .dive-site-popup .dive-popup-rating { position: relative; z-index: 1; }
     .dive-site-popup .dive-popup-location + .dive-popup-summary {
       padding-top: 4px;

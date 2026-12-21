@@ -7,9 +7,9 @@
   const MIN_ZOOM = 5;
   // From zoom 10 single sites take over and the labels are hidden.
   const MAX_ZOOM = 10;
-  const LABEL_HEIGHT = 18;
-  // Pin glyph, its gap and the side padding around the name.
-  const LABEL_CHROME = 11 + 3 + 6;
+  const LABEL_HEIGHT = 24;
+  // Pin glyph, its gap, the side padding and the pill border around the name.
+  const LABEL_CHROME = 12 + 4 + 16 + 2;
   const PANE = 'destinationLabelPane';
 
   const visibleAtZoom = zoom => zoom >= MIN_ZOOM && zoom < MAX_ZOOM;
@@ -137,7 +137,7 @@
       const bounds = map.getBounds().pad(0.05);
       const centerLng = map.getCenter().lng;
       const language = lang();
-      if (context) context.font = `600 11px ${root.getComputedStyle(map.getContainer()).fontFamily || 'sans-serif'}`;
+      if (context) context.font = `600 12px ${root.getComputedStyle(map.getContainer()).fontFamily || 'sans-serif'}`;
       const items = [];
       for (const entry of entries) {
         // Use the world copy nearest the view centre.
