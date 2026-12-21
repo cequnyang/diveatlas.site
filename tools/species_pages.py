@@ -30,6 +30,9 @@ DATASET = ROOT / "datasets" / "species-sightings.json"
 PROFILES = ROOT / "datasets" / "species-profiles.json"  # photo, description, status; tools/build_species_profiles.py
 SCHEMA = "species-sightings-v1"
 STYLESHEET = "/assets/species.css?v=2"
+# The "I've seen it" toggle of the marine life list (js/life-list.js), kept in this browser.
+LIFE_LIST_STYLESHEET = "/assets/dive-career.css?v=1"
+LIFE_LIST_SCRIPT = "/js/life-list.js?v=1"
 PREFIX = "/species/"
 
 
@@ -151,8 +154,16 @@ def _page(title: str, description: str, canonical: str, main: str, item_urls: li
     }
     head = (f'  <link rel="stylesheet" href="{BEST_DIVING_STYLESHEET}">\n'
             f'  <link rel="stylesheet" href="{STYLESHEET}">\n'
+            f'  <link rel="stylesheet" href="{LIFE_LIST_STYLESHEET}">\n'
+            f'  <script src="{LIFE_LIST_SCRIPT}" defer></script>\n'
             f'  <script type="application/ld+json">{json.dumps(structured, ensure_ascii=False)}</script>\n</head>')
     return markup.replace("</head>", head, 1)
+
+
+def seen_toggle(slug: str) -> str:
+    """The marine life list toggle; hidden until js/life-list.js paints it."""
+    return (f'<p class="species-seen"><button type="button" class="life-list-toggle" data-life-list-species="{slug}" '
+            f'data-life-list-surface="species-page" aria-pressed="false" hidden>I\u2019ve seen it</button></p>')
 
 
 def _other_species(all_species: list[dict], current: str) -> str:
@@ -171,6 +182,7 @@ def species_page(species: dict, groups: dict[str, dict], photos: dict, source: d
                    + (f": {leaders} and more." if leaders else "."))
     main = f'''  <p class="species-breadcrumb"><a href="{PREFIX}">Marine life</a></p>
   <h1>Where to see {seo.html_text(plural)}</h1>
+  {seen_toggle(species["slug"])}
   {profile_block(species, profile)}
   <p class="lead">{seo.html_text(species["name"])} (<i>{seo.html_text(species["scientific"])}</i>): the dive destinations where divers and researchers have recorded it on the most days. More recorded days mean more sightings, but also more people reporting them.</p>
   <ol class="best-diving-list">

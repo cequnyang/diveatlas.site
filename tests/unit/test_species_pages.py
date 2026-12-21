@@ -120,6 +120,10 @@ class SpeciesPageTests(unittest.TestCase):
                 urls = sp.build_pages(groups, photos)
                 page = (Path(tmp) / "species" / "whale-shark" / "index.html").read_text(encoding="utf-8")
                 index = (Path(tmp) / "species" / "index.html").read_text(encoding="utf-8")
+        # The marine life list toggle, painted by js/life-list.js.
+        self.assertIn('data-life-list-species="whale-shark"', page)
+        self.assertIn(sp.LIFE_LIST_SCRIPT, page)
+        self.assertIn(sp.LIFE_LIST_STYLESHEET, page)
         self.assertEqual(urls, [f"{sp.seo.BASE_URL}/species/", f"{sp.seo.BASE_URL}/species/whale-shark/"])
         self.assertIn("<h1>Where to see whale sharks</h1>", page)
         self.assertLess(page.index("Alpha"), page.index("Bravo"))

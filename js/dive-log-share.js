@@ -13,6 +13,8 @@
   const ID = /^[A-Za-z0-9-]{1,150}$/;
   const DATE = /^\d{4}-\d{2}-\d{2}$/;
   const PARAM = 'log';
+  const SPECIES = /^[a-z0-9-]{1,80}$/;
+  const MAX_SPECIES = 300;
 
   const short = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
   const round = value => Math.round(value * 1e4) / 1e4;
@@ -55,15 +57,22 @@
     };
   }
 
+  // The marine life list travels as species slugs in an optional 'l' field; older pages ignore it.
+  const cleanSpecies = list => [...new Set((Array.isArray(list) ? list : [])
+    .filter(slug => typeof slug === 'string' && SPECIES.test(slug)))].slice(0, MAX_SPECIES);
+
   // The fragment value: 'z' + deflated JSON, or 'j' + plain JSON where the browser cannot compress.
-  async function encode(entries) {
-    const bytes = new TextEncoder().encode(JSON.stringify({v: VERSION, s: pack(entries)}));
+  async function encode(entries, species) {
+    const payload = {v: VERSION, s: pack(entries)};
+    const seen = cleanSpecies(species);
+    if (seen.length) payload.l = seen;
+    const bytes = new TextEncoder().encode(JSON.stringify(payload));
     if (canCompress()) return `z${toBase64Url(await pipe(bytes, root.CompressionStream))}`;
     return `j${toBase64Url(bytes)}`;
   }
 
-  // Resolves to the sites in the link, or null when the link is damaged or from a newer format.
-  async function decode(value) {
+  // Resolves to {sites, species} from the link, or null when it is damaged or from a newer format.
+  async function decodeLog(value) {
     try {
       const text = String(value || '');
       if (text.length < 2 || text.length > MAX_PAYLOAD) return null;
@@ -75,12 +84,15 @@
       const raw = JSON.parse(new TextDecoder().decode(bytes));
       if (raw?.v !== VERSION || !Array.isArray(raw.s)) return null;
       const seen = new Set();
-      return raw.s.slice(0, MAX_SITES).map(unpackRow)
+      const sites = raw.s.slice(0, MAX_SITES).map(unpackRow)
         .filter(entry => entry && !seen.has(entry.id) && seen.add(entry.id));
+      return {sites, species: cleanSpecies(raw.l)};
     } catch (_) {
       return null;
     }
   }
+  // The sites alone.
+  const decode = async value => (await decodeLog(value))?.sites ?? null;
 
   // The fragment's log= value, or null when the link has none.
   function fromHash(hash) {
@@ -88,9 +100,9 @@
     return params.has(PARAM) ? params.get(PARAM) : null;
   }
 
-  async function link(entries, origin) {
-    return `${origin}/dive-log/#${PARAM}=${await encode(entries)}`;
+  async function link(entries, origin, species) {
+    return `${origin}/dive-log/#${PARAM}=${await encode(entries, species)}`;
   }
 
-  return Object.freeze({encode, decode, fromHash, link, MAX_SITES});
+  return Object.freeze({encode, decode, decodeLog, fromHash, link, MAX_SITES, MAX_SPECIES});
 });

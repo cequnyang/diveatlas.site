@@ -21,6 +21,8 @@
   const sharedCta = root.querySelector('[data-dive-log-shared-cta]');
   // null: the visitor's own log; an array: the sites of a shared link; false: a damaged link.
   let shared = null;
+  // The marine life list carried by a shared link (species slugs).
+  let sharedSpecies = [];
   const MAPLIBRE = '/vendor/maplibre-gl@5.24.1/maplibre-gl.js';
   let map = null, mapLoading = null;
 
@@ -41,6 +43,7 @@
 
   function item(entry) {
     const li = element('li', 'dive-log__item');
+    li.dataset.diveLogEntry = entry.id;
     const link = element('a', 'dive-log__name', entry.name);
     link.href = siteUrl(entry);
     if (entry.region) link.append(element('small', '', entry.region));
@@ -165,7 +168,11 @@
       return [element('h2', 'dive-log__country', key || t('other')), list];
     }));
     void drawMap(entries);
+    // The life list and footprint summary (js/dive-career.js) render from this.
+    window.dispatchEvent(new CustomEvent('diveatlas:dive-log-render', {detail: state()}));
   }
+  const state = () => ({entries: current(), shared: shared !== null, species: shared ? sharedSpecies : null, root, listRoot});
+  window.DiveAtlasDiveLogPage = {state};
 
   function resetShare() {
     shareStatus.textContent = '';
@@ -177,7 +184,8 @@
     resetShare();
     const entries = log.all();
     if (!entries.length) return;
-    const url = await share.link(entries, location.origin);
+    const species = (window.DiveAtlasLifeList?.all?.() || []).map(item => item.slug);
+    const url = await share.link(entries, location.origin, species);
     const title = `${t('title')} | DiveAtlas`;
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
       try {
@@ -202,7 +210,9 @@
 
   async function readLink() {
     const value = share?.fromHash(location.hash) ?? null;
-    shared = value === null ? null : (await share.decode(value)) || false;
+    const decoded = value === null ? null : await share.decodeLog(value);
+    shared = value === null ? null : decoded?.sites || false;
+    sharedSpecies = decoded?.species || [];
     resetShare();
     render();
   }
