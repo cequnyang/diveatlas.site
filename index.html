@@ -1654,11 +1654,60 @@
     .dive-popup-destination__chip { padding:1px 7px; border:1px solid var(--border-subtle, var(--line-soft)); border-radius:999px; color:var(--text); text-decoration:none; font-size:10px; }
     .dive-popup-destination__chip:hover { border-color:var(--primary); color:var(--primary); }
     .dive-popup-destination__more { font-size:10px; }
-    /* Destination name labels on the map (js/destination-labels.js): quiet links under the site markers. */
+    /* Destination labels on the map (js/destination-labels.js): a dot fixed on the destination and its
+       name beside it (the text link's 7px / 4px padding is its hit area: 5px/4px gaps are measured to the text), in the same quiet scale as the basemap's place names. Sizes and gaps are mirrored in
+       destination-labels.js. The icon is a point at the destination; the text is placed from the side class. */
+    :root {
+      --destination-dot:var(--primary); --destination-dot-ring:var(--panel-solid);
+      --destination-label-ink:color-mix(in srgb, var(--primary) 80%, #0B1F44);
+      --destination-label-selected:var(--primary);
+      --destination-label-halo:0 0 1px var(--panel-solid), 0 0 1px var(--panel-solid), 0 0 2px var(--panel-solid);
+    }
+    [data-theme="dark"] { --destination-dot:#7AB0FF; --destination-dot-ring:#0E1A22; --destination-label-ink:#9CC3FF; --destination-label-selected:#7AB0FF; }
     .destination-map-label { pointer-events:none; }
-    .destination-map-label a { pointer-events:auto; display:inline-flex; align-items:center; gap:4px; box-sizing:border-box; height:24px; padding:0 9px 0 7px; border:1px solid var(--glass-border, var(--line)); border-radius:999px; background:color-mix(in srgb, var(--panel-solid) 90%, transparent); box-shadow:0 2px 8px rgb(15 23 42 / 14%); white-space:nowrap; font-weight:600; font-size:12px; line-height:1; color:var(--text); text-decoration:none; transition:border-color .15s ease, color .15s ease, box-shadow .15s ease; }
-    .destination-map-label a:hover, .destination-map-label a:focus-visible { color:var(--primary); border-color:color-mix(in srgb, var(--primary) 45%, transparent); box-shadow:0 3px 12px rgb(15 23 42 / 20%); outline:none; }
-    .destination-map-label .dive-destination-pin { flex:0 0 12px; width:12px; height:12px; color:var(--primary); }
+    .destination-map-label__dot { position:absolute; left:0; top:0; box-sizing:border-box; width:7px; height:7px; margin:-3.5px 0 0 -3.5px; border-radius:50%; pointer-events:auto; background:var(--destination-dot); box-shadow:0 0 0 1.5px var(--destination-dot-ring), 0 0 0 2px rgb(15 23 42 / 25%); transition:width .12s ease, height .12s ease, margin .12s ease, box-shadow .12s ease; -webkit-tap-highlight-color:transparent; }
+    .destination-map-label__dot::after { content:''; position:absolute; left:50%; top:50%; width:24px; height:24px; transform:translate(-50%, -50%); border-radius:50%; }
+    /* .leaflet-container a sets a teal link colour: the doubled class keeps the label colours. */
+    .destination-map-label .destination-map-label__text { position:absolute; display:flex; align-items:baseline; gap:4px; box-sizing:content-box; padding:7px 4px; margin:0; pointer-events:auto; white-space:nowrap; text-decoration:none; font:inherit; font-size:12px; line-height:1; color:var(--destination-label-ink); -webkit-tap-highlight-color:transparent; }
+    .destination-map-label--compact .destination-map-label__text { font-size:11px; }
+    .destination-map-label--right .destination-map-label__text { left:calc(var(--dl-reach, 8.5px) - 4px); top:0; transform:translateY(-50%); }
+    .destination-map-label--left .destination-map-label__text { right:calc(var(--dl-reach, 8.5px) - 4px); top:0; transform:translateY(-50%); }
+    .destination-map-label--above .destination-map-label__text { left:0; bottom:calc(var(--dl-stack, 7.5px) - 7px); transform:translateX(-50%); }
+    .destination-map-label--below .destination-map-label__text { left:0; top:calc(var(--dl-stack, 7.5px) - 7px); transform:translateX(-50%); }
+    .destination-map-label__name { display:inline-block; font-size:inherit; line-height:1; font-weight:600; letter-spacing:.01em; text-underline-offset:2px; text-shadow:var(--destination-label-halo); transition:color .12s ease; }
+    .destination-map-label__more { font-size:11px; line-height:1; font-weight:500; color:var(--text-secondary); text-shadow:var(--destination-label-halo); }
+    .destination-map-label a:hover .destination-map-label__name, .destination-map-label a:focus-visible .destination-map-label__name { text-decoration:underline; text-decoration-thickness:1px; }
+    .destination-map-label:has(a:hover) .destination-map-label__dot, .destination-map-label:has(a:focus-visible) .destination-map-label__dot { width:9px; height:9px; margin:-4.5px 0 0 -4.5px; }
+    .destination-map-label.is-active .destination-map-label__dot { width:9px; height:9px; margin:-4.5px 0 0 -4.5px; box-shadow:0 0 0 1.5px var(--destination-dot-ring), 0 0 0 4.5px color-mix(in srgb, var(--primary) 22%, transparent); }
+    .destination-map-label.is-active .destination-map-label__name { color:var(--destination-label-selected); }
+    .destination-map-label a:focus-visible { outline:2px solid var(--primary); outline-offset:-3px; border-radius:4px; }
+    /* The area a previewed destination covers, under the labels and markers. */
+    .destination-area-outline { stroke:var(--primary); fill:var(--primary); }
+    /* The destination preview is a dive-site popup / mobile sheet; only its own rows are styled here.
+       It has no site to share or save, so the popup share button stays off. */
+    .destination-popup-container .diveatlas-sheet-share-button { display:none !important; }
+    .destination-popup .dive-popup-location { margin:0 0 6px; }
+    .destination-popup .dive-popup-destination { margin:0 0 6px; }
+    .destination-popup-open { display:flex; box-sizing:border-box; width:100%; min-height:40px; align-items:center; justify-content:space-between; gap:10px; margin:2px 0 0; padding:5px 8px; border-top:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft); border-radius:6px; color:var(--primary); font-size:12px; font-weight:600; line-height:1.25; text-decoration:none; transition:background-color .12s ease; }
+    .destination-popup-open::after { content:''; flex:0 0 7px; width:7px; height:7px; margin-left:2px; border-top:2px solid currentColor; border-right:2px solid currentColor; transform:rotate(45deg); }
+    .destination-popup-open:hover, .destination-popup-open:active { background:var(--panel-soft); }
+    .destination-popup-open:focus-visible { outline:2px solid var(--layers-focus-ring, var(--primary)); outline-offset:2px; }
+    .destination-popup-list { margin:0; padding:0; list-style:none; }
+    .destination-popup-row { display:flex; align-items:center; gap:6px; border-bottom:1px solid var(--line-soft); }
+    .destination-popup-row:last-child { border-bottom:0; }
+    .destination-popup-row__main { display:grid; flex:1 1 auto; min-width:0; gap:1px; padding:5px 6px; border-radius:6px; color:var(--text); text-decoration:none; }
+    .destination-popup-row__name { overflow:hidden; font-size:12px; font-weight:600; line-height:1.3; text-overflow:ellipsis; white-space:nowrap; }
+    .destination-popup-row__meta { overflow:hidden; color:var(--muted); font-size:10px; line-height:1.3; text-overflow:ellipsis; white-space:nowrap; }
+    .destination-popup-row.is-selected .destination-popup-row__main { background:var(--panel-soft); }
+    .destination-popup-row.is-selected .destination-popup-row__name { color:var(--primary); }
+    .destination-popup-row__guide { flex:0 0 auto; padding:5px 4px; color:var(--primary); font-size:11px; font-weight:600; text-decoration:none; white-space:nowrap; }
+    .destination-popup-row__guide:hover { text-decoration:underline; }
+    .diveatlas-mobile-sheet .destination-popup-row__main, .diveatlas-mobile-sheet .destination-popup-row__guide { min-height:44px; box-sizing:border-box; align-content:center; display:grid; }
+    /* The sheet title keeps the 18px / 700 of the dive-site sheet title: the linked name is not scaled up by 1.35em. */
+    .diveatlas-mobile-sheet .destination-popup .bio-popup-title, .diveatlas-mobile-sheet.destination-popup-container .bio-popup-title .dive-popup-detail-link { font-size:18px; font-weight:700; }
+    .diveatlas-mobile-sheet .destination-popup-row__name { font-size:14px; }
+    .diveatlas-mobile-sheet .destination-popup-row__meta { font-size:12px; }
+    .diveatlas-mobile-sheet .destination-popup-open { min-height:44px; font-size:14px; }
     .dive-site-popup .dive-popup-rating { position: relative; z-index: 1; }
     .dive-site-popup .dive-popup-location + .dive-popup-summary {
       padding-top: 4px;
@@ -8256,7 +8305,7 @@ ZSD·2016–2025</span></span>
 <script id="embeddedObisData" type="application/octet-stream" data-encoding="gzip-base64"></script>
     <script>window.DiveAtlasAreaSearchOnDemand = true;</script>
     <script src="js/area-search.js?v=41"></script>
-    <script src="js/destination-link.js?v=3"></script>
+    <script src="js/destination-link.js?v=5"></script>
     <script src="js/mobile-sheet-motion.js?v=2"></script>
     <script src="js/search-results-menu.js?v=21"></script>
     <script src="js/recent-dive-sites.js?v=1"></script>

@@ -16301,12 +16301,17 @@ function closeShareDialog() {
     destinationLabelsRequested = true;
     // Wait for an idle moment so the first map data is not kept waiting.
     const idle = window.requestIdleCallback?.bind(window) || (callback => setTimeout(callback, 1200));
-    new Promise(resolve => idle(resolve, { timeout: 3000 })).then(() => import('./destination-labels.js?v=2')).then(() => {
+    new Promise(resolve => idle(resolve, { timeout: 3000 })).then(() => import('./destination-labels.js?v=12')).then(() => {
       destinationLabels = window.DiveAtlasDestinationLabels.attach({
         map, L,
         visible: () => layerVisibility.dive && map.hasLayer(diveSiteLayer),
         lang: () => currentLanguageChoice,
-        obstaclePanes: ['diveSitePane', 'speciesPane', 'fishDensityPane', 'diveSiteJumpPointerPane']
+        obstaclePanes: ['diveSitePane', 'speciesPane', 'fishDensityPane', 'diveSiteJumpPointerPane'],
+        // The MapLibre map behind the Leaflet basemap layer: its rendered place names are obstacles.
+        basemap: () => (currentTheme === 'dark' ? darkLayer : lightLayer).getMaplibreMap?.(),
+        // The preview is a map popup like a site's: the same glass, placement and mobile sheet.
+        createPopup: options => createMapInfoPopup(options),
+        openPopup: (ownerKey, popup, latlng) => openManagedPopup(ownerKey, popup, latlng)
       });
       destinationLabels.sync();
     }, error => { destinationLabelsRequested = false; console.warn('Destination labels unavailable:', error); });
@@ -24762,6 +24767,8 @@ function closeShareDialog() {
       diveSiteMarkerCount: () => diveSiteMarkerCache.size,
       // True once the whole catalog has arrived, or when nothing will load it
       // on its own (the dive layer is off or the view needs no sites).
+      // The boxes the destination labels keep clear of (markers, page chrome, basemap text).
+      destinationLabelObstacles: () => destinationLabels?.obstacles?.() || [],
       diveCatalogSettled: () => diveSiteDataReady || (!diveSiteDataPromise && !loadDiveSiteCatalogWhenIdle.armed),
       openFixturePopup: id => {
         const marker = testFixtures.get(id);
