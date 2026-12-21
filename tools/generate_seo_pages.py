@@ -1382,6 +1382,11 @@ def build(args: argparse.Namespace) -> dict[str, object]:
     (REGION_OUTPUT / "area-index.json").write_text(
         json.dumps(area_index, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8", newline="\n")
+    try:
+        from .destination_index import write_index as write_destination_index
+    except ImportError:
+        from destination_index import write_index as write_destination_index
+    write_destination_index(regions, REGION_OUTPUT / "destination-index.json")
 
     for group in regions:
         title, content = generate_region_page(

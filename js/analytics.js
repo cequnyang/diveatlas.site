@@ -190,6 +190,8 @@
   }
   function onClick(event) {
     if (!event.isTrusted) return;
+    const link = event.target instanceof Element ? event.target.closest('a[data-ui-action]') : null;
+    if (link && /^(destination|species)_from_[a-z]+$/.test(link.dataset.uiAction)) return send('ui_action', { kind: link.dataset.uiAction });
     const tab = event.target instanceof Element ? event.target.closest('[data-temperature-tab]') : null;
     if (tab) send('ui_action', { kind: 'popup-tab', view: 'temperature', action: tab.dataset.temperatureTab });
     const species = event.target instanceof Element ? event.target.closest('a[data-site-species-link]') : null;

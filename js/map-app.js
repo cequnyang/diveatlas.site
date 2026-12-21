@@ -14927,7 +14927,7 @@ function closeShareDialog() {
           const name = search.areaDisplayName(siteIndex,currentLanguageChoice);
           return {name:text.explore(name), group:text.destinations, kind:'destination',
             originalName:name !== siteIndex.name ? siteIndex.name : '', meta:search.context(siteIndex,currentLanguageChoice),
-            count:text.count(siteIndex.siteIndices.length), attributes:{'area-key':siteIndex.key}};
+            count:text.count(siteIndex.siteIndices.length), attributes:{'area-key':siteIndex.key}, guide:destinationSearchGuide(siteIndex,name)};
         }
         const site = DIVE_SITES[siteIndex], localized = getDiveSiteDisplayName(site);
         const preferred = search.localizedSiteName(getDiveSiteStableId(site),currentLanguageChoice);
@@ -14936,6 +14936,7 @@ function closeShareDialog() {
       })
     });
 
+    loadDestinationIndexForSearch();
     if (searchResultsMenu.isDestinationView() && !destinations.length) {
       const empty = document.createElement('div');
       empty.className = 'dive-search-empty';
@@ -14995,6 +14996,41 @@ function closeShareDialog() {
     return true;
   }
 
+  let destinationIndexRequested = false;
+  // The "Guide →" link for a region search result that has a destination page (null otherwise).
+  function destinationSearchGuide(area, name) {
+    const destination = area.type === 'region' ? window.DiveAtlasDestinations?.find(area.country,area.name) : null;
+    if (!destination) return null;
+    const copy = window.DiveAtlasDestinations.text(currentLanguageChoice);
+    return {href:destination.href,label:copy.guide,aria:copy.open.replace('{name}',name),action:'destination_from_search'};
+  }
+  // The destination index loads on the first search that lists areas; rows then gain their guide links.
+  function loadDestinationIndexForSearch() {
+    if (destinationIndexRequested || !window.DiveAtlasDestinations) return;
+    destinationIndexRequested = true;
+    window.DiveAtlasDestinations.load().then(index => {
+      if (index && els.diveSearchResults && !els.diveSearchResults.hidden) renderDiveSearchResults({forceRender:true});
+    });
+  }
+  // "Region, Country · guide →" and nearby marine life in a site popup or mobile sheet; the index loads on first use.
+  function showPopupDestination(site, popup) {
+    const destinations = window.DiveAtlasDestinations;
+    if (!destinations || !site[9] || !site[10] || popup._diveAtlasDestinationBound) return;
+    popup._diveAtlasDestinationBound = true;
+    // The popup content is replaced as details arrive, so the line is filled again into each new slot.
+    const fill = () => {
+      const entry = destinations.find(site[9], site[10]);
+      const slot = popup.getElement()?.querySelector('.dive-popup-destination');
+      if (!entry || !slot || slot.dataset.filled) return;
+      const country = window.DiveAtlasAreaSearch?.countryDisplayName(String(site[9]), currentLanguageChoice) || String(site[9]);
+      slot.innerHTML = destinations.popupMarkup(entry, {country, lang:currentLanguageChoice, maxChips:mobileSearchQuery.matches ? 1 : 2});
+      slot.dataset.filled = 'true';
+      slot.hidden = false;
+      // update() would re-set the content and fire contentupdate again; only re-measure the popup.
+      popup._updateLayout?.();popup._updatePosition?.();
+    };
+    destinations.load().then(() => { popup.on('contentupdate', fill); fill(); });
+  }
   function renderAreaSearchResults(query,reset) {
     diveSearchAreaCatalog ||= window.DiveAtlasAreaSearch.build(DIVE_SITES,DIVE_SITE_SEARCH_LOCATIONS);
     if (query !== diveSearchQuery || reset) {
@@ -15017,9 +15053,10 @@ function closeShareDialog() {
         const type = text[area.type === 'country' ? 2 : area.type === 'ocean' ? 4 : 3];
         return {name, originalName:name !== area.name ? area.name : '',
           meta:[type,search.countryDisplayName(area.country,currentLanguageChoice),`${text[7]}: ${new Intl.NumberFormat(currentLang).format(area.siteIndices.length)}`].filter(Boolean).join(' · '),
-          attributes:{'area-key':area.key}};
+          attributes:{'area-key':area.key}, guide:destinationSearchGuide(area,name)};
       })
     });
+    loadDestinationIndexForSearch();
     els.diveSearchSuggestion.hidden = true;
     els.diveSearchResultsScroll.append(els.diveSearchLoadHint);
     updateDiveSearchLoadHint();showDiveSearchResults();
@@ -15060,7 +15097,9 @@ function closeShareDialog() {
       map.fitBounds(window.DiveAtlasAreaSearch.bounds(match.points),{...padding,maxZoom:9,animate:false});
       map.setMinZoom(Math.min(defaultSearchMinZoom,map.getZoom()));
     });
-    mapWelcome.syncDestination(match.name);
+    const destination = match.type === 'region' ? window.DiveAtlasDestinations?.find(match.country,match.name) : null;
+    mapWelcome.syncDestination(match.name,destination ? {href:destination.href,
+      label:window.DiveAtlasDestinations.text(currentLanguageChoice).open.replace('{name}',window.DiveAtlasAreaSearch.areaDisplayName(match,currentLanguageChoice))} : null);
   }
 
   function scheduleDiveSearch() {
@@ -19709,6 +19748,7 @@ function closeShareDialog() {
       `<div class="dive-popup-location">` +
       `<p class="dive-popup-location__region" hidden></p>` +
       `</div>`,
+      `<div class="dive-popup-destination" hidden></div>`,
       // Check-in: the stable id, English name and place travel with the button.
       (window.DiveAtlasDiveLog?.buttonHtml({
         id: photoUploadSiteId, name: originalName || name,
@@ -19900,6 +19940,7 @@ function closeShareDialog() {
           openDiveSiteRatingPopup(event.popup);
         });
       }
+      showPopupDestination(site, event.popup);
       const popupRegion = event.popup.getElement()?.querySelector('.dive-popup-location__region');
       if (event.popup._diveAtlasRatingLocation) requestDiveSiteRating(event.popup, event.popup._diveAtlasRatingLocation);
       if (popupRegion) {
