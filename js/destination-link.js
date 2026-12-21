@@ -1,6 +1,6 @@
 // Links from the map to destination landing pages (/regions/<country>/<region>/).
 // The small index (regions/destination-index.json) is fetched on first use only:
-// the first area search or the first site popup, never on first load.
+// the first area search, site popup or destination label, never on first load.
 (function (root) {
   'use strict';
   const INDEX_URL = '/regions/destination-index.json?v=1';
@@ -69,7 +69,7 @@
     const rest = more > 0 ? `<span class="dive-popup-destination__more">+${more}</span>` : '';
     return `${line}<div class="dive-popup-destination__life">${species.length ? `<span class="dive-popup-destination__label">${escapeHtml(t.nearby)}</span><span class="dive-popup-destination__chips">${chips}${rest}</span>` : ''}${months}</div>`;
   }
-  const api = { load, find, keyOf, normalize, text, monthRanges, popupMarkup, speciesName };
+  const api = { load, find, keyOf, normalize, text, monthRanges, popupMarkup, speciesName, pin, escapeHtml };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.DiveAtlasDestinations = api;
 })(typeof window === 'object' ? window : globalThis);

@@ -1654,6 +1654,11 @@
     .dive-popup-destination__chip { padding:1px 7px; border:1px solid var(--border-subtle, var(--line-soft)); border-radius:999px; color:var(--text); text-decoration:none; font-size:10px; }
     .dive-popup-destination__chip:hover { border-color:var(--primary); color:var(--primary); }
     .dive-popup-destination__more { font-size:10px; }
+    /* Destination name labels on the map (js/destination-labels.js): quiet links under the site markers. */
+    .destination-map-label { pointer-events:none; }
+    .destination-map-label a { pointer-events:auto; display:inline-flex; align-items:center; gap:3px; box-sizing:border-box; height:18px; padding:0 3px; white-space:nowrap; font-weight:600; font-size:11px; line-height:1; letter-spacing:.01em; color:var(--text); text-decoration:none; text-shadow:0 0 2px var(--panel-solid), 0 0 2px var(--panel-solid), 0 0 3px var(--panel-solid), 0 0 4px var(--panel-solid); opacity:.88; }
+    .destination-map-label a:hover, .destination-map-label a:focus-visible { opacity:1; color:var(--primary); text-decoration:underline; }
+    .destination-map-label .dive-destination-pin { flex:0 0 11px; width:11px; height:11px; color:var(--primary); filter:drop-shadow(0 0 1px var(--panel-solid)); }
     .dive-site-popup .dive-popup-rating { position: relative; z-index: 1; }
     .dive-site-popup .dive-popup-location + .dive-popup-summary {
       padding-top: 4px;
@@ -8251,7 +8256,7 @@ ZSD·2016–2025</span></span>
 <script id="embeddedObisData" type="application/octet-stream" data-encoding="gzip-base64"></script>
     <script>window.DiveAtlasAreaSearchOnDemand = true;</script>
     <script src="js/area-search.js?v=41"></script>
-    <script src="js/destination-link.js?v=1"></script>
+    <script src="js/destination-link.js?v=2"></script>
     <script src="js/mobile-sheet-motion.js?v=2"></script>
     <script src="js/search-results-menu.js?v=21"></script>
     <script src="js/recent-dive-sites.js?v=1"></script>

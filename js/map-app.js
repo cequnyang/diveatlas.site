@@ -2752,6 +2752,10 @@
   let speciesLayer = null;
   let fishDensityLayer = null;
   let diveSiteLayer = null;
+  // Destination name labels (zoom 5-9, js/destination-labels.js) link to the
+  // guide pages. Their code and the destination index load on first need only.
+  let destinationLabels = null;
+  let destinationLabelsRequested = false;
 
   const speciesMarkerCache = new Map();
   const fishMarkerCache = new Map();
@@ -5284,6 +5288,7 @@
 
     els.langSelect.value = currentLanguageChoice;
     renderStaticTexts();
+    destinationLabels?.sync();
     syncTraditionalChineseDisplay();
     updateLegendCollapsedSummary();
     if (tideStatusKey) els.tideStatus.textContent = t(tideStatusKey);
@@ -16287,7 +16292,27 @@ function closeShareDialog() {
       // intact and moves the icon together with its interactive hit target.
       icon.style.translate = `${x}px ${y}px`;
     }
+    syncDestinationLabels();
   }
+
+  function syncDestinationLabels() {
+    if (destinationLabels) return destinationLabels.sync();
+    if (destinationLabelsRequested || !layerVisibility.dive || map.getZoom() < 5 || !window.DiveAtlasDestinations) return;
+    destinationLabelsRequested = true;
+    // Wait for an idle moment so the first map data is not kept waiting.
+    const idle = window.requestIdleCallback?.bind(window) || (callback => setTimeout(callback, 1200));
+    new Promise(resolve => idle(resolve, { timeout: 3000 })).then(() => import('./destination-labels.js?v=1')).then(() => {
+      destinationLabels = window.DiveAtlasDestinationLabels.attach({
+        map, L,
+        visible: () => layerVisibility.dive && map.hasLayer(diveSiteLayer),
+        lang: () => currentLanguageChoice,
+        obstaclePanes: ['diveSitePane', 'speciesPane', 'fishDensityPane', 'diveSiteJumpPointerPane']
+      });
+      destinationLabels.sync();
+    }, error => { destinationLabelsRequested = false; console.warn('Destination labels unavailable:', error); });
+  }
+  // Once loaded, the labels follow zoom changes themselves.
+  map.on('zoomend', () => { if (!destinationLabels) syncDestinationLabels(); });
 
   function addFishMarker(row, cacheKey) {
     const rounded =

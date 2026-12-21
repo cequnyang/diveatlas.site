@@ -17,6 +17,8 @@ async function openSite(page, query) {
 test('the destination index is not fetched until a popup or search needs it', async ({ page }) => {
   const requests = [];
   page.on('request', request => { if (request.url().includes('destination-index')) requests.push(request.url()); });
+  // Stay at the world view: from zoom 5 the map labels fetch the index (destination-labels.spec.js).
+  await page.route(/https:\/\/(ipwho\.is|ipinfo\.io)\//, route => route.abort());
   await page.addInitScript(() => localStorage.setItem('global-coral-map-welcome-suppressed-v1', '1'));
   await page.goto('/?__diveatlas_test=1');
   await page.waitForLoadState('networkidle');
