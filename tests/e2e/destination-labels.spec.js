@@ -18,7 +18,7 @@ const labels = page => page.locator('.destination-map-label__text');
 // The destination's popup: the dive-site popup's container (a bottom sheet on phones).
 const card = page => page.locator('.leaflet-popup.destination-popup-container');
 // Its guide button (one destination) or its first row's guide link (a list).
-const guideButton = (page, href) => card(page).locator(`.destination-popup-open[href="${href}"], .destination-popup-row__guide[href="${href}"]`).first();
+const guideButton = (page, href) => card(page).locator(`.destination-popup-open[href="${href}"], .destination-popup-row__link[href="${href}"]`).first();
 const sitePopups = page => page.locator('.leaflet-popup:not(.destination-popup-container)');
 const outline = page => page.locator('.destination-area-outline');
 // Wait for the popup (on phones, a sheet that slides in) to stop moving.
@@ -290,20 +290,32 @@ test('in a dense view a label gathers its neighbours as "+N" and lists them', as
   await expect(rows).toHaveCount(extra + 1);
   await cardSettled(page);
   // The label's own destination comes first and is outlined.
-  await expect(rows.first().locator('.destination-popup-row__main')).toHaveAttribute('href', href);
+  await expect(rows.first().locator('.destination-popup-row__link')).toHaveAttribute('href', href);
   await expect(rows.first()).toHaveClass(/is-selected/);
   await expect(outline(page)).toHaveCount(1);
   // Pointing at (or first tapping) another row outlines that one instead, without navigating.
-  if (isMobile) await rows.nth(1).locator('.destination-popup-row__main').tap();
+  if (isMobile) await rows.nth(1).locator('.destination-popup-row__link').tap();
   else await rows.nth(1).hover();
   await expect(rows.nth(1)).toHaveClass(/is-selected/);
   await expect(rows.first()).not.toHaveClass(/is-selected/);
   await expect(outline(page)).toHaveCount(1);
   expect(new URL(page.url()).pathname).toBe('/');
-  // The row's guide link opens that destination's guide.
-  const guideHref = await rows.nth(1).locator('.destination-popup-row__guide').getAttribute('href');
-  if (isMobile) await rows.nth(1).locator('.destination-popup-row__guide').tap();
-  else await rows.nth(1).locator('.destination-popup-row__guide').click();
+  // The row is one link: no separate guide link, a glass tint under the selected row (not a solid fill),
+  // and the popup keeps its backdrop filter (on the sheet on phones, on the card's glass layer on desktop).
+  await expect(card(page).locator('.destination-popup-row__guide, .destination-popup-row__main')).toHaveCount(0);
+  // "Reduce transparency" (an OS setting) turns the blur off by design: check the default material.
+  await (await page.context().newCDPSession(page)).send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'no-preference' }] });
+  const glass = await page.evaluate(() => {
+    const selected = document.querySelector('.destination-popup-container .destination-popup-row.is-selected .destination-popup-row__link');
+    const wrapper = document.querySelector('.destination-popup-container .leaflet-popup-content-wrapper');
+    const alpha = value => { const m = value.match(/\/\s*([\d.]+)(%?)/); if (m) return Number(m[1]) / (m[2] ? 100 : 1); const parts = (value.match(/\(([^)]+)\)/)?.[1] || '').split(/[ ,]+/); return parts.length > 3 ? Number(parts[3]) : 1; };
+    return { raw: getComputedStyle(selected).backgroundColor, alpha: alpha(getComputedStyle(selected).backgroundColor), filter: [getComputedStyle(document.querySelector('.destination-popup-container')).backdropFilter, getComputedStyle(wrapper, '::before').backdropFilter].find(value => value && value !== 'none') || 'none' };
+  });
+  expect(glass.alpha, glass.raw).toBeLessThan(0.2);
+  expect(glass.filter).not.toBe('none');
+  const guideHref = await rows.nth(1).locator('.destination-popup-row__link').getAttribute('href');
+  if (isMobile) await rows.nth(1).locator('.destination-popup-row__link').tap();
+  else await rows.nth(1).locator('.destination-popup-row__link').click();
   await expect(page).toHaveURL(new RegExp(`${guideHref.replace(/\//g, '\\/')}$`));
 });
 

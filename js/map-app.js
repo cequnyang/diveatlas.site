@@ -6242,7 +6242,7 @@
   }
   function requestDiveSiteRating(popup, location) {
     const element = popup?.getElement?.();
-    const rating = element?.querySelector('.dive-popup-rating__value');
+    const rating = element?.querySelector('button.dive-popup-rating > .dive-popup-rating__value');
     if (!rating) return;
     const month = diveSiteRatingMonth();
     const ratingLocation = location;
@@ -12831,7 +12831,7 @@
       } else {
         // Site sheets and data popups expose structured rows with stable classes.
         addDetail(textOf(content, '.dive-popup-location__region'));
-        const rating = content.querySelector('.dive-popup-rating__value');
+        const rating = content.querySelector('button.dive-popup-rating > .dive-popup-rating__value');
         if (rating?.dataset.status !== 'loading') addDetail(rating?.innerText);
         addDetail(textOf(content, '.bio-popup-title'));
         addDetail(textOf(content, '.bio-popup-site'));
@@ -15002,7 +15002,7 @@ function closeShareDialog() {
   }
 
   let destinationIndexRequested = false;
-  // The "Guide →" link for a region search result that has a destination page (null otherwise).
+  // The "Guide" link for a region search result that has a destination page (null otherwise).
   function destinationSearchGuide(area, name) {
     const destination = area.type === 'region' ? window.DiveAtlasDestinations?.find(area.country,area.name) : null;
     if (!destination) return null;
@@ -15017,7 +15017,7 @@ function closeShareDialog() {
       if (index && els.diveSearchResults && !els.diveSearchResults.hidden) renderDiveSearchResults({forceRender:true});
     });
   }
-  // "Region, Country · guide →" and nearby marine life in a site popup or mobile sheet; the index loads on first use.
+  // The destination row, best months and nearby species in a site popup or mobile sheet; the index loads on first use.
   function showPopupDestination(site, popup) {
     const destinations = window.DiveAtlasDestinations;
     if (!destinations || !site[9] || !site[10] || popup._diveAtlasDestinationBound) return;
@@ -15027,8 +15027,8 @@ function closeShareDialog() {
       const entry = destinations.find(site[9], site[10]);
       const slot = popup.getElement()?.querySelector('.dive-popup-destination');
       if (!entry || !slot || slot.dataset.filled) return;
-      const country = window.DiveAtlasAreaSearch?.countryDisplayName(String(site[9]), currentLanguageChoice) || String(site[9]);
-      slot.innerHTML = destinations.popupMarkup(entry, {country, lang:currentLanguageChoice, maxChips:mobileSearchQuery.matches ? 1 : 2});
+      slot.innerHTML = destinations.popupRow(entry, {lang:currentLanguageChoice});
+      popup.getElement().querySelector('.dive-popup-properties')?.insertAdjacentHTML('beforeend', destinations.propertyRows(entry, {lang:currentLanguageChoice}));
       slot.dataset.filled = 'true';
       slot.hidden = false;
       // update() would re-set the content and fire contentupdate again; only re-measure the popup.
@@ -16301,7 +16301,7 @@ function closeShareDialog() {
     destinationLabelsRequested = true;
     // Wait for an idle moment so the first map data is not kept waiting.
     const idle = window.requestIdleCallback?.bind(window) || (callback => setTimeout(callback, 1200));
-    new Promise(resolve => idle(resolve, { timeout: 3000 })).then(() => import('./destination-labels.js?v=16')).then(() => {
+    new Promise(resolve => idle(resolve, { timeout: 3000 })).then(() => import('./destination-labels.js?v=18')).then(() => {
       destinationLabels = window.DiveAtlasDestinationLabels.attach({
         map, L,
         visible: () => layerVisibility.dive && map.hasLayer(diveSiteLayer),
@@ -19778,13 +19778,13 @@ function closeShareDialog() {
       `<div class="dive-popup-location">` +
       `<p class="dive-popup-location__region" hidden></p>` +
       `</div>`,
-      `<div class="dive-popup-destination" hidden></div>`,
       // Check-in: the stable id, English name and place travel with the button.
       (window.DiveAtlasDiveLog?.buttonHtml({
         id: photoUploadSiteId, name: originalName || name,
         lat: Number(site[1]), lng: normalizeBaseLongitude(Number(site[2])),
         country: String(site[9] || ''), region: String(site[10] || '')
       }, 'dive-popup-log') || ''),
+      `<div class="dive-popup-destination" hidden></div>`,
       `<button class="dive-popup-rating" type="button" aria-label="${escapeHtml(DIVEATLAS_RATING_LABEL)}">` +
       `<span class="dive-popup-rating__label" aria-label="${escapeHtml(DIVEATLAS_RATING_LABEL)}"></span>` +
       `<span class="dive-popup-rating__value" data-status="loading">${escapeHtml(t('diveConditionsLoading'))}</span>` +

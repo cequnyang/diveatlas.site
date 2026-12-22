@@ -57,27 +57,30 @@ test('area search regions resolve through the same key', () => {
   assert.equal(links.keyOf(region.country, region.name) in index.destinations, true);
 });
 
-test('popup markup: guide line, chips limited, nearby label, no emoji', () => {
+test('popup row is the linked rating row; property rows list months and at most two species', () => {
   const entry = { n: 'Region', href: '/regions/c/r/', sp: ['a-b', 'c', 'd'], m: 0b100000000011 };
-  const html = links.popupMarkup(entry, { country: 'Land', lang: 'en', maxChips: 2 });
-  assert.match(html, /<svg/);
-  assert.doesNotMatch(html, /📍/);
-  assert.match(html, /Region, Land · guide →/);
-  assert.match(html, /Marine life recorded nearby/);
-  assert.equal((html.match(/dive-popup-destination__chip"/g) || []).length, 2);
-  assert.match(html, /\+1/);
-  assert.match(html, /\/species\/a-b\//);
-  assert.match(html, /Dec–Feb/);
-  const mobile = links.popupMarkup(entry, { country: 'Land', lang: 'en', maxChips: 1 });
-  assert.equal((mobile.match(/dive-popup-destination__chip"/g) || []).length, 1);
-  assert.match(links.popupMarkup({ n: 'R', href: '/regions/c/r/' }, { country: 'L', lang: 'en' }), /^<a [^]*<\/a>$/);
+  const row = links.popupRow(entry, { lang: 'en' });
+  assert.match(row, /^<a class="dive-popup-rating" href="\/regions\/c\/r\/" data-ui-action="destination_from_popup"/);
+  assert.doesNotMatch(row, /<svg|guide →|📍/);
+  assert.match(row, /dive-popup-property__label">Destination</);
+  assert.match(row, /dive-popup-rating__value">Region</);
+  const rows = links.propertyRows(entry, { lang: 'en' });
+  assert.equal((rows.match(/class="dive-popup-property"/g) || []).length, 2);
+  assert.match(rows, /Best months<[^]*Dec–Feb/);
+  assert.match(rows, /Nearby species/);
+  assert.equal((rows.match(/href="\/species\//g) || []).length, 2);
+  assert.match(rows, /data-ui-action="species_from_popup"/);
+  assert.match(rows, /dive-popup-property__label">\+1</);
+  assert.doesNotMatch(rows, /chip|border/);
+  assert.equal(links.propertyRows({ n: 'R', href: '/regions/c/r/' }, { lang: 'en' }), '');
+  assert.doesNotMatch(links.propertyRows({ n: 'R', sp: ['x'] }, { lang: 'en' }), /Best months/);
 });
 
 test('all page languages have every string', () => {
   for (const lang of ['en', 'zh', 'zh-TW', 'ja', 'fr', 'de', 'es', 'it', 'pt', 'ru', 'ko', 'nl', 'sv', 'no', 'id']) {
     const t = links.text(lang);
-    for (const key of ['guide', 'open', 'line', 'nearby', 'best', 'labelLine', 'count', 'openGuide', 'places']) assert.ok(t[key], `${lang}.${key}`);
-    assert.ok(t.open.includes('{name}') && t.line.includes('{place}'), lang);
+    for (const key of ['guide', 'open', 'destination', 'species', 'best', 'labelLine', 'count', 'openGuide', 'places']) assert.ok(t[key], `${lang}.${key}`);
+    assert.ok(t.open.includes('{name}'), lang);
     assert.ok(t.labelLine.includes('{count}') && t.count.includes('{count}'), lang);
     assert.notEqual(links.text('xx'), undefined);
   }

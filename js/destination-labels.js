@@ -478,16 +478,11 @@
       const entry = item.entry;
       const href = `/regions/${esc(entry.p)}/`;
       const meta = [countryName(entry, language), count(copy.count, entry.s, language)].filter(Boolean).join(' · ');
-      const species = (entry.sp || []).slice(0, 2).map(slug =>
-        `<a class="dive-popup-destination__chip" href="/species/${esc(slug)}/" data-ui-action="species_from_label">${esc(destinations.speciesName(slug))}</a>`).join('');
-      const life = [
-        entry.m ? `<span class="dive-popup-destination__months">${esc(copy.best)}: ${esc(destinations.monthRanges(entry.m, language))}</span>` : '',
-        species ? `<span class="dive-popup-destination__label">${esc(copy.nearby)}</span><span class="dive-popup-destination__chips">${species}</span>` : ''
-      ].join('');
+      const rows = destinations.propertyRows(entry, { lang: language, speciesAction: 'species_from_label' });
       return `<div class="bio-popup destination-popup">`
         + `<div class="bio-popup-title"><a class="dive-popup-detail-link" href="${href}" data-ui-action="destination_from_label">${esc(item.name)}</a></div>`
         + `<div class="dive-popup-location">${esc(meta)}</div>`
-        + (life ? `<div class="dive-popup-destination"><div class="dive-popup-destination__life">${life}</div></div>` : '')
+        + (rows ? `<div class="dive-popup-properties">${rows}</div>` : '')
         + `<a class="destination-popup-open" href="${href}" data-ui-action="destination_from_label" data-destination="${esc(entry.p)}">${esc(copy.openGuide)}</a>`
         + `</div>`;
     }
@@ -503,10 +498,9 @@
         // On touch, a row's first tap only selects it: it carries no analytics action until then.
         const action = !touch || isSelected ? ' data-ui-action="destination_from_label"' : '';
         return `<li class="destination-popup-row${isSelected ? ' is-selected' : ''}" data-destination-key="${esc(row.id)}">`
-          + `<a class="destination-popup-row__main" href="${href}"${action}>`
-          + `<span class="destination-popup-row__name">${esc(row.name)}</span>`
-          + `<span class="destination-popup-row__meta">${esc(meta)}</span></a>`
-          + `<a class="destination-popup-row__guide" href="${href}" data-ui-action="destination_from_label" aria-label="${esc(copy.open.replace('{name}', row.name))}">${esc(copy.guide)}</a>`
+          + `<a class="destination-popup-row__link" href="${href}"${action} aria-label="${esc(copy.open.replace('{name}', row.name))}">`
+          + `<span class="destination-popup-row__text"><span class="destination-popup-row__name">${esc(row.name)}</span>`
+          + `<span class="destination-popup-row__meta">${esc(meta)}</span></span></a>`
           + `</li>`;
       }).join('');
       return `<div class="bio-popup destination-popup destination-popup--list">`
@@ -555,9 +549,9 @@
       });
       // On touch, the first tap on a row selects it; a second tap, or its guide link, opens the guide.
       element.addEventListener('click', event => {
-        const main = event.target instanceof root.Element ? event.target.closest('.destination-popup-row__main') : null;
-        if (!main || active?.mode !== 'touch') return;
-        const key = main.closest('.destination-popup-row').dataset.destinationKey;
+        const link = event.target instanceof root.Element ? event.target.closest('.destination-popup-row__link') : null;
+        if (!link || active?.mode !== 'touch') return;
+        const key = link.closest('.destination-popup-row').dataset.destinationKey;
         if (key === active.selected) return;
         event.preventDefault();
         selectRow(key);
@@ -605,9 +599,9 @@
       for (const row of element.querySelectorAll('.destination-popup-row')) {
         const selected = row.dataset.destinationKey === active.selected;
         row.classList.toggle('is-selected', selected);
-        const main = row.querySelector('.destination-popup-row__main');
-        if (selected || active.mode !== 'touch') main?.setAttribute('data-ui-action', 'destination_from_label');
-        else main?.removeAttribute('data-ui-action');
+        const link = row.querySelector('.destination-popup-row__link');
+        if (selected || active.mode !== 'touch') link?.setAttribute('data-ui-action', 'destination_from_label');
+        else link?.removeAttribute('data-ui-action');
       }
       // Managed placement may set the content again: keep the selection in it.
       const content = element.querySelector('.leaflet-popup-content');
