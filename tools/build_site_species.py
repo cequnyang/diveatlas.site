@@ -13,26 +13,40 @@ the page build (tools/detail_page_extras.py) run without the cache.
 Dataset layout, kept small because every published site has an entry:
   species: [[slug, name, scientific], ...]
   sites:   {site slug: [[species index, days] or [species index, days, [12 monthly day counts]], ...]}
+
+The browser (js/site-species.js) cannot load that file whole, so --shards derives
+datasets/site-species/ from it without the cache: index.json (source and, per
+species with a published page, its name and photo) and one <xx>.json per first
+two hex digits of the live site id:
+  sites: {site id: [[species slug, days] + optionally 0 ("most months") or [busy months 1-12], ...]}
 """
 from __future__ import annotations
 
 import argparse
 import json
 import math
+import re
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 try:
     from . import build_species_sightings as sightings
     from . import generate_seo_pages as seo
+    from .destination_species import season
 except ImportError:  # run as a script from tools/
     import build_species_sightings as sightings
     import generate_seo_pages as seo
+    from destination_species import season
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "datasets" / "site-species.json"
 SCHEMA = "site-species-v1"
+SHARDS = Path("datasets/site-species")
+SHARD_SCHEMA = "site-species-shards-v1"
+PROFILES = Path("datasets/species-profiles.json")
+THUMBNAIL_WIDTH = 500      # every photo was checked to load at this width on 2026-12-22
+PHOTO_FIELDS = ("src", "width", "height", "title", "creator", "source_page", "license", "license_url")
 RADIUS_KM = 10
 MAX_UNCERTAINTY_M = RADIUS_KM * 1000
 MIN_DAYS = 5               # sighting days a species needs near a site to be listed
@@ -146,15 +160,139 @@ def published_sites() -> list[tuple[str, float, float]]:
             if (ROOT / "dive-sites" / str(site["slug"]) / "index.html").is_file()]
 
 
+def thumbnail(photo: dict) -> dict:
+    """The photo's fields, pointing at Wikimedia's 500 px thumbnail instead of the stored 960 px one."""
+    fields = {key: photo[key] for key in PHOTO_FIELDS if photo.get(key)}
+    src, width = str(fields.get("src", "")), int(fields.get("width") or 0)
+    if width <= THUMBNAIL_WIDTH:
+        return fields
+    if "/960px-" in src:
+        smaller = src.replace("/960px-", f"/{THUMBNAIL_WIDTH}px-", 1)
+    else:  # an original no wider than the stored size: ask for its thumbnail
+        match = re.match(r"(https://upload\.wikimedia\.org/wikipedia/commons/)([0-9a-f]/[0-9a-f]{2}/)([^/?]+)", src)
+        if not match:
+            return fields
+        smaller = f"{match[1]}thumb/{match[2]}{match[3]}/{THUMBNAIL_WIDTH}px-{match[3]}"
+    fields.update(src=smaller, width=THUMBNAIL_WIDTH, height=round(THUMBNAIL_WIDTH * int(fields["height"]) / width))
+    return fields
+
+
+def species_index(payload: dict, root: Path = ROOT) -> dict:
+    """Species that have a published page, with the photo from their profile."""
+    profiles_path = root / PROFILES
+    profiles = json.loads(profiles_path.read_text(encoding="utf-8"))["species"] if profiles_path.is_file() else {}
+    species = {}
+    for slug, name, scientific in payload["species"]:
+        if not (root / "species" / slug / "index.html").is_file():
+            continue
+        photo = profiles.get(scientific, {}).get("photo")
+        species[slug] = {"name": name, **({"photo": thumbnail(photo)} if photo else {})}
+    source = payload["source"]
+    return {"schema": SHARD_SCHEMA,
+            "source": {"fetched": source["fetched"], "year": str(source["filters"]["year"]).split(",")[0],
+                       "radius_km": source["radius_km"]},
+            "species": species}
+
+
+def shard_entry(payload: dict, index: dict, entry: list) -> list | None:
+    slug = payload["species"][entry[0]][0]
+    if slug not in index["species"]:
+        return None
+    compact = [slug, entry[1]]
+    if len(entry) > 2:
+        kind, peaks = season(entry[2])
+        if kind == "peak":
+            compact.append([month + 1 for month in peaks])
+        elif kind == "spread":
+            compact.append(0)
+    return compact
+
+
+def site_shards(payload: dict, live: dict[str, str], slugs: dict[str, str], root: Path = ROOT) -> dict[str, dict]:
+    """File name to content. live maps each live site id to its canonical id; slugs maps ids to page slugs."""
+    index = species_index(payload, root)
+    # A merged record without a static page of its own borrows a member's: they share one position.
+    group_slug: dict[str, str] = {}
+    for site_id, canonical in sorted(live.items()):
+        if site_id in slugs and (canonical not in group_slug or site_id == canonical):
+            group_slug[canonical] = slugs[site_id]
+    shards: dict[str, dict] = defaultdict(dict)
+    for site_id, canonical in sorted(live.items()):
+        entries = [shard_entry(payload, index, entry) for entry in payload["sites"].get(group_slug.get(canonical), ())]
+        entries = [entry for entry in entries if entry]
+        if entries:
+            shards[site_id[:2]][site_id] = entries
+    files = {f"{prefix}.json": {"schema": SHARD_SCHEMA, "sites": sites} for prefix, sites in sorted(shards.items())}
+    return {"index.json": index, **files}
+
+
+def live_site_ids(rows: list, summaries: dict) -> dict[str, str]:
+    """Every id the live page serves, with the canonical id it shows (the row filter of
+    export_dive_site_details.public_records, which also needs files that are not committed)."""
+    counts = Counter(seo.row_value(row, 12).lower() for row in rows)
+    metadata = seo.record_policy.normalize_records(rows, summaries)
+    live = {}
+    for row in rows:
+        site_id = seo.row_value(row, 12).lower()
+        if not seo.UUID_RE.fullmatch(site_id) or counts[site_id] != 1 or not seo.row_value(row, 0):
+            continue
+        lat, lon = row[1:3]
+        if (isinstance(lat, bool) or isinstance(lon, bool)
+                or not isinstance(lat, (int, float)) or not isinstance(lon, (int, float))
+                or not (-90 <= lat <= 90 and -180 <= lon <= 180)):
+            continue
+        live[site_id] = metadata[site_id].get("canonical_id") or site_id
+    return live
+
+
+def catalog_ids() -> tuple[dict[str, str], dict[str, str]]:
+    """(live site id -> canonical id, site id -> static page slug), from the committed catalog."""
+    rows, photos, summaries = seo.load_rows(), seo.load_photos(), seo.load_summaries()
+    fallback_base, fallback_photos = seo.load_fallback_photos()
+    live = live_site_ids(rows, summaries)
+    candidates, _ = seo.validated_candidates(rows, photos, summaries, fallback_base, fallback_photos)
+    slugs = {str(site["site_id"]): str(site["slug"]) for site in candidates
+             if (ROOT / "dive-sites" / str(site["slug"]) / "index.html").is_file()}
+    return live, slugs
+
+
+def serialize(content: dict) -> str:
+    return json.dumps(content, separators=(",", ":"), ensure_ascii=False) + "\n"
+
+
+def write_shards() -> dict:
+    payload = json.loads(OUTPUT.read_text(encoding="utf-8"))
+    live, slugs = catalog_ids()
+    files = site_shards(payload, live, slugs)
+    folder = ROOT / SHARDS
+    folder.mkdir(parents=True, exist_ok=True)
+    for stale in folder.glob("*.json"):
+        if stale.name not in files:
+            stale.unlink()
+    for name, content in files.items():
+        (folder / name).write_text(serialize(content), encoding="utf-8", newline="\n")
+    grouped = {canonical for site_id, canonical in live.items() if site_id in slugs}
+    return {"shard_files": len(files) - 1, "live_sites": len(live),
+            "live_sites_without_static_slug": sum(1 for canonical in live.values() if canonical not in grouped),
+            "live_sites_with_species": sum(len(content.get("sites", ())) for name, content in files.items() if name != "index.json"),
+            "bytes": sum((folder / name).stat().st_size for name in files)}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--cache", type=Path, default=sightings.CACHE)
+    parser.add_argument("--shards", action="store_true",
+                        help="only rebuild datasets/site-species/ from the committed dataset (no GBIF cache)")
     args = parser.parse_args()
+    if args.shards:
+        print(json.dumps(write_shards()))
+        return
     sites = list(dict.fromkeys(published_sites()))
     payload = build(sites, args.cache)
     OUTPUT.write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps({"sites_published": len(sites), "sites_with_species": len(payload["sites"]),
                       "species": len(payload["species"]), "bytes": OUTPUT.stat().st_size}))
+    print(json.dumps(write_shards()))
 
 
 if __name__ == "__main__":

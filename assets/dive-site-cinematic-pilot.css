@@ -137,13 +137,19 @@ body.cinematic-pilot > .site-recommendations { visibility: hidden; }
   line-height: 1.5; letter-spacing: .08em; text-transform: uppercase;
 }
 .cinematic-pilot__trigger-hint { display: inline-flex; align-items: center; gap: 8px; }
-.cinematic-pilot__trigger-hint::after {
+/* Disclosures on the page share the hero hint's chevron. */
+.site-disclosure > summary { display: flex; width: fit-content; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; }
+.site-disclosure > summary::-webkit-details-marker { display: none; }
+.cinematic-pilot__trigger-hint::after,
+.site-disclosure > summary::after {
   content: ''; display: block; width: 6px; height: 6px; flex: 0 0 auto;
   border-top: 1.5px solid currentColor; border-right: 1.5px solid currentColor;
   transform: rotate(45deg); transition: transform .25s ease;
 }
 .cinematic-pilot__trigger:is(:hover, :focus-visible) .cinematic-pilot__trigger-hint::after { transform: translateX(3px) rotate(45deg); }
-.cinematic-pilot__trigger[aria-expanded="true"] .cinematic-pilot__trigger-hint::after { transform: rotate(135deg); }
+.cinematic-pilot__trigger[aria-expanded="true"] .cinematic-pilot__trigger-hint::after,
+.site-disclosure[open] > summary::after { transform: rotate(135deg); }
+[dir="rtl"] .site-disclosure:not([open]) > summary::after { transform: rotate(-135deg); }
 .cinematic-pilot__trigger:focus-visible .cinematic-pilot__stack > :nth-child(1),
 .cinematic-pilot__trigger[aria-expanded="true"] .cinematic-pilot__stack > :nth-child(1) { transform: translate(-5px, -4px) rotate(-19deg); }
 .cinematic-pilot__trigger:focus-visible .cinematic-pilot__stack > :nth-child(2),
@@ -156,7 +162,9 @@ body.cinematic-pilot > .site-recommendations { visibility: hidden; }
   .cinematic-pilot__trigger:hover .cinematic-pilot__stack > :nth-child(3) { transform: translate(5px, -4px) rotate(19deg); }
   .cinematic-pilot__trigger:hover .cinematic-pilot__stack > * { box-shadow: 0 7px 12px rgb(0 0 0 / 22%); }
 }
-.cinematic-pilot__trigger:focus-visible,.cinematic-pilot__close:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.cinematic-pilot__trigger:focus-visible,.cinematic-pilot__close:focus-visible,
+.site-disclosure > summary:focus-visible,
+.cinematic-pilot .site-species-item h3 a:focus-visible::after { outline: 3px solid var(--primary); outline-offset: 3px; }
 .cinematic-pilot .site-photo-gallery-main figcaption { z-index: 4; }
 .cinematic-pilot .site-photo-upload-label,.cinematic-pilot .site-photo-upload-label-mobile,
 .cinematic-pilot .site-photo-upload-button { z-index: 4; }
@@ -262,7 +270,8 @@ body.cinematic-pilot--exploring { overflow: hidden; }
   .cinematic-pilot--no-photo .hero-copy { padding: 32px 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cinematic-pilot__trigger, .cinematic-pilot__stack > *, .cinematic-pilot__trigger-hint::after { transition: none; }
+  .cinematic-pilot__trigger, .cinematic-pilot__stack > *, .cinematic-pilot__trigger-hint::after,
+  .site-disclosure > summary::after { transition: none; }
   .cinematic-pilot__trigger:active { transform: none; }
 }
 
@@ -277,6 +286,7 @@ body.cinematic-pilot--exploring { overflow: hidden; }
 .cinematic-pilot #detailPage > :is(.intro-details, .site-intro-detail),
 .cinematic-pilot #detailPage > .enrichment-guide,
 .cinematic-pilot #detailPage > .facts-section,
+.cinematic-pilot #detailPage > .site-species,
 .cinematic-pilot #detailPage > .monthly-conditions-section,
 .cinematic-pilot #detailPage > .record-evidence {
   border: 0; border-radius: 14px; background: var(--panel-solid);
@@ -287,6 +297,7 @@ body.cinematic-pilot--exploring { overflow: hidden; }
 .cinematic-pilot #detailPage > :is(.intro-details, .site-intro-detail),
 .cinematic-pilot #detailPage > .enrichment-guide,
 .cinematic-pilot #detailPage > .facts-section,
+.cinematic-pilot #detailPage > .site-species,
 .cinematic-pilot #detailPage > .monthly-conditions-section,
 .cinematic-pilot #detailPage > .record-evidence { padding: 24px; margin-top: 18px; margin-bottom: 0; }
 .cinematic-pilot #detailPage > .cinematic-pilot__rail ~ .intro-details,
@@ -314,6 +325,7 @@ body.cinematic-pilot--exploring { overflow: hidden; }
   .cinematic-pilot #detailPage > :is(.intro-details, .site-intro-detail),
   .cinematic-pilot #detailPage > .enrichment-guide,
   .cinematic-pilot #detailPage > .facts-section,
+  .cinematic-pilot #detailPage > .site-species,
   .cinematic-pilot #detailPage > .monthly-conditions-section,
   .cinematic-pilot #detailPage > .record-evidence { padding: 18px; }
   .cinematic-pilot #detailPage > .enrichment-guide:has(+ .facts-section),
@@ -325,7 +337,7 @@ body.cinematic-pilot--exploring { overflow: hidden; }
 /* 980px content plus 40px gutters: below this, card frames consume reading
    space without providing separation from a surrounding desktop canvas. */
 @media (max-width: 1060px) {
-  .cinematic-pilot #detailPage.detail-page > :is(.intro-details, .site-intro-detail, .enrichment-guide, .facts-section, .monthly-conditions-section, .record-evidence) {
+  .cinematic-pilot #detailPage.detail-page > :is(.intro-details, .site-intro-detail, .enrichment-guide, .facts-section, .site-species, .monthly-conditions-section, .record-evidence) {
     border: 0; border-radius: 0; background: transparent; box-shadow: none;
     padding: 0; margin-block: 16px 0;
   }
@@ -451,7 +463,7 @@ body.cinematic-pilot > .site-detail-footer { margin-top: 8px; }
   }
   .cinematic-pilot { --detail-container-shadow: 0 5px 14px rgb(15 23 42 / 7%), 0 18px 38px rgb(15 23 42 / 10%); }
   :root[data-theme="dark"] .cinematic-pilot { --detail-container-shadow: 0 5px 16px rgb(0 0 0 / 22%), 0 20px 42px rgb(0 0 0 / 30%); }
-  .cinematic-pilot #detailPage > :is(.facts-section, .monthly-conditions-section),
+  .cinematic-pilot #detailPage > :is(.facts-section, .site-species, .monthly-conditions-section),
   .cinematic-pilot .cinematic-pilot__rail .site-photo-gallery-map { box-shadow: var(--detail-container-shadow); }
 
   /* One shadow spans both siblings without moving the nodes used by chart
@@ -492,7 +504,7 @@ body.cinematic-pilot > .site-detail-footer { margin-top: 8px; }
    a padded card, preserving chart width and leaving the hero/action rail alone.
    Keep the section parents intact for enrichment, chart and evidence modules. */
 @media (max-width: 720px) {
-  body.cinematic-pilot #detailPage.detail-page > :is(.intro-details, .site-intro-detail, .enrichment-guide, .facts-section, .monthly-conditions-section, .record-evidence) {
+  body.cinematic-pilot #detailPage.detail-page > :is(.intro-details, .site-intro-detail, .enrichment-guide, .facts-section, .site-species, .monthly-conditions-section, .record-evidence) {
     box-sizing: border-box;
     width: calc(100% - 16px);
     margin: 0 auto;
@@ -510,7 +522,7 @@ body.cinematic-pilot > .site-detail-footer { margin-top: 8px; }
   body.cinematic-pilot #detailPage.detail-page > .facts-section:has(.depth-meaning-unknown:not([hidden])) {
     z-index: 3;
   }
-  body.cinematic-pilot #detailPage.detail-page > :is(.intro-details, .site-intro-detail, .enrichment-guide, .facts-section, .monthly-conditions-section, .record-evidence)::before {
+  body.cinematic-pilot #detailPage.detail-page > :is(.intro-details, .site-intro-detail, .enrichment-guide, .facts-section, .site-species, .monthly-conditions-section, .record-evidence)::before {
     content: '';
     position: absolute;
     inset: 0;

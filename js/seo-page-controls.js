@@ -89,12 +89,19 @@ reviewedPhotos.then(({reviewedPhoto}) => {
     }
     return new Promise(resolve => {
       const script = document.createElement('script');
-      script.src = '/js/dive-site-detail-i18n.js?v=16';
+      script.src = '/js/dive-site-detail-i18n.js?v=17';
       script.onload = resolve;
       script.onerror = resolve;
       document.head.append(script);
     });
   })();
+  // Unbuilt static pages have no species markup or script; built pages and dive-site.html include it.
+  if (document.body.classList.contains('seo-site-detail-layout') && !window.DiveAtlasSiteSpecies
+      && !document.querySelector('script[src*="/js/site-species.js"]')) {
+    const script = document.createElement('script');
+    script.src = '/js/site-species.js?v=1';
+    document.head.append(script);
+  }
   const originalName = document.querySelector('[data-seo-site-name]')?.textContent || '';
   const summary = document.querySelector('[data-seo-summary]');
   const originalSummary = summary?.textContent || '';
