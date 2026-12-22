@@ -179,5 +179,5 @@
   #mapWelcome { transition:none; }
 }
 
-.map-welcome-guide { display: inline-block; margin-top: 8px; text-decoration: none; }
+.map-welcome-guide { display: inline-flex; align-items: center; margin-top: 8px; text-decoration: none; }
 .map-welcome-guide[hidden] { display: none; }
