@@ -11,8 +11,15 @@ const item = (id, x, y, rank, w = 60) => ({ id, x, y, rank, w, h: 12 });
 const boxOf = placed => placed.box;
 const overlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
-test('labels show from zoom 5 up to, not including, zoom 10', () => {
-  assert.deepEqual([4.9, 5, 7.5, 9.9, 10].map(labels.visibleAtZoom), [false, true, true, true, false]);
+test('labels have no zoom gate: they show whenever the dive-site layer does, from the map minimum to its maximum', () => {
+  assert.equal(labels.visibleAtZoom, undefined);
+  assert.equal(labels.MIN_ZOOM, undefined);
+  assert.equal(labels.MAX_ZOOM, undefined);
+  const code = fs.readFileSync(path.join(root, 'js/destination-labels.js'), 'utf8');
+  assert.doesNotMatch(code, /visibleAtZoom|MIN_ZOOM|MAX_ZOOM/);
+  const app = fs.readFileSync(path.join(root, 'js/map-app.js'), 'utf8');
+  const gate = app.slice(app.indexOf('function syncDestinationLabels'), app.indexOf('function syncDestinationLabels') + 400);
+  assert.doesNotMatch(gate, /getZoom/);
 });
 
 test('the destination with more sites wins a contested spot, and no labels overlap', () => {
@@ -34,11 +41,10 @@ test('labels keep clear of markers and the map edge, or are left out', () => {
   assert.deepEqual(labels.placeLabels([item('edge', 2, 2, 5, 300)], { width: 100, height: 100 }), []);
 });
 
-test('the map imports the label code lazily and only from zoom 5', () => {
+test('the map imports the label code lazily, at an idle moment, once the dive layer is on', () => {
   const app = fs.readFileSync(path.join(root, 'js/map-app.js'), 'utf8');
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(app, /import\('\.\/destination-labels\.js\?v=\d+'\)/);
-  assert.match(app, /map\.getZoom\(\) < 5/);
   assert.doesNotMatch(html, /<script[^>]*destination-labels/);
 });
 

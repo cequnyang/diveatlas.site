@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-// Destination name labels on the map (js/destination-labels.js) between zoom 5 and 10.
+// Destination name labels on the map (js/destination-labels.js), at every zoom while dive sites are shown.
 // A view with several destinations (the Caribbean).
 const VIEW = '&lat=20.5&lng=-78&z=5';
 const CARIBBEAN = [20.5, -78, 5];
@@ -68,20 +68,22 @@ const emptyMapPoint = page => page.evaluate(() => {
   return null;
 });
 
-test('labels and the destination index load only once the map reaches zoom 5', async ({ page }) => {
+test('labels and the destination index load lazily, after the page has loaded, and show at the first zoom too', async ({ page }) => {
   const requests = [];
-  page.on('request', request => { if (/destination-(index|labels)/.test(request.url())) requests.push(request.url()); });
+  let loaded = false;
+  page.on('load', () => { loaded = true; });
+  page.on('request', request => { if (/destination-(index|labels)/.test(request.url())) requests.push({ url: request.url(), afterLoad: loaded }); });
   await openMap(page);
-  await page.waitForTimeout(4000);
+  // The first view is the whole world (below zoom 5): labels show there too.
   expect(await page.evaluate(() => window.__DIVEATLAS_TEST__.map.getZoom())).toBeLessThan(5);
-  expect(requests).toHaveLength(0);
-  await expect(labels(page)).toHaveCount(0);
-  await setView(page, ...CARIBBEAN);
-  await expect(labels(page).first()).toBeVisible({ timeout:20_000 });
-  expect(requests.some(url => url.includes('destination-index.json'))).toBe(true);
+  await expect(labels(page).first()).toBeVisible({ timeout:40_000 });
+  expect(requests.some(request => request.url.includes('destination-index.json'))).toBe(true);
+  expect(requests.some(request => request.url.includes('destination-labels.js'))).toBe(true);
+  // Neither is in the page's critical path.
+  expect(requests.every(request => request.afterLoad)).toBe(true);
 });
 
-test('a label is a dot on its destination and a small name beside it, clear of markers and of each other, only at zoom 5-9', async ({ page, isMobile }) => {
+test('a label is a dot on its destination and a small name beside it, clear of markers and of each other, at any zoom', async ({ page, isMobile }) => {
   await openMap(page, VIEW);
   await expect(labels(page).first()).toBeVisible({ timeout:20_000 });
   const label = await target(page);
@@ -108,13 +110,38 @@ test('a label is a dot on its destination and a small name beside it, clear of m
     });
     return { count, labels:labelBoxes.length };
   });
+  // A destination's dot never shows without its name: each icon holds either both or (under a cluster) just the name.
+  const nameless = await page.evaluate(() => [...document.querySelectorAll('.destination-map-label')].filter(icon => !icon.querySelector('.destination-map-label__text .destination-map-label__name')?.textContent).length);
+  expect(nameless).toBe(0);
   expect(overlaps.labels).toBeGreaterThan(1);
   expect(overlaps.count).toBe(0);
-  await setView(page, CARIBBEAN[0], CARIBBEAN[1], 4);
+});
+
+test('labels show at zoom 3 and at zoom 12 while dive sites are on, and none when the dive layer is off', async ({ page }) => {
+  await openMap(page, '&lat=17&lng=-73&z=3');
+  await expect(labels(page).first()).toBeVisible({ timeout:40_000 });
+  // Zoom 12 over the Florida Keys, where a destination's name stands against a cluster.
+  await setView(page, 25, -80.4, 12);
+  await expect(labels(page).first()).toBeVisible({ timeout:40_000 });
+  // The dive-site layer off: no labels, at either zoom.
+  await page.evaluate(() => window.__DIVEATLAS_TEST__.setLayerVisibility('dive', false));
   await expect(labels(page)).toHaveCount(0);
-  await setView(page, CARIBBEAN[0], CARIBBEAN[1], 10);
-  await page.waitForTimeout(800);
+  await setView(page, 17, -73, 3);
+  await page.waitForTimeout(1500);
   await expect(labels(page)).toHaveCount(0);
+  await page.evaluate(() => window.__DIVEATLAS_TEST__.setLayerVisibility('dive', true));
+  await expect(labels(page).first()).toBeVisible({ timeout:30_000 });
+});
+
+test('a click on a single dive site opens its own popup, never a destination card', async ({ page, isMobile }) => {
+  await openMap(page, '&lat=12.16&lng=-68.24&z=15');
+  const marker = page.locator('.leaflet-diveSite-pane .leaflet-interactive, .leaflet-diveSite-pane .leaflet-marker-icon').first();
+  await expect(marker).toBeVisible({ timeout:40_000 });
+  await page.waitForTimeout(1500);
+  if (isMobile) await marker.tap({ force:true });
+  else await marker.click({ force:true });
+  await expect(sitePopups(page).first()).toBeVisible({ timeout:15_000 });
+  await expect(card(page)).toHaveCount(0);
 });
 
 test('a dot sits on its destination: the label icon is a point at the destination', async ({ page }) => {
