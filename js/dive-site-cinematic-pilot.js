@@ -9,10 +9,13 @@
   // Generated permalinks share the structure but historically had no main ID.
   if (!page.id) page.id = 'detailPage';
 
-  const stylesheet = document.querySelector('link[href*="/assets/dive-site-cinematic-pilot.css"]') || document.createElement('link');
-  stylesheet.rel = 'stylesheet';
-  stylesheet.href = '/assets/dive-site-cinematic-pilot.css?v=119';
-  if (!stylesheet.isConnected) document.head.append(stylesheet);
+  // A link from the HTML carries the version the build chose; leave it alone.
+  if (!document.querySelector('link[href*="/assets/dive-site-cinematic-pilot.css"]')) {
+    const stylesheet = document.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = '/assets/dive-site-cinematic-pilot.css?v=125';
+    document.head.append(stylesheet);
+  }
   document.body.classList.add('cinematic-pilot');
   if (!hero.querySelector('.site-photo-preview-trigger img')) hero.classList.add('cinematic-pilot--no-photo');
 

@@ -3,6 +3,9 @@
 
   const languages = new Set(['zh', 'ja', 'fr', 'de', 'nl', 'it', 'ru', 'pt', 'sv', 'no', 'es', 'ko', 'id']);
 
+  // Resolved from this script, so pages at any depth reach the same files.
+  const scriptUrl = root.document?.currentScript?.src;
+
   function create({ fetch: fetchData = (...args) => root.fetch(...args), warn = (...args) => console.warn(...args) } = {}) {
     const loaded = new Map();
     const pending = new Map();
@@ -21,7 +24,8 @@
       if (loaded.has(language)) return Promise.resolve(true);
       if (pending.has(language)) return pending.get(language);
       const request = (async () => {
-        const response = await fetchData(`datasets/dive-site-summary-translations/${language}.json.gz?v=1`);
+        const path = `datasets/dive-site-summary-translations/${language}.json.gz?v=1`;
+        const response = await fetchData(scriptUrl ? new URL(`../${path}`, scriptUrl).href : path);
         if (!response.ok || !response.body) throw new Error(`Summary translation HTTP ${response.status}`);
         const payload = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
         if (payload?.schema !== 'dive-site-summary-translations-v1' || payload.language !== language

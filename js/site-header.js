@@ -162,7 +162,7 @@
     if (current?.dataset.sharedHeaderReady) return current;
     const detail = document.body.classList.contains('seo-site-detail-layout');
     if (!detail) document.body.classList.add('seo-browse-layout', 'shared-header-document');
-    if (!document.querySelector('link[href*="/assets/seo.css"]')) stylesheet('/assets/seo.css?v=222');
+    if (!document.querySelector('link[href*="/assets/seo.css"]')) stylesheet('/assets/seo.css?v=223');
     stylesheet('/assets/seo-site-search.css?v=13');
     stylesheet('/assets/search-results-menu.css?v=36');
     const fallback = current;
@@ -249,7 +249,7 @@
 
     decorate(header);
     bindAbout(header);
-    loadScript('/js/saved-trips-page.js?v=2').catch(error => console.warn('My trips is unavailable:', error));
+    loadScript('/js/saved-trips-page.js?v=3').catch(error => console.warn('My trips is unavailable:', error));
     return header;
   }
   // About behaves as on the map page: on wider screens its text floats over
@@ -333,7 +333,7 @@
       if (!window.DiveAtlasDataAssets) {
         await loadScript('/js/data-assets-config.js'); await loadScript('/js/data-assets.js');
       }
-      await loadScript('/js/seo-page-controls.js?v=41');
+      await loadScript('/js/seo-page-controls.js?v=50');
       if (!document.querySelector('script[src*="seo-site-search.js"]')) await loadScript('/js/seo-site-search.js?v=51');
       await loadScript('/js/seo-search-catalog-loader.js?v=2');
     })().catch(error => console.error('Shared header could not initialize.', error));
