@@ -54,6 +54,7 @@ const R2_DATASET_ASSETS = new Set([
   'temperature/metadata.json'
 ]);
 const R2_RELEASE_PATHS = require('./r2_release_paths.json');
+const { DETAIL_RECORD_PATH, DEPLOYED_SITE_CONFIG_URL, releaseBaseFromConfig } = require('./test_site_release_base');
 const R2_VERSIONED_DATASET_PATHS = R2_RELEASE_PATHS.datasets;
 // Mirror js/data-assets.js: refreshed detail records and recommendations are
 // published under a new release directory while local paths stay authored.
@@ -141,6 +142,27 @@ function loadR2Asset(remoteUrl, signal) {
     shared.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
   });
 }
+// A checkout without data/dive-site-details (ignored build output; a fresh worktree
+// has none, and exporting needs R2-hosted source files) has no release base in its
+// _site config, so every detail page used to report "not available in the published
+// data". For those per-site records only, discover the live release the same way
+// tools/r2_source_data.py does: DATA_ASSET_BASE_URL, else the deployed site config.
+let discoveredReleaseBase = null;
+async function discoverReleaseBase(signal) {
+  if (discoveredReleaseBase) return discoveredReleaseBase;
+  const fromEnvironment = process.env.SOURCE_DATA_ASSET_BASE_URL || process.env.DATA_ASSET_BASE_URL;
+  let base = fromEnvironment
+    ? releaseBaseFromConfig(`window.DIVEATLAS_DATA_ASSET_BASE_URL = ${JSON.stringify(fromEnvironment)};`) : null;
+  if (!base) {
+    // Not through loadR2Asset: its disk cache is for immutable objects, and this file changes per release.
+    const response = await fetchR2AssetWithRetry(new URL(DEPLOYED_SITE_CONFIG_URL), signal);
+    if (response.status === 200) base = releaseBaseFromConfig(response.body.toString('utf8'));
+  }
+  if (!base) throw new Error('Could not find the current R2 release URL (HTTPS, ending in /).');
+  discoveredReleaseBase = base;
+  return base;
+}
+
 const contentTypes = new Map([
   ['.bin', 'application/octet-stream'],
   ['.css', 'text/css; charset=utf-8'],
@@ -333,7 +355,12 @@ async function handle(req, res) {
     : isR2DatasetAsset
       ? R2_VERSIONED_DATASET_PATHS[datasetRelativePath] || `data/${datasetRelativePath}`
       : null;
-  if (remoteAssetPath && dataAssetBase) {
+  const releaseBase = dataAssetBase || (remoteAssetPath && DETAIL_RECORD_PATH.test(segments.join('/'))
+    ? await discoverReleaseBase(AbortSignal.timeout(30_000)).catch(error => {
+      console.error(`Release discovery failed for ${requestUrl.pathname}: ${error.message}`);
+      return null;
+    }) : null);
+  if (remoteAssetPath && releaseBase) {
     const clientAbort = new AbortController();
     // The shared upstream fetch has its own deadline; a closed page only stops
     // waiting, so the object is still cached for the next test.
@@ -346,7 +373,7 @@ async function handle(req, res) {
       // Dataset manifests keep their local development URL, while R2 stores
       // the production copy under data/ beside its tiles and chunks.
       const remotePath = remoteAssetPath.split('/').map(encodeURIComponent).join('/');
-      const remoteUrl = new URL(`${remotePath}${requestUrl.search}`, dataAssetBase);
+      const remoteUrl = new URL(`${remotePath}${requestUrl.search}`, releaseBase);
       // Use the same Python HTTP client as the release preflight. Cloudflare
       // challenges the Node client used by this test server, even though the
       // public release assets are available to the application's data loader.
