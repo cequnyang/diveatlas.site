@@ -53,16 +53,28 @@ HULL_MIN_CORNER_SHARE = 0.015
 # Sites further from the centre than both of these are left out of the outline.
 HULL_MIN_REACH_KM = 100
 HULL_REACH_FACTOR = 3
+# Some region names repeat their country ("Philippines Puerto Galera"). The page path and the
+# index key keep the recorded name; the name shown drops the country when what is left is a
+# place name on its own. These keep the full name: the recorded name is the proper name
+# ("Belize Barrier Reef"), or the rest means nothing alone ("Coast", "Proper").
+COUNTRY_PREFIX_KEEP = {"belize|belize barrier reef", "finland|finland proper", "kenya|kenya coast", "malta|malta and gozo"}
+# A destination recorded under a second name for the same place, folded into another one:
+# index key -> (index key of the destination it joins, the name shown for it).
+EXPLICIT_FOLDS = {"jordan|jordan aqaba red sea": ("jordan|aqaba", "Aqaba")}
+# A remainder that starts with one of these is not a place name ("Malta" + "and Gozo").
+PREFIX_CONNECTORS = {"and", "of", "the", "&"}
 DIRECTIONAL_REGIONS = {"north", "south", "east", "west", "northern", "southern", "eastern", "western", "central"}
+
+
+def _normalize(value: object) -> str:
+    text = unicodedata.normalize("NFD", str(value or ""))
+    text = "".join(ch for ch in text if not unicodedata.combining(ch)).lower()
+    return re.sub(r"[\W_]+", " ", text).strip()
 
 
 def index_key(country: object, region: object) -> str:
     """Mirror normalize() in js/area-search.js, joined by a pipe."""
-    def normalize(value: object) -> str:
-        text = unicodedata.normalize("NFD", str(value or ""))
-        text = "".join(ch for ch in text if not unicodedata.combining(ch)).lower()
-        return re.sub(r"[\W_]+", " ", text).strip()
-    return f"{normalize(country)}|{normalize(region)}"
+    return f"{_normalize(country)}|{_normalize(region)}"
 
 
 def best_month_mask(sites: list[dict], ratings: dict[str, list], min_sites: int, margin: float,
@@ -167,11 +179,32 @@ def merge_plan(groups: list[dict]) -> list[tuple[dict, list[dict]]]:
     Saudi Red Sea coasts) and only absorb groups without a country. The largest group
     keeps its page path, so no published URL changes; the others redirect to it.
     """
-    by_name: dict[str, list[dict]] = {}
-    for group in groups:
-        by_name.setdefault(index_key("", group["region"]), []).append(group)
+    # Groups are the same place when the recorded region name matches (the country spelled
+    # differently) or when the name shown does ("Philippines Bohol" and "Bohol").
+    parent = list(range(len(groups)))
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for names in (lambda g: index_key("", g["region"]), lambda g: index_key("", display_name(g["country"], g["region"]))):
+        first: dict[str, int] = {}
+        for i, group in enumerate(groups):
+            parent[find(i)] = find(first.setdefault(names(group), i))
+    by_key = {index_key(group["country"], group["region"]): i for i, group in enumerate(groups)}
+    for source, (target, _) in EXPLICIT_FOLDS.items():
+        if source in by_key and target in by_key:
+            parent[find(by_key[source])] = find(by_key[target])
+    components: dict[int, list[dict]] = {}
+    for i, group in enumerate(groups):
+        components.setdefault(find(i), []).append(group)
     plan = []
-    for name, members in by_name.items():
+    for members in components.values():
+        name = index_key("", members[0]["region"])
+        shown = {index_key("", display_name(group["country"], group["region"])) for group in members}
+        keep_apart = bool({name.lstrip("|"), *(key.lstrip("|") for key in shown)} & KEEP_APART)
         members = sorted(members, key=lambda group: (-len(group["sites"]), str(group["path"])))
         remaining = members
         while remaining:
@@ -180,7 +213,7 @@ def merge_plan(groups: list[dict]) -> list[tuple[dict, list[dict]]]:
             for group in remaining[1:]:
                 blank = not str(group["country"]).strip() or not str(survivor["country"]).strip()
                 near = _distance_km(centre, _centre(group["sites"])) <= MERGE_KM
-                same_place = blank or (near and name.lstrip("|") not in KEEP_APART)
+                same_place = blank or (near and not keep_apart)
                 (absorbed if same_place else rest).append(group)
             plan.append((survivor, absorbed))
             remaining = rest
@@ -193,12 +226,38 @@ def redirects(groups: list[dict]) -> dict[str, str]:
             for survivor, absorbed in merge_plan(groups) for group in absorbed}
 
 
-def display_name(country: object, region: object) -> str:
-    """A label that reads on its own: "Southern" (an Israeli district) becomes "Southern Israel"."""
+def strip_country_prefix(country: object, region: object) -> str:
+    """"Philippines Puerto Galera" -> "Puerto Galera"; the full name when it is a proper name
+    (COUNTRY_PREFIX_KEEP), or when the rest does not stand alone. Mirrors displayName() in
+    js/area-search.js."""
     region, country = str(region).strip(), str(country).strip()
+    if " | " in region:
+        # A combined name whose first part repeats the country: each part on its own.
+        parts = region.split(" | ")
+        if strip_country_prefix(country, parts[0]) == parts[0]:
+            return region
+        return " | ".join(strip_country_prefix(country, part) for part in parts)
+    if not country or index_key(country, region) in COUNTRY_PREFIX_KEEP:
+        return region
+    words = region.split()
+    count = len(_normalize(country).split())
+    if not count or len(words) <= count or _normalize(" ".join(words[:count])) != _normalize(country):
+        return region
+    rest = words[count:]
+    if rest[0].casefold() in PREFIX_CONNECTORS or not _normalize(" ".join(rest)):
+        return region
+    return " ".join(rest)
+
+
+def display_name(country: object, region: object) -> str:
+    """A label that reads on its own: "Southern" (an Israeli district) becomes "Southern Israel",
+    and a region that repeats its country loses it ("Philippines Bohol" becomes "Bohol")."""
+    region, country = str(region).strip(), str(country).strip()
+    if index_key(country, region) in EXPLICIT_FOLDS:
+        return EXPLICIT_FOLDS[index_key(country, region)][1]
     if country and region.casefold() in DIRECTIONAL_REGIONS:
         return f"{region} {country}"
-    return region
+    return strip_country_prefix(country, region)
 
 
 def build_index(groups: list[dict], species=None, ratings: dict[str, list] | None = None,

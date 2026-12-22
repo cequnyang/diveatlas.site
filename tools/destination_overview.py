@@ -6,6 +6,11 @@ from html import escape
 from pathlib import Path
 import hashlib
 
+try:
+    from .destination_index import display_name as shown_name
+except ImportError:
+    from destination_index import display_name as shown_name
+
 
 def destination_map_key(path):
     if path == '/regions/indonesia/raja-ampat/':
@@ -31,7 +36,9 @@ def starting_sites(sites, feature_tokens):
 
 
 def destination_overview(group, breadcrumbs, photo, render_card, feature_tokens, browse_url):
-    sites, region, country = group['sites'], str(group['region']), str(group['country'])
+    sites, country = group['sites'], str(group['country'])
+    # The name shown drops a repeated country ("Philippines Bohol" shows as "Bohol").
+    region = shown_name(country, group['region'])
     path = str(group.get('path') or '')
     is_raja = path == '/regions/indonesia/raja-ampat/' or (country == 'Indonesia' and region == 'Raja Ampat')
     root = Path(__file__).resolve().parents[1]

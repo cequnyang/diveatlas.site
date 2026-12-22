@@ -3,7 +3,7 @@
 // the first area search, site popup or destination label, never on first load.
 (function (root) {
   'use strict';
-  const INDEX_URL = '/regions/destination-index.json?v=3';
+  const INDEX_URL = '/regions/destination-index.json?v=4';
   const copy = {
     en: { guide: 'Guide →', open: 'Open {name} guide →', line: '{place} · guide →', nearby: 'Marine life recorded nearby', best: 'Best months', labelLine: '{count} sites · guide', count: '{count} dive sites', openGuide: 'Open guide', places: '{count} destinations' },
     zh: { guide: '指南 →', open: '打开{name}指南 →', line: '{place} · 指南 →', nearby: '附近记录到的海洋生物', best: '最佳月份', labelLine: '{count} 个潜点 · 指南', count: '{count} 个潜点', openGuide: '打开指南', places: '{count} 个目的地' },

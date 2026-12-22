@@ -1,5 +1,7 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const {build,search,bounds,destinations,resultsText,context} = require('../../js/area-search');
 const site = (id,name,country,lat,lng,region = '') => {
   const row = [];row[0]=name;row[1]=lat;row[2]=lng;row[9]=country;row[10]=region;row[12]=id;return row;
@@ -248,4 +250,27 @@ test('destination typos stay off when the query already finds dive sites as type
   assert.deepEqual(search(areas,'Tifore',{typos:false}),[]);
   assert.deepEqual(destinations(areas,'Tifore',() => true,{typos:false}),[]);
   assert.deepEqual(destinations(areas,'Timor',() => true,{typos:false}).map(area => area.name),['Timor','Dili']);
+});
+
+test('a region that repeats its country is shown without it, with the proper names kept', () => {
+  const search = require('../../js/area-search.js');
+  const cases = [['Philippines','Philippines Puerto Galera','Puerto Galera'],['Philippines','Philippines Bohol','Bohol'],
+    ['Thailand','Thailand Similan Islands','Similan Islands'],['Norway','Norway Lofoten Islands','Lofoten Islands'],
+    ['Cook Islands','Cook Islands Rarotonga','Rarotonga'],['Jordan','Jordan Aqaba','Aqaba'],['Jordan','Jordan Aqaba | Red Sea','Aqaba'],
+    ['Philippines','Philippines Palawan | Philippines Tubbataha Reefs','Palawan | Tubbataha Reefs'],
+    ['Belize','Belize Barrier Reef','Belize Barrier Reef'],['Malta','Malta and Gozo','Malta and Gozo'],['Kenya','Kenya Coast','Kenya Coast'],
+    ['Finland','Finland Proper','Finland Proper'],['Fiji','Fiji','Fiji'],['Netherlands','Bonaire','Bonaire']];
+  for (const [country, name, shown] of cases) assert.equal(search.displayName(country, name), shown, name);
+  // The same rule as tools/destination_index.py: every name in the committed index is already a shown name,
+  // and the recorded name (whose key the index keeps) shows the same way.
+  const index = JSON.parse(fs.readFileSync(path.join(__dirname, '../../regions/destination-index.json'), 'utf8')).destinations;
+  for (const [key, entry] of Object.entries(index)) {
+    const country = key.split('|')[0];
+    assert.equal(search.displayName(country, entry.n), entry.n, key);
+  }
+  assert.equal(index['philippines|philippines puerto galera'].n, 'Puerto Galera');
+  assert.equal(index['belize|belize barrier reef'].n, 'Belize Barrier Reef');
+  assert.equal(index['philippines|philippines bohol'].s, 25);
+  // A name with a translation keeps it; an untranslated one shows the stripped name.
+  assert.equal(search.placeDisplayName('Philippines Puerto Galera', 'Philippines', 'en'), 'Puerto Galera');
 });

@@ -21,7 +21,7 @@ def main():
         target = seo.ROOT / group['path'].lstrip('/') / 'index.html'
         target.parent.mkdir(parents=True, exist_ok=True)
         seo.write_page(target, content)
-        jobs.append({'key':destination_map_key(group['path']), 'name':group['region'], 'path':group['path'],
+        jobs.append({'key':destination_map_key(group['path']), 'name':seo.display_name(group['country'], group['region']), 'path':group['path'],
                      'sites':[{'lat':site['lat'], 'lon':site['lon']} for site in group['sites']]})
     output = seo.ROOT / 'artifacts/destination-layout-rollout-20261111'
     output.mkdir(parents=True, exist_ok=True)

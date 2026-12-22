@@ -169,7 +169,7 @@ def _destination_entry(rank: int, destination: dict, month: int, photo: dict, th
   <a class="best-diving-entry__image" href="{seo.html_text(path)}" tabindex="-1" aria-hidden="true"><img src="{seo.html_text(photo["src"])}" alt="" loading="lazy" decoding="async"></a>
   <div class="best-diving-entry__body">
     <p class="best-diving-entry__rank">#{rank}</p>
-    <h2><a href="{seo.html_text(path)}">{seo.html_text(region)}</a></h2>
+    <h2><a href="{seo.html_text(path)}">{seo.html_text(seo.display_name(country, region))}</a></h2>
     <p class="best-diving-entry__place">{seo.html_text(country)} · {len(destination["sites"])} rated dive sites · best {seo.html_text(_peak_months(destination["medians"]))}</p>
     <p class="best-diving-entry__score best-diving-entry__score--{label.lower()}"><strong>{_score(score)}</strong>/100 <span>{label} in {MONTHS[month]}</span></p>
     <p class="best-diving-entry__sites-heading">Top-rated sites in {MONTHS[month]}</p>
@@ -182,7 +182,7 @@ def _steady_list(steady: list[dict]) -> str:
     if not steady:
         return ""
     items = "".join(
-        f'<li><a href="{seo.html_text(d["group"]["path"])}">{seo.html_text(d["group"]["region"])}</a>'
+        f'<li><a href="{seo.html_text(d["group"]["path"])}">{seo.html_text(seo.display_name(d["group"]["country"], d["group"]["region"]))}</a>'
         f' <span>{seo.html_text(d["group"]["country"])} · {_score(min(d["medians"]))}–{_score(max(d["medians"]))}</span></li>'
         for d in steady)
     return (f'<section class="best-diving-steady" aria-labelledby="steady-heading"><h2 id="steady-heading">Good in any month</h2>'
@@ -210,7 +210,7 @@ def month_page(month: int, ranked: list[dict], steady: list[dict], photos: dict,
     name = MONTHS[month]
     entries = "\n".join(_destination_entry(i + 1, d, month, photos[str(d["group"]["path"])], thresholds)
                         for i, d in enumerate(ranked))
-    leaders = ", ".join(str(d["group"]["region"]) for d in ranked[:3])
+    leaders = ", ".join(seo.display_name(d["group"]["country"], d["group"]["region"]) for d in ranked[:3])
     description = (f"The {len(ranked)} dive destinations at their best in {name}, ranked by DiveAtlas Rating"
                    + (f": {leaders} and more." if leaders else "."))
     main = f'''  {_month_nav(month)}
@@ -230,7 +230,7 @@ def month_page(month: int, ranked: list[dict], steady: list[dict], photos: dict,
 def index_page(rankings: list[list[dict]], steady: list[dict]) -> str:
     cards = []
     for month, ranked in enumerate(rankings):
-        leaders = "".join(f'<li>{seo.html_text(d["group"]["region"])}</li>' for d in ranked[:3])
+        leaders = "".join(f'<li>{seo.html_text(seo.display_name(d["group"]["country"], d["group"]["region"]))}</li>' for d in ranked[:3])
         cards.append(f'<li class="best-diving-month-card"><h2><a href="/best-diving/{MONTH_SLUGS[month]}/">{MONTHS[month]}</a></h2>'
                      f'<ol>{leaders}</ol></li>')
     main = f'''  <h1>Best diving by month</h1>

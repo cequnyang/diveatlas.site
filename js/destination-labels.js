@@ -262,7 +262,10 @@
 
     function displayName(entry, language) {
       const search = root.DiveAtlasAreaSearch;
-      return shortName((search?.placeDisplayName && search.placeDisplayName(entry.n, entry.country, language)) || entry.n);
+      // Translations are filed under the recorded region name, which the index key keeps; the
+      // name shown (entry.n) has no repeated country.
+      const recorded = entry.key.slice(entry.key.indexOf('|') + 1);
+      return shortName((search?.placeTranslation && search.placeTranslation(recorded, entry.country, language)) || entry.n);
     }
     function countryName(entry, language) {
       if (!entry.country) return '';

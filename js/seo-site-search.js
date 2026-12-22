@@ -20,7 +20,7 @@
   const filterClear = document.getElementById('seoSiteSearchFilterClear');
   const mobileLayoutQuery = window.matchMedia('(max-width: 720px)');
   if (!slot || !section || !searchBox || !input || !results || !resultsScroll || !filterControls) return;
-  if (!window.DiveAtlasAreaSearch) await import('/js/area-search.js?v=41');
+  if (!window.DiveAtlasAreaSearch) await import('/js/area-search.js?v=42');
   await window.DiveAtlasAreaSearch.ready?.().catch(error => console.warn('Search aliases unavailable:', error));
   if (!window.DIVE_SITE_NAME_TRANSLATIONS) await import('/datasets/dive-site-name-translations.js?v=4')
     .catch(error => console.warn('Verified search names unavailable:', error));
