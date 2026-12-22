@@ -54,7 +54,8 @@
       <ul class="monthly-exposure-suit-list"></ul>
       <p class="monthly-exposure-suit-note">Suggested from typical water temperature at 5 m. Deeper water is often colder, and cold tolerance varies: ask local dive shops.</p>
     </div>`;
-  details.after(chart);
+  // After the facts, and after the marine life where it arrived first.
+  (page.querySelector(':scope > .site-species') || details).after(chart);
 
   const status = chart.querySelector('.monthly-conditions-status');
   const plot = chart.querySelector('.monthly-conditions-chart');
@@ -100,7 +101,7 @@
       ['/js/waves-view.js', 'DiveAtlasWavesView'],
       ['/js/temperature-query.js', 'DiveAtlasTemperatureQuery'],
       ['/js/water-clarity-query.js', 'DiveAtlasWaterClarityQuery'],
-      ['/js/dive-conditions-model.js?v=4', 'DiveAtlasConditionsModel'],
+      ['/js/dive-conditions-model.js?v=5', 'DiveAtlasConditionsModel'],
       ['/js/dive-conditions-service.js', 'DiveAtlasConditionsService']
     ];
     for (const [src, globalName] of modules) {
@@ -164,6 +165,14 @@
     return readings.join('; ');
   }
 
+  // Water temperature in the unit chosen on the map, to the nearest degree.
+  function temperatureRange(min, max) {
+    let fahrenheit = false;
+    try { fahrenheit = localStorage.getItem('diveatlas-temperature-unit') === 'F'; } catch (_) {}
+    const [low, high] = [min, max].map(value => Math.round(fahrenheit ? value * 9 / 5 + 32 : value));
+    return `${low === high ? low : `${low}–${high}`} ${fahrenheit ? '°F' : '°C'}`;
+  }
+
   function renderExposureSuits(results) {
     const section = chart.querySelector('.monthly-exposure-suit');
     const plan = window.DiveAtlasConditionsModel?.exposureSuitPlan?.(results.map(result => ({
@@ -172,16 +181,20 @@
     section.hidden = !plan;
     if (!plan) return;
     const list = section.querySelector('.monthly-exposure-suit-list');
-    list.replaceChildren(...plan.runs.map(({ start, end, suit }) => {
+    list.replaceChildren(...plan.runs.map(({ start, end, suits, min, max }) => {
       const item = document.createElement('li');
-      item.dataset.suit = suit.key;
+      item.dataset.suit = suits.map(suit => suit.key).join(' ');
       const months = document.createElement('span');
       months.className = 'monthly-exposure-suit-months';
       months.textContent = plan.allYear ? translate('All year') :
         start === end ? MONTHS[start - 1] : `${MONTHS[start - 1]}–${MONTHS[end - 1]}`;
       const label = document.createElement('strong');
-      label.textContent = translate(suit.label);
-      item.append(months, label);
+      label.textContent = suits.map(suit => translate(suit.label)).join(' / ');
+      const temperature = document.createElement('span');
+      temperature.className = 'monthly-exposure-suit-temperature';
+      temperature.setAttribute('data-i18n-ignore', '');
+      temperature.textContent = temperatureRange(min, max);
+      item.append(months, label, temperature);
       return item;
     }));
     section.querySelector('.monthly-exposure-suit-heading').textContent = translate('What to wear');
@@ -613,6 +626,11 @@
   window.addEventListener('diveatlas:language-change', () => {
     MONTHS = localizedMonths();
     if (latestResults) render(latestResults);
+  });
+
+  document.addEventListener('click', event => {
+    if (!event.target.closest?.('[data-temperature-unit]')) return;
+    setTimeout(() => { if (latestResults) renderExposureSuits(latestResults); }, 0);
   });
 
   let chartWidth = 0;

@@ -752,20 +752,26 @@ button.monthly-conditions-legend-item:focus-visible { outline: 2px solid var(--p
 /* Halve the closing whitespace when the final source disclosure is collapsed. */
 .detail-page:has(> .record-evidence:last-child > details:not([open])) { padding-bottom: 11px; }
 
-/* What to wear: one chip per run of months that share a suggested exposure suit.
-   The dot runs warm to cold so the list reads like the temperature line above it. */
+/* Tides and Getting there side by side (js/site-tides.js, js/site-airports.js). */
+.site-plan { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+.site-plan > :only-child { grid-column: 1 / -1; }
+.site-plan > .detail-section { margin: 0; }
+:where(.site-plan) { margin-top: 20px; }
+@media (max-width: 760px) {
+  .site-plan { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* What to wear: one row per run of months that are dressed the same way. */
 .monthly-exposure-suit { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--line-soft); }
 .monthly-exposure-suit[hidden] { display: none; }
 .monthly-exposure-suit-heading { margin: 0 0 8px; color: var(--text-primary); font-size: 14px; font-weight: 650; }
-.monthly-exposure-suit-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.monthly-exposure-suit-list li { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-soft); font-size: 12px; line-height: 1.3; }
-.monthly-exposure-suit-list li::before { content: ""; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--suit-color, var(--muted)); }
-.monthly-exposure-suit-list li[data-suit="skin"] { --suit-color: rgb(214, 69, 65); }
-.monthly-exposure-suit-list li[data-suit="3mm"] { --suit-color: rgb(236, 128, 52); }
-.monthly-exposure-suit-list li[data-suit="5mm"] { --suit-color: rgb(222, 180, 40); }
-.monthly-exposure-suit-list li[data-suit="7mm"] { --suit-color: rgb(46, 160, 140); }
-.monthly-exposure-suit-list li[data-suit="semidry"] { --suit-color: rgb(53, 120, 200); }
-.monthly-exposure-suit-list li[data-suit="drysuit"] { --suit-color: rgb(84, 76, 170); }
-.monthly-exposure-suit-months { color: var(--text-secondary); font-weight: 600; }
-.monthly-exposure-suit-list strong { color: var(--text-primary); font-weight: 650; }
+.monthly-exposure-suit-list { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.monthly-exposure-suit-list li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; }
+.monthly-exposure-suit-months, .monthly-exposure-suit-temperature { color: var(--muted); }
+.monthly-exposure-suit-temperature { text-align: end; font-variant-numeric: tabular-nums; }
+.monthly-exposure-suit-list strong { min-width: 0; color: var(--text); font-weight: 600; }
 .monthly-exposure-suit-note { margin: 8px 0 0; color: var(--text-secondary); font-size: 12px; line-height: 1.45; }
+@media (max-width: 600px) {
+  .monthly-exposure-suit-list { grid-template-columns: max-content minmax(0, 1fr); }
+  .monthly-exposure-suit-temperature { grid-column: 2; text-align: start; }
+}

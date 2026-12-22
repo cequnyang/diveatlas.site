@@ -1,5 +1,5 @@
-// "Tides" on dive site pages: the predicted high and low tides for today and the
-// next two days in the site's local time, from the same EOT20 tide model the
+// "Tides" on dive site pages: today's predicted water level as a line with its
+// highs and lows, and the highs and lows of the next two days in the site's local time, from the same EOT20 tide model the
 // map's Tide view uses (js/tides/runtime.js, loaded only when the section is
 // drawn). Gives divers planning a shore or slack-water dive a reason to check
 // back. Works on generated /dive-sites/ pages and on the shared dive-site.html,
@@ -14,12 +14,16 @@
   'use strict';
 
   const RUNTIME_URL = '/js/tides/runtime.js';
-  const STYLE_URL = '/assets/site-tides.css?v=1';
+  const STYLE_URL = '/assets/site-tides.css?v=2';
   const STEP_MS = 10 * 60 * 1000;
   const HOUR_MS = 60 * 60 * 1000;
   const DAYS = 3;
   const REFRESH_MS = 15 * 60 * 1000;
   const FEET_PER_METER = 3.28084;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const CHART_HEIGHT = 156;
+  const LABEL_ROOM = 36;    // two 12px lines above a high or below a low
+  const LABEL_GAP = 6;
 
   function dateParts(timestamp, timezone) {
     return Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
@@ -157,7 +161,82 @@
     return Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon } : null;
   }
 
-  // forecast: {now, level_m, rising, timezone, days}
+  // Centres for labels of the given width, one per point in left-to-right order:
+  // each as near its point as it can be without leaving 0..width or covering the
+  // one before it.
+  function labelCentres(points, size, width) {
+    const centres = points.map(x => Math.min(Math.max(x, size / 2), width - size / 2));
+    for (let index = 1; index < centres.length; index += 1) {
+      centres[index] = Math.max(centres[index], centres[index - 1] + size + LABEL_GAP);
+    }
+    for (let index = centres.length - 1; index >= 0; index -= 1) {
+      const limit = index === centres.length - 1 ? width - size / 2 : centres[index + 1] - size - LABEL_GAP;
+      centres[index] = Math.min(centres[index], limit);
+    }
+    return centres;
+  }
+
+  function svgNode(parent, name, attributes, text) {
+    const node = document.createElementNS(SVG_NS, name);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, String(value));
+    if (text !== undefined) node.textContent = text;
+    parent.append(node);
+    return node;
+  }
+
+  function translate(text) {
+    return window.DiveAtlasSiteDetailI18n?.translate(text) || text;
+  }
+
+  // Today's water level, drawn at the chart's real width so 12px text stays 12px.
+  function drawToday(svg, width, forecast, unit, language) {
+    const { today, timezone } = forecast;
+    const levels = [0, ...today.series.map(point => point.level_m)];
+    const top = Math.max(...levels), bottom = Math.min(...levels);
+    const x = time => (time - today.start) / (today.end - today.start) * width;
+    const y = level => LABEL_ROOM + (top - level) / ((top - bottom) || 1) * (CHART_HEIGHT - 2 * LABEL_ROOM);
+    svg.setAttribute('viewBox', `0 0 ${width} ${CHART_HEIGHT}`);
+    svg.replaceChildren();
+    svgNode(svg, 'line', { class: 'site-tides__sea-level', x1: 0, x2: width, y1: y(0), y2: y(0) });
+    svgNode(svg, 'path', { class: 'site-tides__curve', d: today.series.map((point, index) =>
+      `${index ? 'L' : 'M'}${x(point.time_utc).toFixed(1)} ${y(point.level_m).toFixed(1)}`).join('') });
+    if (forecast.now >= today.start && forecast.now <= today.end) {
+      svgNode(svg, 'circle', { class: 'site-tides__dot', cx: x(forecast.now), cy: y(forecast.level_m), r: 4 });
+    }
+    for (const kind of ['high', 'low']) {
+      const turns = forecast.days[0].turns.filter(turn => turn.kind === kind);
+      const texts = turns.map(turn => [clock(turn.time_utc, timezone, language), formatHeight(turn.level_m, unit, language)]);
+      // About 7px a character at 12px; Intl gives no width before the text is drawn.
+      const size = Math.max(0, ...texts.flat().map(text => text.length * 7));
+      const centres = labelCentres(turns.map(turn => x(turn.time_utc)), size, width);
+      turns.forEach((turn, index) => {
+        const base = kind === 'high' ? y(turn.level_m) - 22 : y(turn.level_m) + 17;
+        const label = svgNode(svg, 'g', { class: 'site-tides__mark', 'data-kind': kind });
+        svgNode(label, 'text', { class: 'site-tides__mark-time', x: centres[index], y: base }, texts[index][0]);
+        svgNode(label, 'text', { class: 'site-tides__mark-height', x: centres[index], y: base + 14 }, texts[index][1]);
+      });
+    }
+  }
+
+  function todayChart(forecast, unit, language) {
+    const box = el('div', 'site-tides__chart');
+    const svg = svgNode(box, 'svg', { role: 'img', 'data-i18n-ignore': '' });
+    svg.setAttribute('aria-label', `${translate('Tides')}: ${forecast.days[0].turns.map(turn =>
+      `${translate(turn.kind === 'high' ? 'High tide' : 'Low tide')} ${clock(turn.time_utc, forecast.timezone, language)} ${
+        formatHeight(turn.level_m, unit, language)}`).join(', ')}`);
+    let drawn = 0;
+    const draw = () => {
+      const width = Math.round(box.clientWidth);
+      if (!width || width === drawn) return;
+      drawn = width;
+      drawToday(svg, width, forecast, unit, language);
+    };
+    if ('ResizeObserver' in window) new ResizeObserver(draw).observe(box);
+    else setTimeout(draw, 0);
+    return box;
+  }
+
+  // forecast: {now, level_m, rising, timezone, days, today: {start, end, series}}
   function buildSection(forecast, site) {
     const language = pageLanguage();
     const unit = lengthUnit();
@@ -173,14 +252,17 @@
     heading.id = 'site-tides-heading';
     const now = el('p', 'site-tides__now');
     now.dataset.trend = forecast.rising ? 'rising' : 'falling';
-    const arrow = el('span', 'site-tides__arrow', forecast.rising ? '↑' : '↓');
+    const arrow = el('span', 'site-tides__arrow');
     arrow.setAttribute('aria-hidden', 'true');
     now.append(el('span', 'site-tides__now-label', 'Now'), plain('strong', 'site-tides__level', formatHeight(forecast.level_m, unit, language)),
       arrow, el('span', 'site-tides__trend', forecast.rising ? 'Rising' : 'Falling'));
     head.append(heading, now);
 
+    const more = el('details', 'site-disclosure site-tides__more');
+    more.append(el('summary', '', 'Next 2 days'));
     const list = el('ol', 'site-tides__days');
-    forecast.days.forEach((day, index) => {
+    forecast.days.slice(1).forEach((day, offset) => {
+      const index = offset + 1;
       const item = el('li', 'site-tides__day');
       item.dataset.date = day.key;
       const title = el('h3', 'site-tides__day-title');
@@ -199,9 +281,10 @@
       item.append(title, turns);
       list.append(item);
     });
+    more.append(list);
 
     const note = el('p', 'site-tides__note');
-    const zone = plain('span', 'site-tides__zone', `${timezone.replace(/_/g, ' ')} (${utcOffsetLabel(forecast.now, timezone)})`);
+    const zone = plain('span', 'site-tides__zone', utcOffsetLabel(forecast.now, timezone));
     const credit = plain('a', 'site-tides__credit', 'EOT20');
     credit.href = 'https://doi.org/10.17882/79489';
     credit.target = '_blank';
@@ -209,16 +292,32 @@
     note.append(el('span', '', 'Local time'), document.createTextNode(': '), zone, document.createTextNode(' · '),
       el('span', '', 'Model estimate relative to mean sea level. Reefs, channels and harbours can differ; check local tide tables before diving.'),
       document.createTextNode(' '), credit);
-    section.append(head, list, note);
+    section.append(head, todayChart(forecast, unit, language), more, note);
     return section;
   }
 
-  // After the facts and the When to dive chart, before the airports and the evidence.
+  // Tides and Getting there share one row (js/site-airports.js does the same, so
+  // either may arrive first). It goes above the source evidence.
+  function sitePlan(main) {
+    let plan = main.querySelector(':scope > .site-plan');
+    if (plan) return plan;
+    plan = el('div', 'site-plan');
+    const sources = [...main.children].find(child => child.matches('.record-evidence, .source-section, .data-note'));
+    if (sources) sources.before(plan);
+    else {
+      const after = [...main.children].filter(child =>
+        child.matches('.facts-section, .site-species, .monthly-conditions-section, .season-section')).pop();
+      if (!after) return null;
+      after.after(plan);
+    }
+    return plan;
+  }
+
   function insertSection(section) {
     const main = document.querySelector('main');
-    const after = main?.querySelector(':scope > .monthly-conditions-section') || main?.querySelector(':scope > .facts-section');
-    if (!after) return false;
-    after.after(section);
+    const plan = main && sitePlan(main);
+    if (!plan) return false;
+    plan.prepend(section);
     return true;
   }
 
@@ -245,7 +344,12 @@
     if (!first || !second) return null;
     const days = tideDays([...first, ...second], timezone, now);
     if (!days.some(day => day.turns.length)) return null;
-    return { now, level_m: current.level_m, rising: current.rising, timezone, days };
+    const dayStart = localDayStart(now, timezone);
+    const dayEnd = localDayStart(dayStart + 26 * HOUR_MS, timezone);
+    const today = { start: dayStart, end: dayEnd,
+      series: [...first, ...second].filter(point => Number.isFinite(point.level_m) &&
+        point.time_utc >= dayStart && point.time_utc <= dayEnd).sort((a, b) => a.time_utc - b.time_utc) };
+    return { now, level_m: current.level_m, rising: current.rising, timezone, days, today };
   }
 
   let shown = null;          // {key, forecast}
@@ -262,16 +366,27 @@
       const forecast = fresh ? shown.forecast : await forecastAt(site.lat, site.lon);
       const current = siteCoordinates();
       if (!current || `${current.lat},${current.lon}` !== key) return;
-      document.querySelector('.site-tides')?.remove();
-      if (!forecast) return;
+      const previous = document.querySelector('.site-tides');
+      if (!forecast) {
+        previous?.remove();
+        return;
+      }
       shown = { key, forecast };
       ensureStyles();
-      insertSection(buildSection(forecast, site));
+      const section = buildSection(forecast, site);
+      if (previous) replaceSection(previous, section);
+      else insertSection(section);
     } catch (_) {
       // No tide model here (or it failed to load): the page stays as it was.
     } finally {
       if (rendering === key) rendering = '';
     }
+  }
+
+  // Keep the next days open across a redraw.
+  function replaceSection(previous, section) {
+    section.querySelector('details').open = previous.querySelector('details')?.open || false;
+    previous.replaceWith(section);
   }
 
   // Redraw from the same forecast when the language or length unit changes.
@@ -280,7 +395,7 @@
     const site = siteCoordinates();
     if (!section || !site || !shown || shown.key !== `${site.lat},${site.lon}`) return;
     if (section.dataset.unit === lengthUnit() && section.dataset.language === pageLanguage()) return;
-    section.replaceWith(buildSection(shown.forecast, site));
+    replaceSection(section, buildSection(shown.forecast, site));
   }
 
   function start() {
@@ -312,5 +427,5 @@
     else begin();
   }
 
-  return Object.freeze({ localDayKey, localDayStart, utcOffsetLabel, turningPoints, tideDays, formatHeight, dayLabel, start });
+  return Object.freeze({ localDayKey, localDayStart, utcOffsetLabel, turningPoints, tideDays, formatHeight, dayLabel, labelCentres, start });
 });

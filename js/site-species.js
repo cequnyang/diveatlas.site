@@ -14,7 +14,7 @@
 
   const DATA_ROOT = '/datasets/site-species/';
   const DATA_VERSION = '?v=1';
-  const STYLE_URL = '/assets/site-species.css?v=2';
+  const STYLE_URL = '/assets/site-species.css?v=3';
   const SHOWN = 4;            // further species go in "More species"
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
     'August', 'September', 'October', 'November', 'December'];

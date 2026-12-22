@@ -28,12 +28,7 @@
       'Siti di immersione correlati', 'Похожие места для дайвинга', '관련 다이빙 포인트',
       'Gerelateerde duiklocaties', 'Situs selam terkait', 'Relaterade dykplatser', 'Relaterte dykkesteder'
     ]],
-    // "Nearest airports" (js/site-airports.js).
-    ['Nearest airports', [
-      '最近的机场', 'Aeropuertos más cercanos', 'Nächstgelegene Flughäfen', 'Aéroports les plus proches',
-      '最寄りの空港', 'Aeroportos mais próximos', 'Aeroporti più vicini', 'Ближайшие аэропорты',
-      '가장 가까운 공항', 'Dichtstbijzijnde luchthavens', 'Bandara terdekat', 'Närmaste flygplatser', 'Nærmeste flyplasser'
-    ]],
+    // "Getting there" (js/site-airports.js).
     ['Major airport', [
       '大型机场', 'Aeropuerto principal', 'Großflughafen', 'Grand aéroport',
       '主要空港', 'Aeroporto principal', 'Aeroporto principale', 'Крупный аэропорт',
@@ -1723,6 +1718,18 @@
       "Menurut DiveAtlas Rating, kondisi di sini dinilai hampir sama sepanjang tahun: {low}–{peak}/100 ({peakLabel}).",
       "Enligt DiveAtlas Rating får förhållandena här ungefär samma betyg hela året: {low}–{peak}/100 ({peakLabel}).",
       "Ifølge DiveAtlas Rating vurderes forholdene her omtrent likt hele året: {low}–{peak}/100 ({peakLabel})."
+    ]],
+    ['Getting there', [
+      '如何前往', 'Cómo llegar', 'Anreise', 'Comment s’y rendre', 'アクセス', 'Como chegar', 'Come arrivare', 'Как добраться',
+      '가는 방법', 'Hoe kom je er', 'Cara ke sana', 'Hur du tar dig dit', 'Slik kommer du dit'
+    ]],
+    ['More airports', [
+      '更多机场', 'Más aeropuertos', 'Weitere Flughäfen', 'Autres aéroports', 'その他の空港', 'Mais aeroportos', 'Altri aeroporti', 'Другие аэропорты',
+      '다른 공항', 'Meer luchthavens', 'Bandara lainnya', 'Fler flygplatser', 'Flere flyplasser'
+    ]],
+    ['Next 2 days', [
+      '未来两天', 'Próximos 2 días', 'Nächste 2 Tage', 'Les 2 prochains jours', '今後2日間', 'Próximos 2 dias', 'Prossimi 2 giorni', 'Следующие 2 дня',
+      '다음 2일', 'Komende 2 dagen', '2 hari berikutnya', 'Kommande 2 dagarna', 'Neste 2 dager'
     ]],
     // "Tides" (js/site-tides.js).
     ['Tides', [

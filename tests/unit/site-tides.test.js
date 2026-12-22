@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { localDayKey, localDayStart, utcOffsetLabel, turningPoints, tideDays, formatHeight, dayLabel } = require('../../js/site-tides.js');
+const { localDayKey, localDayStart, utcOffsetLabel, turningPoints, tideDays, formatHeight, dayLabel, labelCentres } = require('../../js/site-tides.js');
 
 const HOUR = 3600000;
 const STEP = 600000;
@@ -78,4 +78,13 @@ test('day labels say today and tomorrow, then the weekday', () => {
   assert.equal(dayLabel(1, noon, 'Africa/Cairo', 'en'), 'Tomorrow');
   assert.equal(dayLabel(2, noon, 'Africa/Cairo', 'en'), 'Thursday');
   assert.equal(dayLabel(1, noon, 'Africa/Cairo', 'de'), 'Morgen');
+});
+
+test('tide labels stay inside the chart and apart', () => {
+  assert.deepEqual(labelCentres([100, 200], 50, 300), [100, 200]);
+  // Near an edge they are anchored inward.
+  assert.deepEqual(labelCentres([2, 298], 50, 300), [25, 275]);
+  const close = labelCentres([140, 150, 160], 60, 300);
+  for (let index = 1; index < close.length; index += 1) assert.ok(close[index] - close[index - 1] >= 66);
+  assert.ok(close[0] >= 30 && close[2] <= 270);
 });

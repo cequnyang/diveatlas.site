@@ -17,7 +17,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 if __package__:
     from .seo_build_extras import StaticSiteIndex, install_analytics, install_social_meta, write_sitemaps
-    from .detail_page_extras import MonthlyRatings, NearbyFallback, SiteSpecies
+    from .detail_page_extras import MonthlyRatings, NearbyFallback, SiteSpecies, order_facts
     from .page_languages import PageLanguages
     from .card_photos import CardPhotos
     from .destination_species import DestinationSpecies
@@ -25,7 +25,7 @@ if __package__:
     from .photo_asset_urls import migrated_photo_paths, rollback_photo_files, write_browser_url_map, browser_url_map_files
 else:
     from seo_build_extras import StaticSiteIndex, install_analytics, install_social_meta, write_sitemaps
-    from detail_page_extras import MonthlyRatings, NearbyFallback, SiteSpecies
+    from detail_page_extras import MonthlyRatings, NearbyFallback, SiteSpecies, order_facts
     from page_languages import PageLanguages
     from card_photos import CardPhotos
     from destination_species import DestinationSpecies
@@ -549,7 +549,7 @@ def main() -> None:
             # Cards written before a site had its own photo get it here too.
             markup = card_photos.install(markup)
             if relative.parts[0] == "dive-sites":
-                markup = site_species.install(relative, nearby_fallback.install(monthly_ratings.install(markup)))
+                markup = site_species.install(relative, nearby_fallback.install(monthly_ratings.install(order_facts(markup))))
                 markup = page_languages.install(relative, markup)
             elif relative.parts[0] == "regions":
                 # Destination pages list the species recorded there from the current sightings data.

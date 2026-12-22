@@ -35,7 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MONTHLY_RATINGS = Path("datasets/dive-site-monthly-ratings.json.gz")
 MONTHLY_RATINGS_SCHEMA = "dive-site-monthly-ratings-v1"
-SEASON_STYLESHEET = "/assets/site-season.css?v=2"
+SEASON_STYLESHEET = "/assets/site-season.css?v=3"
 SEASON_MARKER = 'class="detail-section season-section"'
 MONTHS = ("January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December")
@@ -151,13 +151,14 @@ def season_section(scores: list[int | None], thresholds: dict[str, int]) -> str:
         )
     return (
         f'<section {SEASON_MARKER} aria-labelledby="season-heading" {season_facts(scores, thresholds)}>'
-        '<h2 id="season-heading">DiveAtlas Rating by month</h2>'
+        '<details class="site-disclosure season-disclosure">'
+        '<summary><h2 id="season-heading">DiveAtlas Rating by month</h2></summary>'
         f'<p class="season-summary">{season_summary(scores, thresholds)}</p>'
         f'<ol class="season-months" aria-label="DiveAtlas rating by month, out of 100">{"".join(cells)}</ol>'
         '<p class="season-note">Scores out of 100 for a typical month, modelled from water clarity, current, waves and '
         'water temperature, plus reef habitat, fish and heat-stress records. A planning guide, not a forecast: '
         'check local conditions before you dive.</p>'
-        '</section>'
+        '</details></section>'
     )
 
 
@@ -197,6 +198,12 @@ class MonthlyRatings:
         if abs(float(coords.group(1)) - entry[0]) > 1e-6 or abs(float(coords.group(2)) - entry[1]) > 1e-6:
             return markup
         section = season_section(list(entry[2:14]), self.thresholds)
+        # Straight after the facts: SiteSpecies then puts marine life between the
+        # two, and js/dive-conditions-chart.js puts "When to dive" above this.
+        above = FACTS_SECTION.search(markup)
+        if above:
+            self.installed += 1
+            return _insert_stylesheet(markup[:above.end()] + "\n  " + section + markup[above.end():])
         for anchor in ('<section class="detail-section source-section"', '<aside class="data-note"', "</main>"):
             position = markup.find(anchor)
             if position >= 0:
@@ -307,9 +314,15 @@ def card_link(candidate: dict) -> str:
 SITE_SPECIES = Path("datasets/site-species.json")
 SITE_SPECIES_SCHEMA = "site-species-v1"
 SITE_SPECIES_INDEX = Path("datasets/site-species/index.json")
-SITE_SPECIES_STYLESHEET = "/assets/site-species.css?v=2"
+SITE_SPECIES_STYLESHEET = "/assets/site-species.css?v=3"
 SITE_SPECIES_MARKER = 'class="detail-section site-species"'
 FACTS_SECTION = re.compile(r'<section class="detail-section facts-section"[^>]*>.*?</section>', re.S)
+# depth, difficulty, features, setting, access; other facts follow, then the map link.
+FACT_ORDER = {"Source-reported depths": 0, "Recorded depth": 0, "Recorded depth range": 0,
+              "Recorded experience levels": 1, "Difficulty": 1, "Features": 2, "Setting": 3, "Access": 4,
+              "Coordinates": 6}
+FACT = re.compile(r'<div class="fact(?: [^"]*)?"><dt>([^<]*)</dt>.*?</dd></div>', re.S)
+FACT_LIST = re.compile(r'(<section class="detail-section facts-section"[^>]*><dl class="fact-grid">)(.*?)(</dl></section>)', re.S)
 SPECIES_SHOWN = 4   # further species go in "More species"
 SHORT_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
@@ -416,6 +429,17 @@ class SiteSpecies:
             return markup
         self.installed += 1
         return _insert_stylesheet_for(SITE_SPECIES_STYLESHEET, markup[:facts.end()] + "\n  " + section + markup[facts.end():])
+
+
+def order_facts(markup: str) -> str:
+    """Put a committed page's facts in the order the live page uses."""
+    def ordered(match: re.Match) -> str:
+        facts = list(FACT.finditer(match[2]))
+        if "".join(fact[0] for fact in facts) != match[2]:
+            return match[0]  # an unfamiliar fact list stays as it is
+        facts.sort(key=lambda fact: FACT_ORDER.get(fact[1], 5))
+        return match[1] + "".join(fact[0] for fact in facts) + match[3]
+    return FACT_LIST.sub(ordered, markup, count=1)
 
 
 def _insert_stylesheet_for(stylesheet: str, markup: str) -> str:

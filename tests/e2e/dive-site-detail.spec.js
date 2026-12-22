@@ -1246,29 +1246,36 @@ test('record field labels follow persisted and changed language after evidence r
   await expect(experience).toHaveText('来源记录的经验等级');
 });
 
-test('nearest airports list the closest scheduled airports with directions', async ({ page }) => {
+test('getting there lists two airports, the rest tucked away, with directions', async ({ page }) => {
   await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record() }));
   await page.goto(`/dive-site.html?id=${FIRST}`);
-  const section = page.locator('main > .site-airports');
-  await expect(section.locator('h2')).toHaveText('Nearest airports');
+  const section = page.locator('main > .site-plan > .site-airports');
+  await expect(section.locator('h2')).toHaveText('Getting there');
   const items = section.locator('.site-airports__item');
+  await expect(section.locator(':scope > .site-airports__list > li')).toHaveCount(2);
+  const more = section.locator('.site-airports__more');
+  await expect(more.locator('summary')).toHaveText('More airports');
+  await expect(items.last()).toBeHidden();
+  await more.locator('summary').click();
+  await expect(items.first().locator('.site-airports__meta')).toHaveText('RJM · Waisai, Indonesia');
   // Raja Ampat (-0.55, 130.7): Waisai and Sorong nearby, Ambon as the closest major airport.
   await expect(items.first()).toHaveAttribute('data-iata', 'RJM');
   await expect(items.first().locator('.site-airports__place')).toHaveText('Waisai, Indonesia');
   await expect(items.first().locator('.site-airports__distance')).toHaveText(/^\d+ km$/);
   const major = items.last();
   await expect(major).toHaveAttribute('data-iata', 'AMQ');
-  await expect(major.locator('.site-airports__badge')).toHaveText('Major airport');
+  await expect(major.locator('.site-airports__major')).toHaveText('Major airport');
   await expect(items.first().getByRole('link', { name:'Directions' })).toHaveAttribute('href',
     /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&origin=-0\.4\d+%2C130\.7\d+&destination=-0\.55%2C130\.7$/);
   await expect(section.getByRole('link', { name:'OurAirports' })).toHaveAttribute('href', 'https://ourairports.com/data/');
-  expect(await section.evaluate(node => node.nextElementSibling?.matches('.record-evidence, .source-section, .data-note'))).toBe(true);
+  expect(await section.evaluate(node => node.parentElement.matches('main > .site-plan') &&
+    node.parentElement.nextElementSibling?.matches('.record-evidence, .source-section, .data-note'))).toBe(true);
   expect(await page.locator('.site-airports').count()).toBe(1);
 
   await page.locator('#seoLanguageSelect').selectOption('ja', { force:true });
-  await expect(section.locator('h2')).toHaveText('最寄りの空港');
+  await expect(section.locator('h2')).toHaveText('アクセス');
   await expect(items.first().locator('.site-airports__place')).toHaveText('Waisai, インドネシア');
-  await expect(major.locator('.site-airports__badge')).toHaveText('主要空港');
+  await expect(major.locator('.site-airports__major')).toHaveText('主要空港');
   await expect(items.first().locator('.site-airports__name')).toHaveText('Marinda Airport');
 });
 
@@ -1297,38 +1304,67 @@ export async function getTideSeries(lat, lon, start, hours) {
   return series;
 }`;
 
-test('tides list the predicted highs and lows for three local days', async ({ page }) => {
+test('tides draw today and tuck the next two days away', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/js/tides/runtime.js', route => route.fulfill({ contentType:'text/javascript', body:TIDE_RUNTIME_STUB }));
   await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record() }));
   await page.goto(`/dive-site.html?id=${FIRST}`);
-  const section = page.locator('main > .site-tides');
+  const section = page.locator('main > .site-plan > .site-tides');
   await expect(section.locator('h2')).toHaveText('Tides');
-  await expect(section.locator('.site-tides__now')).toHaveText(/^Now[+-]\d\.\d\d m[↑↓](Rising|Falling)$/);
+  await expect(section.locator('.site-tides__now')).toHaveText(/^Now[+-]\d\.\d\d m(Rising|Falling)$/);
+  const chart = section.getByRole('img', { name:/^Tides: (High|Low) tide \d\d:\d\d.* [+-]0\.\d\d m/ });
+  await expect(chart.locator('.site-tides__curve')).toHaveCount(1);
+  await expect(chart.locator('.site-tides__sea-level')).toHaveCount(1);
+  await expect(chart.locator('.site-tides__dot')).toHaveCount(1);
+  expect(await chart.locator('.site-tides__mark').count()).toBeGreaterThanOrEqual(3);
   const days = section.locator('.site-tides__day');
-  await expect(days).toHaveCount(3);
-  await expect(days.nth(0).locator('.site-tides__day-name')).toHaveText('Today');
-  await expect(days.nth(1).locator('.site-tides__day-name')).toHaveText('Tomorrow');
-  const today = await page.evaluate(() => new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Jayapura' }).format(new Date()));
-  await expect(days.nth(0)).toHaveAttribute('data-date', today);
-  for (let index = 0; index < 3; index += 1) {
+  await expect(days).toHaveCount(2);
+  await expect(days.first()).toBeHidden();
+  await section.getByText('Next 2 days').click();
+  await expect(days.nth(0).locator('.site-tides__day-name')).toHaveText('Tomorrow');
+  for (let index = 0; index < 2; index += 1) {
     const turns = days.nth(index).locator('.site-tides__turn');
     expect(await turns.count()).toBeGreaterThanOrEqual(3);
     await expect(turns.first().locator('.site-tides__kind')).toHaveText(/^(High|Low) tide$/);
     await expect(turns.first().locator('.site-tides__height')).toHaveText(/^[+-]0\.\d\d m$/);
   }
-  await expect(section.locator('.site-tides__zone')).toHaveText('Asia/Jayapura (UTC+09:00)');
+  await expect(section.locator('.site-tides__zone')).toHaveText('UTC+09:00');
   await expect(section.getByRole('link', { name:'EOT20' })).toHaveAttribute('href', 'https://doi.org/10.17882/79489');
-  // Below the facts (and When to dive), above the evidence.
-  expect(await section.evaluate(node => node.previousElementSibling?.matches('.facts-section, .monthly-conditions-section'))).toBe(true);
+  // One row with Getting there, above the evidence, in either load order.
+  await expect(page.locator('main > .site-plan > section')).toHaveClass([/site-tides/, /site-airports/]);
   expect(await page.locator('.site-tides').count()).toBe(1);
+  // Labels stay inside the chart and apart, down to a 320px screen.
+  for (const width of [320, 761, 1280]) {
+    await page.setViewportSize({ width, height:900 });
+    await expect.poll(() => chart.evaluate(svg => {
+      const frame = svg.getBoundingClientRect();
+      const boxes = [...svg.querySelectorAll('.site-tides__mark')].map(mark => mark.getBoundingClientRect());
+      const inside = boxes.every(box => box.left >= frame.left - 0.5 && box.right <= frame.right + 0.5 &&
+        box.top >= frame.top - 0.5 && box.bottom <= frame.bottom + 0.5);
+      const apart = boxes.every((box, index) => boxes.slice(index + 1).every(other => box.right <= other.left + 0.5 ||
+        other.right <= box.left + 0.5 || box.bottom <= other.top + 0.5 || other.bottom <= box.top + 0.5));
+      return inside && apart && Math.abs(svg.viewBox.baseVal.width - frame.width) <= 1;
+    })).toBe(true);
+    const [tides, airports] = await page.locator('main > .site-plan > section').evaluateAll(nodes =>
+      nodes.map(node => node.getBoundingClientRect().toJSON()));
+    if (width >= 761) {
+      expect(Math.abs(tides.top - airports.top)).toBeLessThanOrEqual(1);
+      expect(Math.abs(tides.height - airports.height)).toBeLessThanOrEqual(1);
+      const [left, right] = await page.locator('.site-plan h2').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
+      expect(Math.abs(left - right)).toBeLessThanOrEqual(4);
+    } else expect(airports.top).toBeGreaterThanOrEqual(tides.bottom);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  }
 
   await page.locator('#seoLanguageSelect').selectOption('ja', { force:true });
   await expect(section.locator('h2')).toHaveText('潮汐');
-  await expect(days.nth(0).locator('.site-tides__day-name')).toHaveText('今日');
+  await expect(section.locator('.site-tides__more summary')).toHaveText('今後2日間');
   await expect(days.nth(0).locator('.site-tides__kind').first()).toHaveText(/^(満潮|干潮)$/);
+  await expect(section.locator('.site-tides__chart > svg')).toHaveAttribute('aria-label', /^潮汐: (満潮|干潮)/);
   await expect(section.locator('.site-tides__note')).toContainText('現地時間');
+  // The disclosure stays open across the redraw.
+  await expect(days.first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -1414,7 +1450,7 @@ test('marine life columns follow the species count and nothing scrolls sideways 
     if (count < 3) {
       const [image, name] = [await list.locator('.site-species-item__photo').first().boundingBox(), await list.locator('h3').first().boundingBox()];
       expect(image.width).toBeCloseTo(132, 0);
-      expect(name.x).toBeGreaterThan(image.x + image.width);
+      expect(name.x - image.x - image.width).toBeCloseTo(16, 0);
     }
   }
   await page.setViewportSize({ width:320, height:800 });
@@ -1461,7 +1497,7 @@ test('a static page keeps its server marine life and an unbuilt one renders it',
   const committed = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../dive-sites/south-kri/index.html'), 'utf8')
     .replace(/(<section class="detail-section facts-section"[\s\S]*?<\/section>)/, facts => `${facts}${markup.replace(/ data-site-species-for="[^"]*"/, '')}`);
   await page.route('**/dive-sites/south-kri/', route => route.fulfill({ contentType:'text/html; charset=utf-8',
-    body:committed.replace('</body>', '<script src="/js/site-species.js?v=1" defer></script></body>') }));
+    body:committed.replace('</body>', '<script src="/js/site-species.js?v=2" defer></script></body>') }));
   let shardRequests = 0;
   page.on('request', request => { if (request.url().includes('/datasets/site-species/')) shardRequests += 1; });
   await page.reload({ waitUntil:'networkidle' });

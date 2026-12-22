@@ -4,35 +4,39 @@
 .site-tides__head > h2 { margin: 0; font-size: 17px; }
 .site-tides__now { display: inline-flex; align-items: baseline; gap: 6px; margin: 0; color: var(--muted); font-size: 13px; }
 .site-tides__level { color: var(--text); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.site-tides__arrow, .site-tides__trend { color: var(--primary); font-weight: 600; }
-.site-tides__days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.site-tides__arrow { align-self: center; color: var(--primary); }
+.site-tides__trend { color: var(--primary); font-weight: 600; }
+.site-tides__chart { height: 156px; direction: ltr; }
+.site-tides__chart > svg { display: block; width: 100%; height: 100%; }
+.site-tides__curve { fill: none; stroke: var(--primary); stroke-width: 2; stroke-linejoin: round; }
+.site-tides__sea-level { stroke: var(--line); stroke-width: 1; }
+.site-tides__dot { fill: var(--text); }
+.site-tides__mark text { font-size: 12px; font-variant-numeric: tabular-nums; text-anchor: middle; }
+.site-tides__mark-time { fill: var(--text); font-weight: 600; }
+.site-tides__mark-height { fill: var(--muted); }
+.site-tides__more { margin-top: 10px; }
+.site-tides__days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; margin: 10px 0 0; padding: 0; list-style: none; }
 .site-tides__day { min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
-.site-tides__day:first-child { border-color: var(--primary); background: var(--primary-soft); }
 .site-tides__day-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 6px; font-size: 14px; }
 .site-tides__day-date { color: var(--muted); font-size: 12px; font-weight: 500; white-space: nowrap; }
 .site-tides__turns { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .site-tides__turn { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 8px; font-size: 13px; }
 .site-tides__kind { overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
-.site-tides__turn[data-kind="high"] .site-tides__kind::before { content: "▲ "; color: var(--primary); font-size: 10px; }
-.site-tides__turn[data-kind="low"] .site-tides__kind::before { content: "▼ "; color: var(--muted); font-size: 10px; }
 .site-tides__time { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .site-tides__height { min-width: 5.5ch; color: var(--muted); text-align: end; font-variant-numeric: tabular-nums; }
 .site-tides__note { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
 .site-tides__credit { color: inherit; }
 
 /* Same surface as the facts and When to dive cards on the cinematic layout. */
-.cinematic-pilot #detailPage > .site-tides {
-  margin-top: 18px; padding: 24px; border: 0; border-radius: 14px;
+.cinematic-pilot #detailPage > .site-plan > .site-tides {
+  padding: 24px; border: 0; border-radius: 14px;
   background: var(--panel-solid); box-shadow: 0 2px 8px rgb(16 32 48 / 3%);
 }
 @media (min-width: 1061px) {
-  .cinematic-pilot #detailPage > .site-tides { box-shadow: var(--detail-container-shadow, 0 2px 8px rgb(16 32 48 / 3%)); }
+  .cinematic-pilot #detailPage > .site-plan > .site-tides { box-shadow: var(--detail-container-shadow, 0 2px 8px rgb(16 32 48 / 3%)); }
 }
 @media (max-width: 1060px) {
-  .cinematic-pilot #detailPage.detail-page > .site-tides {
-    margin-block: 16px 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  .cinematic-pilot #detailPage.detail-page > .site-plan > .site-tides {
+    padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
   }
-}
-@media (max-width: 640px) {
-  .site-tides__days { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }

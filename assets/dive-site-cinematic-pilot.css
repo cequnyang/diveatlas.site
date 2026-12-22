@@ -141,7 +141,8 @@ body.cinematic-pilot > .site-recommendations { visibility: hidden; }
 .site-disclosure > summary { display: flex; width: fit-content; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; }
 .site-disclosure > summary::-webkit-details-marker { display: none; }
 .cinematic-pilot__trigger-hint::after,
-.site-disclosure > summary::after {
+.site-disclosure > summary::after,
+.site-tides__arrow::after {
   content: ''; display: block; width: 6px; height: 6px; flex: 0 0 auto;
   border-top: 1.5px solid currentColor; border-right: 1.5px solid currentColor;
   transform: rotate(45deg); transition: transform .25s ease;
@@ -149,6 +150,8 @@ body.cinematic-pilot > .site-recommendations { visibility: hidden; }
 .cinematic-pilot__trigger:is(:hover, :focus-visible) .cinematic-pilot__trigger-hint::after { transform: translateX(3px) rotate(45deg); }
 .cinematic-pilot__trigger[aria-expanded="true"] .cinematic-pilot__trigger-hint::after,
 .site-disclosure[open] > summary::after { transform: rotate(135deg); }
+.site-tides__now[data-trend="rising"] > .site-tides__arrow::after { transform: rotate(-45deg); }
+.site-tides__now[data-trend="falling"] > .site-tides__arrow::after { transform: rotate(135deg); }
 [dir="rtl"] .site-disclosure:not([open]) > summary::after { transform: rotate(-135deg); }
 .cinematic-pilot__trigger:focus-visible .cinematic-pilot__stack > :nth-child(1),
 .cinematic-pilot__trigger[aria-expanded="true"] .cinematic-pilot__stack > :nth-child(1) { transform: translate(-5px, -4px) rotate(-19deg); }
@@ -174,10 +177,12 @@ body.cinematic-pilot > .site-detail-footer { width: min(980px, calc(100% - 80px)
 .cinematic-pilot > .site-detail-footer::before { inset: 0 auto auto 50%; width: var(--viewport-inline-size, 100vw); transform: translateX(-50%); }
 .cinematic-pilot #detailPage > :is(.intro-details, .site-intro-detail) { margin-top: 28px; margin-bottom: 24px; font-size: 16px; line-height: 1.8; }
 .cinematic-pilot .facts-section { padding: 22px 0; border-top: 0; }
-.cinematic-pilot .fact-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; }
+.cinematic-pilot .fact-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px 24px; }
 .cinematic-pilot .fact { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .cinematic-pilot .fact dt { color: var(--text-secondary); font-size: 12px; }
 .cinematic-pilot .fact dd { margin: 0; }
+.cinematic-pilot .fact dd::first-letter { text-transform: uppercase; }
+.cinematic-pilot #detailPage > .site-plan { margin-top: 18px; }
 .cinematic-pilot .site-photo-gallery-rail { display: grid; grid-template-columns: minmax(0, 1fr) clamp(110px, 28%, 280px); grid-template-rows: minmax(110px, auto); gap: 32px; margin-block: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
 .cinematic-pilot .cinematic-pilot__rail .site-photo-gallery-rating { width: 100%; max-width: none; }
 .cinematic-pilot .site-photo-gallery-rating { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; align-content: space-between; justify-content: space-between; padding: 12px 0; gap: 12px 24px; container: pilot-rating / inline-size; }
@@ -342,12 +347,33 @@ body.cinematic-pilot--exploring { overflow: hidden; }
     border: 0; border-radius: 0; background: transparent; box-shadow: none;
     padding: 0; margin-block: 16px 0;
   }
+  .cinematic-pilot #detailPage.detail-page > .site-plan { margin-top: 16px; row-gap: 16px; }
+  /* One flat surface: every section after the facts is set off by the same
+     hairline and 16px spacing the facts use. */
+  .cinematic-pilot #detailPage.detail-page > .facts-section .fact-grid { padding-block: 16px; border-block: 1px solid var(--line); }
+  .cinematic-pilot #detailPage.detail-page > :is(.site-species, .monthly-conditions-section:not([hidden]), .season-section) ~ :is(.monthly-conditions-section, .season-section, .site-plan) {
+    position: relative;
+    padding-top: 16px;
+  }
+  .cinematic-pilot #detailPage.detail-page > :is(.site-species, .monthly-conditions-section:not([hidden]), .season-section) ~ :is(.monthly-conditions-section, .season-section, .site-plan)::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: var(--sheet-inset, 0px);
+    left: var(--sheet-inset, 0px);
+    border-top: 1px solid var(--line);
+  }
   body.cinematic-pilot > main#detailPage.detail-page { margin-bottom: 0; padding-bottom: 0; }
   body.cinematic-pilot > .site-detail-footer { margin-top: 16px; }
   .cinematic-pilot #detailPage.detail-page > .record-evidence > details { margin: 0; }
   .cinematic-pilot #detailPage.detail-page > .record-evidence summary { padding-block: 0; }
   .cinematic-pilot .cinematic-pilot__rail .site-photo-gallery-rating { padding-inline: 0; }
   .detail-loading__card { border: 0; border-radius: 0; background: transparent; padding-inline: 0; }
+}
+
+/* Stacked, Getting there is one more section of the flat sheet. */
+@media (max-width: 760px) {
+  .cinematic-pilot #detailPage.detail-page > .site-plan > .detail-section + .detail-section { padding-top: 16px; border-top: 1px solid var(--line); }
 }
 
 /* Publisher links are the quick reference; verbose audit records and editorial
@@ -464,7 +490,7 @@ body.cinematic-pilot > .site-detail-footer { margin-top: 8px; }
   }
   .cinematic-pilot { --detail-container-shadow: 0 5px 14px rgb(15 23 42 / 7%), 0 18px 38px rgb(15 23 42 / 10%); }
   :root[data-theme="dark"] .cinematic-pilot { --detail-container-shadow: 0 5px 16px rgb(0 0 0 / 22%), 0 20px 42px rgb(0 0 0 / 30%); }
-  .cinematic-pilot #detailPage > :is(.facts-section, .site-species, .monthly-conditions-section),
+  .cinematic-pilot #detailPage > :is(.facts-section, .site-species, .monthly-conditions-section, .season-section),
   .cinematic-pilot .cinematic-pilot__rail .site-photo-gallery-map { box-shadow: var(--detail-container-shadow); }
 
   /* One shadow spans both siblings without moving the nodes used by chart
@@ -505,7 +531,7 @@ body.cinematic-pilot > .site-detail-footer { margin-top: 8px; }
    a padded card, preserving chart width and leaving the hero/action rail alone.
    Keep the section parents intact for enrichment, chart and evidence modules. */
 @media (max-width: 720px) {
-  body.cinematic-pilot #detailPage.detail-page > :is(.intro-details, .site-intro-detail, .enrichment-guide, .facts-section, .site-species, .monthly-conditions-section, .record-evidence) {
+  body.cinematic-pilot #detailPage.detail-page > :is(.intro-details, .site-intro-detail, .enrichment-guide, .facts-section, .site-species, .monthly-conditions-section, .season-section, .site-plan, .record-evidence) {
     box-sizing: border-box;
     width: calc(100% - 16px);
     margin: 0 auto;
@@ -523,7 +549,7 @@ body.cinematic-pilot > .site-detail-footer { margin-top: 8px; }
   body.cinematic-pilot #detailPage.detail-page > .facts-section:has(.depth-meaning-unknown:not([hidden])) {
     z-index: 3;
   }
-  body.cinematic-pilot #detailPage.detail-page > :is(.intro-details, .site-intro-detail, .enrichment-guide, .facts-section, .site-species, .monthly-conditions-section, .record-evidence)::before {
+  body.cinematic-pilot #detailPage.detail-page > :is(.intro-details, .site-intro-detail, .enrichment-guide, .facts-section, .site-species, .monthly-conditions-section, .season-section, .site-plan, .record-evidence)::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -549,14 +575,10 @@ body.cinematic-pilot > .site-detail-footer { margin-top: 8px; }
   body.cinematic-pilot #detailPage.detail-page > .enrichment-guide + .facts-section {
     border-radius: 0;
   }
-  .cinematic-pilot #detailPage.detail-page > .facts-section .fact-grid {
-    padding-block: 16px;
-    border-block: 1px solid var(--line);
-    gap: 16px;
-  }
-  body.cinematic-pilot #detailPage.detail-page > .monthly-conditions-section {
-    padding-top: 8px;
-    padding-bottom: 12px;
+  .cinematic-pilot #detailPage.detail-page > .facts-section .fact-grid { gap: 16px; }
+  body.cinematic-pilot #detailPage.detail-page > .facts-section { padding-bottom: 0; }
+  body.cinematic-pilot #detailPage.detail-page > :is(.monthly-conditions-section, .season-section, .site-plan) { --sheet-inset: 12px; }
+  body.cinematic-pilot #detailPage.detail-page > :is(.monthly-conditions-section, .season-section, .site-plan):not(:has(~ :is(.season-section, .site-plan))) {
     border-radius: 0 0 14px 14px;
   }
   /* Provenance is a separate disclosure below the reading surface. Keep its
@@ -568,7 +590,7 @@ body.cinematic-pilot > .site-detail-footer { margin-top: 8px; }
     border-radius: 0;
   }
   body.cinematic-pilot #detailPage.detail-page > .record-evidence::before { content: none; }
-  body.cinematic-pilot #detailPage.detail-page > .monthly-conditions-section::before {
+  body.cinematic-pilot #detailPage.detail-page > :is(.monthly-conditions-section, .season-section, .site-plan):not(:has(~ :is(.season-section, .site-plan)))::before {
     box-shadow: inset 0 -1px var(--glass-border), inset 1px 0 var(--glass-border), inset -1px 0 var(--glass-border);
   }
 }

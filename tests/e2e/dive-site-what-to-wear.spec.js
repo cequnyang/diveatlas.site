@@ -43,7 +43,8 @@ test('site pages suggest an exposure suit for each run of months', async ({ page
   await expect(section.getByRole('heading', { name:'What to wear' })).toBeVisible();
   const items = section.locator('li');
   // Read from January: the run that wraps the new year comes first.
-  await expect(items).toHaveText([/Dec.*Mar\s*3 mm wetsuit/, /Apr.*May\s*5 mm wetsuit/, /Jun.*Sep\s*7 mm wetsuit/, /Oct.*Nov\s*5 mm wetsuit/]);
+  await expect(items).toHaveText([/Dec.*Mar\s*3 mm wetsuit\s*25–27 °C/, /Apr.*May\s*5 mm wetsuit\s*22–24 °C/,
+    /Jun.*Sep\s*7 mm wetsuit\s*19–20 °C/, /Oct.*Nov\s*5 mm wetsuit\s*22–24 °C/]);
   await expect(items.first()).toHaveAttribute('data-suit', '3mm');
   await expect(section).toContainText('typical water temperature at 5 m');
   expect(errors).toEqual([]);
@@ -61,6 +62,16 @@ test('a year in one band reads All year and follows the page language', async ({
   });
   await expect(section.getByRole('heading')).toHaveText('Was anziehen');
   await expect(section.locator('li')).toHaveText([/Ganzjährig\s*Trockenanzug/]);
+});
+
+test('a steady warm year reads as one row with both suits, in the chosen unit', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('diveatlas-temperature-unit', 'F'));
+  await stubConditions(page, [29.3, 29.2, 29.4, 29.5, 29.4, 28.8, 28.2, 27.9, 28.4, 29.1, 29.6, 29.5]);
+  await page.goto(SITE);
+  const section = page.locator('.monthly-exposure-suit');
+  await section.scrollIntoViewIfNeeded();
+  await expect(section.locator('li')).toHaveText([/All year\s*Rash guard or dive skin \/ 3 mm wetsuit\s*82–85 °F/]);
+  expect(await section.locator('li').evaluate(node => getComputedStyle(node, '::before').content)).toBe('none');
 });
 
 test('the suit list stays hidden without temperature data', async ({ page }) => {
