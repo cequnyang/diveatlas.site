@@ -127,13 +127,15 @@ def location_nodes(country: str, region: str) -> list[dict[str, str | None]]:
     labels: list[str] = []
 
     def add(kind: str, label: str, shown: str | None = None) -> None:
-        # The key is built from the recorded name; "shown" is what a reader sees.
+        # "label" and the key are the recorded name (the exported detail records and the area
+        # index carry them); "shown" is the text a rendered page prints (see node_text).
         if not label or normalized_place_name(label) in {normalized_place_name(value) for value in labels}:
             return
         labels.append(label)
         nodes.append({
             "kind": kind,
-            "label": shown or label,
+            "label": label,
+            "shown": shown or label,
             "key": area_key(labels),
             "parent": nodes[-1]["key"] if nodes else None,
         })
@@ -148,6 +150,11 @@ def location_nodes(country: str, region: str) -> list[dict[str, str | None]]:
     return nodes
 
 
+def node_text(node: dict[str, str | None]) -> str:
+    """The name of a location node as a page shows it (the recorded label drops a repeated country)."""
+    return str(node.get("shown") or node["label"])
+
+
 def area_browse_url(node: dict[str, str | None]) -> str:
     return "/regions/?area=" + quote(str(node["key"]), safe="")
 
@@ -159,7 +166,7 @@ def destination_breadcrumbs(country: str, region: str) -> str:
         current = ' aria-current="page"' if index == len(nodes) - 1 else ""
         items.append('<span aria-hidden="true">/</span>')
         items.append(
-            f'<a href="{html_text(area_browse_url(node))}"{current}>{html_text(node["label"])}</a>'
+            f'<a href="{html_text(area_browse_url(node))}"{current}>{html_text(node_text(node))}</a>'
         )
     return '<nav class="breadcrumbs" aria-label="Breadcrumb">' + "".join(items) + "</nav>"
 
