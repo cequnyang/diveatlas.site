@@ -32,7 +32,16 @@ for (const [cdnUrl] of ['index.html', 'js/map-app.js'].map(file => fs.readFileSy
   }
 }
 
+// The glass tests check the translucent material, which a host with the OS
+// "reduce transparency" preference turns opaque. Pin the preference so they
+// pass on any machine; tests of the reduced material set it back to 'reduce'.
+async function emulateTransparency(page, value = 'no-preference') {
+  const session = await page.context().newCDPSession(page);
+  await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value }] });
+}
+
 async function openMap(page, { url = MAP_URL, localStorage = {}, externalAssets = false, disableLegendAutoCollapse = true, theme = 'light', waitForDiveCatalog = true } = {}) {
+  await emulateTransparency(page);
   // Most interaction tests need stable panel geometry; the dedicated mobile
   // panel test covers the real idle-collapse timer and its 48px affordance.
   await page.addInitScript(disabled => {
@@ -296,6 +305,7 @@ async function routeMapCatalog(page, rows) {
 }
 
 module.exports = {
+  emulateTransparency,
   routeMapCatalog,
   MAP_URL,
   dataAssetBaseUrl,

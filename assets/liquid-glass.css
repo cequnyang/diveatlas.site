@@ -8,8 +8,8 @@
    keeps its contrast without an opaque fill. The rim is lit unevenly:
    brightest on the top edge, softer on the sides, with an inner glow, so
    the surface reads as thick glass rather than a flat outlined panel.
-   Like the other explicitly requested glass here, it does not follow the
-   reduced-transparency fallback, which only resets --glass-tint. */
+   With the OS "reduce transparency" preference the last block of this file
+   makes it nearly opaque and drops the blur. */
 :root {
   --lg-tint: color-mix(in srgb, var(--panel-solid) 74%, transparent);
   --lg-filter: blur(20px) saturate(180%) brightness(1.08);
@@ -906,4 +906,15 @@ body .map-welcome-preview button[aria-pressed="true"] {
   border-color: color-mix(in srgb, var(--primary) 70%, transparent);
   background: var(--glass-highlight), color-mix(in srgb, var(--primary) 18%, transparent);
   box-shadow: var(--lg-rim), 0 0 0 1px color-mix(in srgb, var(--primary) 22%, transparent), 0 2px 8px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+/* OS "reduce transparency": every glass surface reads its tint and blur from
+   --lg-tint and --lg-filter, so make them a nearly opaque panel colour (96%)
+   with no backdrop blur, in both themes. Kept last so it wins over the theme
+   blocks above. */
+@media (prefers-reduced-transparency: reduce) {
+  :root, :root[data-theme="dark"] {
+    --lg-tint: color-mix(in srgb, var(--panel-solid) 96%, transparent);
+    --lg-filter: none;
+  }
 }
