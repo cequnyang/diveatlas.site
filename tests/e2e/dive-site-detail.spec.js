@@ -1348,3 +1348,124 @@ test('tides stay hidden where the tide model has no prediction', async ({ page }
   await expect(page.locator('.site-tides')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+const speciesPhoto = name => ({ src:`https://upload.wikimedia.org/${name}.jpg`, width:500, height:333, title:`${name} photo`,
+  creator:'A diver', source_page:`https://commons.wikimedia.org/wiki/File:${name}.jpg`, license:'CC BY 4.0', license_url:'https://creativecommons.org/licenses/by/4.0' });
+const SPECIES_INDEX = { schema:'site-species-shards-v1', source:{ fetched:'2026-12-19', year:'2005', radius_km:10 },
+  species:Object.fromEntries(['one', 'two', 'three', 'four', 'five', 'six'].map(slug => [slug, { name:`Species ${slug}`, photo:speciesPhoto(slug) }])) };
+const speciesEntries = count => Object.keys(SPECIES_INDEX.species).slice(0, count).map((slug, index) => [slug, 60 - index, ...(index ? [] : [[3, 4]])]);
+const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+
+async function mockSpecies(page, sites, { gate, failPhoto } = {}) {
+  await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record() }));
+  await page.route('**/datasets/site-species/index.json*', route => route.fulfill({ json:SPECIES_INDEX }));
+  await page.route('**/datasets/site-species/1a.json*', async route => {
+    await gate;
+    await route.fulfill({ json:{ schema:'site-species-shards-v1', sites } });
+  });
+  await page.route('https://upload.wikimedia.org/**', route => route.request().url().endsWith(`${failPhoto}.jpg`)
+    ? route.fulfill({ status:404, body:'' }) : route.fulfill({ contentType:'image/png', body:PIXEL }));
+}
+const speciesSection = page => page.locator('main .site-species');
+const followsFacts = page => page.evaluate(() => document.querySelector('main > .facts-section')?.nextElementSibling?.classList.contains('site-species'));
+
+test('marine life sits directly after the facts with four species, the rest and the credits tucked away', async ({ page }) => {
+  await mockSpecies(page, { [FIRST]:speciesEntries(6) }, { failPhoto:'two' });
+  await page.goto(`/dive-site.html?id=${FIRST}`);
+  const section = speciesSection(page);
+  await expect(section.locator('h2')).toHaveText('Marine life recorded nearby');
+  await expect(section.locator(':scope > ul > li')).toHaveCount(4);
+  await expect(section.locator('.site-species-more li')).toHaveCount(2);
+  await expect(section.locator('.site-species-more li').first()).toBeHidden();
+  await expect.poll(() => followsFacts(page)).toBe(true);
+  await expect(page.locator('main > .monthly-conditions-section')).toHaveCount(1);
+  await expect.poll(() => followsFacts(page)).toBe(true);
+  await expect(section.locator('li').first()).toContainText('Most sightings: March–April');
+  await expect(section.locator('li').first()).toContainText('Sighted on 60 days');
+  await section.locator('.site-species-more > summary').click();
+  await expect(section.locator('.site-species-more li').first()).toBeVisible();
+  await section.locator('.site-species-sources > summary').click();
+  await expect(section.locator('.site-species-credits li')).toHaveCount(6);
+  await expect(section.locator('.site-species-credits li').first()).toContainText('one photo · A diver · Wikimedia Commons · CC BY 4.0');
+  // The failed photo leaves the plain block at the same size.
+  const blocks = section.locator(':scope > ul > li .site-species-item__photo');
+  await blocks.nth(1).scrollIntoViewIfNeeded();
+  await expect(blocks.nth(1).locator('img')).toHaveCount(0);
+  const [first, failed] = [await blocks.nth(0).boundingBox(), await blocks.nth(1).boundingBox()];
+  expect(Math.abs(first.height - failed.height)).toBeLessThan(1);
+  // The whole item is the link.
+  await page.route('**/species/one/', route => route.fulfill({ contentType:'text/html', body:'<h1>One</h1>' }));
+  await section.locator('li').first().locator('.site-species-item__photo').click({ force:true });  // the stretched link covers it
+  await expect(page).toHaveURL(/\/species\/one\/$/);
+});
+
+test('marine life columns follow the species count and nothing scrolls sideways at 320px', async ({ page }) => {
+  for (const [count, columns] of [[1, 2], [2, 2], [3, 3], [6, 4]]) {
+    await page.unrouteAll({ behavior:'ignoreErrors' });
+    await page.route('https://**', route => route.abort());
+    await page.route('**/data/**', route => route.fulfill({ status:404, body:'Unavailable in test' }));
+    await mockSpecies(page, { [FIRST]:speciesEntries(count) });
+    const width = page.viewportSize().width;
+    await page.goto(`/dive-site.html?id=${FIRST}`);
+    const list = speciesSection(page).locator(':scope > ul');
+    await expect(list.locator('li')).toHaveCount(Math.min(count, 4));
+    const tracks = () => list.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(' ').length);
+    await expect.poll(tracks).toBe(width > 760 ? columns : count < 3 ? 1 : 2);
+    if (count < 3) {
+      const [image, name] = [await list.locator('.site-species-item__photo').first().boundingBox(), await list.locator('h3').first().boundingBox()];
+      expect(image.width).toBeCloseTo(132, 0);
+      expect(name.x).toBeGreaterThan(image.x + image.width);
+    }
+  }
+  await page.setViewportSize({ width:320, height:800 });
+  await speciesSection(page).locator('.site-species-sources > summary').click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test('late marine life moves nothing above it and follows the page language', async ({ page }) => {
+  let release;
+  await mockSpecies(page, { [FIRST]:speciesEntries(3) }, { gate:new Promise(resolve => { release = resolve; }) });
+  await page.goto(`/dive-site.html?id=${FIRST}`);
+  await expect(page.locator('main > .monthly-conditions-section')).toHaveCount(1);
+  await page.waitForFunction(() => Boolean(window.DiveAtlasSiteDetailI18n));
+  const facts = page.locator('main > .facts-section');
+  const top = async () => (await facts.boundingBox()).y + await page.evaluate(() => window.scrollY);
+  await expect(page.locator('.cinematic-pilot__rail')).toBeVisible();
+  const before = await top();
+  release();
+  await expect(speciesSection(page)).toBeVisible();
+  expect(await top()).toBeCloseTo(before, 0);
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('diveatlas:language-change', { detail:{ language:'zh' } })));
+  await expect(speciesSection(page).locator('h2')).toHaveText('附近记录到的海洋生物');
+  await expect(speciesSection(page).locator('.site-species-sources > summary')).toHaveText('来源与图片署名');
+});
+
+test('a site with no recorded species has no marine life section', async ({ page }) => {
+  await mockSpecies(page, {});
+  const shard = page.waitForResponse('**/datasets/site-species/1a.json*');
+  await page.goto(`/dive-site.html?id=${FIRST}`);
+  await shard;
+  await expect(page.locator('main > .facts-section')).toBeVisible();
+  await expect(speciesSection(page)).toHaveCount(0);
+});
+
+test('a static page keeps its server marine life and an unbuilt one renders it', async ({ page }) => {
+  const id = '8384c222-a513-4b51-bd1b-48f33e8e5509';
+  await page.route('https://upload.wikimedia.org/**', route => route.fulfill({ contentType:'image/png', body:PIXEL }));
+  await page.route('https://thumb.wikimedia.org/**', route => route.fulfill({ contentType:'image/png', body:PIXEL }));
+  await page.goto('/dive-sites/south-kri/');
+  await expect(speciesSection(page).locator(':scope > ul > li')).toHaveCount(4);
+  await expect(speciesSection(page)).toHaveAttribute('data-site-species-for', id);
+  await expect.poll(() => followsFacts(page)).toBe(true);
+  const markup = await speciesSection(page).evaluate(node => node.outerHTML);
+  const committed = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../dive-sites/south-kri/index.html'), 'utf8')
+    .replace(/(<section class="detail-section facts-section"[\s\S]*?<\/section>)/, facts => `${facts}${markup.replace(/ data-site-species-for="[^"]*"/, '')}`);
+  await page.route('**/dive-sites/south-kri/', route => route.fulfill({ contentType:'text/html; charset=utf-8',
+    body:committed.replace('</body>', '<script src="/js/site-species.js?v=1" defer></script></body>') }));
+  let shardRequests = 0;
+  page.on('request', request => { if (request.url().includes('/datasets/site-species/')) shardRequests += 1; });
+  await page.reload({ waitUntil:'networkidle' });
+  await expect(speciesSection(page)).toHaveCount(1);
+  await expect.poll(() => followsFacts(page)).toBe(true);
+  expect(shardRequests).toBe(0);
+});
