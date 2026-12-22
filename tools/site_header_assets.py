@@ -134,12 +134,12 @@ def install_site_species(markup: str) -> str:
     return markup + SITE_SPECIES_SCRIPT
 
 
-SITE_TIDES_SCRIPT = '<script src="/js/site-tides.js?v=2" defer></script>'
+SITE_TIDES_SCRIPT = '<script src="/js/site-tides.js?v=3" defer></script>'
 
 
 def install_site_tides(markup: str) -> str:
     """Give dive site pages the "Tides" section, generated pages included."""
-    markup = re.sub(r'(/js/site-tides\.js)\?v=\d+', r'\1?v=2', markup)
+    markup = re.sub(r'(/js/site-tides\.js)\?v=\d+', r'\1?v=3', markup)
     if 'class="detail-section facts-section"' not in markup or '/js/site-tides.js' in markup:
         return markup
     if re.search(r'</body\s*>', markup, flags=re.I):
