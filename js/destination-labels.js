@@ -10,13 +10,13 @@
   'use strict';
   // Keep in step with the .destination-map-label CSS in index.html: the name is
   // 11px on phones and 12px otherwise (line-height 1, weight 600, 0.01em
-  // tracking), "+N" 11px / 500 after a 4px gap, and a 7px dot with a 1.5px ring.
+  // tracking), "+N" 11px / 600 in the name's colour (tabular figures) after a 3px gap, and a 7px dot with a 1.5px ring.
   const NAME_SIZE = 12;
   const NAME_SIZE_COMPACT = 11;
   const NAME_WEIGHT = 600;
   const NAME_TRACKING = 0.01;
-  const MORE_FONT = '500 11px';
-  const MORE_GAP = 4;
+  const MORE_FONT = '600 11px';
+  const MORE_GAP = 3;
   const DOT = 7;
   // The dot's box includes its ring.
   const DOT_BOX = DOT + 3;
@@ -277,11 +277,15 @@
       return context.measureText(text).width + letterSpacing * [...text].length;
     }
     const moreText = n => `+${n}`;
+    // "+N" is set with tabular figures: every digit is as wide as the widest one.
+    const moreWidth = text => [...text].reduce((sum, ch) => sum + (/\d/.test(ch)
+      ? Math.max(...'0123456789'.split('').map(digit => measure(digit, MORE_FONT))) : measure(ch, MORE_FONT)), 0);
     // Phones: a coarse pointer or a narrow map. Their names are a point smaller.
     let nameSize = NAME_SIZE;
     const isCompact = () => map.getSize().x < COMPACT_WIDTH || Boolean(root.matchMedia?.('(pointer: coarse)').matches);
-    const textWidth = (item, more) => Math.ceil(measure(item.name, `${NAME_WEIGHT} ${nameSize}px`, nameSize * NAME_TRACKING)
-      + (more ? MORE_GAP + measure(moreText(more), MORE_FONT) : 0));
+    // Rounded to the nearest half pixel, so the collision box is within a quarter pixel of the rendered text.
+    const textWidth = (item, more) => Math.round(2 * (measure(item.name, `${NAME_WEIGHT} ${nameSize}px`, nameSize * NAME_TRACKING)
+      + (more ? MORE_GAP + moreWidth(moreText(more)) : 0))) / 2;
 
     // ----- Obstacles: everything a label's dot and text must keep clear of -----
     const relativeBox = (rect, origin, pad, kind) => ({ left: rect.left - origin.left, top: rect.top - origin.top, right: rect.right - origin.left, bottom: rect.bottom - origin.top, pad, kind });

@@ -184,7 +184,7 @@ test('label sizes in the code match the label CSS', () => {
   assert.match(html, /\.destination-map-label \.destination-map-label__text \{[^}]*padding:7px 4px; margin:0;[^}]*font-size:12px; line-height:1;/);
   assert.match(html, /\.destination-map-label--compact \.destination-map-label__text \{ font-size:11px; \}/);
   assert.match(html, /\.destination-map-label__name \{[^}]*line-height:1; font-weight:600; letter-spacing:\.01em;[^}]*text-shadow:var\(--destination-label-halo\)/);
-  assert.match(html, /\.destination-map-label__more \{ font-size:11px; line-height:1; font-weight:500; color:var\(--text-secondary\);/);
+  assert.match(html, /\.destination-map-label__more \{ font-size:11px; line-height:1; font-weight:600; font-variant-numeric:tabular-nums; color:inherit; text-shadow:var\(--destination-label-halo\); \}/);
   // The dot: 7px, 1.5px ring in the panel colour, a 0.5px edge outside it; 9px when hovered or selected.
   assert.match(html, /\.destination-map-label__dot \{[^}]*width:7px; height:7px;[^}]*box-shadow:0 0 0 1\.5px var\(--destination-dot-ring\), 0 0 0 2px rgb\(15 23 42 \/ 25%\)/);
   assert.match(html, /\.destination-map-label\.is-active \.destination-map-label__dot \{ width:9px; height:9px;/);
