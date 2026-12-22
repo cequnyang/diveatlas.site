@@ -1505,3 +1505,26 @@ test('a static page keeps its server marine life and an unbuilt one renders it',
   await expect.poll(() => followsFacts(page)).toBe(true);
   expect(shardRequests).toBe(0);
 });
+
+test('a translated map link stays in the facts and sources share the chevron', async ({ page }) => {
+  await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record() }));
+  await page.addInitScript(() => localStorage.setItem('global-coral-map-lang', 'de'));
+  await page.goto(`/dive-site.html?id=${FIRST}`);
+  const link = page.locator('.fact-grid .coordinate-map-button');
+  await expect(link).toHaveText('In Google Maps öffnen');
+  for (const width of [320, 761, 1060, 1280]) {
+    await page.setViewportSize({ width, height:900 });
+    await expect.poll(() => link.evaluate(node => Math.max(node.getBoundingClientRect().right, node.querySelector('span').getBoundingClientRect().right) -
+      Math.min(node.closest('.fact').getBoundingClientRect().right, node.closest('.fact-grid').getBoundingClientRect().right))).toBeLessThanOrEqual(0.5);
+  }
+  const details = page.locator('main > .record-evidence > details');
+  // The chevron's outline and turn: 45° points along the line, 135° points down.
+  const marker = () => details.locator('.record-evidence-action').evaluate(node => {
+    const style = getComputedStyle(node, '::after');
+    const [cos, sin] = style.transform.replace(/^matrix\(|\)$/g, '').split(',').map(Number);
+    return [style.content, style.borderLeftWidth, Math.round(Math.atan2(sin, cos) * 180 / Math.PI)];
+  });
+  await expect.poll(marker).toEqual(['""', '0px', 45]);
+  await details.locator(':scope > summary').click();
+  await expect.poll(marker).toEqual(['""', '0px', 135]);
+});

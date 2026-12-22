@@ -142,17 +142,20 @@ body.cinematic-pilot > .site-recommendations { visibility: hidden; }
 .site-disclosure > summary::-webkit-details-marker { display: none; }
 .cinematic-pilot__trigger-hint::after,
 .site-disclosure > summary::after,
-.site-tides__arrow::after {
+.site-tides__arrow::after,
+.cinematic-pilot .record-evidence-action::after {
   content: ''; display: block; width: 6px; height: 6px; flex: 0 0 auto;
   border-top: 1.5px solid currentColor; border-right: 1.5px solid currentColor;
   transform: rotate(45deg); transition: transform .25s ease;
 }
 .cinematic-pilot__trigger:is(:hover, :focus-visible) .cinematic-pilot__trigger-hint::after { transform: translateX(3px) rotate(45deg); }
 .cinematic-pilot__trigger[aria-expanded="true"] .cinematic-pilot__trigger-hint::after,
-.site-disclosure[open] > summary::after { transform: rotate(135deg); }
+.site-disclosure[open] > summary::after,
+.cinematic-pilot .record-evidence details[open] .record-evidence-action::after { transform: rotate(135deg); }
 .site-tides__now[data-trend="rising"] > .site-tides__arrow::after { transform: rotate(-45deg); }
 .site-tides__now[data-trend="falling"] > .site-tides__arrow::after { transform: rotate(135deg); }
-[dir="rtl"] .site-disclosure:not([open]) > summary::after { transform: rotate(-135deg); }
+[dir="rtl"] .site-disclosure:not([open]) > summary::after,
+[dir="rtl"] .cinematic-pilot .record-evidence details:not([open]) .record-evidence-action::after { transform: rotate(-135deg); }
 .cinematic-pilot__trigger:focus-visible .cinematic-pilot__stack > :nth-child(1),
 .cinematic-pilot__trigger[aria-expanded="true"] .cinematic-pilot__stack > :nth-child(1) { transform: translate(-5px, -4px) rotate(-19deg); }
 .cinematic-pilot__trigger:focus-visible .cinematic-pilot__stack > :nth-child(2),
@@ -179,8 +182,10 @@ body.cinematic-pilot > .site-detail-footer { width: min(980px, calc(100% - 80px)
 .cinematic-pilot .facts-section { padding: 22px 0; border-top: 0; }
 .cinematic-pilot .fact-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px 24px; }
 .cinematic-pilot .fact { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.cinematic-pilot .fact dt { color: var(--text-secondary); font-size: 12px; }
-.cinematic-pilot .fact dd { margin: 0; }
+.cinematic-pilot .fact dt { color: var(--text-secondary); font-size: 12px; overflow-wrap: anywhere; }
+.cinematic-pilot .fact dd { max-width: 100%; margin: 0; }
+/* A translated map link wraps inside its column instead of running past it. */
+.cinematic-pilot .fact dd .coordinate-map-button { white-space: normal; }
 .cinematic-pilot .fact dd::first-letter { text-transform: uppercase; }
 .cinematic-pilot #detailPage > .site-plan { margin-top: 18px; }
 .cinematic-pilot .site-photo-gallery-rail { display: grid; grid-template-columns: minmax(0, 1fr) clamp(110px, 28%, 280px); grid-template-rows: minmax(110px, auto); gap: 32px; margin-block: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
@@ -277,7 +282,8 @@ body.cinematic-pilot--exploring { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cinematic-pilot__trigger, .cinematic-pilot__stack > *, .cinematic-pilot__trigger-hint::after,
-  .site-disclosure > summary::after { transition: none; }
+  .site-disclosure > summary::after,
+  .cinematic-pilot .record-evidence-action::after { transition: none; }
   .cinematic-pilot__trigger:active { transform: none; }
 }
 
@@ -398,14 +404,8 @@ body.cinematic-pilot--exploring { overflow: hidden; }
 .cinematic-pilot .record-evidence .enrichment-evidence h4 { font-size: 14px; margin: 18px 0 8px; }
 
 .cinematic-pilot .record-evidence-action { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
-.cinematic-pilot .record-evidence-action::after {
-  content: ''; flex: 0 0 auto; width: 0; height: 0;
-  /* Optical alignment with the font's visible letters, below line-box center. */
-  position: relative; top: .08em;
-  border-top: 3px solid transparent; border-bottom: 3px solid transparent;
-  border-left: 5px solid currentColor;
-}
-.cinematic-pilot .record-evidence details[open] .record-evidence-action::after { content: ''; transform: rotate(90deg); }
+/* The shared chevron below; this replaces the text marker in seo.css when open too. */
+.cinematic-pilot .record-evidence details[open] .record-evidence-action::after { content: ''; }
 
 /* Avoid the legacy collapsed-evidence bottom padding stacking with footer space. */
 body.cinematic-pilot > main#detailPage.detail-page { padding-bottom: 0; margin-bottom: 0; }

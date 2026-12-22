@@ -551,7 +551,7 @@ def page_shell(title: str, description: str, canonical: str, body: str, body_cla
     <link rel="stylesheet" href="/assets/seo-browse-header.css?v=5">
 ''' if has_document_header else ""
     detail_search_head_assets = '  <link rel="stylesheet" href="/assets/seo-site-search.css?v=13">\n' if has_site_detail else ""
-    destination_head_assets = '''<link rel="stylesheet" href="/assets/dive-site-cinematic-pilot.css?v=124">
+    destination_head_assets = '''<link rel="stylesheet" href="/assets/dive-site-cinematic-pilot.css?v=125">
 <link rel="stylesheet" href="/assets/scroll-wheel.css?v=1">
 <link rel="stylesheet" href="/assets/destination-overview.css?v=91">
 ''' if "destination-overview-page" in body_classes else ""
