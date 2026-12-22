@@ -10,7 +10,8 @@
 // the surface itself or of the nearest ancestor (or ancestor pseudo-element
 // layer) that provides one. Surfaces that sit on an opaque ancestor do not
 // float over anything and are skipped. A surface with no blur anywhere is
-// reported and the script exits 1. --shots also saves screenshots of the main
+// reported and the script exits 1. Device scale factor is pinned to 1:
+// Chromium's headless shell does not apply backdrop blur at other factors. --shots also saves screenshots of the main
 // surfaces (reduce ON).
 const { chromium, devices } = require('@playwright/test');
 const fs = require('fs');
@@ -133,16 +134,20 @@ async function openSite(page, tap) {
   const first = page.locator('#diveSearchResults .dive-search-result').first();
   if (tap) await first.tap(); else await first.click();
   await page.waitForSelector('.leaflet-popup.dive-site-popup', { timeout: 15000 });
-  // Drop extra dive-site dots behind the popup's text so the blur is visible.
-  await page.evaluate(() => {
+  // Drop dive-site dots along the popup edge (left edge; top edge for a phone
+  // sheet): half of each dot is outside the glass and stays crisp, half is under it.
+  await page.evaluate(tap => {
     const api = window.__DIVEATLAS_TEST__;
-    const wrap = document.querySelector('.leaflet-popup .leaflet-popup-content-wrapper').getBoundingClientRect();
+    const wrap = document.querySelector(tap ? '.leaflet-popup.dive-site-popup' : '.leaflet-popup .leaflet-popup-content-wrapper').getBoundingClientRect();
     const mapBox = document.getElementById('map').getBoundingClientRect();
-    [[.2, .55], [.55, .62], [.8, .5], [.35, .72], [.7, .8], [.15, .88], [.5, .45]].forEach(([fx, fy], i) => {
-      const ll = api.map.containerPointToLatLng([wrap.left - mapBox.left + wrap.width * fx, wrap.top - mapBox.top + wrap.height * fy]);
+    const points = tap
+      ? [.15, .3, .45, .6, .75, .9].map(f => [wrap.width * f, 0])
+      : [.46, .54, .62, .7, .78, .86].map(f => [0, wrap.height * f]);
+    points.forEach(([dx, dy], i) => {
+      const ll = api.map.containerPointToLatLng([wrap.left - mapBox.left + dx, wrap.top - mapBox.top + dy]);
       api.addDiveSite(ll.lat, ll.lng, `audit-dot-${i}`);
     });
-  });
+  }, tap);
   await page.waitForTimeout(3500);
 }
 
@@ -189,8 +194,8 @@ const scenarios = [
       for (const reduce of SHOTS_ONLY ? ['reduce'] : ['reduce', 'no-preference']) {
         if (SHOTS_ONLY && !scenario.shot) continue;
         const context = await browser.newContext(scenario.mobile
-          ? { ...devices['Pixel 7'], colorScheme: theme, serviceWorkers: 'block' }
-          : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: theme, serviceWorkers: 'block' });
+          ? { ...devices['Pixel 7'], deviceScaleFactor: 1, colorScheme: theme, serviceWorkers: 'block' }
+          : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, colorScheme: theme, serviceWorkers: 'block' });
         const page = await context.newPage();
         await emulate(page, reduce);
         try {
@@ -210,10 +215,11 @@ const scenarios = [
             const box = await page.evaluate(() => {
               const el = document.querySelector('.leaflet-popup .leaflet-popup-content-wrapper') || document.querySelector('#bioLegend');
               const r = el.getBoundingClientRect();
-              return { x: Math.max(0, r.left - 10), y: Math.max(0, r.top + r.height * 0.5) };
+              const phone = innerWidth <= 720;
+              return { x: Math.max(0, r.left - (phone ? 10 : 60)), y: Math.max(0, phone ? r.top - 50 : r.top + r.height * 0.4) };
             });
             const view = page.viewportSize();
-            await page.screenshot({ path: path.join(OUT, `${LABEL}-${scenario.name}-${theme}-zoom.png`), clip: { x: box.x, y: box.y, width: Math.min(360, view.width - box.x), height: Math.min(300, view.height - box.y) } });
+            await page.screenshot({ path: path.join(OUT, `${LABEL}-${scenario.name}-${theme}-zoom.png`), clip: { x: box.x, y: box.y, width: Math.min(300, view.width - box.x), height: Math.min(240, view.height - box.y) } });
           }
         } catch (error) {
           report.push({ scenario: scenario.name, theme, reduce, error: String(error).split('\n')[0], rows: [] });
@@ -223,7 +229,7 @@ const scenarios = [
     }
   }
   await browser.close();
-  if (SHOTS_ONLY) return;
+  if (SHOTS_ONLY) { report.filter(r => r.error).forEach(e => console.log('ERR', e.scenario, e.theme, e.error)); return; }
   fs.writeFileSync(path.join(OUT, `${LABEL}-audit.json`), JSON.stringify(report, null, 2));
   // One row per distinct surface; both emulations side by side.
   const table = new Map();
