@@ -32,9 +32,9 @@ for (const [cdnUrl] of ['index.html', 'js/map-app.js'].map(file => fs.readFileSy
   }
 }
 
-// The glass tests check the translucent material, which a host with the OS
-// "reduce transparency" preference turns opaque. Pin the preference so they
-// pass on any machine; tests of the reduced material set it back to 'reduce'.
+// Glass looks the same with the OS "reduce transparency" preference on or off.
+// Tests pin it so each run is the same on any machine; the glass specs set it to
+// 'reduce' to prove the blur stays.
 async function emulateTransparency(page, value = 'no-preference') {
   const session = await page.context().newCDPSession(page);
   await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value }] });

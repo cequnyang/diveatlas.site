@@ -303,8 +303,8 @@ test('in a dense view a label gathers its neighbours as "+N" and lists them', as
   // The row is one link: no separate guide link, a glass tint under the selected row (not a solid fill),
   // and the popup keeps its backdrop filter (on the sheet on phones, on the card's glass layer on desktop).
   await expect(card(page).locator('.destination-popup-row__guide, .destination-popup-row__main')).toHaveCount(0);
-  // "Reduce transparency" (an OS setting) turns the blur off by design: check the default material.
-  await (await page.context().newCDPSession(page)).send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'no-preference' }] });
+  // The glass keeps its blur under the OS "reduce transparency" setting too.
+  await (await page.context().newCDPSession(page)).send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }] });
   const glass = await page.evaluate(() => {
     const selected = document.querySelector('.destination-popup-container .destination-popup-row.is-selected .destination-popup-row__link');
     const wrapper = document.querySelector('.destination-popup-container .leaflet-popup-content-wrapper');
