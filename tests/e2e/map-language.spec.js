@@ -94,3 +94,106 @@ test('the map loads dive-site names only for the language in use', async ({ page
     await startupPage.close();
   }
 });
+
+// Panels that start hidden get their text on first show or once the page is
+// idle. Holding back the map's idle flush (`flushOne`) keeps them pending; the
+// app's other idle work runs as usual.
+async function openWithPendingPanelTexts(page, { url = MAP, view = 'default', welcome = false } = {}) {
+  await page.addInitScript(() => {
+    const requestIdle = window.requestIdleCallback.bind(window);
+    window.__heldPanelTexts = [];
+    window.requestIdleCallback = (callback, options) => callback.name === 'flushOne'
+      ? window.__heldPanelTexts.push(callback)
+      : requestIdle(callback, options);
+  });
+  // Localized site names redraw every text when they arrive, which would hide a
+  // panel left unrendered at startup.
+  await page.route('**/datasets/dive-site-names/*.js', route => route.abort());
+  await openMap(page, { url, localStorage: {
+    'global-coral-map-lang': 'fr',
+    'global-coral-map-environment-view-v1': view,
+    ...(welcome ? {} : { 'global-coral-map-welcome-suppressed-v1': '1' })
+  } });
+  await expect.poll(() => page.evaluate(() => window.__heldPanelTexts.length)).toBe(1);
+}
+const flushPanelTexts = page => page.evaluate(() => {
+  while (window.__heldPanelTexts.length) window.__heldPanelTexts.shift()({ timeRemaining: () => 50, didTimeout: false });
+});
+// A real click event, without depending on where each layout puts the control.
+const clickInPage = (page, selector) => page.locator(selector).evaluate(element => element.click());
+const chooseView = (page, view) => clickInPage(page, `input[name="environmentView"][value="${view}"]`);
+
+const PANEL_TEXTS = {
+  temperature: [['#temperatureTitle', 'Température', 'Temperatur'], ['#temperatureMonth option[value="1"]', 'janvier', 'Januar']],
+  'water-clarity': [['#waterClarityMonth option[value="1"]', 'janvier', 'Januar']],
+  'dive-experience-outlook': [['#diveExperienceOutlookPanel .temperature-legend-title', 'Échelle du score', 'Punkteskala']],
+  waves: [['#wavesTitle', 'Vagues', 'Wellen']],
+  'reef-survey-condition': [['#reefSurveyConditionControls .temperature-heading-title', 'État du récif', 'Riffzustand']]
+};
+const GUIDE_INTRO_FR = 'Explorez les récifs coralliens, les observations marines et les sites de plongée du monde entier.';
+const GUIDE_INTRO_DE = 'Entdecke Korallenriffe, Meeresbeobachtungen und Tauchplätze weltweit.';
+
+for (const [view, texts] of Object.entries(PANEL_TEXTS)) {
+  test(`choosing ${view} before the idle flush shows its text in French`, async ({ page }) => {
+    await openWithPendingPanelTexts(page);
+    for (const [selector, french] of texts) await expect(page.locator(selector)).not.toHaveText(french);
+    await chooseView(page, view);
+    for (const [selector, french] of texts) await expect(page.locator(selector)).toHaveText(french);
+  });
+
+  test(`a saved ${view} view loads in French before the idle flush`, async ({ page }) => {
+    await openWithPendingPanelTexts(page, { view });
+    for (const [selector, french] of texts) await expect(page.locator(selector)).toHaveText(french);
+  });
+}
+
+test('a shared link to a deferred view loads it in French before the idle flush', async ({ page }) => {
+  await openWithPendingPanelTexts(page, { url: `${MAP}&view=waves` });
+  await expect(page.locator('input[name="environmentView"][value="waves"]')).toBeChecked();
+  await expect(page.locator('#wavesTitle')).toHaveText('Vagues');
+});
+
+test('the layer guide opens in French before the idle flush', async ({ page }) => {
+  await openWithPendingPanelTexts(page);
+  await expect(page.locator('#tutorialIntro')).not.toHaveText(GUIDE_INTRO_FR);
+  await clickInPage(page, '#bioLegendGuide');
+  await expect(page.locator('#tutorialBackdrop')).toBeVisible();
+  await expect(page.locator('#tutorialIntro')).toHaveText(GUIDE_INTRO_FR);
+  await expect(page.locator('#tutorialStartLabel')).toHaveText('Commencer à explorer');
+
+  // A language chosen with the guide open applies to it at once.
+  await page.evaluate(() => window.__DIVEATLAS_TEST__.setLanguage('de'));
+  await expect(page.locator('#tutorialIntro')).toHaveText(GUIDE_INTRO_DE);
+});
+
+test('the welcome card follows the language, and its guide opens in French, before the idle flush', async ({ page }) => {
+  await openWithPendingPanelTexts(page, { welcome: true });
+  await expect(page.locator('#mapWelcomeSearch')).toBeAttached();
+  const searchLabel = await page.locator('#mapWelcomeSearch').getAttribute('placeholder');
+  await page.evaluate(() => window.__DIVEATLAS_TEST__.setLanguage('de'));
+  await expect(page.locator('#mapWelcomeSearch')).not.toHaveAttribute('placeholder', searchLabel);
+  await page.evaluate(() => window.__DIVEATLAS_TEST__.setLanguage('fr'));
+  await expect(page.locator('#mapWelcomeSearch')).toHaveAttribute('placeholder', searchLabel);
+
+  await clickInPage(page, '#mapWelcome [data-action="guide"]');
+  await expect(page.locator('#tutorialIntro')).toHaveText(GUIDE_INTRO_FR);
+});
+
+test('a language switch while panel text is pending leaves no earlier language behind', async ({ page }) => {
+  await openWithPendingPanelTexts(page);
+  await page.evaluate(() => window.__DIVEATLAS_TEST__.setLanguage('de'));
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await flushPanelTexts(page);
+  for (const texts of Object.values(PANEL_TEXTS)) {
+    for (const [selector, , german] of texts) await expect(page.locator(selector)).toHaveText(german);
+  }
+  await expect(page.locator('#tutorialIntro')).toHaveText(GUIDE_INTRO_DE);
+
+  // Once flushed, every panel updates with the language.
+  await page.evaluate(() => window.__DIVEATLAS_TEST__.setLanguage('fr'));
+  for (const texts of Object.values(PANEL_TEXTS)) {
+    for (const [selector, french] of texts) await expect(page.locator(selector)).toHaveText(french);
+  }
+  await expect(page.locator('#tutorialIntro')).toHaveText(GUIDE_INTRO_FR);
+  expect(await page.evaluate(() => window.__heldPanelTexts.length)).toBe(0);
+});

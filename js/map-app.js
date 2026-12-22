@@ -4229,7 +4229,25 @@
   }
 
   function renderTutorialTexts() {
+    renderGuideEntryTexts();
+    renderTutorialDialogTexts();
+  }
+
+  // The welcome card, the guide's entries in Layers and the bulk layer action
+  // live outside the guide dialog, so they are never deferred.
+  function renderGuideEntryTexts() {
     mapWelcome?.render();
+    document.querySelector('#bioLegendWelcome .bio-legend-welcome-label').textContent = ({
+      en:'Welcome', zh:'欢迎窗口', ja:'ウェルカム', fr:'Bienvenue', de:'Willkommen',
+      es:'Bienvenida', it:'Benvenuto', pt:'Boas-vindas', ru:'Приветствие',
+      ko:'환영 화면', nl:'Welkom', sv:'Välkommen', no:'Velkommen', id:'Selamat datang'
+    })[currentLang] || 'Welcome';
+    els.bioLegendGuide.querySelector('.bio-legend-guide-label').textContent =
+      tutorialText('tutorialLayerGuide').replace(/[\s　]*→\s*$/, '');
+    syncBulkLayerActions();
+  }
+
+  function renderTutorialDialogTexts() {
     els.tutorialEyebrow.textContent = tutorialText('tutorialEyebrow');
     const title = tutorialText('tutorialTitle');
     const brandIndex = title.indexOf('DiveAtlas');
@@ -4269,18 +4287,10 @@
     els.tutorialLegendFish.textContent = t('fishLegend');
     els.tutorialLegendDive.textContent = t('diveLegend');
     updateTutorialTip();
-    document.querySelector('#bioLegendWelcome .bio-legend-welcome-label').textContent = ({
-      en:'Welcome', zh:'欢迎窗口', ja:'ウェルカム', fr:'Bienvenue', de:'Willkommen',
-      es:'Bienvenida', it:'Benvenuto', pt:'Boas-vindas', ru:'Приветствие',
-      ko:'환영 화면', nl:'Welkom', sv:'Välkommen', no:'Velkommen', id:'Selamat datang'
-    })[currentLang] || 'Welcome';
-    els.bioLegendGuide.querySelector('.bio-legend-guide-label').textContent =
-      tutorialText('tutorialLayerGuide').replace(/[\s　]*→\s*$/, '');
     els.tutorialStartLabel.textContent = tutorialText('tutorialStart').replace(/[\s　]*→\s*$/, '');
     els.tutorialClose.setAttribute('aria-label', tutorialText('tutorialClose'));
     els.tutorialClose.title = tutorialText('tutorialClose');
     syncTutorialLayerAccessibility();
-    syncBulkLayerActions();
   }
 
   tutorialUsesMobileInput.addEventListener?.('change', updateTutorialTip);
@@ -5068,6 +5078,62 @@
     return DIVEATLAS_RATING_LABEL;
   }
 
+  // Panels that start hidden fill in their text when first shown, or once the
+  // page is idle, instead of in the startup task. Until then their HTML holds
+  // the English text. `views` are the map views that show a panel.
+  const HIDDEN_PANEL_TEXTS = [
+    { views: ['temperature', 'water-clarity'], elements: () => [els.temperatureControls, els.waterClarityControls], render: () => renderTemperaturePanelOwnTexts() },
+    { views: ['dive-experience-outlook'], elements: () => [els.diveExperienceOutlookPanel], render: () => renderDiveConditionsTexts() },
+    { views: ['reef-survey-condition'], elements: () => [document.getElementById('reefSurveyConditionControls')], render: () => renderReefSurveyPanelTexts() },
+    { views: ['waves'], elements: () => [els.wavesControls], render: () => renderWavesPanelTexts() },
+    { views: [], elements: () => [els.tutorialBackdrop], render: () => renderTutorialDialogTexts() }
+  ];
+  const pendingPanelTexts = new Set();
+  let panelTextsDeferrable = document.readyState !== 'complete';
+  let panelTextsFlushScheduled = false;
+
+  function renderHiddenPanelTexts() {
+    const activeView = els.environmentViewRadios.find(input => input.checked)?.value || 'default';
+    HIDDEN_PANEL_TEXTS.forEach(panel => {
+      // A panel already on screen must never wait.
+      const shown = panel.views.includes(activeView) ||
+        panel.elements().some(element => element && !element.hidden);
+      if (shown || !panelTextsDeferrable) {
+        pendingPanelTexts.delete(panel);
+        panel.render();
+      } else pendingPanelTexts.add(panel);
+    });
+    if (pendingPanelTexts.size) schedulePanelTextsFlush();
+  }
+
+  // One panel per idle period, after load.
+  function schedulePanelTextsFlush() {
+    if (panelTextsFlushScheduled) return;
+    panelTextsFlushScheduled = true;
+    const idle = callback => window.requestIdleCallback
+      ? requestIdleCallback(callback, { timeout: 3000 })
+      : setTimeout(callback, 200);
+    const flushOne = () => {
+      const [panel] = pendingPanelTexts;
+      if (!panel) { panelTextsDeferrable = false; return; }
+      pendingPanelTexts.delete(panel);
+      panel.render();
+      idle(flushOne);
+    };
+    const start = () => idle(flushOne);
+    if (document.readyState === 'complete') start();
+    else addEventListener('load', start, { once: true });
+  }
+
+  // Renders a hidden panel's text before its view shows.
+  function renderPendingPanelTexts(view) {
+    pendingPanelTexts.forEach(panel => {
+      if (!panel.views.includes(view)) return;
+      pendingPanelTexts.delete(panel);
+      panel.render();
+    });
+  }
+
   function renderStaticTexts() {
     currentLocationButton.title = t('currentLocation');
     currentLocationButton.setAttribute('aria-label', t('currentLocation'));
@@ -5207,14 +5273,13 @@
     renderRegionalCurrentSpeedLabels();
     els.waterClaritySourceValue.textContent = `Copernicus Marine·\nZSD·${waterClarityMetadataPeriod}`;
     renderLengthDependentResolutionLabels();
-    renderTemperaturePanelTexts();
-    renderDiveConditionsTexts();
-    renderWavesPanelTexts();
+    renderSharedEnvironmentalTexts();
+    renderHiddenPanelTexts();
     els.reefLegendLabel.textContent = t('reefLegend');
     els.speciesLegendLabel.textContent = t('speciesLegend');
     els.fishLegendLabel.textContent = t('fishLegend');
     els.diveLegendLabel.textContent = t('diveLegend');
-    renderTutorialTexts();
+    renderGuideEntryTexts();
 
     [
       [els.reefLayerToggle, t('reefLegend')],
@@ -5835,8 +5900,6 @@
     panel.querySelector('.dive-experience-grid-note').setAttribute('aria-label', t('diveExperienceAnalysisGrid'));
     panel.querySelector('.dive-experience-grid-note .temperature-source-badge-field--stacked > span:first-child').textContent = `${t('diveExperienceGrid')}:`;
     if (diveExperienceOutlookStatusKey) els.diveExperienceOutlookStatus.textContent = t(diveExperienceOutlookStatusKey);
-    renderReefConditionTexts();
-    if (reefSurveyConditionView) reefSurveyConditionView.refreshLanguage?.();
     Array.from(diveExperienceMonthSelect.options).forEach(option => {
       option.textContent = localizedTemperatureMonth(Number(option.value));
     });
@@ -5848,6 +5911,11 @@
       if (diveConditionsLastResult) renderDiveConditions(diveConditionsLastResult);
       else if (diveConditionsPopupMessageKey) setDiveConditionsPopupMessage(diveConditionsPopupMessageKey);
     }
+  }
+
+  function renderReefSurveyPanelTexts() {
+    renderReefConditionTexts();
+    if (reefSurveyConditionView) reefSurveyConditionView.refreshLanguage?.();
   }
 
   function ensureDiveConditionsPopup() {
@@ -7595,6 +7663,7 @@
       clearMapClickLocationPin();
       els.environmentViewSelect.value = activeView;
       els.environmentViewRadios.forEach(input => { input.checked = input.value === activeView; });
+      renderPendingPanelTexts(activeView);
       revealSelectedEnvironmentalTab();
       scheduleEnvironmentalTabIndicatorSync();
       syncEnvironmentalInfoPanels(activeView);
@@ -8195,10 +8264,9 @@
     if (diveConditionsPopup?.isOpen() && diveConditionsLastResult) {
       renderDiveConditions(diveConditionsLastResult);
     }
-    renderTemperaturePanelTexts();
   }
 
-  function renderTemperaturePanelTexts() {
+  function renderTemperaturePanelOwnTexts() {
     els.temperatureTitle.textContent = t('temperatureTitle');
     els.temperatureInfoAbout.title = t('temperatureAbout');
     els.temperatureInfoAbout.setAttribute('aria-label', t('temperatureAbout'));
@@ -8231,6 +8299,24 @@
       els.waterClarityStatus.textContent = t(waterClarityStatusKey);
     }
 
+    Array.from(els.temperatureMonth.options).forEach(option => {
+      option.textContent = localizedTemperatureMonth(Number(option.value));
+    });
+    Array.from(els.waterClarityMonth.options).forEach(option => {
+      option.textContent = localizedTemperatureMonth(Number(option.value));
+    });
+    Array.from(els.temperatureDepth.options).forEach(option => {
+      option.textContent = localizedTemperatureDepth(option.value, { spacing: option.value !== '0' });
+    });
+
+    els.temperatureInfoResolution.textContent = Number.isFinite(temperatureMetadataResolution) && temperatureMetadataResolution > 0
+      ? t('temperatureResolutionGrid').replace('{resolution}', temperatureMetadataResolution.toLocaleString(HTML_LANG_CODES[currentLang] || currentLang))
+      : t('temperatureResolutionVaries');
+  }
+
+  // The view picker, the rating and welcome month selects and the legend
+  // summaries are used before any hidden panel has been shown.
+  function renderSharedEnvironmentalTexts() {
     const viewLabels = {
       default: t('environmentNone'),
       'dive-experience-outlook': DIVEATLAS_RATING_LABEL,
@@ -8246,27 +8332,11 @@
       option.textContent = viewLabels[option.value] || option.textContent;
     });
 
-    Array.from(els.temperatureMonth.options).forEach(option => {
-      option.textContent = localizedTemperatureMonth(Number(option.value));
-    });
     Array.from(diveExperienceMonthSelect.options).forEach(option => {
       option.textContent = localizedTemperatureMonth(Number(option.value));
     });
     diveExperienceMonthSelect.value = String(diveConditionsMonth);
     mapWelcome.syncMonth(diveConditionsMonth);
-    Array.from(els.waterClarityMonth.options).forEach(option => {
-      option.textContent = localizedTemperatureMonth(Number(option.value));
-    });
-    Array.from(els.wavesMonth.options).forEach(option => {
-      option.textContent = localizedTemperatureMonth(Number(option.value));
-    });
-    Array.from(els.temperatureDepth.options).forEach(option => {
-      option.textContent = localizedTemperatureDepth(option.value, { spacing: option.value !== '0' });
-    });
-
-    els.temperatureInfoResolution.textContent = Number.isFinite(temperatureMetadataResolution) && temperatureMetadataResolution > 0
-      ? t('temperatureResolutionGrid').replace('{resolution}', temperatureMetadataResolution.toLocaleString(HTML_LANG_CODES[currentLang] || currentLang))
-      : t('temperatureResolutionVaries');
     updateTemperatureSliceLabel();
   }
 
