@@ -108,7 +108,7 @@ class DestinationIndexTests(unittest.TestCase):
             ("Norway", "Norway Lofoten Islands"): "Lofoten Islands",
             ("Cook Islands", "Cook Islands Rarotonga"): "Rarotonga",
             ("Jordan", "Jordan Aqaba"): "Aqaba",
-            ("Jordan", "Jordan Aqaba | Red Sea"): "Aqaba | Red Sea",
+            ("Jordan", "Jordan Aqaba | Red Sea"): "Aqaba",
             ("Philippines", "Philippines Palawan | Philippines Tubbataha Reefs"): "Palawan | Tubbataha Reefs",
         }
         for (country, region), name in shown.items():
@@ -141,15 +141,24 @@ class DestinationIndexTests(unittest.TestCase):
         long_aqaba = {"country": "Jordan", "region": "Jordan Aqaba", "path": "/regions/jordan/jordan-aqaba/", "sites": [site(29.4, 35, f"j{k}") for k in range(2)]}
         red_sea = {"country": "Jordan", "region": "Jordan Aqaba | Red Sea", "path": "/regions/jordan/jordan-aqaba-red-sea/", "sites": [site(29.3, 35, f"r{k}") for k in range(3)]}
         payload = di.build_index([long_bohol, bohol, aqaba, long_aqaba, red_sea])
-        self.assertEqual(sorted(payload["destinations"]), ["jordan|aqaba", "jordan|jordan aqaba red sea", "philippines|philippines bohol"])
+        self.assertEqual(sorted(payload["destinations"]), ["jordan|aqaba", "philippines|philippines bohol"])
         self.assertEqual(payload["destinations"]["philippines|philippines bohol"]["s"], 8)
-        self.assertEqual(payload["destinations"]["jordan|aqaba"]["s"], 6)
-        self.assertEqual(payload["destinations"]["jordan|jordan aqaba red sea"]["n"], "Aqaba | Red Sea")
+        # "Jordan Aqaba | Red Sea" is an explicit fold (EXPLICIT_FOLDS), not a pipe rule: Aqaba has 4 + 2 + 3 sites.
+        self.assertEqual(payload["destinations"]["jordan|aqaba"]["s"], 9)
         # The smaller page redirects to the larger one; the recorded-name keys still find it.
-        self.assertEqual(payload["aliases"], {"philippines|bohol": "philippines|philippines bohol", "jordan|jordan aqaba": "jordan|aqaba"})
+        self.assertEqual(payload["aliases"], {"philippines|bohol": "philippines|philippines bohol", "jordan|jordan aqaba": "jordan|aqaba",
+                                              "jordan|jordan aqaba red sea": "jordan|aqaba"})
         self.assertEqual(di.redirects([long_bohol, bohol, aqaba, long_aqaba, red_sea]),
                          {"/regions/philippines/bohol/": "/regions/philippines/philippines-bohol/",
-                          "/regions/jordan/jordan-aqaba/": "/regions/jordan/aqaba/"})
+                          "/regions/jordan/jordan-aqaba/": "/regions/jordan/aqaba/",
+                          "/regions/jordan/jordan-aqaba-red-sea/": "/regions/jordan/aqaba/"})
+
+    def test_other_combined_names_are_not_folded_by_their_pipe(self):
+        gili = {"country": "Indonesia", "region": "Gili Islands | Lombok", "path": "/regions/indonesia/gili-islands-lombok/", "sites": [site(-8.35, 116.05, f"g{k}") for k in range(3)]}
+        lombok = {"country": "Indonesia", "region": "Lombok", "path": "/regions/indonesia/lombok/", "sites": [site(-8.5, 116.3, f"l{k}") for k in range(3)]}
+        payload = di.build_index([gili, lombok])
+        self.assertEqual(sorted(payload["destinations"]), ["indonesia|gili islands lombok", "indonesia|lombok"])
+        self.assertEqual(payload["aliases"], {})
 
     def test_the_cross_country_fold_by_recorded_name_still_works_with_shown_names(self):
         main = {"country": "Cook Islands", "region": "Cook Islands Rarotonga", "path": "/regions/cook-islands/cook-islands-rarotonga/",

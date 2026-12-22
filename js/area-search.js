@@ -172,8 +172,11 @@
   // alone. Mirrors strip_country_prefix() in tools/destination_index.py.
   const countryPrefixKeep = new Set(['belize|belize barrier reef','finland|finland proper','kenya|kenya coast','malta|malta and gozo']);
   const prefixConnectors = new Set(['and','of','the','&']);
+  // A place recorded under a second name for another destination shows that destination's name.
+  const displayFolds = {'jordan|jordan aqaba red sea':'Aqaba'};
   function displayName(country, name) {
     const text = String(name || '').trim();
+    if (displayFolds[`${normalize(country)}|${normalize(text)}`]) return displayFolds[`${normalize(country)}|${normalize(text)}`];
     if (text.includes(' | ')) {
       const parts = text.split(' | ');
       return displayName(country, parts[0]) === parts[0] ? text : parts.map(part => displayName(country, part)).join(' | ');

@@ -256,7 +256,7 @@ test('a region that repeats its country is shown without it, with the proper nam
   const search = require('../../js/area-search.js');
   const cases = [['Philippines','Philippines Puerto Galera','Puerto Galera'],['Philippines','Philippines Bohol','Bohol'],
     ['Thailand','Thailand Similan Islands','Similan Islands'],['Norway','Norway Lofoten Islands','Lofoten Islands'],
-    ['Cook Islands','Cook Islands Rarotonga','Rarotonga'],['Jordan','Jordan Aqaba','Aqaba'],['Jordan','Jordan Aqaba | Red Sea','Aqaba | Red Sea'],
+    ['Cook Islands','Cook Islands Rarotonga','Rarotonga'],['Jordan','Jordan Aqaba','Aqaba'],['Jordan','Jordan Aqaba | Red Sea','Aqaba'],
     ['Philippines','Philippines Palawan | Philippines Tubbataha Reefs','Palawan | Tubbataha Reefs'],
     ['Belize','Belize Barrier Reef','Belize Barrier Reef'],['Malta','Malta and Gozo','Malta and Gozo'],['Kenya','Kenya Coast','Kenya Coast'],
     ['Finland','Finland Proper','Finland Proper'],['Fiji','Fiji','Fiji'],['Netherlands','Bonaire','Bonaire']];
