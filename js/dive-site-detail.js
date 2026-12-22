@@ -468,10 +468,7 @@
     const fact = (label, value, attributes = '', className = '') => {
       if (value !== '' && value != null) facts.push(`<div class="fact ${className}"><dt>${escape(label)}</dt><dd ${attributes}>${escape(value)}</dd></div>`);
     };
-    facts.push(`<div class="fact fact-coordinates"><dt>Coordinates</dt><dd><a class="coordinate-map-button" href="https://www.google.com/maps/search/?api=1&amp;query=${site.lat}%2C${site.lon}" target="_blank" rel="noopener noreferrer"><img src="/assets/google-maps-icon-2026.png?v=1" alt="" width="22" height="22"><span>Open in Google Maps</span></a></dd></div>`);
     const category = value => String(value || '').split('|').map(part => part.trim().replaceAll('_', ' ')).filter(Boolean).join(' · ');
-    fact('Features', category(site.categories.features), '', 'fact-features');
-    fact('Recorded experience levels', site.difficulty);
     const depths = site.observations?.flatMap(observation => observation.depths || []) || [];
     // Deduplicate identical value/meaning pairs, but keep different source meanings visible.
     const reportedDepths = [...new Map(depths.map(depth => [`${depth.value}:${depth.meaning}`, depth])).values()];
@@ -482,8 +479,11 @@
       const values = [site.depth_min, site.depth_max, site.recorded_depth].filter(value => value !== '' && value != null);
       fact('Source-reported depths', values.length ? `${[...new Set(values)].join(' / ')} m (unknown meaning)` : '');
     }
+    fact('Recorded experience levels', site.difficulty);
+    fact('Features', category(site.categories.features), '', 'fact-features');
     fact('Setting', category(site.categories.setting), '', 'fact-setting');
     fact('Access', category(site.categories.access));
+    facts.push(`<div class="fact fact-coordinates"><dt>Coordinates</dt><dd><a class="coordinate-map-button" href="https://www.google.com/maps/search/?api=1&amp;query=${site.lat}%2C${site.lon}" target="_blank" rel="noopener noreferrer"><img src="/assets/google-maps-icon-2026.png?v=1" alt="" width="22" height="22"><span>Open in Google Maps</span></a></dd></div>`);
     const sources = site.sources.filter(source => Array.isArray(source) && safeUrl(source[1]));
     page.dataset.siteId = site.canonical_id || siteId;
     page.dataset.canonicalId = site.canonical_id || siteId;
@@ -560,8 +560,8 @@
     // after the record is rendered so they bind to the correct site and title.
     for (const src of ['/datasets/dive-site-name-translations.js?v=4',
       '/js/dive-site-name-localization.js?v=2', '/js/dive-site-summary-translations.js?v=1',
-      '/js/dive-photo-preview.js?v=5', '/js/seo-page-controls.js?v=48',
-      '/js/dive-conditions-chart.js?v=65', '/js/site-recommendations.js?v=20',
+      '/js/dive-photo-preview.js?v=5', '/js/seo-page-controls.js?v=49',
+      '/js/dive-conditions-chart.js?v=66', '/js/site-recommendations.js?v=20',
       '/js/dive-site-rating-card.js?v=28']) {
       try { await loadScript(src); }
       catch (_) { console.warn(`Optional dive-site feature could not load: ${src}`); }

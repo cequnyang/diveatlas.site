@@ -12,9 +12,10 @@
   'use strict';
 
   const DATA_URL = '/datasets/airports.json?v=1';
-  const STYLE_URL = '/assets/site-airports.css?v=1';
+  const STYLE_URL = '/assets/site-airports.css?v=2';
   const NEAR_KM = 400;          // list up to MAX_NEAR airports within this distance
   const MAX_NEAR = 3;
+  const SHOWN = 2;              // the rest wait under "More airports"
   const FALLBACK_KM = 1500;     // remote sites: still name the closest airport
   const LARGE_KM = 1500;        // add the closest major airport when none is listed
   const EARTH_RADIUS_KM = 6371.0088;
@@ -91,35 +92,38 @@
     const section = el('section', 'detail-section site-airports');
     section.setAttribute('aria-labelledby', 'site-airports-heading');
     section.dataset.siteAirportsFor = `${site.lat},${site.lon}`;
-    const heading = el('h2', '', 'Nearest airports');
+    const heading = el('h2', '', 'Getting there');
     heading.id = 'site-airports-heading';
     const list = el('ul', 'site-airports__list');
-    for (const airport of airports) {
+    const rest = el('ul', 'site-airports__list');
+    airports.forEach((airport, index) => {
       const item = el('li', 'site-airports__item');
       item.dataset.iata = airport.iata;
-      const code = el('span', 'site-airports__code', airport.iata);
-      code.setAttribute('data-i18n-ignore', '');
-      code.setAttribute('translate', 'no');
       const body = el('span', 'site-airports__body');
       const name = el('span', 'site-airports__name', airport.name);
       name.setAttribute('data-i18n-ignore', '');
       name.setAttribute('translate', 'no');
       const meta = el('span', 'site-airports__meta');
+      const code = el('span', 'site-airports__code', airport.iata);
+      code.setAttribute('data-i18n-ignore', '');
+      code.setAttribute('translate', 'no');
       const place = [airport.municipality, countryName(airport.country, language)].filter(Boolean).join(', ');
       const where = el('span', 'site-airports__place', place);
       where.setAttribute('data-i18n-ignore', '');
+      meta.append(code, document.createTextNode(' · '), where);
+      if (airport.size === 0) meta.append(document.createTextNode(' · '), el('span', 'site-airports__major', 'Major airport'));
+      body.append(name, meta);
+      const side = el('span', 'site-airports__side');
       const distance = el('span', 'site-airports__distance', formatKm(airport.km, language));
       distance.setAttribute('data-i18n-ignore', '');
-      meta.append(where, distance);
-      if (airport.size === 0) meta.append(el('span', 'site-airports__badge', 'Major airport'));
-      body.append(name, meta);
       const route = el('a', 'site-airports__route', 'Directions');
       route.href = directionsUrl(airport, site.lat, site.lon);
       route.target = '_blank';
       route.rel = 'noopener noreferrer';
-      item.append(code, body, route);
-      list.append(item);
-    }
+      side.append(distance, route);
+      item.append(body, side);
+      (index < SHOWN ? list : rest).append(item);
+    });
     const note = el('p', 'site-airports__note');
     const noteText = el('span', '', 'Straight-line distances to airports with scheduled flights. Check transfers and boat access locally.');
     const credit = el('a', 'site-airports__credit', 'OurAirports');
@@ -128,21 +132,38 @@
     credit.rel = 'noopener noreferrer';
     credit.setAttribute('data-i18n-ignore', '');
     note.append(noteText, document.createTextNode(' '), credit);
-    section.append(heading, list, note);
+    section.append(heading, list);
+    if (rest.children.length) {
+      const more = el('details', 'site-disclosure site-airports__more');
+      more.append(el('summary', '', 'More airports'), rest);
+      section.append(more);
+    }
+    section.append(note);
     return section;
   }
 
-  // Below the facts and the When to dive chart, above the source evidence.
+  // Tides and Getting there share one row (js/site-tides.js does the same, so
+  // either may arrive first). It goes above the source evidence.
+  function sitePlan(main) {
+    let plan = main.querySelector(':scope > .site-plan');
+    if (plan) return plan;
+    plan = el('div', 'site-plan');
+    const sources = [...main.children].find(child => child.matches('.record-evidence, .source-section, .data-note'));
+    if (sources) sources.before(plan);
+    else {
+      const after = [...main.children].filter(child =>
+        child.matches('.facts-section, .site-species, .monthly-conditions-section, .season-section')).pop();
+      if (!after) return null;
+      after.after(plan);
+    }
+    return plan;
+  }
+
   function insertSection(section) {
     const main = document.querySelector('main');
-    if (!main) return false;
-    const anchor = [...main.children].find(child => child.matches('.record-evidence, .source-section, .data-note'));
-    if (anchor) anchor.before(section);
-    else {
-      const after = main.querySelector(':scope > .monthly-conditions-section') || main.querySelector(':scope > .facts-section');
-      if (!after) return false;
-      after.after(section);
-    }
+    const plan = main && sitePlan(main);
+    if (!plan) return false;
+    plan.append(section);
     return true;
   }
 

@@ -121,7 +121,7 @@ def destination_overview(group, breadcrumbs, photo, render_card, feature_tokens,
     <p class="destination-source" data-destination-text="selection">Selected for contrasting recorded features. Confirm suitability with a local guide.</p>
   </section>
 </main>
-<script src="/js/dive-site-detail-i18n.js?v=17" defer></script>
+<script src="/js/dive-site-detail-i18n.js?v=18" defer></script>
 <script src="/js/scroll-wheel.js?v=2" defer></script>
 <script src="/js/destination-overview-i18n.js?v=7" defer></script>
 <script src="/js/destination-overview.js?v=4" defer></script>

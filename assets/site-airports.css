@@ -1,37 +1,31 @@
 /* "Nearest airports" on dive site pages (js/site-airports.js). */
 .site-airports { padding-top: 14px; border-top: 1px solid var(--line); }
 .site-airports > h2 { margin: 0 0 8px; font-size: 17px; }
-.site-airports__list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.site-airports__item { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line-soft, var(--line)); }
+.site-airports__list { margin: 0; padding: 0; list-style: none; }
+.site-airports__item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
 .site-airports__item:first-child { border-top: 0; }
-.site-airports__code { display: inline-flex; align-items: center; justify-content: center; height: 30px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); font-size: 13px; font-weight: 700; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
-.site-airports__body { display: grid; gap: 2px; min-width: 0; }
-.site-airports__name { overflow: hidden; color: var(--text); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.site-airports__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; color: var(--muted); font-size: 13px; }
-.site-airports__distance { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
-.site-airports__badge { padding: 1px 7px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; font-weight: 600; }
-.site-airports__route { flex: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--primary); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
-.site-airports__route:hover { border-color: var(--primary); background: var(--primary-soft); }
+.site-airports__body, .site-airports__side { display: grid; gap: 2px; min-width: 0; }
+.site-airports__side { justify-items: end; }
+.site-airports__name { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+.site-airports__meta { color: var(--muted); font-size: 13px; }
+.site-airports__distance { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.site-airports__route { color: var(--primary); font-size: 13px; text-decoration: none; white-space: nowrap; }
+.site-airports__route:hover { text-decoration: underline; }
 .site-airports__route:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.site-airports__more { margin-top: 8px; }
 .site-airports__note { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
 .site-airports__credit { color: inherit; }
 
 /* Same surface as the facts and When to dive cards on the cinematic layout. */
-.cinematic-pilot #detailPage > .site-airports {
-  margin-top: 18px; padding: 24px; border: 0; border-radius: 14px;
+.cinematic-pilot #detailPage > .site-plan > .site-airports {
+  padding: 24px; border: 0; border-radius: 14px;
   background: var(--panel-solid); box-shadow: 0 2px 8px rgb(16 32 48 / 3%);
 }
 @media (min-width: 1061px) {
-  .cinematic-pilot #detailPage > .site-airports { box-shadow: var(--detail-container-shadow, 0 2px 8px rgb(16 32 48 / 3%)); }
+  .cinematic-pilot #detailPage > .site-plan > .site-airports { box-shadow: var(--detail-container-shadow, 0 2px 8px rgb(16 32 48 / 3%)); }
 }
 @media (max-width: 1060px) {
-  .cinematic-pilot #detailPage.detail-page > .site-airports {
-    margin-block: 16px 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  .cinematic-pilot #detailPage.detail-page > .site-plan > .site-airports {
+    padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
   }
-}
-@media (max-width: 520px) {
-  .site-airports__item { grid-template-columns: 46px minmax(0, 1fr); gap: 4px 10px; }
-  .site-airports__code { grid-row: span 2; }
-  .site-airports__name { white-space: normal; }
-  .site-airports__route { justify-self: start; padding: 4px 10px; }
 }

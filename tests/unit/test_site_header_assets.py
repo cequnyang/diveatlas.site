@@ -18,7 +18,7 @@ class SharedHeaderAssetsTests(unittest.TestCase):
         self.assertEqual(install_initial_detail_appearance(result), result)
         self.assertIn('class="seo-site-detail-layout cinematic-pilot"', result)
         self.assertIn('<main id="detailPage"', result)
-        self.assertIn('dive-site-cinematic-pilot.css?v=123', result)
+        self.assertIn('dive-site-cinematic-pilot.css?v=125', result)
         self.assertIn('src="photo.webp" loading="eager" fetchpriority="high"', result)
         self.assertIn('src="thumbnail.webp" loading="lazy"', result)
         self.assertLess(result.index('Title</div></section>'), result.index('<aside'))
@@ -73,7 +73,7 @@ class SharedHeaderAssetsTests(unittest.TestCase):
                 self.assertIn('/js/site-header.js?v=20', result)
                 self.assertIn('/assets/site-header.css?v=16', result)
                 if kind != 'seo-site-detail-layout':
-                    self.assertIn('/js/seo-page-controls.js?v=48', result)
+                    self.assertIn('/js/seo-page-controls.js?v=49', result)
 
     def test_cached_generated_pages_upgrade_controller_contract(self):
         old = ('<html><head><link rel="stylesheet" href="/assets/seo-site-search.css?v=11">'
@@ -83,7 +83,7 @@ class SharedHeaderAssetsTests(unittest.TestCase):
                '<script src="/js/seo-site-search.js?v=11" defer></script></body></html>')
         result = install_shared_header_assets(old, '1.2.3')
         self.assertNotIn('seo-browse-header.js', result)
-        self.assertIn('seo-page-controls.js?v=48', result)
+        self.assertIn('seo-page-controls.js?v=49', result)
         self.assertIn('seo-site-search.js?v=51', result)
         self.assertIn('seo-site-search.css?v=13', result)
         self.assertEqual(result.count('/assets/search-results-menu.css?v=36'), 1)
@@ -95,18 +95,18 @@ class SharedHeaderAssetsTests(unittest.TestCase):
                '<body><script src="/js/dive-conditions-chart.js?v=53"></script></body></html>')
         result = install_shared_header_assets(old, '1.2.3')
         self.assertGreater(int(re.search(r'/assets/seo\.css\?v=(\d+)', result).group(1)), 200)
-        self.assertIn('/js/dive-conditions-chart.js?v=65', result)
+        self.assertIn('/js/dive-conditions-chart.js?v=66', result)
         self.assertEqual(install_shared_header_assets(result, '1.2.3'), result)
 
     def test_dive_site_pages_get_the_nearest_airports_script_once(self):
         detail = ('<html><head></head><body><main><section class="detail-section facts-section" aria-label="Dive details">'
                   '</section></main></body></html>')
         result = install_shared_header_assets(detail, '1.2.3')
-        self.assertEqual(result.count('<script src="/js/site-airports.js?v=1" defer></script>'), 1)
+        self.assertEqual(result.count('<script src="/js/site-airports.js?v=2" defer></script>'), 1)
         self.assertLess(result.index('/js/site-airports.js'), result.index('</body>'))
         self.assertEqual(install_shared_header_assets(result, '1.2.3'), result)
-        old = result.replace('site-airports.js?v=1', 'site-airports.js?v=0')
-        self.assertIn('site-airports.js?v=1', install_shared_header_assets(old, '1.2.3'))
+        old = result.replace('site-airports.js?v=2', 'site-airports.js?v=0')
+        self.assertIn('site-airports.js?v=2', install_shared_header_assets(old, '1.2.3'))
         region = '<html><head></head><body><main><h1>Regions</h1></main></body></html>'
         self.assertNotIn('site-airports.js', install_shared_header_assets(region, '1.2.3'))
 
@@ -115,11 +115,11 @@ class SharedHeaderAssetsTests(unittest.TestCase):
         detail = ('<html><head></head><body><main><section class="detail-section facts-section" aria-label="Dive details">'
                   '</section></main></body></html>')
         result = install_shared_header_assets(detail, '1.2.3')
-        self.assertEqual(result.count('<script src="/js/site-tides.js?v=1" defer></script>'), 1)
+        self.assertEqual(result.count('<script src="/js/site-tides.js?v=2" defer></script>'), 1)
         self.assertLess(result.index('/js/site-tides.js'), result.index('</body>'))
         self.assertEqual(install_shared_header_assets(result, '1.2.3'), result)
-        old = result.replace('site-tides.js?v=1', 'site-tides.js?v=0')
-        self.assertIn('site-tides.js?v=1', install_shared_header_assets(old, '1.2.3'))
+        old = result.replace('site-tides.js?v=2', 'site-tides.js?v=0')
+        self.assertIn('site-tides.js?v=2', install_shared_header_assets(old, '1.2.3'))
         region = '<html><head></head><body><main><h1>Regions</h1></main></body></html>'
         self.assertNotIn('site-tides.js', install_shared_header_assets(region, '1.2.3'))
 

@@ -115,32 +115,79 @@
     return EXPOSURE_SUITS.find(suit => Number(temperature) >= suit.minTemperature);
   }
 
-  // Groups the twelve months into runs that share one suggested suit, wrapping
-  // December into January like bestOverallWindows. Months without a temperature
-  // break runs and are left out; returns null when no month has a temperature.
-  function exposureSuitPlan(results) {
-    const suits = Array(12).fill(null);
-    for (const result of results || []) {
-      const month = Number(result?.month);
-      if (!Number.isInteger(month) || month < 1 || month > 12) continue;
-      suits[month - 1] = exposureSuit(result.metrics?.temperature?.value ?? result.temperature);
-    }
-    if (suits.every(suit => suit === null)) return null;
-    if (suits.every(suit => suit && suit === suits[0])) {
-      return { allYear:true, runs:[{ start:1, end:12, suit:suits[0] }] };
-    }
-    const same = (a, b) => a !== null && a === b;
+  // A year whose water stays within this range is one season, whichever
+  // thresholds it touches.
+  const STEADY_RANGE_C = 2;
+  // A blip of one or two months this close to a threshold is noise, not a season.
+  const NEAR_THRESHOLD_C = 1;
+  // Readings such as 29.9 - 27.9 miss these limits only by floating point error.
+  const EPSILON = 1e-9;
+
+  // Runs of consecutive months that share one suit, wrapping December into
+  // January like bestOverallWindows. Months without a suit break runs.
+  function suitRuns(suits) {
+    if (suits.every(suit => suit && suit === suits[0])) return [{ start:1, end:12, suit:suits[0], months:suits.map((_, index) => index) }];
     const runs = [];
     for (let index = 0; index < 12; index++) {
       const suit = suits[index];
-      if (!suit || same(suits[(index + 11) % 12], suit)) continue;
-      let end = index;
-      while (same(suits[(end + 1) % 12], suit) && (end + 1) % 12 !== index) end = (end + 1) % 12;
-      runs.push({ start:index + 1, end:end + 1, suit });
+      if (!suit || suits[(index + 11) % 12] === suit) continue;
+      const months = [index];
+      for (let next = (index + 1) % 12; suits[next] === suit; next = (next + 1) % 12) months.push(next);
+      runs.push({ start:index + 1, end:months[months.length - 1] + 1, suit, months });
     }
+    return runs;
+  }
+
+  // Hands each short run that only strays just across one threshold back to the
+  // suit on both sides of it, shortest run first, until nothing else qualifies.
+  function absorbShortRuns(suits, temperatures) {
+    for (;;) {
+      const runs = suitRuns(suits);
+      const target = runs.filter(run => run.months.length <= 2)
+        .sort((a, b) => a.months.length - b.months.length || a.start - b.start)
+        .find(run => {
+          const before = suits[(run.months[0] + 11) % 12];
+          const after = suits[(run.months[run.months.length - 1] + 1) % 12];
+          if (!before || before !== after || before === run.suit) return false;
+          const own = EXPOSURE_SUITS.indexOf(run.suit), other = EXPOSURE_SUITS.indexOf(before);
+          if (Math.abs(own - other) !== 1) return false;
+          const threshold = EXPOSURE_SUITS[Math.min(own, other)].minTemperature;
+          return run.months.every(month => Math.abs(temperatures[month] - threshold) <= NEAR_THRESHOLD_C + EPSILON);
+        });
+      if (!target) return runs;
+      const neighbour = suits[(target.months[0] + 11) % 12];
+      for (const month of target.months) suits[month] = neighbour;
+    }
+  }
+
+  // The year as runs of months to dress the same way, each with the suits to
+  // bring (warmest first) and its coolest and warmest water. Months without a
+  // temperature are left out; returns null when no month has one.
+  function exposureSuitPlan(results) {
+    const temperatures = Array(12).fill(null);
+    for (const result of results || []) {
+      const month = Number(result?.month);
+      if (!Number.isInteger(month) || month < 1 || month > 12) continue;
+      const temperature = result.metrics?.temperature?.value ?? result.temperature;
+      if (exposureSuit(temperature)) temperatures[month - 1] = Number(temperature);
+    }
+    const known = temperatures.filter(temperature => temperature !== null);
+    if (!known.length) return null;
+    const suits = temperatures.map(temperature => exposureSuit(temperature));
+    const range = months => {
+      const values = months.map(month => temperatures[month]);
+      return { min:Math.min(...values), max:Math.max(...values) };
+    };
+    // Only a complete year can show that the water holds steady all year.
+    if (known.length === 12 && Math.max(...known) - Math.min(...known) <= STEADY_RANGE_C + EPSILON) {
+      return { allYear:true, runs:[{ start:1, end:12, suits:EXPOSURE_SUITS.filter(suit => suits.includes(suit)),
+        ...range(temperatures.map((_, index) => index)) }] };
+    }
+    const runs = absorbShortRuns(suits, temperatures)
+      .map(({ start, end, suit, months }) => ({ start, end, suits:[suit], ...range(months) }));
     // Read from January: a run that wraps the new year (e.g. Nov–Mar) leads.
     runs.sort((a, b) => (a.start > a.end ? 0 : a.start) - (b.start > b.end ? 0 : b.start));
-    return { allYear:false, runs };
+    return { allYear:runs.length === 1 && runs[0].start === 1 && runs[0].end === 12, runs };
   }
 
   function confidence(availableCount) {

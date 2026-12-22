@@ -59,26 +59,60 @@ test('exposure suits follow typical water temperature bands', () => {
 test('exposure suit plan groups months and wraps December into January', () => {
   const { exposureSuitPlan } = require('../../js/dive-conditions-model.js');
   const months = temperatures => temperatures.map((temperature, index) => ({ month:index + 1, temperature }));
-  // Southern-hemisphere style year: warm Dec–Mar, cooler mid-year.
+  const shape = plan => plan.runs.map(({ start, end, suits, min, max }) =>
+    [start, end, suits.map(suit => suit.key).join('+'), min, max]);
+  // Southern-hemisphere style year: warm Dec–Mar, cooler mid-year. A temperate
+  // site keeps its distinct seasons.
   const plan = exposureSuitPlan(months([26, 27, 26, 24, 22, 20, 19, 19, 20, 22, 24, 25]));
   assert.equal(plan.allYear, false);
-  assert.deepEqual(plan.runs.map(({ start, end, suit }) => [start, end, suit.key]), [
-    [12, 3, '3mm'], [4, 5, '5mm'], [6, 9, '7mm'], [10, 11, '5mm']
+  assert.deepEqual(shape(plan), [
+    [12, 3, '3mm', 25, 27], [4, 5, '5mm', 22, 24], [6, 9, '7mm', 19, 20], [10, 11, '5mm', 22, 24]
   ]);
 
   const tropical = exposureSuitPlan(months(Array(12).fill(29.5)));
-  assert.deepEqual(tropical, { allYear:true, runs:[{ start:1, end:12, suit:tropical.runs[0].suit }] });
-  assert.equal(tropical.runs[0].suit.key, 'skin');
+  assert.equal(tropical.allYear, true);
+  assert.deepEqual(shape(tropical), [[1, 12, 'skin', 29.5, 29.5]]);
 
   // A missing month breaks a run instead of guessing; a fully empty year has no plan.
   const gap = exposureSuitPlan(months([23, 23, null, 23, 23, 23, 23, 23, 23, 23, 23, 23]));
-  assert.deepEqual(gap.runs.map(({ start, end }) => [start, end]), [[4, 2]]);
-  const split = exposureSuitPlan(months([18, 18, 22, 22, 22, 18, 18, 18, 18, 18, 18, 18]));
-  assert.deepEqual(split.runs.map(({ start, end, suit }) => [start, end, suit.key]), [[6, 2, '7mm'], [3, 5, '5mm']]);
+  assert.deepEqual(shape(gap), [[4, 2, '5mm', 23, 23]]);
   assert.equal(exposureSuitPlan(months(Array(12).fill(null))), null);
   assert.equal(exposureSuitPlan([]), null);
 
   // Chart results carry temperature under metrics.
   const fromMetrics = exposureSuitPlan([{ month:7, metrics:{ temperature:{ value:8 } } }]);
-  assert.deepEqual(fromMetrics.runs.map(({ start, end, suit }) => [start, end, suit.key]), [[7, 7, 'drysuit']]);
+  assert.deepEqual(shape(fromMetrics), [[7, 7, 'drysuit', 8, 8]]);
+});
+
+test('a year within 2 °C is one all-year row holding every suit it touches', () => {
+  const { exposureSuitPlan } = require('../../js/dive-conditions-model.js');
+  const months = temperatures => temperatures.map((temperature, index) => ({ month:index + 1, temperature }));
+  // South Kri-like: the water sits at the 29 °C threshold all year.
+  const plan = exposureSuitPlan(months([29.3, 29.2, 29.4, 29.5, 29.4, 28.8, 28.2, 27.9, 28.4, 29.1, 29.6, 29.5]));
+  assert.equal(plan.allYear, true);
+  assert.equal(plan.runs.length, 1);
+  assert.deepEqual(plan.runs[0].suits.map(suit => suit.key), ['skin', '3mm']);
+  assert.deepEqual([plan.runs[0].min, plan.runs[0].max], [27.9, 29.6]);
+  // Exactly 2.0 °C apart still counts, floating point error aside.
+  assert.equal(exposureSuitPlan(months([...Array(11).fill(29.9), 27.9])).allYear, true);
+  // A year with a gap cannot show that it holds steady.
+  assert.equal(exposureSuitPlan(months([29.3, null, ...Array(10).fill(28.5)])).allYear, false);
+});
+
+test('short runs just across a threshold join the suit around them', () => {
+  const { exposureSuitPlan } = require('../../js/dive-conditions-model.js');
+  const months = temperatures => temperatures.map((temperature, index) => ({ month:index + 1, temperature }));
+  const keys = temperatures => exposureSuitPlan(months(temperatures)).runs
+    .map(({ start, end, suits }) => [start, end, suits[0].key]);
+  // Two months at 29 °C (exactly on the threshold) and 29.5 °C inside a 3 mm year.
+  assert.deepEqual(keys([26, 26, 29, 29.5, 26, 26, 26, 26, 26, 26, 26, 26]), [[1, 12, '3mm']]);
+  // Exactly 1.0 °C from the threshold is still absorbed; further is a season.
+  assert.deepEqual(keys([26, 26, 30, 26, 26, 26, 26, 26, 26, 26, 26, 26]), [[1, 12, '3mm']]);
+  assert.deepEqual(keys([26, 26, 30.1, 26, 26, 26, 26, 26, 26, 26, 26, 26]), [[4, 2, '3mm'], [3, 3, 'skin']]);
+  // Three months are a season.
+  assert.deepEqual(keys([26, 26, 29, 29, 29, 26, 26, 26, 26, 26, 26, 26]), [[6, 2, '3mm'], [3, 5, 'skin']]);
+  // Neighbours in different suits leave the short run alone.
+  assert.deepEqual(keys([22, 22, 22, 25, 29, 29, 29, 29, 29, 29, 29, 29]), [[1, 3, '5mm'], [4, 4, '3mm'], [5, 12, 'skin']]);
+  // Wraps the new year.
+  assert.deepEqual(keys([24.5, 26, 26, 26, 26, 26, 26, 26, 26, 26, 26, 24.5]), [[1, 12, '3mm']]);
 });
