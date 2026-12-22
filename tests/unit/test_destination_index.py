@@ -96,6 +96,71 @@ class DestinationIndexTests(unittest.TestCase):
         self.assertEqual(di.display_name("Israel", "Southern"), "Southern Israel")
         self.assertEqual(di.display_name("Egypt", "Red Sea"), "Red Sea")
 
+    def test_a_region_that_repeats_its_country_is_shown_without_it(self):
+        shown = {
+            ("Philippines", "Philippines Puerto Galera"): "Puerto Galera",
+            ("Philippines", "Philippines Anilao"): "Anilao",
+            ("Philippines", "Philippines Donsol"): "Donsol",
+            ("Philippines", "Philippines Malapascua"): "Malapascua",
+            ("Philippines", "Philippines Palawan"): "Palawan",
+            ("Philippines", "Philippines Tubbataha Reefs"): "Tubbataha Reefs",
+            ("Thailand", "Thailand Similan Islands"): "Similan Islands",
+            ("Norway", "Norway Lofoten Islands"): "Lofoten Islands",
+            ("Cook Islands", "Cook Islands Rarotonga"): "Rarotonga",
+            ("Jordan", "Jordan Aqaba"): "Aqaba",
+            ("Jordan", "Jordan Aqaba | Red Sea"): "Aqaba | Red Sea",
+            ("Philippines", "Philippines Palawan | Philippines Tubbataha Reefs"): "Palawan | Tubbataha Reefs",
+        }
+        for (country, region), name in shown.items():
+            self.assertEqual(di.display_name(country, region), name, region)
+
+    def test_proper_names_and_names_that_do_not_stand_alone_keep_the_country(self):
+        for country, region in [("Belize", "Belize Barrier Reef"), ("Malta", "Malta and Gozo"),
+                                ("Kenya", "Kenya Coast"), ("Finland", "Finland Proper")]:
+            self.assertEqual(di.display_name(country, region), region)
+        # The country alone, a different country's name, and a connector after the country stay as recorded.
+        self.assertEqual(di.display_name("Fiji", "Fiji"), "Fiji")
+        self.assertEqual(di.display_name("Netherlands", "Bonaire"), "Bonaire")
+        self.assertEqual(di.display_name("Malta", "Malta and Comino"), "Malta and Comino")
+        self.assertEqual(di.display_name("Philippines", "Philippinesville"), "Philippinesville")
+        self.assertEqual(di.display_name("Curaçao", "Curacao Bonaire"), "Bonaire")
+
+    def test_the_index_key_and_page_path_keep_the_recorded_name(self):
+        groups = [{"country": "Philippines", "region": "Philippines Puerto Galera", "path": "/regions/philippines/philippines-puerto-galera/",
+                   "sites": [site(13.5, 121, "1"), site(13.51, 121.01, "2"), site(13.52, 121.02, "3")]}]
+        payload = di.build_index(groups)
+        entry = payload["destinations"]["philippines|philippines puerto galera"]
+        self.assertEqual((entry["n"], entry["p"]), ("Puerto Galera", "philippines/philippines-puerto-galera"))
+
+    def test_a_shortened_name_that_matches_another_destination_folds_into_the_larger(self):
+        long_bohol = {"country": "Philippines", "region": "Philippines Bohol", "path": "/regions/philippines/philippines-bohol/",
+                      "sites": [site(9.6 + k / 100, 123.8, f"l{k}") for k in range(5)]}
+        bohol = {"country": "Philippines", "region": "Bohol", "path": "/regions/philippines/bohol/",
+                 "sites": [site(9.7, 123.9, f"s{k}") for k in range(3)]}
+        aqaba = {"country": "Jordan", "region": "Aqaba", "path": "/regions/jordan/aqaba/", "sites": [site(29.5, 35, f"a{k}") for k in range(4)]}
+        long_aqaba = {"country": "Jordan", "region": "Jordan Aqaba", "path": "/regions/jordan/jordan-aqaba/", "sites": [site(29.4, 35, f"j{k}") for k in range(2)]}
+        red_sea = {"country": "Jordan", "region": "Jordan Aqaba | Red Sea", "path": "/regions/jordan/jordan-aqaba-red-sea/", "sites": [site(29.3, 35, f"r{k}") for k in range(3)]}
+        payload = di.build_index([long_bohol, bohol, aqaba, long_aqaba, red_sea])
+        self.assertEqual(sorted(payload["destinations"]), ["jordan|aqaba", "jordan|jordan aqaba red sea", "philippines|philippines bohol"])
+        self.assertEqual(payload["destinations"]["philippines|philippines bohol"]["s"], 8)
+        self.assertEqual(payload["destinations"]["jordan|aqaba"]["s"], 6)
+        self.assertEqual(payload["destinations"]["jordan|jordan aqaba red sea"]["n"], "Aqaba | Red Sea")
+        # The smaller page redirects to the larger one; the recorded-name keys still find it.
+        self.assertEqual(payload["aliases"], {"philippines|bohol": "philippines|philippines bohol", "jordan|jordan aqaba": "jordan|aqaba"})
+        self.assertEqual(di.redirects([long_bohol, bohol, aqaba, long_aqaba, red_sea]),
+                         {"/regions/philippines/bohol/": "/regions/philippines/philippines-bohol/",
+                          "/regions/jordan/jordan-aqaba/": "/regions/jordan/aqaba/"})
+
+    def test_the_cross_country_fold_by_recorded_name_still_works_with_shown_names(self):
+        main = {"country": "Cook Islands", "region": "Cook Islands Rarotonga", "path": "/regions/cook-islands/cook-islands-rarotonga/",
+                "sites": [site(-21.2, -159.8, f"c{k}") for k in range(4)]}
+        other = {"country": "New Zealand", "region": "Cook Islands Rarotonga", "path": "/regions/new-zealand/cook-islands-rarotonga/",
+                 "sites": [site(-21.25, -159.8, f"n{k}") for k in range(2)]}
+        payload = di.build_index([main, other])
+        self.assertEqual(list(payload["destinations"]), ["cook islands|cook islands rarotonga"])
+        self.assertEqual(payload["destinations"]["cook islands|cook islands rarotonga"]["n"], "Rarotonga")
+        self.assertEqual(payload["aliases"], {"new zealand|cook islands rarotonga": "cook islands|cook islands rarotonga"})
+
     def test_redirect_pages_cover_only_the_folded_page_and_its_list_pages(self):
         import tempfile
         with tempfile.TemporaryDirectory() as folder:

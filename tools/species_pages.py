@@ -84,7 +84,7 @@ def _entry(rank: int, item: dict, group: dict, photo: dict) -> str:
   <a class="best-diving-entry__image" href="{seo.html_text(path)}" tabindex="-1" aria-hidden="true"><img src="{seo.html_text(photo["src"])}" alt="" loading="lazy" decoding="async"></a>
   <div class="best-diving-entry__body">
     <p class="best-diving-entry__rank">#{rank}</p>
-    <h2><a href="{seo.html_text(path)}">{seo.html_text(group["region"])}</a></h2>
+    <h2><a href="{seo.html_text(path)}">{seo.html_text(seo.display_name(group["country"], group["region"]))}</a></h2>
     <p class="best-diving-entry__place">{seo.html_text(group["country"])} · sighted on {item["days"]:,} days · {len(group["sites"])} dive sites</p>
     {months}
   </div>
@@ -176,7 +176,7 @@ def species_page(species: dict, groups: dict[str, dict], photos: dict, source: d
                  profile: dict | None = None) -> str:
     listed = [item for item in species["destinations"] if item["path"] in groups]
     entries = "\n".join(_entry(i + 1, item, groups[item["path"]], photos[item["path"]]) for i, item in enumerate(listed))
-    leaders = ", ".join(str(groups[item["path"]]["region"]) for item in listed[:3])
+    leaders = ", ".join(seo.display_name(groups[item["path"]]["country"], groups[item["path"]]["region"]) for item in listed[:3])
     plural = species["plural"]
     description = (f"The dive destinations with the most recorded sightings of {plural} ({species['scientific']})"
                    + (f": {leaders} and more." if leaders else "."))
@@ -199,7 +199,7 @@ def index_page(all_species: list[dict], groups: dict[str, dict], source: dict) -
     cards = []
     for species in all_species:
         listed = [item for item in species["destinations"] if item["path"] in groups]
-        leaders = "".join(f'<li>{seo.html_text(groups[item["path"]]["region"])}</li>' for item in listed[:3])
+        leaders = "".join(f'<li>{seo.html_text(seo.display_name(groups[item["path"]]["country"], groups[item["path"]]["region"]))}</li>' for item in listed[:3])
         cards.append(f'<li class="best-diving-month-card species-card"><h2><a href="{PREFIX}{species["slug"]}/">{seo.html_text(species["name"])}</a></h2>'
                      f'<p><i>{seo.html_text(species["scientific"])}</i></p><ol>{leaders}</ol></li>')
     first, last = source.get("fetched_first") or source["fetched"], source["fetched"]

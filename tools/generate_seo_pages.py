@@ -26,12 +26,14 @@ if __package__:
     from .attribution_markup import install_attribution_pills
     from .detail_photo_data import load_detail_photos
     from .photo_asset_urls import photo_asset_url, photo_asset_available
+    from .destination_index import display_name
 else:
     import dive_site_record_policy as record_policy
     from site_header_assets import shared_header_assets, site_header_fallback, install_initial_detail_appearance
     from attribution_markup import install_attribution_pills
     from detail_photo_data import load_detail_photos
     from photo_asset_urls import photo_asset_url, photo_asset_available
+    from destination_index import display_name
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -124,13 +126,14 @@ def location_nodes(country: str, region: str) -> list[dict[str, str | None]]:
     nodes: list[dict[str, str | None]] = []
     labels: list[str] = []
 
-    def add(kind: str, label: str) -> None:
+    def add(kind: str, label: str, shown: str | None = None) -> None:
+        # The key is built from the recorded name; "shown" is what a reader sees.
         if not label or normalized_place_name(label) in {normalized_place_name(value) for value in labels}:
             return
         labels.append(label)
         nodes.append({
             "kind": kind,
-            "label": label,
+            "label": shown or label,
             "key": area_key(labels),
             "parent": nodes[-1]["key"] if nodes else None,
         })
@@ -141,7 +144,7 @@ def location_nodes(country: str, region: str) -> list[dict[str, str | None]]:
     country_label = region if region_is_country and not country else country
     add("country", country_label)
     if region and not region_is_country and normalized_place_name(region) != normalized_place_name(country_label):
-        add("place", region)
+        add("place", region, display_name(country, region))
     return nodes
 
 
@@ -670,7 +673,7 @@ def destination_photo_caption(photo: dict[str, str], compact: bool = False) -> s
 
 def destination_photo_card(group: dict[str, object], photo: dict[str, str]) -> str:
     path = str(group["path"])
-    region = str(group["region"])
+    region = display_name(group["country"], group["region"])
     country = str(group["country"])
     site_count = len(group["sites"])
     return f'''<article class="destination-photo-card">
@@ -793,7 +796,7 @@ def recommendation_card_link(candidate: dict[str, object], *, context: str = "",
         f'<span class="site-recommendations__feature">{html_text(feature_label(feature))}</span>'
         for feature in recommendation_major_features(candidate)
     ) or '<span class="site-recommendations__feature site-recommendations__feature--empty">Features unavailable</span>'
-    location = str(candidate.get("region") or candidate.get("country") or "")
+    location = display_name(candidate.get("country") or "", candidate["region"]) if candidate.get("region") else str(candidate.get("country") or "")
     rating_markup = '<span class="site-recommendations__rating" aria-label="DiveAtlas rating">Rating loading</span>' if show_rating else ""
     context_markup = f'<span class="site-recommendations__context">{html_text(context)}</span>' if context else ""
     return (
@@ -948,7 +951,7 @@ def generate_site_page(
     slug = str(site["slug"])
     canonical_url = site.get("canonical_url") or f"{BASE_URL}/dive-sites/{quote(str(site.get('canonical_slug', slug)))}/"
     name, country, region = str(site["name"]), str(site["country"]), str(site["region"])
-    location = ", ".join(value for value in (region, country) if value)
+    location = ", ".join(value for value in (display_name(country, region) if region else region, country) if value)
     site_breadcrumbs_markup = destination_breadcrumbs(country, region)
     coordinate_text = f"{float(site['lat']):.5f}, {float(site['lon']):.5f}"
     context = f" in {location}" if location else ""
@@ -1125,7 +1128,8 @@ def generate_region_page(
     url = f"{BASE_URL}{path}"
     breadcrumbs = destination_breadcrumbs(country, region)
     sites = list(group["sites"])
-    title_base = f"{region}, {country}’s Dive Sites | DiveAtlas" if country else f"{region}’s Dive Sites | DiveAtlas"
+    region_label = display_name(country, region)
+    title_base = f"{region_label}, {country}’s Dive Sites | DiveAtlas" if country else f"{region_label}’s Dive Sites | DiveAtlas"
     country_suffix = f", {country}" if country else ""
     site_page_count = list_page_count(len(sites))
     site_page = min(max(site_page, 1), site_page_count)
@@ -1150,22 +1154,22 @@ def generate_region_page(
             related_page, related_page_count, len(related), path,
             f"{path.rstrip('/')}/related", "Related destinations",
         )
-        related_markup = '<section aria-labelledby="related-heading"><h2 id="related-heading">Other dive-site destinations in this country</h2><ul class="related-destination-list">' + item_list(visible_related, lambda other: f'<a href="{html_text(other["path"])}">{html_text(other["region"])}</a>') + '</ul>' + related_navigation + '</section>'
+        related_markup = '<section aria-labelledby="related-heading"><h2 id="related-heading">Other dive-site destinations in this country</h2><ul class="related-destination-list">' + item_list(visible_related, lambda other: f'<a href="{html_text(other["path"])}">{html_text(display_name(other["country"], other["region"]))}</a>') + '</ul>' + related_navigation + '</section>'
 
     if site_page > 1:
         title = title_base.removesuffix(" | DiveAtlas") + f" - Dive sites page {site_page} | DiveAtlas"
         canonical = f"{url.rstrip('/')}/sites/page/{site_page}/"
-        description = f"Page {site_page} of {site_page_count} lists dive-site profiles in {region}{country_suffix} on DiveAtlas."
+        description = f"Page {site_page} of {site_page_count} lists dive-site profiles in {region_label}{country_suffix} on DiveAtlas."
     elif related_page > 1:
         title = title_base.removesuffix(" | DiveAtlas") + f" - Related destinations page {related_page} | DiveAtlas"
         canonical = f"{url.rstrip('/')}/related/page/{related_page}/"
         related_start = (related_page - 1) * LIST_PAGE_SIZE + 1
         related_end = min(related_page * LIST_PAGE_SIZE, len(related))
-        description = f"Page {related_page} of {related_page_count} lists related destinations {related_start} to {related_end} in {country or region} on DiveAtlas."
+        description = f"Page {related_page} of {related_page_count} lists related destinations {related_start} to {related_end} in {country or region_label} on DiveAtlas."
     else:
         title = title_base
         canonical = url
-        description = f"Browse {len(sites)} published dive-site profiles mapped in {region}{country_suffix}. Compare recorded locations and available site details on DiveAtlas."
+        description = f"Browse {len(sites)} published dive-site profiles mapped in {region_label}{country_suffix}. Compare recorded locations and available site details on DiveAtlas."
     # Landing pages share the destination layout; legacy pagination stays crawlable.
     if site_page == 1 and related_page == 1:
         if __package__:
@@ -1178,14 +1182,14 @@ def generate_region_page(
         )
         body = site_header_fallback() + overview + site_footer_markup()
         page = page_shell(
-            title, f"Explore {region}{country_suffix}: mapped dive sites, available seasonal information and a starting selection of recorded profiles.",
+            title, f"Explore {region_label}{country_suffix}: mapped dive sites, available seasonal information and a starting selection of recorded profiles.",
             canonical, body, body_class="region-destination-page destination-overview-page",
         )
         # "Marine life recorded here"; the build refreshes it from the current sightings data.
         return title, destination_species().install(page)
     body = f'''{site_header_fallback()}
 <main>
-  <h1>Dive Sites in {html_text(region)}</h1>
+  <h1>Dive Sites in {html_text(region_label)}</h1>
   {breadcrumbs}
   {destination_photo_figure(photo)}
   <p class="destination-description">This page lists {dive_site_count(len(sites))} with recorded country and region fields matching this destination. The coordinate range is {html_text(bounds)}.</p>
@@ -1351,7 +1355,7 @@ def build(args: argparse.Namespace) -> dict[str, object]:
             site, region_by_place, recommendations[str(site["site_id"])], rating_candidates_url
         )
         if title in titles and site["site_id"] == site["canonical_id"]:
-            place = ", ".join(value for value in (str(site["region"]), str(site["country"])) if value)
+            place = ", ".join(value for value in (display_name(site["country"], site["region"]) if site["region"] else "", str(site["country"])) if value)
             title = f"{site['name']} in {place} ({float(site['lat']):.5f}, {float(site['lon']):.5f}) | DiveAtlas"
             content = content.replace(re.search(r"<title>.*?</title>", content, re.S).group(0), f"<title>{html_text(title)}</title>", 1)
         if title in titles and site["site_id"] == site["canonical_id"]:

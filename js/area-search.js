@@ -167,9 +167,31 @@
   function placeDisplayNames(countryKey, placeKey) {
     return root.DIVE_SITE_NAME_TRANSLATIONS?.searchNamesByPlace?.[countryKey]?.[placeKey];
   }
-  function placeDisplayName(name, country, lang) {
+  // A region name that repeats its country ("Philippines Puerto Galera") shows without it
+  // ("Puerto Galera"), unless the full name is the proper name or the rest is no place name
+  // alone. Mirrors strip_country_prefix() in tools/destination_index.py.
+  const countryPrefixKeep = new Set(['belize|belize barrier reef','finland|finland proper','kenya|kenya coast','malta|malta and gozo']);
+  const prefixConnectors = new Set(['and','of','the','&']);
+  function displayName(country, name) {
+    const text = String(name || '').trim();
+    if (text.includes(' | ')) {
+      const parts = text.split(' | ');
+      return displayName(country, parts[0]) === parts[0] ? text : parts.map(part => displayName(country, part)).join(' | ');
+    }
+    const parent = normalize(country);
+    if (!parent || countryPrefixKeep.has(`${parent}|${normalize(text)}`)) return text;
+    const words = text.split(/\s+/), count = parent.split(' ').length;
+    if (words.length <= count || normalize(words.slice(0,count).join(' ')) !== parent) return text;
+    const rest = words.slice(count);
+    return prefixConnectors.has(rest[0].toLocaleLowerCase()) || !normalize(rest.join(' ')) ? text : rest.join(' ');
+  }
+  // The translated name of a place, or '' without one. Names are looked up by the recorded name.
+  function placeTranslation(name, country, lang) {
     const label = placeDisplayNames(normalize(country),normalize(name))?.[nameLocale(lang)];
-    return typeof label === 'string' ? label : name;
+    return typeof label === 'string' ? label : '';
+  }
+  function placeDisplayName(name, country, lang) {
+    return placeTranslation(name, country, lang) || displayName(country, name);
   }
   function areaDisplayName(area, lang) {
     return area.type === 'country' ? countryDisplayName(area.name,lang) : placeDisplayName(area.name,area.country,lang);
@@ -367,7 +389,7 @@
     return [[Math.min(...points.map(point => point[0])),west],[Math.max(...points.map(point => point[0])),west + 360 - gap]];
   }
   const api = {build,search,bounds,typoIndex,typoDistance,destinations,resultsText,context,searchAliases,siteSearchAliases,verifiedSiteNames,
-    areaDisplayName,countryDisplayName,placeDisplayName,localizedSiteName,ready,text:lang => copy[nameLocale(lang)] || copy.en};
+    areaDisplayName,countryDisplayName,placeDisplayName,placeTranslation,displayName,localizedSiteName,ready,text:lang => copy[nameLocale(lang)] || copy.en};
   if (typeof module === 'object' && module.exports) {
     useAliases(require('./area-search-aliases.js'));
     module.exports = api;
