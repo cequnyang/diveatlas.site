@@ -50,6 +50,8 @@ test('a recently viewed site opens again from the empty search', async ({ page }
 
   await openTopSearch(page);
   await page.locator('#diveSearchInput').fill('');
+  // The list for the emptied query renders after the search debounce; a click before that is ignored as stale.
+  await expect(page.locator('#diveSearchResults .dive-search-recent-head')).toBeVisible();
   await page.locator('#diveSearchResults [data-result-kind="site"]').first().click();
   await expect(page.locator('.leaflet-popup').first()).toBeVisible({ timeout:15_000 });
   await expect(page.locator('#diveSearchInput')).toHaveValue('1000 Rocks');
