@@ -8,8 +8,7 @@ Header menu drawers and dropdowns, custom filter option lists, and floating map
 controls use a 90% theme tint with 8px backdrop blur. Apply the material to the
 outer surface; keep drawer headings and zoom links transparent to avoid covering
 or blurring the backdrop twice. These explicitly tuned surfaces retain their
-requested tint and blur under reduced-transparency preferences, like the rating
-popup; the root fallback still applies to other shared glass controls.
+requested tint and blur. Reduced-transparency preferences do not change glass.
 The same dense material covers dialog and popover shells and mobile map credits.
 Mobile sheets blur at the outer viewport surface and tint the inner wrapper;
 the Layers panel uses a separate backing layer so its overflow menu can blur the

@@ -471,7 +471,6 @@ body.has-shared-header.destination-overview-page { padding-top:0; }
 .comparison-share-trigger { --comparison-glass-tint:color-mix(in srgb, var(--panel-solid) 30%, transparent); }
 .comparison-share-trigger:is(:hover, :focus-visible) { border-color:var(--glass-active-border); background:var(--glass-highlight), var(--comparison-glass-tint); }
 .comparison-share-dialog { --comparison-glass-tint:rgb(20 35 47 / 78%); --glass-highlight:linear-gradient(155deg, rgb(255 255 255 / 10%), transparent 46%, rgb(255 255 255 / 2%)); }
-@media(prefers-reduced-transparency:reduce) { .comparison-share-dialog { --comparison-glass-tint:#192631; } .comparison-share-trigger { --comparison-glass-tint:var(--panel-solid); } }
 .comparison-share-link-heading { display:flex; align-items:center; gap:7px; margin:16px 0 8px; position:relative; }
 .comparison-share-link-heading label { margin:0; }
 .comparison-share-help summary { display:block; cursor:pointer; color:var(--muted); list-style:none; border-radius:4px; font-size:16px; }
@@ -562,7 +561,6 @@ html[data-comparison-card], html[data-comparison-card] body { width:1200px; heig
 [data-comparison-reminder].comparison-share-reminder-visible::after { visibility: visible; opacity: 1; }
 #seoShareButton[data-comparison-reminder]::after { left: auto; right: 0; transform: none; }
 
-@media (prefers-reduced-transparency: reduce) { [data-comparison-reminder]::after { background: var(--panel-solid); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
 @media (max-width: 600px) { #comparisonShare[data-comparison-reminder]::after { left: auto; right: 0; transform: none; } }
 

@@ -1289,8 +1289,8 @@ test('mobile map search expands its full-width sheet and preserves destination s
   });
   expect(material.position).toBe('absolute');
   expect(material.background).not.toBe('rgba(0, 0, 0, 0)');
-  if (material.reduced) expect(material.backdrop).toBe('none');
-  else expect(material.backdrop).toContain('blur(12px)');
+  // Reduced transparency does not change the blur.
+  expect(material.backdrop).toContain('blur(12px)');
   await page.keyboard.press('Escape');
   await expect(filters).toBeHidden();
   await expect(sheet).toBeVisible();

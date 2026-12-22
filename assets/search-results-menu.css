@@ -837,18 +837,6 @@ body :is(#seoSiteSearchResults, #diveSearchResults).is-destination-results .dive
   .search-results-menu.is-mobile-bottom-sheet .dive-search-filter-handle { transition: none; }
 }
 
-@media (max-width: 720px) and (prefers-reduced-transparency: reduce) {
-  .search-results-menu.is-mobile-bottom-sheet .dive-search-filter-handle::after {
-    background: var(--panel-solid); -webkit-backdrop-filter: none; backdrop-filter: none;
-  }
-}
-
-@media (max-width: 720px) and (prefers-reduced-transparency: reduce) {
-  body #diveSearchResults.is-mobile-bottom-sheet.is-destination-results .dive-search-result[data-result-kind="back-to-results"] {
-    background: var(--panel-solid); -webkit-backdrop-filter: none; backdrop-filter: none;
-  }
-}
-
 /* Navigation actions are not selected results; a pointer left over the
    restored row must not look like a persistent selection. */
 body :is(#seoSiteSearchResults, #diveSearchResults) .dive-search-result[data-result-kind="expand-destinations"]:hover:not(.active) {

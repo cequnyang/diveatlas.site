@@ -28,23 +28,60 @@ test('?refract=on loads the glass refraction script', async ({ page }) => {
   expect(requests).toHaveLength(1);
 });
 
-// OS "reduce transparency": glass surfaces turn nearly opaque and lose the blur.
+// OS "reduce transparency" never removes the blur: every glass surface blurs
+// what is behind it, with the preference on or off.
+// The backdrop-filters of an element and of its ::before/::after layers (a
+// popup paints its glass on one of them).
+const blurLayers = (page, selector) => page.evaluate(selector => {
+  const element = document.querySelector(selector);
+  if (!element) return null;
+  return [null, '::before', '::after'].map(pseudo => getComputedStyle(element, pseudo).backdropFilter);
+}, selector);
+const hasBlur = layers => (layers || []).some(filter => /blur\(/.test(filter));
+
 for (const theme of ['light', 'dark']) {
-  test(`reduced transparency makes the Layers glass nearly opaque in ${theme} theme`, async ({ page }) => {
+  test(`with reduced transparency the site popup, sheet, Layers panel and list popup still blur in ${theme} theme`, async ({ page, isMobile }) => {
     const { openMap, emulateTransparency } = require('./support');
     await openMap(page, { theme });
     await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
-    const material = () => page.evaluate(() => {
-      const style = getComputedStyle(document.querySelector('#bioLegend'), '::before');
-      const alpha = /\/\s*([\d.]+)\s*\)/.exec(style.backgroundColor);
-      return { filter: style.backdropFilter, alpha: alpha ? Number(alpha[1]) : 1 };
-    });
-    await emulateTransparency(page, 'no-preference');
-    const normal = await material();
-    expect(normal.filter).toContain('blur');
-    expect(normal.alpha).toBeLessThan(0.8);
     await emulateTransparency(page, 'reduce');
-    await expect.poll(async () => (await material()).filter).toBe('none');
-    expect((await material()).alpha).toBeGreaterThanOrEqual(0.95);
+    expect(await page.evaluate(() => matchMedia('(prefers-reduced-transparency: reduce)').matches)).toBe(true);
+
+    // Layers panel: its glass is the panel's ::before layer.
+    await expect.poll(async () => hasBlur(await blurLayers(page, '#bioLegend'))).toBe(true);
+
+    // Site popup (a bottom sheet on a phone) over the map.
+    await page.evaluate(() => {
+      window.__DIVEATLAS_TEST__.addDiveSite(-5.7, 131, 'glass-popup').openPopup();
+    });
+    const popup = page.locator('.leaflet-popup.dive-site-popup').last();
+    await expect(popup).toBeVisible();
+    await expect.poll(async () => {
+      const layers = [
+        ...(await blurLayers(page, '.leaflet-popup.dive-site-popup') || []),
+        ...(await blurLayers(page, '.leaflet-popup.dive-site-popup > .leaflet-popup-content-wrapper') || [])
+      ];
+      return hasBlur(layers);
+    }, { message: 'site popup glass layer blurs' }).toBe(true);
+    if (isMobile) {
+      await expect(page.locator('.leaflet-popup.diveatlas-mobile-sheet.dive-site-popup')).toHaveCount(1);
+    }
+
+    // Destination list popup: the "+N" label of a dense view lists its neighbours.
+    await page.evaluate(() => window.__DIVEATLAS_TEST__.map.closePopup());
+    await page.evaluate(() => window.__DIVEATLAS_TEST__.map.setView([20.5, -78], 5, { animate: false }));
+    const more = page.locator('.destination-map-label__more').first();
+    await expect(more).toBeVisible({ timeout: 20_000 });
+    const box = await more.boundingBox();
+    if (isMobile) await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    else await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page.locator('.destination-popup-container .destination-popup-row').first()).toBeVisible({ timeout: 10_000 });
+    await expect.poll(async () => {
+      const layers = [
+        ...(await blurLayers(page, '.destination-popup-container') || []),
+        ...(await blurLayers(page, '.destination-popup-container > .leaflet-popup-content-wrapper') || [])
+      ];
+      return hasBlur(layers);
+    }, { message: 'destination list popup glass layer blurs' }).toBe(true);
   });
 }

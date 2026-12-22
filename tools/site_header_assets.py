@@ -20,7 +20,7 @@ def shared_header_assets(version: str | None = None) -> str:
     release = f' data-app-version="{escape(version, quote=True)}"' if version else ''
     # Same version site-header.js asks for, so the runtime does not refetch it.
     return ('<link rel="stylesheet" href="/assets/site-header.css?v=16">\n'
-            '<link rel="stylesheet" href="/assets/search-results-menu.css?v=35">\n'
+            '<link rel="stylesheet" href="/assets/search-results-menu.css?v=36">\n'
             f'<script src="/js/site-header.js?v=20"{release} defer></script>\n')
 
 

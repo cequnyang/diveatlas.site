@@ -281,7 +281,7 @@ The browser presents provenance in a native, initially collapsed disclosure. A s
 
 To reuse the material, add `class="glass-surface"` to a control or its decorative surface, then supply its dimensions, radius, text color, and keyboard focus indicator in the component stylesheet. For example: `<button class="glass-surface my-control">Explore</button>`. Keep labels fully opaque; apply glass to the surface rather than setting opacity on the whole control. Current legacy controls are explicitly mapped in the shared stylesheet so their markup and event handlers remain intact.
 
-Adjust the `--glass-*` tokens there to refine the material across controls. The tint remains when backdrop blur is unsupported. Default controls use opaque panels and no blur under reduced-transparency preferences. The explicitly tuned detail photo and chart surfaces retain their requested tint, and the chart retains its requested blur. Reduced-motion preferences disable material transitions. This is a CSS interpretation of Apple’s material guidance, not native optical refraction.
+Adjust the `--glass-*` tokens there to refine the material across controls. The tint remains when backdrop blur is unsupported. Every glass surface keeps its tint and backdrop blur regardless of the OS reduced-transparency preference; there is no opaque fallback. The explicitly tuned detail photo and chart surfaces retain their requested tint, and the chart retains its requested blur. Reduced-motion preferences disable material transitions. This is a CSS interpretation of Apple’s material guidance, not native optical refraction.
 
 The shared top-bar layout, lifecycle, and build coverage are documented in [Shared site header](shared-site-header.md).
 

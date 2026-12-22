@@ -78,8 +78,8 @@ body :is(#seoSiteSearchSection, #diveSearchSection) .dive-search-box,
   --glass-highlight: linear-gradient(155deg, rgb(255 255 255 / 8%), transparent 48%);
 }
 .cinematic-pilot .site-photo-gallery-rating__trend {
-  /* Keep the explicitly tuned chart material independent of the root's
-     reduced-transparency fallback, which otherwise hides these adjustments. */
+  /* Explicitly tuned chart material: heavier tint than the shared glass,
+     same blur. */
   --glass-surface-tint: color-mix(in srgb, var(--panel-solid) 80%, transparent);
   --glass-filter: var(--lg-filter);
   --glass-highlight: linear-gradient(155deg, rgb(255 255 255 / 18%), transparent 48%, rgb(255 255 255 / 4%));
@@ -433,13 +433,6 @@ body :is(#seoSiteSearchFilterControls, #diveSearchFilterControls) {
     box-shadow: var(--glass-shadow), 0 8px 24px rgb(0 0 0 / 25%);
   }
 }
-@media (max-width: 720px) and (prefers-reduced-transparency: reduce) {
-  body #diveSearchResults.is-mobile-bottom-sheet #diveSearchFilterControls {
-    background: var(--panel-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
 /* One scrollbar material for documents, overlays, forms and horizontal lists.
    Keep intentionally hidden gesture/scroll-snap bars hidden. Important material
    declarations override legacy component rules, including ID-based adapters. */
@@ -605,12 +598,6 @@ body.has-shared-header .unit-segmented-control[data-unit-segmented]:not([data-in
   :root:not([data-theme="dark"]) body .dive-site-popup--with-photo .dive-popup-photo-label--upload:focus-visible {
     outline-color: #475569;
   }
-}
-@media (prefers-reduced-transparency: reduce) {
-  :root, :root[data-theme="dark"] { --glass-tint: var(--panel-solid); --glass-active-tint: var(--panel-solid); --glass-filter: none; }
-  /* Retain the explicitly requested photo tint; the preference still removes
-     blur and highlights, including when the pointer hovers over the button. */
-  .cinematic-pilot .site-photo-upload-button::before { --glass-highlight: none; }
 }
 
 /* Every mobile sheet silhouette uses the same top corners, including nested
@@ -909,13 +896,3 @@ body .map-welcome-preview button[aria-pressed="true"] {
   box-shadow: var(--lg-rim), 0 0 0 1px color-mix(in srgb, var(--primary) 22%, transparent), 0 2px 8px color-mix(in srgb, var(--primary) 18%, transparent);
 }
 
-/* OS "reduce transparency": every glass surface reads its tint and blur from
-   --lg-tint and --lg-filter, so make them a nearly opaque panel colour (96%)
-   with no backdrop blur, in both themes. Kept last so it wins over the theme
-   blocks above. */
-@media (prefers-reduced-transparency: reduce) {
-  :root, :root[data-theme="dark"] {
-    --lg-tint: color-mix(in srgb, var(--panel-solid) 96%, transparent);
-    --lg-filter: none;
-  }
-}
