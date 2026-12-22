@@ -1193,6 +1193,7 @@ test('welcome can skip directly to the real map and shared links bypass it', asy
 });
 
 test('tutorial language and photo policy popovers escape nested glass and dismiss cleanly', async ({ page }) => {
+  await require('./support').emulateTransparency(page);
   await page.goto('/');
   await expect(page.locator('.shared-site-header')).toBeVisible();
   await expect(page.locator('#mapWelcome')).toBeHidden();
@@ -1255,7 +1256,8 @@ for (const path of ['/', '/dive-site.html', '/dive-sites/', '/regions/', '/desti
 }
 
 test('desktop map language menu preserves its popup and selection', { tag:'@desktop-only' }, async ({ page, isMobile }) => {
-  const { waitForPopupSettled } = require('./support');
+  const { waitForPopupSettled, emulateTransparency } = require('./support');
+  await emulateTransparency(page);
   await page.goto('/');
   const trigger = page.locator('#languageMenuButton');
   const menu = page.locator('#languageDropdown');
@@ -1414,6 +1416,7 @@ for (const theme of ['light', 'dark']) {
   });
 
   test(`nested source popovers visibly blur in ${theme} theme`, async ({ page }) => {
+    await require('./support').emulateTransparency(page);
     // A first visit centres the map on the visitor's IP location when that
     // lookup returns, and any map move closes open source popovers. Start
     // from a saved view so a slow lookup cannot close the fixture mid-test.
@@ -1454,10 +1457,11 @@ for (const theme of ['light', 'dark']) {
   });
 
   test(`map navigation visibly blurs the backdrop in ${theme} theme`, async ({ page, isMobile }) => {
+    await require('./support').emulateTransparency(page);
     // Backdrop adaptation (js/liquid-glass-refraction.js) eases the glass's
-    // brightness as map tiles load under it, so no two frames would match.
+    // brightness as map tiles load under it when refraction is on (?refract=on), so no two frames would match.
     // The blur itself is what is checked here: hold the brightness still.
-    await page.goto('/?refract=noadapt');
+    await page.goto('/');
     await expect(page.locator('.shared-site-header')).toBeVisible();
     await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);
     await page.emulateMedia({ reducedMotion: 'reduce' });

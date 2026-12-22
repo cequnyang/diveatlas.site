@@ -7328,7 +7328,7 @@
   <link rel="stylesheet" href="/assets/site-contributions.css?v=3">
   <link rel="stylesheet" href="/assets/saved-trips.css?v=25">
   <link rel="stylesheet" href="/assets/dive-log.css?v=5">
-<link rel="stylesheet" href="assets/liquid-glass.css?v=77">
+<link rel="stylesheet" href="assets/liquid-glass.css?v=78">
 <link rel="stylesheet" href="/assets/site-header.css?v=16">
 <link rel="stylesheet" href="assets/map-welcome.css?v=6">
 <script src="/js/site-header.js?v=20" defer></script>
@@ -8346,19 +8346,25 @@ ZSD·2016–2025</span></span>
 <script src="js/auth-ui.js" defer></script>
 <script src="js/dive-photo-preview.js?v=6"></script>
 <script>
-  // The glass refraction draws a filter and images for each glass surface and
-  // rescans the page as it changes: about 3 s of main-thread work on a
-  // mid-range phone while the map starts. Until it runs, the surfaces show the
-  // plain glass material, so start it once the page has loaded and is idle.
-  addEventListener('load', () => {
+  // The glass refraction (js/liquid-glass-refraction.js) is a developer comparison
+  // only: the plain frosted glass is the default and the script is not requested
+  // unless the address has ?refract=on. It draws a filter and images for each
+  // glass surface and rescans the page as it changes (about 3 s of main-thread
+  // work on a mid-range phone), so start it once the page has loaded and is idle.
+  // The map clears the address soon after load, so keep the query for the script.
+  (() => {
+  const search = location.search;
+  if (/[?&]refract=on\b/.test(search)) addEventListener('load', () => {
     const start = () => {
       const script = document.createElement('script');
-      script.src = 'js/liquid-glass-refraction.js?v=46';
+      script.src = 'js/liquid-glass-refraction.js?v=47';
+      script.dataset.search = search;
       document.head.append(script);
     };
     if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 4000 });
     else setTimeout(start, 1000);
   }, { once: true });
+  })();
 </script>
 <script>
   // Embedders can set this before loading the page; a query override supports controlled local/staging checks.

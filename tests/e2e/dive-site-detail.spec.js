@@ -940,6 +940,7 @@ test('rating chart collapse retains the release frame without flashing back open
 
 for (const theme of ['light', 'dark']) {
   test(`rating popup visibly blurs the background in ${theme} theme`, async ({ page, hasTouch }) => {
+    await require('./support').emulateTransparency(page);
     const fs = require('node:fs');
     const path = require('node:path');
     const source = relative => fs.readFileSync(path.resolve(__dirname, '../..', relative), 'utf8');

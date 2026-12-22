@@ -12,16 +12,23 @@
  * renders url() filters in backdrop-filter, so other browsers keep the plain
  * blur material.
  *
- * Add ?refract=off to the address to compare against the plain material, or
- * ?refract=noprism to drop the rainbow sheen on the edge, or ?refract=dispersion
- * to also split the bent backdrop into colour fringes.
+ * Off by default: index.html requests this script only when the address has
+ * ?refract=on (a developer comparison flag, not shown in any UI). Combine it
+ * with the sub-modes, for example ?refract=on&refract=noprism to drop the
+ * rainbow sheen on the edge, or ?refract=on&refract=dispersion to also split
+ * the bent backdrop into colour fringes (also noadapt, nogrow, nolens,
+ * nodispersion, rainbow). ?refract=off stays a no-op.
  */
 (function () {
   'use strict';
 
+  // The map replaces its address with a clean one soon after loading, so
+  // index.html hands over the query it saw when it decided to load this script.
+  const SEARCH = (document.currentScript && document.currentScript.dataset.search) || location.search;
+
   const brands = (navigator.userAgentData && navigator.userAgentData.brands) || [];
   if (!brands.some(brand => /Chromium/i.test(brand.brand))) return;
-  if (/[?&]refract=off\b/.test(location.search)) return;
+  if (/[?&]refract=off\b/.test(SEARCH)) return;
 
   // Surfaces that refract. `pseudo` marks surfaces whose glass is drawn by
   // ::before; without it, the script looks for the glass on the element first,
@@ -60,7 +67,7 @@
   // that gathers where the edge faces the light. With ?refract=rainbow, panels
   // instead carry a spectral sheen, fading in from a 48px shorter side to full
   // at 168px.
-  const RAINBOW = /[?&]refract=rainbow/.test(location.search);
+  const RAINBOW = /[?&]refract=rainbow/.test(SEARCH);
   function prismOf(width, height) {
     return RAINBOW ? Math.min(1, Math.max(0, (Math.min(width, height) - 48) / 120)) : 0;
   }
@@ -113,8 +120,8 @@
   // turns it off.
   // 0.9: red bends a tenth as far as green, blue nearly twice as far, so the
   // red-blue gap is 1.8 times the shift, wide enough to read on a narrow rim.
-  const DISPERSION = /[?&]refract=nodispersion/.test(location.search) ? 0 : 0.9;
-  const DISPERSION_IN_MOTION = /[?&]refract=dispersion/.test(location.search);
+  const DISPERSION = /[?&]refract=nodispersion/.test(SEARCH) ? 0 : 0.9;
+  const DISPERSION_IN_MOTION = /[?&]refract=dispersion/.test(SEARCH);
   const STILL_MS = 300;   // The map counts as still once it has not moved for this long.
   const RIM_BLUR = 1;   // Blur on the rim, as an SVG standard deviation.
   const RIM_CLEAR = 0.7; // Share of the tint removed at the very edge.
@@ -123,7 +130,7 @@
   // A pale sheen vanishes against a light tint, so light surfaces get a
   // stronger, deeper one.
   const LIGHT_SHEEN = 0.95;
-  const PRISM = !/[?&]refract=noprism/.test(location.search);
+  const PRISM = !/[?&]refract=noprism/.test(SEARCH);
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const defs = document.createElementNS(SVG_NS, 'svg');
@@ -679,7 +686,7 @@
   // dims) what shows through. The map's canvases are composited at 1/8 scale
   // every SAMPLE_MS while the map is still, and each surface eases to the
   // average brightness under it. ?refract=noadapt turns this off.
-  const ADAPT = !/[?&]refract=noadapt/.test(location.search);
+  const ADAPT = !/[?&]refract=noadapt/.test(SEARCH);
   const SAMPLE_MS = 500;
   const RESAMPLE_MS = 3000;     // Sample this often even when nothing seems to change.
   const SAMPLE_SCALE = 1 / 8;
@@ -864,7 +871,7 @@
   // reduced motion. Narrow screens (the site's 720px mobile layout) skip it:
   // there menus and dialogs open as sheets with motion of their own, and a
   // drag on a sheet's handle could start while it was still growing.
-  const GROW = !/[?&]refract=nogrow/.test(location.search);
+  const GROW = !/[?&]refract=nogrow/.test(SEARCH);
   const GROW_SURFACES = [
     '#languageDropdown', '#topMenuDropdown', '.tutorial-language-dropdown',
     '.bio-legend-overflow-menu', '.dive-layer-filter-menu', '.dive-filter-options',
@@ -1085,7 +1092,7 @@
   // At rest the thumb is the plain capsule (assets/liquid-glass.css). The
   // thumb is small, so the three displacement passes cost little.
   // ?refract=nolens keeps the plain thumb.
-  if (/[?&]refract=nolens/.test(location.search)) return;
+  if (/[?&]refract=nolens/.test(SEARCH)) return;
   // Each kind of control: its thumb (the control's ::before when null), the
   // custom properties on the control that place the thumb, its options, the
   // part of an option the thumb lines up with, and how to tell and choose the
