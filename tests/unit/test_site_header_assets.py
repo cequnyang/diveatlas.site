@@ -115,11 +115,11 @@ class SharedHeaderAssetsTests(unittest.TestCase):
         detail = ('<html><head></head><body><main><section class="detail-section facts-section" aria-label="Dive details">'
                   '</section></main></body></html>')
         result = install_shared_header_assets(detail, '1.2.3')
-        self.assertEqual(result.count('<script src="/js/site-tides.js?v=2" defer></script>'), 1)
+        self.assertEqual(result.count('<script src="/js/site-tides.js?v=3" defer></script>'), 1)
         self.assertLess(result.index('/js/site-tides.js'), result.index('</body>'))
         self.assertEqual(install_shared_header_assets(result, '1.2.3'), result)
-        old = result.replace('site-tides.js?v=2', 'site-tides.js?v=0')
-        self.assertIn('site-tides.js?v=2', install_shared_header_assets(old, '1.2.3'))
+        old = result.replace('site-tides.js?v=3', 'site-tides.js?v=0')
+        self.assertIn('site-tides.js?v=3', install_shared_header_assets(old, '1.2.3'))
         region = '<html><head></head><body><main><h1>Regions</h1></main></body></html>'
         self.assertNotIn('site-tides.js', install_shared_header_assets(region, '1.2.3'))
 

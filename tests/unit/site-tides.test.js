@@ -81,10 +81,13 @@ test('day labels say today and tomorrow, then the weekday', () => {
 });
 
 test('tide labels stay inside the chart and apart', () => {
-  assert.deepEqual(labelCentres([100, 200], 50, 300), [100, 200]);
-  // Near an edge they are anchored inward.
-  assert.deepEqual(labelCentres([2, 298], 50, 300), [25, 275]);
-  const close = labelCentres([140, 150, 160], 60, 300);
-  for (let index = 1; index < close.length; index += 1) assert.ok(close[index] - close[index - 1] >= 66);
+  assert.deepEqual(labelCentres([100, 200], [50, 50], 300), [100, 200]);
+  // Near an edge they are anchored inward, each by its own width.
+  assert.deepEqual(labelCentres([2, 298], [50, 70], 300), [25, 265]);
+  const sizes = [60, 80, 60];
+  const close = labelCentres([140, 150, 160], sizes, 300);
+  for (let index = 1; index < close.length; index += 1) {
+    assert.ok(close[index] - close[index - 1] >= (sizes[index] + sizes[index - 1]) / 2 + 6);
+  }
   assert.ok(close[0] >= 30 && close[2] <= 270);
 });

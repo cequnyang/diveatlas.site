@@ -161,16 +161,17 @@
     return Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon } : null;
   }
 
-  // Centres for labels of the given width, one per point in left-to-right order:
-  // each as near its point as it can be without leaving 0..width or covering the
-  // one before it.
-  function labelCentres(points, size, width) {
-    const centres = points.map(x => Math.min(Math.max(x, size / 2), width - size / 2));
+  // Centres for labels of the given widths, one per point in left-to-right
+  // order: each as near its point as it can be without leaving 0..width or
+  // covering the one before it.
+  function labelCentres(points, sizes, width) {
+    const centres = points.map((x, index) => Math.min(Math.max(x, sizes[index] / 2), width - sizes[index] / 2));
+    const apart = index => (sizes[index] + sizes[index + 1]) / 2 + LABEL_GAP;
     for (let index = 1; index < centres.length; index += 1) {
-      centres[index] = Math.max(centres[index], centres[index - 1] + size + LABEL_GAP);
+      centres[index] = Math.max(centres[index], centres[index - 1] + apart(index - 1));
     }
     for (let index = centres.length - 1; index >= 0; index -= 1) {
-      const limit = index === centres.length - 1 ? width - size / 2 : centres[index + 1] - size - LABEL_GAP;
+      const limit = index === centres.length - 1 ? width - sizes[index] / 2 : centres[index + 1] - apart(index);
       centres[index] = Math.min(centres[index], limit);
     }
     return centres;
@@ -204,17 +205,28 @@
       svgNode(svg, 'circle', { class: 'site-tides__dot', cx: x(forecast.now), cy: y(forecast.level_m), r: 4 });
     }
     for (const kind of ['high', 'low']) {
-      const turns = forecast.days[0].turns.filter(turn => turn.kind === kind);
-      const texts = turns.map(turn => [clock(turn.time_utc, timezone, language), formatHeight(turn.level_m, unit, language)]);
-      // About 7px a character at 12px; Intl gives no width before the text is drawn.
-      const size = Math.max(0, ...texts.flat().map(text => text.length * 7));
-      const centres = labelCentres(turns.map(turn => x(turn.time_utc)), size, width);
-      turns.forEach((turn, index) => {
+      // The text is measured once it is in the chart: fonts differ too much to guess.
+      const labels = forecast.days[0].turns.filter(turn => turn.kind === kind).map(turn => {
         const base = kind === 'high' ? y(turn.level_m) - 22 : y(turn.level_m) + 17;
-        const label = svgNode(svg, 'g', { class: 'site-tides__mark', 'data-kind': kind });
-        svgNode(label, 'text', { class: 'site-tides__mark-time', x: centres[index], y: base }, texts[index][0]);
-        svgNode(label, 'text', { class: 'site-tides__mark-height', x: centres[index], y: base + 14 }, texts[index][1]);
+        const group = svgNode(svg, 'g', { class: 'site-tides__mark', 'data-kind': kind });
+        const label = { turn, texts: [
+          svgNode(group, 'text', { class: 'site-tides__mark-time', y: base }, clock(turn.time_utc, timezone, language)),
+          svgNode(group, 'text', { class: 'site-tides__mark-height', y: base + 14 }, formatHeight(turn.level_m, unit, language))
+        ] };
+        label.measure = () => { label.size = Math.ceil(Math.max(...label.texts.map(text => text.getComputedTextLength()))) + 2; };
+        label.measure();
+        return label;
       });
+      // Where even then they cannot sit side by side, the least extreme ones give up their height.
+      const crowded = () => labels.reduce((sum, label) => sum + label.size + LABEL_GAP, -LABEL_GAP) > width;
+      const mildestFirst = [...labels].sort((a, b) => (kind === 'high' ? 1 : -1) * (a.turn.level_m - b.turn.level_m));
+      for (const label of mildestFirst) {
+        if (!crowded()) break;
+        label.texts.pop().remove();
+        label.measure();
+      }
+      const centres = labelCentres(labels.map(label => x(label.turn.time_utc)), labels.map(label => label.size), width);
+      labels.forEach((label, index) => label.texts.forEach(text => text.setAttribute('x', centres[index])));
     }
   }
 
@@ -225,11 +237,19 @@
       `${translate(turn.kind === 'high' ? 'High tide' : 'Low tide')} ${clock(turn.time_utc, forecast.timezone, language)} ${
         formatHeight(turn.level_m, unit, language)}`).join(', ')}`);
     let drawn = 0;
+    let awaitingFonts = Boolean(document.fonts);
     const draw = () => {
       const width = Math.round(box.clientWidth);
       if (!width || width === drawn) return;
       drawn = width;
       drawToday(svg, width, forecast, unit, language);
+      if (!awaitingFonts) return;
+      awaitingFonts = false;
+      // A web font that arrives after this changes the labels' widths.
+      document.fonts.ready.then(() => {
+        drawn = 0;
+        draw();
+      });
     };
     if ('ResizeObserver' in window) new ResizeObserver(draw).observe(box);
     else setTimeout(draw, 0);

@@ -1304,9 +1304,53 @@ export async function getTideSeries(lat, lon, start, hours) {
   return series;
 }`;
 
+// 07:25 on 23 December in Raja Ampat: the day's first high is at 00:30, hard
+// against the chart's left edge.
+const TIDE_NOW = new Date('2026-12-22T22:25:00Z');
+
+// What is wrong with the tide labels at the current width, one line a fault.
+const labelFaults = (chart, width) => chart.evaluate((svg, width) => {
+  const frame = svg.getBoundingClientRect();
+  const marks = [...svg.querySelectorAll('.site-tides__mark')].map(mark => ({ text:mark.textContent, box:mark.getBoundingClientRect() }));
+  const faults = [];
+  if (Math.abs(svg.viewBox.baseVal.width - frame.width) > 1) faults.push(`${width}px: viewBox ${svg.viewBox.baseVal.width} for a ${frame.width}px chart`);
+  marks.forEach(({ text, box }, index) => {
+    const out = Math.max(frame.left - box.left, box.right - frame.right, frame.top - box.top, box.bottom - frame.bottom);
+    if (out > 0.5) faults.push(`${width}px: "${text}" leaves the chart by ${out.toFixed(1)}px`);
+    for (const other of marks.slice(index + 1)) {
+      const x = Math.min(box.right, other.box.right) - Math.max(box.left, other.box.left);
+      const y = Math.min(box.bottom, other.box.bottom) - Math.max(box.top, other.box.top);
+      if (x > 0.5 && y > 0.5) faults.push(`${width}px: "${text}" overlaps "${other.text}"`);
+    }
+  });
+  return marks.length ? faults : [`${width}px: no labels`];
+}, width);
+
+async function expectTidyLabels(page, chart) {
+  for (const width of [320, 390, 761, 1280]) {
+    await page.setViewportSize({ width, height:900 });
+    await expect.poll(() => labelFaults(chart, width)).toEqual([]);
+  }
+}
+
+test('tide labels stay inside the chart and apart in a wide font', async ({ page }) => {
+  await page.clock.setFixedTime(TIDE_NOW);
+  // Wider than any fallback a visitor is likely to get, on every platform.
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+    const style = document.createElement('style');
+    style.textContent = '.site-tides__mark text { font-family: Verdana, "DejaVu Sans", sans-serif !important; letter-spacing: .12em; }';
+    document.head.append(style);
+  }));
+  await page.route('**/js/tides/runtime.js', route => route.fulfill({ contentType:'text/javascript', body:TIDE_RUNTIME_STUB }));
+  await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record() }));
+  await page.goto(`/dive-site.html?id=${FIRST}`);
+  await expectTidyLabels(page, page.locator('.site-tides__chart > svg'));
+});
+
 test('tides draw today and tuck the next two days away', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  await page.clock.setFixedTime(TIDE_NOW);
   await page.route('**/js/tides/runtime.js', route => route.fulfill({ contentType:'text/javascript', body:TIDE_RUNTIME_STUB }));
   await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record() }));
   await page.goto(`/dive-site.html?id=${FIRST}`);
@@ -1335,17 +1379,9 @@ test('tides draw today and tuck the next two days away', async ({ page }) => {
   await expect(page.locator('main > .site-plan > section')).toHaveClass([/site-tides/, /site-airports/]);
   expect(await page.locator('.site-tides').count()).toBe(1);
   // Labels stay inside the chart and apart, down to a 320px screen.
+  await expectTidyLabels(page, chart);
   for (const width of [320, 761, 1280]) {
     await page.setViewportSize({ width, height:900 });
-    await expect.poll(() => chart.evaluate(svg => {
-      const frame = svg.getBoundingClientRect();
-      const boxes = [...svg.querySelectorAll('.site-tides__mark')].map(mark => mark.getBoundingClientRect());
-      const inside = boxes.every(box => box.left >= frame.left - 0.5 && box.right <= frame.right + 0.5 &&
-        box.top >= frame.top - 0.5 && box.bottom <= frame.bottom + 0.5);
-      const apart = boxes.every((box, index) => boxes.slice(index + 1).every(other => box.right <= other.left + 0.5 ||
-        other.right <= box.left + 0.5 || box.bottom <= other.top + 0.5 || other.bottom <= box.top + 0.5));
-      return inside && apart && Math.abs(svg.viewBox.baseVal.width - frame.width) <= 1;
-    })).toBe(true);
     const [tides, airports] = await page.locator('main > .site-plan > section').evaluateAll(nodes =>
       nodes.map(node => node.getBoundingClientRect().toJSON()));
     if (width >= 761) {
