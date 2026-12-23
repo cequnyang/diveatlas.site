@@ -1622,12 +1622,12 @@
     /* The rating block is one button: its logo as a heading, then the score and what it means. */
     .dive-popup-rating { display:block; box-sizing:border-box; width:calc(100% + 16px); margin:0 -8px; padding:4px 8px; border:0; border-radius:6px; background:transparent; color:var(--text); font-family:inherit; text-align:start; cursor:pointer; }
     .destination-popup-row__link::after, .dive-search-result-guide::after, .map-welcome-guide::after, .dive-popup-rating__line::after { content:''; flex:0 0 7px; width:7px; height:7px; margin-left:2px; border-top:2px solid var(--muted); border-right:2px solid var(--muted); transform:rotate(45deg); }
-    .dive-popup-rating:hover, .dive-popup-rating:active { background:var(--panel-soft); }
     .dive-popup-rating:focus-visible { outline:2px solid var(--layers-focus-ring); outline-offset:2px; }
     [dir="rtl"] .dive-search-result-guide::after, [dir="rtl"] .destination-popup-row__link::after, [dir="rtl"] .map-welcome-guide::after, [dir="rtl"] .dive-popup-rating__line::after, [dir="rtl"] .dive-experience-metric-row--linked::after { transform:rotate(225deg); }
     .dive-popup-rating__label { display:flex; align-items:center; min-width:0; color:var(--text); font-size:8.3px; font-weight:750; line-height:1; white-space:nowrap; }
-    .dive-popup-rating__label .dive-brand-rating-logo { height:1.573em; width:auto; margin:0; }
-    .dive-popup-rating__line { display:flex; align-items:center; gap:10px; min-height:34px; margin-top:8px; }
+    .dive-popup-rating__label .dive-brand-rating-logo { height:14px; width:auto; margin:0; }
+    .diveatlas-mobile-sheet .dive-popup-rating__label .dive-brand-rating-logo { height:16px; }
+    .dive-popup-rating__line { display:flex; align-items:center; gap:10px; min-height:34px; margin-top:5px; }
     .dive-popup-rating__line::after { margin-inline:auto 2px; }
     .dive-popup-rating__score { font-size:28px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; }
     .dive-popup-rating__score[hidden], .dive-popup-rating__best[hidden] { display:none; }
@@ -1698,9 +1698,8 @@
     .dive-popup-spoken, .dive-popup-species__spoken { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
     /* Name, place, description and facts are one link to the dive site page: the name\'s, stretched
        over the block. The controls inside sit above it. */
-    .dive-popup-head { position:relative; margin:0 0 4px; padding-bottom:8px; border-radius:6px; }
+    .dive-popup-head { position:relative; margin:0 -8px 4px; padding:0 8px 8px; border-radius:6px; }
     .dive-popup-head .dive-popup-title-link::after { content:''; position:absolute; inset:0; z-index:2; }
-    .dive-popup-head:has(.dive-popup-title-link:is(:hover, :active)) { background:var(--panel-soft); }
     .dive-popup-head .dive-popup-title-link:focus-visible { outline:none; }
     .dive-popup-head .dive-popup-title-link:focus-visible::after { border-radius:6px; outline:2px solid var(--layers-focus-ring); outline-offset:-2px; }
     .dive-popup-head button:not(.dive-popup-photo-label) { position:relative; z-index:3; }
@@ -1709,7 +1708,11 @@
     .dive-popup-head .dive-popup-photo-frame { z-index:3; pointer-events:none; }
     .dive-popup-head .dive-popup-location { position:static; }
     .dive-popup-head :is(.dive-popup-location__destination, .dive-popup-location__region) { position:relative; z-index:3; }
-    html .dive-site-popup :is(.dive-popup-head, .destination-popup) .bio-popup-title .dive-popup-title-link:is(:hover, :focus-visible) { color:var(--primary-hover); }
+    html .dive-site-popup :is(.dive-popup-head, .destination-popup) .bio-popup-title .dive-popup-title-link:focus-visible { color:var(--primary-hover); }
+    /* Touch screens keep hover stuck under the last tap, so only a mouse gets it. */
+    @media (hover:hover) and (pointer:fine) {
+      html .dive-site-popup :is(.dive-popup-head, .destination-popup) .bio-popup-title .dive-popup-title-link:hover { color:var(--primary-hover); }
+    }
     .dive-popup-title-end { white-space:nowrap; }
     .dive-popup-chevron { display:inline-block; width:.42em; height:.42em; margin-inline-start:.34em; margin-inline-end:.1em; border-top:2px solid currentColor; border-right:2px solid currentColor; transform:rotate(45deg); vertical-align:.1em; }
     [dir="rtl"] .dive-popup-chevron { transform:rotate(225deg); }
@@ -1718,7 +1721,8 @@
     .dive-popup-head .dive-popup-facts { margin:4px 0 0; color:var(--text); font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
     .dive-popup-head .dive-popup-description:not([hidden]) ~ .dive-popup-facts { color:var(--muted); }
     .dive-site-popup--with-photo .dive-popup-body.dive-popup-rest { padding-top:0; }
-    .destination-popup .dive-popup-location.dive-popup-best { margin-top:8px; }
+    .destination-popup .dive-popup-location:has(+ .dive-popup-best) { margin-bottom:2px; }
+    .leaflet-popup:not(.diveatlas-mobile-sheet) .dive-popup-head .popup-share-heading { padding-bottom:6px; }
     .dive-popup-property__value a { color:inherit; text-decoration:none; }
     /* Destination labels on the map (js/destination-labels.js): a dot fixed on the destination and its
        name beside it (the text link's 7px / 4px padding is its hit area: 5px/4px gaps are measured to the text), in the same quiet scale as the basemap's place names. Sizes and gaps are mirrored in
@@ -2654,6 +2658,8 @@
         margin-left:auto;
       }
       .dive-site-popup--with-photo .bio-popup-title--share .diveatlas-sheet-share-button svg { width:22px; height:22px; }
+      .diveatlas-mobile-sheet .dive-popup-head .bio-popup-title--share { align-items:flex-start; }
+      .diveatlas-mobile-sheet .dive-popup-head .bio-popup-title--share > :not(button) { margin-block:calc((44px - 1lh) / 2); }
       .leaflet-popup:not(.diveatlas-mobile-sheet):not(.dive-conditions-rating-sheet) .diveatlas-sheet-share-button { display:none; }
       .dive-conditions-rating-sheet:has(#diveExperienceMonthComparison:not([hidden])) {
         --dive-conditions-rating-sheet-max-height:min(820px, calc(100dvh - max(150px, env(safe-area-inset-top, 0px) + 120px)));
@@ -7376,7 +7382,7 @@
   <link rel="stylesheet" href="/assets/site-contributions.css?v=3">
   <link rel="stylesheet" href="/assets/saved-trips.css?v=25">
   <link rel="stylesheet" href="/assets/dive-log.css?v=5">
-<link rel="stylesheet" href="assets/liquid-glass.css?v=83">
+<link rel="stylesheet" href="assets/liquid-glass.css?v=84">
 <link rel="stylesheet" href="/assets/site-header.css?v=16">
 <link rel="stylesheet" href="assets/map-welcome.css?v=8">
 <script src="/js/site-header.js?v=27" defer></script>

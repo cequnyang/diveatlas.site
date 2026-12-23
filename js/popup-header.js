@@ -25,6 +25,24 @@
     no: { rating: '{level} i {month}', best: 'Best: {months}' },
     id: { rating: '{level} di bulan {month}', best: 'Terbaik: {months}' }
   };
+  // Worded as on the dive site page.
+  const unavailable = {
+    en: 'Rating unavailable',
+    zh: '评分暂不可用',
+    'zh-TW': '評分暫時無法使用',
+    ja: '評価を利用できません',
+    fr: 'Note indisponible',
+    de: 'Bewertung nicht verfügbar',
+    es: 'Valoración no disponible',
+    it: 'Valutazione non disponibile',
+    pt: 'Avaliação indisponível',
+    ru: 'Оценка недоступна',
+    ko: '평점을 사용할 수 없습니다',
+    nl: 'Beoordeling niet beschikbaar',
+    sv: 'Betyg saknas',
+    no: 'Vurdering utilgjengelig',
+    id: 'Penilaian tidak tersedia'
+  };
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g,
     ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const base = lang => String(lang || 'en').split('-')[0];
@@ -68,6 +86,7 @@
       .format(Date.UTC(2024, month - 1, 1));
     return text(lang).rating.replace('{level}', level).replace('{month}', name);
   }
+  const unavailableText = lang => unavailable[lang] || unavailable[base(lang)] || unavailable.en;
   const bestText = (months, lang) => months ? text(lang).best.replace('{months}', months) : '';
 
   const files = new Map();
@@ -131,7 +150,7 @@
     }
   }
 
-  const api = { text, titleMarkup, levels, list, listSeparator, ratingText, bestText, peekDescription, loadDescription, mountDescription };
+  const api = { text, titleMarkup, levels, list, listSeparator, ratingText, bestText, unavailableText, peekDescription, loadDescription, mountDescription };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.DiveAtlasPopupHeader = api;
 })(typeof window === 'object' ? window : globalThis);

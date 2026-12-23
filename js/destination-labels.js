@@ -483,8 +483,8 @@
       return `<div class="bio-popup destination-popup">`
         + `<div class="bio-popup-title"><a class="dive-popup-detail-link dive-popup-title-link" href="${href}" data-ui-action="destination_from_label">${header.titleMarkup(item.name)}</a></div>`
         + `<div class="dive-popup-location">${esc(meta)}</div>`
-        + (entry.sp?.length ? `<div class="dive-popup-species" hidden></div>` : '')
         + best
+        + (entry.sp?.length ? `<div class="dive-popup-species" hidden></div>` : '')
         + `</div>`;
     }
     // A label that gathers others: its own destination first, then the gathered ones.

@@ -912,7 +912,9 @@
     const wrapperRect = wrapper.getBoundingClientRect();
     const headerRect = header.getBoundingClientRect();
     const closeRect = closeButton.getBoundingClientRect();
-    const centeredTop = headerRect.top + headerRect.height / 2 - wrapperRect.top - closeRect.height / 2;
+    // A site popup's actions sit on the first line of a wrapped name, not in the middle of it.
+    const line = popupElement.querySelector('.dive-popup-head .dive-popup-title-link')?.getClientRects()[0] || headerRect;
+    const centeredTop = line.top + line.height / 2 - wrapperRect.top - closeRect.height / 2;
     const topAdjustment = popupElement.querySelector('.reef-condition-ocean-heat-popup') ? 3 : 0;
     closeButton.style.top = `${Math.max(0, centeredTop - topAdjustment)}px`;
     closeButton.style.right = `${Math.max(0, wrapperRect.right - headerRect.right)}px`;
@@ -5988,7 +5990,12 @@
           const countryName = country.names?.[currentLang] || country.name;
           const displayName = location.territory ? `${location.territory} · ${countryName}` : countryName;
           const region = country.region ? ` · ${country.region}` : '';
-          setPopupLocationText(element, `${displayName}${region}`, displayName);
+          // The line shows region and country. A sea zone named for its own country is that
+          // country again; in English its name is the everyday one.
+          const sameCountry = location.territory && [country.name, countryName].some(name => name.startsWith(location.territory));
+          const short = !sameCountry ? displayName
+            : currentLang === 'en' && location.territory.length < countryName.length ? location.territory : countryName;
+          setPopupLocationText(element, `${displayName}${region}`, short);
         }
       } else {
         setPopupLocationText(element, diveExperienceOceanRegion(latlng));
@@ -5999,7 +6006,7 @@
       element.hidden = true;
     }
   }
-  // Beside a destination link the line drops the continent; share text keeps the full line.
+  // A site popup's line shows region and country; share text keeps the full line with the continent.
   function setPopupLocationText(element, full, short = full) {
     element.dataset.shareText = full;
     element.dataset.shortText = short;
@@ -6007,8 +6014,8 @@
   }
   function applyPopupLocationText(element) {
     if (!element?.dataset.shareText) return;
-    const linked = element.parentElement?.classList.contains('has-destination');
-    element.textContent = linked ? element.dataset.shortText : element.dataset.shareText;
+    const sitePopup = element.classList.contains('dive-popup-location__region');
+    element.textContent = sitePopup ? element.dataset.shortText : element.dataset.shareText;
   }
   function diveExperienceOceanRegion(latlng) {
     const { lat, lng } = latlng;
@@ -6279,7 +6286,7 @@
         month,
         error
       });
-      show('unavailable', `${t('diveConditionsUnavailable')} · ${localizedTemperatureMonth(month, 'short')}`);
+      show('unavailable', window.DiveAtlasPopupHeader.unavailableText(currentLanguageChoice));
     }).finally(() => {
       if (popup._diveAtlasRatingGeneration === generation) popup._diveAtlasRatingLoading = false;
     });

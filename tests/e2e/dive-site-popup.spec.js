@@ -123,6 +123,9 @@ test('hovering the header tints the block and colours the name @desktop-only', a
   const resting = await background();
   await popup.locator('.dive-popup-facts').hover({ force: true });
   await expect.poll(background).not.toBe(resting);
+  await expect(head).toHaveCSS('box-shadow', 'none');
+  const [block, text] = await Promise.all([head.boundingBox(), popup.locator('.dive-popup-facts').boundingBox()]);
+  expect(Math.abs(text.x - block.x - 8)).toBeLessThanOrEqual(1);
   const color = await popup.locator('.dive-popup-title-link').evaluate(element => {
     const probe = element.appendChild(document.createElement('i'));
     probe.style.color = 'var(--primary-hover)';
@@ -178,6 +181,7 @@ test('a loading or unavailable score keeps the block\'s height and shows no numb
   const loading = await height();
   release();
   await expect(value).toHaveAttribute('data-status', 'unavailable', { timeout: 30_000 });
+  await expect(value).toHaveText('Rating unavailable');
   await expect(popup.locator('.dive-popup-rating__score')).toBeHidden();
   expect(Math.abs(await height() - loading)).toBeLessThanOrEqual(2);
 });
@@ -215,6 +219,52 @@ test('pointing at or focusing the destination outlines its area @desktop-only', 
   await expect(outline).toHaveCount(0);
 });
 
+test('a wrapped name keeps the one-line gap, with the actions on its first line', async ({ page }) => {
+  await prepare(page);
+  const measure = async id => {
+    const popup = await openSite(page, id);
+    await expect(popup.locator('.dive-popup-species__link').first()).toBeVisible();
+    await page.waitForTimeout(600);
+    return popup.evaluate(root => {
+      const name = root.querySelector('.dive-popup-title-link');
+      const range = document.createRange();
+      range.selectNodeContents(name);
+      const lines = [...range.getClientRects()];
+      const log = root.querySelector('.dive-popup-log')?.getBoundingClientRect();
+      return {
+        wrapped: Math.max(...lines.map(line => line.bottom)) - lines[0].bottom > 8,
+        gap: root.querySelector('.dive-popup-head .dive-popup-location').getBoundingClientRect().top - Math.max(...lines.map(line => line.bottom)),
+        offCentre: log?.height ? Math.abs(log.top + log.height / 2 - (lines[0].top + lines[0].height / 2)) : 0
+      };
+    });
+  };
+  const short = await measure(MIKES);
+  const long = await measure(NO_DESTINATION); // Looe Key National Marine Sanctuary
+  expect(long.wrapped).toBe(true);
+  expect(Math.abs(long.gap - short.gap)).toBeLessThanOrEqual(1.5);
+  expect(long.offCentre).toBeLessThanOrEqual(3);
+});
+
+test('the rating logo is as large as the headings around it', async ({ page, isMobile }) => {
+  await prepare(page);
+  const popup = await openSite(page, MIKES);
+  await expect(popup.locator('.dive-popup-rating__label .dive-brand-rating-logo')).toHaveCSS('height', isMobile ? '16px' : '14px');
+});
+
+test('on touch nothing is highlighted when the sheet opens or after a tap or swipe @mobile-only', async ({ page }) => {
+  await prepare(page);
+  const popup = await openSite(page, SIX);
+  const tints = () => popup.locator('.dive-popup-head, .dive-popup-rating').evaluateAll(elements => elements.map(element => getComputedStyle(element).backgroundColor));
+  const clear = ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)'];
+  await page.waitForTimeout(600);
+  // The emulator keeps a pointer where it last was: put it on the header and the rating.
+  await popup.locator('.dive-popup-facts').hover({ force: true });
+  expect(await tints()).toEqual(clear);
+  await popup.locator('.dive-popup-rating__label').hover({ force: true });
+  expect(await tints()).toEqual(clear);
+  await expect(popup.locator('.dive-popup-title-link')).not.toBeFocused();
+});
+
 test('one species is a single row; none leaves no block; a lake names its setting', async ({ page }) => {
   await prepare(page);
   let popup = await openSite(page, ONE);
@@ -236,7 +286,7 @@ test('one species is a single row; none leaves no block; a lake names its settin
 test('a site without a destination keeps the full location line', async ({ page }) => {
   await prepare(page);
   const popup = await openSite(page, NO_DESTINATION);
-  await expect(popup.locator('.dive-popup-location__region')).toHaveText(/United States.*Americas/);
+  await expect(popup.locator('.dive-popup-location__region')).toHaveText('United States');
   await expect(popup.locator('.dive-popup-location__destination')).toHaveCount(0);
 });
 
@@ -315,6 +365,7 @@ test('the destination popup shows its species as photos', async ({ page }) => {
   await expect(popup.locator('.dive-popup-species__peak')).toHaveCount(0);
   await expect(popup.locator('.dive-popup-title-link .dive-popup-chevron')).toBeVisible();
   await expect(popup.locator('.dive-popup-best')).toHaveText(/^Best /);
+  await expect(popup.locator('.dive-popup-location + .dive-popup-best + .dive-popup-species')).toHaveCount(1);
   await expect(popup.locator('.dive-popup-property')).toHaveCount(0);
 });
 
