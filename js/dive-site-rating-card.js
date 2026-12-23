@@ -637,8 +637,10 @@
   }
 
   // Each request the score needs is tried twice: a failure or a stall waits
-  // two seconds and asks once more for that file only.
-  const requestTimeoutMs = 30000;
+  // two seconds and asks once more for that file only. A slow download that
+  // keeps arriving is left to finish, however long it takes.
+  const stallLimitMs = 15000;
+  const moduleTimeoutMs = 60000;
   const retryDelayMs = 2000;
   const wait = ms => new Promise(resolve => window.setTimeout(resolve, ms));
 
@@ -647,12 +649,28 @@
     const abort = () => controller.abort(options?.signal?.reason);
     options?.signal?.addEventListener('abort', abort, { once:true });
     if (options?.signal?.aborted) abort();
-    const timer = window.setTimeout(() => controller.abort(new DOMException('Rating data timed out.', 'TimeoutError')), requestTimeoutMs);
+    let timer;
+    const alive = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => controller.abort(new DOMException('Rating data stalled.', 'TimeoutError')), stallLimitMs);
+    };
+    alive();
     try {
-      const response = await window.fetch(url, { ...options, signal:controller.signal });
+      // Low priority: what the visitor reads comes before the score.
+      const response = await window.fetch(url, { priority:'low', ...options, signal:controller.signal });
       if (!response.ok) throw new Error(`Rating data HTTP ${response.status}: ${url}`);
       // Read the body here, so a connection lost part-way is retried too.
-      return new Response(await response.arrayBuffer(), { status:response.status, headers:response.headers });
+      const chunks = [];
+      if (response.body) {
+        const reader = response.body.getReader();
+        for (;;) {
+          alive();
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+        }
+      }
+      return new Response(new Blob(chunks), { status:response.status, headers:response.headers });
     } finally {
       window.clearTimeout(timer);
       options?.signal?.removeEventListener('abort', abort);
@@ -671,7 +689,7 @@
 
   async function loadOutlookModule() {
     const load = url => new Promise((resolve, reject) => {
-      const timer = window.setTimeout(() => reject(new Error('Rating module timed out.')), requestTimeoutMs);
+      const timer = window.setTimeout(() => reject(new Error('Rating module timed out.')), moduleTimeoutMs);
       import(url).then(resolve, reject).finally(() => window.clearTimeout(timer));
     });
     try { await load('./dive-experience-outlook-map.js?v=7'); }
@@ -682,10 +700,26 @@
     }
   }
 
+  // The scoring files are the same for every site, so ask for them while the
+  // scoring module loads.
+  function requestEarly(manifestUrl, landMaskUrl) {
+    const early = new Map();
+    const get = url => {
+      const request = fetchOnce(url, { cache:'force-cache' });
+      request.catch(() => {});
+      early.set(url, request);
+      return request;
+    };
+    get(landMaskUrl);
+    get(manifestUrl).then(response => response.clone().json()).then(manifest => {
+      const baseUrl = new URL('./', manifestUrl).href;
+      for (const file of [manifest.oceanMask.file, manifest.encoding.staticSupport.file,
+        manifest.months[currentMonth - 1].asset]) get(`${baseUrl}${file}`);
+    }).catch(() => {});
+    return early;
+  }
+
   async function loadRating() {
-    await loadOutlookModule();
-    const outlook = window.DiveAtlasDiveExperienceMap;
-    if (!outlook) throw new Error('Dive Experience Outlook module did not initialize.');
     // Detail pages have nested URLs; resolve the release explicitly rather than
     // relying on the map page's fetch rewrite, which uses the document directory.
     const manifestUrl = window.DiveAtlasDataAssets?.external
@@ -693,14 +727,16 @@
       : new URL('/data/dive-experience-outlook/v3/manifest.json', window.location.origin).href;
     const baseUrl = new URL('./', manifestUrl).href;
     const landMaskUrl = new URL('/datasets/dive-experience-land-mask-v1.bin.gz', window.location.origin).href;
-    // Live pages asked for these files already (js/dive-site-detail.js).
-    const early = window.DiveAtlasRatingRequests;
+    const early = requestEarly(manifestUrl, landMaskUrl);
+    await loadOutlookModule();
+    const outlook = window.DiveAtlasDiveExperienceMap;
+    if (!outlook) throw new Error('Dive Experience Outlook module did not initialize.');
     // Calls that overlap share one download.
     const pending = new Map();
     const fetchImpl = (url, options) => {
       if (!pending.has(url)) {
-        const started = early?.get(url);
-        early?.delete(url);
+        const started = early.get(url);
+        early.delete(url);
         pending.set(url, fetchRatingData(url, options, started).finally(() => pending.delete(url)));
       }
       return pending.get(url).then(response => response.clone());

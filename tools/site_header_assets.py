@@ -21,7 +21,7 @@ def shared_header_assets(version: str | None = None) -> str:
     # Same version site-header.js asks for, so the runtime does not refetch it.
     return ('<link rel="stylesheet" href="/assets/site-header.css?v=16">\n'
             '<link rel="stylesheet" href="/assets/search-results-menu.css?v=36">\n'
-            f'<script src="/js/site-header.js?v=24"{release} defer></script>\n')
+            f'<script src="/js/site-header.js?v=25"{release} defer></script>\n')
 
 
 # Every page picks its first-paint theme the same way: the visitor's own toggle
@@ -171,14 +171,14 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = re.sub(r'(/assets/destination-overview\.css)\?v=\d+', r'\1?v=90', markup)
     markup = re.sub(r'(/js/region-browse\.js)\?v=\d+', r'\1?v=35', markup)
     markup = re.sub(r'(/js/dive-conditions-chart\.js)\?v=\d+', r'\1?v=66', markup)
-    markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=52', markup)
-    markup = re.sub(r'(/js/seo-search-catalog-loader\.js)\?v=\d+', r'\1?v=3', markup)
+    markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=53', markup)
+    markup = re.sub(r'(/js/seo-search-catalog-loader\.js)\?v=\d+', r'\1?v=4', markup)
     markup = re.sub(r'(/assets/seo-site-search\.css)\?v=\d+', r'\1?v=13', markup)
     markup = re.sub(r'(/datasets/dive-site-name-translations\.js)\?v=\d+', r'\1?v=4', markup)
     markup = re.sub(r'(/js/dive-site-name-localization\.js)\?v=\d+', r'\1?v=2', markup)
     markup = re.sub(r'(/js/dive-site-summary-translations\.js)\?v=\d+', r'\1?v=2', markup)
     markup = re.sub(r'(/js/dive-site-detail-i18n\.js)\?v=\d+', r'\1?v=20', markup)
-    markup = re.sub(r'(/js/dive-site-rating-card\.js)\?v=\d+', r'\1?v=30', markup)
+    markup = re.sub(r'(/js/dive-site-rating-card\.js)\?v=\d+', r'\1?v=31', markup)
     markup = install_site_airports(markup)
     markup = install_site_tides(markup)
     markup = install_site_species(markup)
