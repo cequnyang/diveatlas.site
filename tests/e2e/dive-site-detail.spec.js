@@ -1588,6 +1588,8 @@ test('the description and the marine life note fill their card', async ({ page }
   await page.route('https://upload.wikimedia.org/**', route => route.fulfill({ contentType:'image/png', body:PIXEL }));
   await page.route('https://thumb.wikimedia.org/**', route => route.fulfill({ contentType:'image/png', body:PIXEL }));
   for (const url of [`/dive-site.html?id=${FIRST}`, '/dive-sites/south-kri/']) {
+    // The committed page uses the real species list.
+    if (url.startsWith('/dive-sites/')) await page.unroute('**/datasets/site-species/index.json*');
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height:900 });
       await page.goto(url);
