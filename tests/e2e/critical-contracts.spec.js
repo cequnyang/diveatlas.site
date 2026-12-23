@@ -57,7 +57,9 @@ test.beforeEach(async ({ page }, testInfo) => {
 async function stabilizeDiveRatingScreenshot(page, { minimumPopupHeight = 0 } = {}) {
   await page.addStyleTag({
     content: [
-      '.dive-popup-rating__value { width:120px !important; min-width:120px !important; visibility:hidden !important; }',
+      // The score and its words change with the month.
+      '.dive-popup-rating__score { width:32px !important; visibility:hidden !important; }',
+      '.dive-popup-rating__words { width:120px !important; min-width:120px !important; visibility:hidden !important; }',
       minimumPopupHeight ? `.leaflet-popup.dive-site-popup { min-height:${minimumPopupHeight}px !important; }` : ''
     ].join('\n')
   });
