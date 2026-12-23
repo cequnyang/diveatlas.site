@@ -83,7 +83,7 @@ class ShardTests(unittest.TestCase):
                        "sites": {"canon": [[0, 9, [0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0]]], "other": [[0, 7]]}}
             live = {"aa1": "aa1", "bb2": "aa1", "cc3": "cc3", "dd4": "ee5", "ee5": "ee5"}
             files = builder.site_shards(payload, live, {"aa1": "canon", "cc3": "nothing", "dd4": "other"}, root)
-            entry = [["whale-shark", 9, [3]]]
+            entry = [["whale-shark", 9, [3], 4]]
             self.assertEqual(files["aa.json"]["sites"], {"aa1": entry})
             self.assertEqual(files["bb.json"]["sites"], {"bb2": entry})
             self.assertNotIn("cc.json", files)

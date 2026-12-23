@@ -89,7 +89,7 @@ reviewedPhotos.then(({reviewedPhoto}) => {
     }
     return new Promise(resolve => {
       const script = document.createElement('script');
-      script.src = '/js/dive-site-detail-i18n.js?v=19';
+      script.src = '/js/dive-site-detail-i18n.js?v=20';
       script.onload = resolve;
       script.onerror = resolve;
       document.head.append(script);
@@ -99,7 +99,7 @@ reviewedPhotos.then(({reviewedPhoto}) => {
   if (document.body.classList.contains('seo-site-detail-layout') && !window.DiveAtlasSiteSpecies
       && !document.querySelector('script[src*="/js/site-species.js"]')) {
     const script = document.createElement('script');
-    script.src = '/js/site-species.js?v=3';
+    script.src = '/js/site-species.js?v=4';
     document.head.append(script);
   }
   const originalName = document.querySelector('[data-seo-site-name]')?.textContent || '';

@@ -1344,7 +1344,10 @@ test('tide labels stay inside the chart and apart in a wide font', async ({ page
   await page.route('**/js/tides/runtime.js', route => route.fulfill({ contentType:'text/javascript', body:TIDE_RUNTIME_STUB }));
   await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record() }));
   await page.goto(`/dive-site.html?id=${FIRST}`);
-  await expectTidyLabels(page, page.locator('.site-tides__chart > svg'));
+  await page.getByText('Next 2 days').click();
+  const charts = page.locator('.site-tides__chart > svg');
+  await expect(charts).toHaveCount(3);
+  for (const index of [0, 1, 2]) await expectTidyLabels(page, charts.nth(index));
 });
 
 test('tides draw today and tuck the next two days away', async ({ page }) => {
@@ -1365,14 +1368,24 @@ test('tides draw today and tuck the next two days away', async ({ page }) => {
   const days = section.locator('.site-tides__day');
   await expect(days).toHaveCount(2);
   await expect(days.first()).toBeHidden();
+  const before = await chart.boundingBox();
   await section.getByText('Next 2 days').click();
   await expect(days.nth(0).locator('.site-tides__day-name')).toHaveText('Tomorrow');
   for (let index = 0; index < 2; index += 1) {
-    const turns = days.nth(index).locator('.site-tides__turn');
-    expect(await turns.count()).toBeGreaterThanOrEqual(3);
-    await expect(turns.first().locator('.site-tides__kind')).toHaveText(/^(High|Low) tide$/);
-    await expect(turns.first().locator('.site-tides__height')).toHaveText(/^[+-]0\.\d\d m$/);
+    const day = days.nth(index).getByRole('img', { name:/: (High|Low) tide \d\d:\d\d.* [+-]0\.\d\d m/ });
+    await expect(day.locator('.site-tides__curve')).toHaveCount(1);
+    await expect(day.locator('.site-tides__sea-level')).toHaveCount(1);
+    await expect(day.locator('.site-tides__dot')).toHaveCount(0);
+    await expect.poll(() => day.locator('.site-tides__mark').count()).toBeGreaterThanOrEqual(3);
+    const look = await day.locator('.site-tides__curve').evaluate(path => [getComputedStyle(path).strokeWidth,
+      getComputedStyle(path).strokeDasharray]);
+    expect(look).toEqual(['1.5px', 'none']);
+    // One time width for all three days.
+    expect(Math.abs((await day.boundingBox()).width - before.width)).toBeLessThanOrEqual(1);
   }
+  // Today stays where and as it was.
+  const after = await chart.boundingBox();
+  expect([after.width, after.height]).toEqual([before.width, before.height]);
   await expect(section.locator('.site-tides__zone')).toHaveText('UTC+09:00');
   await expect(section.getByRole('link', { name:'EOT20' })).toHaveAttribute('href', 'https://doi.org/10.17882/79489');
   // One row with Getting there, above the evidence, in either load order.
@@ -1396,8 +1409,8 @@ test('tides draw today and tuck the next two days away', async ({ page }) => {
   await page.locator('#seoLanguageSelect').selectOption('ja', { force:true });
   await expect(section.locator('h2')).toHaveText('潮汐');
   await expect(section.locator('.site-tides__more summary')).toHaveText('今後2日間');
-  await expect(days.nth(0).locator('.site-tides__kind').first()).toHaveText(/^(満潮|干潮)$/);
-  await expect(section.locator('.site-tides__chart > svg')).toHaveAttribute('aria-label', /^潮汐: (満潮|干潮)/);
+  await expect(days.nth(0).locator('svg')).toHaveAttribute('aria-label', /: (満潮|干潮) /);
+  await expect(section.locator(':scope > .site-tides__chart > svg')).toHaveAttribute('aria-label', /^潮汐: (満潮|干潮)/);
   await expect(section.locator('.site-tides__note')).toContainText('現地時間');
   // The disclosure stays open across the redraw.
   await expect(days.first()).toBeVisible();
@@ -1533,7 +1546,7 @@ test('a static page keeps its server marine life and an unbuilt one renders it',
   const committed = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../dive-sites/south-kri/index.html'), 'utf8')
     .replace(/(<section class="detail-section facts-section"[\s\S]*?<\/section>)/, facts => `${facts}${markup.replace(/ data-site-species-for="[^"]*"/, '')}`);
   await page.route('**/dive-sites/south-kri/', route => route.fulfill({ contentType:'text/html; charset=utf-8',
-    body:committed.replace('</body>', '<script src="/js/site-species.js?v=3" defer></script></body>') }));
+    body:committed.replace('</body>', '<script src="/js/site-species.js?v=4" defer></script></body>') }));
   let shardRequests = 0;
   page.on('request', request => { if (request.url().includes('/datasets/site-species/')) shardRequests += 1; });
   await page.reload({ waitUntil:'networkidle' });
