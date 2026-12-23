@@ -1,9 +1,10 @@
 // Destination name labels on the main map. At every zoom, while dive sites are
 // shown, the names of nearby destinations link to their guide pages
 // (/regions/<p>/). Where they are too dense, a label gathers its unplaced
-// neighbours as "+N". Hovering or focusing a label (or a first tap on a touch
-// screen) outlines the area the destination covers and opens a map popup (a
-// bottom sheet on phones) with the destination, or the list of gathered ones.
+// neighbours as "+N". Hovering or focusing a label outlines the area the
+// destination covers; clicking or tapping it opens a map popup (a bottom sheet
+// on phones) with the destination, or the list of gathered ones. The popup
+// holds the link to the guide; the label's own href serves modified clicks.
 // js/map-app.js imports this file, and it fetches the destination index, lazily
 // once the dive-site layer is on, at an idle moment after the first map data.
 (function (root) {
@@ -44,8 +45,6 @@
   const AREA_PANE = 'destinationAreaPane';
   // Outlines smaller than this on screen are drawn as a circle of this size instead.
   const MIN_AREA_PX = 28;
-  const HOVER_DELAY = 90;
-  const HIDE_DELAY = 300;
   // Page chrome that floats over the map, measured at every placement.
   const CHROME_SELECTORS = ['#topMenuBar', '#bioLegend', '.leaflet-control-container .leaflet-control', '.attribution-pill__toggle', '.leaflet-popup.diveatlas-mobile-sheet'];
 
@@ -252,12 +251,13 @@
     let settleTimer = null;
     let fontFamily = 'sans-serif';
 
-    // The preview: one outline and one popup at a time.
-    let active = null; // { key, item, group, mode: 'hover' | 'touch', selected }
+    // One popup at a time, and one outline: of the label pointed at or focused from the
+    // keyboard, else of the destination the open popup shows.
+    let active = null; // the open popup: { key, item, group, touch, selected, language }
+    let pointed = null;
+    let focused = null;
     let outline = null;
     let popup = null;
-    let showTimer = null;
-    let hideTimer = null;
     const previewed = new Set();
 
     function displayName(entry, language) {
@@ -306,9 +306,9 @@
       return boxes;
     }
     // Floating page chrome, measured afresh each time: it changes with the screen size and open panels.
-    function chromeObstacles(origin) {
+    function chromeObstacles(origin, selectors = CHROME_SELECTORS) {
       const boxes = [];
-      for (const selector of CHROME_SELECTORS) {
+      for (const selector of selectors) {
         for (const element of document.querySelectorAll(selector)) {
           const rect = element.getBoundingClientRect();
           if (rect.width < 2 || rect.height < 2) continue;
@@ -431,18 +431,17 @@
     // text is placed beside it by CSS from the side class. The text's link has a
     // transparent hit area of at least 24px, the dot a round one.
     function labelIcon(item, group, side) {
-      const copy = destinations.text(lang());
       const esc = destinations.escapeHtml;
-      const label = esc(copy.open.replace('{name}', item.name));
       const more = group.length ? `<span class="destination-map-label__more" aria-hidden="true">${esc(moreText(group.length))}</span>` : '';
-      const link = `href="/regions/${esc(item.entry.p)}/" data-ui-action="destination_from_label" data-destination="${esc(item.entry.p)}"`;
+      // No data-ui-action: a plain click only opens the popup, so it is not a visit to the guide.
+      const link = `href="/regions/${esc(item.entry.p)}/" data-destination="${esc(item.entry.p)}"`;
       // Under a marker or cluster the name stands against that marker's edge instead of a dot's.
       const anchor = item.anchor;
       const dot = anchor ? '' : `<a class="destination-map-label__dot" ${link} tabindex="-1" aria-hidden="true"></a>`;
       const reach = anchor ? ` style="--dl-reach:${(anchor.right - anchor.left) / 2 + ANCHOR_GAP}px;--dl-stack:${(anchor.bottom - anchor.top) / 2 + ANCHOR_GAP}px"` : '';
       return L.divIcon({
         className: `destination-map-label destination-map-label--${side}${anchor ? ' destination-map-label--anchored' : ''}${nameSize < NAME_SIZE ? ' destination-map-label--compact' : ''}`,
-        html: `${dot}<a class="destination-map-label__text" ${link} aria-label="${label}"${reach}>`
+        html: `${dot}<a class="destination-map-label__text" ${link} aria-haspopup="dialog"${reach}>`
           + `<span class="destination-map-label__name">${esc(item.name)}</span>${more}</a>`,
         iconSize: [0, 0],
         iconAnchor: [0, 0]
@@ -483,7 +482,6 @@
         + `<div class="bio-popup-title"><a class="dive-popup-detail-link" href="${href}" data-ui-action="destination_from_label">${esc(item.name)}</a></div>`
         + `<div class="dive-popup-location">${esc(meta)}</div>`
         + (rows ? `<div class="dive-popup-properties">${rows}</div>` : '')
-        + `<a class="destination-popup-open" href="${href}" data-ui-action="destination_from_label" data-destination="${esc(entry.p)}">${esc(copy.openGuide)}</a>`
         + `</div>`;
     }
     // A label that gathers others: its own destination first, then the gathered ones.
@@ -509,7 +507,7 @@
     }
     const rowsOf = preview => [preview.item, ...preview.group];
     function popupContent(preview) {
-      return preview.group.length ? listMarkup(rowsOf(preview), preview.selected, preview.mode === 'touch') : detailMarkup(preview.item);
+      return preview.group.length ? listMarkup(rowsOf(preview), preview.selected, preview.touch) : detailMarkup(preview.item);
     }
     function ensurePopup() {
       if (popup) return popup;
@@ -520,11 +518,8 @@
       // Switching sheets closes and reopens it in one go: clear only if it stays closed.
       popup.on('remove', () => setTimeout(() => {
         if (map.hasLayer(popup)) return;
-        clearTimeout(showTimer);
-        clearTimeout(hideTimer);
         active = null;
-        clearOutline();
-        markActive();
+        refreshOutline();
       }, 0));
       popup.on('add', bindPopupElement);
       return popup;
@@ -533,8 +528,6 @@
       const element = popup?.getElement();
       if (!element || element._diveAtlasDestinationBound) return;
       element._diveAtlasDestinationBound = true;
-      element.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') clearTimeout(hideTimer); });
-      element.addEventListener('pointerleave', event => { if (event.pointerType !== 'touch' && active?.mode === 'hover') scheduleHide(); });
       // Hovering a list row (or focusing it) outlines that destination instead.
       element.addEventListener('pointerover', event => {
         if (event.pointerType === 'touch') return;
@@ -550,7 +543,7 @@
       // On touch, the first tap on a row selects it; a second tap, or its guide link, opens the guide.
       element.addEventListener('click', event => {
         const link = event.target instanceof root.Element ? event.target.closest('.destination-popup-row__link') : null;
-        if (!link || active?.mode !== 'touch') return;
+        if (!link || !active?.touch) return;
         const key = link.closest('.destination-popup-row').dataset.destinationKey;
         if (key === active.selected) return;
         event.preventDefault();
@@ -566,7 +559,8 @@
       element.style.translate = '';
       const origin = map.getContainer().getBoundingClientRect();
       const box = relativeBox(element.getBoundingClientRect(), origin, 0, 'card');
-      const chrome = chromeObstacles(origin);
+      // The welcome card's buttons stay reachable too.
+      const chrome = chromeObstacles(origin, [...CHROME_SELECTORS, '#mapWelcome:not([hidden])']);
       if (!chrome.some(other => overlaps(box, other, CHROME_GAP))) return;
       const size = map.getSize();
       const dxs = [0];
@@ -587,10 +581,10 @@
     }
     function selectRow(key) {
       if (!active || !active.group.length || key === active.selected) return;
-      const row = rowsOf(active).find(candidate => candidate.id === key);
-      if (!row) return;
+      if (!rowsOf(active).some(candidate => candidate.id === key)) return;
       active.selected = key;
-      drawOutline(row);
+      pointed = focused = null;
+      refreshOutline();
       applySelection();
     }
     function applySelection() {
@@ -600,7 +594,7 @@
         const selected = row.dataset.destinationKey === active.selected;
         row.classList.toggle('is-selected', selected);
         const link = row.querySelector('.destination-popup-row__link');
-        if (selected || active.mode !== 'touch') link?.setAttribute('data-ui-action', 'destination_from_label');
+        if (selected || !active.touch) link?.setAttribute('data-ui-action', 'destination_from_label');
         else link?.removeAttribute('data-ui-action');
       }
       // Managed placement may set the content again: keep the selection in it.
@@ -608,15 +602,21 @@
       if (content) popup._content = content.innerHTML;
     }
     function markActive() {
+      const keys = [active?.key, pointed?.id, focused?.id];
       for (const icon of pane.querySelectorAll('.destination-map-label')) {
-        icon.classList.toggle('is-active', Boolean(active) && icon.dataset.destinationKey === active.key);
+        icon.classList.toggle('is-active', keys.includes(icon.dataset.destinationKey));
       }
     }
-    function showPreview(item, group, mode) {
-      clearTimeout(showTimer);
-      clearTimeout(hideTimer);
-      if (active?.key === item.id && active.mode === mode && popup && map.hasLayer(popup)) return;
-      const preview = { key: item.id, item, group, mode, selected: item.id };
+    function refreshOutline() {
+      const item = pointed || focused || (active && rowsOf(active).find(row => row.id === active.selected));
+      if (item) drawOutline(item);
+      else clearOutline();
+      markActive();
+    }
+    function showPopup(item, group, touch) {
+      // The same label again leaves its popup as it is, as a dive-site marker does.
+      if (active?.key === item.id && popup && map.hasLayer(popup)) return;
+      const preview = { key: item.id, item, group, touch, selected: item.id, language: lang() };
       const target = ensurePopup();
       target.setContent(popupContent(preview));
       const latlng = L.latLng(item.lat, item.lng);
@@ -624,33 +624,21 @@
       else target.setLatLng(latlng).openOn(map);
       // Opening closes any other popup or sheet (its remove handler clears the old preview first).
       active = preview;
-      drawOutline(item);
+      pointed = focused = null;
+      refreshOutline();
       bindPopupElement();
-      markActive();
       // Managed placement may still pan the map: place the card against the chrome now and again shortly.
       root.requestAnimationFrame?.(clearChrome);
       setTimeout(clearChrome, 450);
       if (!previewed.has(item.id)) {
         previewed.add(item.id);
-        root.DiveAtlasAnalytics?.track('ui_action', { kind: 'destination_label_preview', surface: mode });
+        root.DiveAtlasAnalytics?.track('ui_action', { kind: 'destination_label_preview', surface: touch ? 'touch' : 'click' });
       }
     }
     function hidePreview() {
-      clearTimeout(showTimer);
-      clearTimeout(hideTimer);
       if (popup && map.hasLayer(popup)) map.closePopup(popup);
       active = null;
-      clearOutline();
-      markActive();
-    }
-    // While the welcome card is showing, pointing at or focusing a label opens no preview (it would cover
-    // the card's buttons); a deliberate click or tap on a label still does.
-    const welcomeCard = root.document?.getElementById('mapWelcome');
-    const welcomeOpen = () => Boolean(welcomeCard && !welcomeCard.hidden);
-    function scheduleHide() {
-      clearTimeout(showTimer);
-      clearTimeout(hideTimer);
-      hideTimer = setTimeout(hidePreview, HIDE_DELAY);
+      refreshOutline();
     }
 
     // The dot and the text are both links to the guide and behave alike.
@@ -660,59 +648,66 @@
       element.dataset.destinationKey = item.id;
       for (const link of element.querySelectorAll('a')) bindLink(link, link === main, item, group);
     }
+    // Opening the guide straight from a label (a modified or middle click) is counted here.
+    const trackGuide = () => root.DiveAtlasAnalytics?.track('ui_action', { kind: 'destination_from_label' });
     function bindLink(link, isMain, item, group) {
       let down = null;
       let pointerType = 'mouse';
       link.addEventListener('pointerdown', event => {
         down = [event.clientX, event.clientY];
         pointerType = event.pointerType || 'mouse';
-        // A first tap only previews: it must not count as opening the guide.
-        if (pointerType === 'touch' && active?.key !== item.id) link.removeAttribute('data-ui-action');
       });
       // The map would treat the click as its own (placing a location pin), and a
-      // drag that starts on a label must pan the map without opening the guide.
+      // drag that starts on a label must pan the map without opening anything.
       link.addEventListener('click', event => {
         event.stopPropagation();
         const dragged = down && Math.hypot(event.clientX - down[0], event.clientY - down[1]) > 6;
+        const touch = pointerType === 'touch';
         down = null;
-        const wasArmed = link.hasAttribute('data-ui-action');
-        link.setAttribute('data-ui-action', 'destination_from_label');
-        if (dragged) {
-          event.preventDefault();
+        pointerType = 'mouse';
+        // A modified click is the browser's: a new tab or window.
+        if (!dragged && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) {
+          trackGuide();
           return;
         }
-        if (pointerType === 'touch' && (!wasArmed || active?.key !== item.id)) {
-          event.preventDefault();
-          showPreview(item, group, 'touch');
-        }
-        pointerType = 'mouse';
+        event.preventDefault();
+        if (!dragged) showPopup(item, group, touch);
       });
+      link.addEventListener('auxclick', event => { if (event.button === 1) trackGuide(); });
       link.addEventListener('dblclick', event => event.stopPropagation());
       link.addEventListener('pointerenter', event => {
         if (event.pointerType === 'touch') return;
-        clearTimeout(hideTimer);
-        if (active?.key === item.id) return;
-        clearTimeout(showTimer);
-        showTimer = setTimeout(() => { if (!welcomeOpen()) showPreview(item, group, 'hover'); }, HOVER_DELAY);
+        pointed = item;
+        refreshOutline();
       });
       link.addEventListener('pointerleave', event => {
-        if (event.pointerType === 'touch') return;
-        clearTimeout(showTimer);
-        if (active?.key === item.id && active.mode === 'hover') scheduleHide();
+        if (event.pointerType === 'touch' || pointed !== item) return;
+        pointed = null;
+        refreshOutline();
       });
       if (!isMain) return;
       link.addEventListener('focus', () => {
-        if (link.matches(':focus-visible') && !welcomeOpen()) showPreview(item, group, 'hover');
+        if (!link.matches(':focus-visible')) return;
+        focused = item;
+        refreshOutline();
       });
-      link.addEventListener('blur', event => {
-        if (active?.key === item.id && active.mode === 'hover' && !popup?.getElement()?.contains(event.relatedTarget)) scheduleHide();
+      link.addEventListener('blur', () => {
+        if (focused !== item) return;
+        focused = null;
+        refreshOutline();
       });
     }
 
-    function hide() {
-      hidePreview();
+    // Labels go (and come back) with the zoom; the open popup and its outline stay.
+    function clearLabels() {
       layer.clearLayers();
       shown = '';
+      pointed = focused = null;
+      refreshOutline();
+    }
+    function hide() {
+      clearLabels();
+      hidePreview();
     }
     function sync() {
       clearTimeout(settleTimer);
@@ -733,6 +728,12 @@
       const bounds = map.getBounds().pad(0.05);
       const centerLng = map.getCenter().lng;
       const language = lang();
+      // An open popup follows the page language.
+      if (active && active.language !== language) {
+        active.language = language;
+        for (const row of rowsOf(active)) row.name = displayName(row.entry, language);
+        popup.setContent(popupContent(active));
+      }
       fontFamily = root.getComputedStyle(map.getContainer()).fontFamily || 'sans-serif';
       const compact = isCompact();
       nameSize = compact ? NAME_SIZE_COMPACT : NAME_SIZE;
@@ -766,6 +767,8 @@
       if (signature === shown) return;
       layer.clearLayers();
       shown = signature;
+      // A removed label sends no pointerleave or blur.
+      pointed = focused = null;
       for (const { item, group, side } of placed) {
         // The icon's origin is the destination's point, or the centre of the marker it is anchored to.
         const origin = item.anchor ? map.containerPointToLatLng([(item.anchor.left + item.anchor.right) / 2, (item.anchor.top + item.anchor.bottom) / 2]) : [item.lat, item.lng];
@@ -773,37 +776,37 @@
         marker.addTo(layer);
         wire(marker.getElement(), item, group);
       }
-      // A previewed destination stays open when the layout changes under it (a sheet
+      // A destination's popup stays open when the layout changes under it (a sheet
       // centring its point moves the map and can drop its label): the popup and outline are its own.
-      markActive();
+      refreshOutline();
     }
 
     // Labels are placed around the markers of one zoom level: hide them while
     // zooming and place them again once the markers have settled.
-    map.on('zoomstart', hide);
+    map.on('zoomstart', () => {
+      clearTimeout(settleTimer);
+      clearLabels();
+    });
     map.on('zoomend', () => {
+      // Whether an area is large enough to outline depends on the zoom.
+      refreshOutline();
       clearTimeout(settleTimer);
       settleTimer = setTimeout(sync, 480);
     });
-    // Dragging or tapping the map dismisses the preview (zooming does through hide(),
-    // and another popup closes it by itself). Programmatic moves, such as a sheet
-    // centring its point, do not.
-    map.on('dragstart click', () => { if (active) hidePreview(); });
+    // Tapping the map dismisses the popup (another popup closes it by itself). Dragging
+    // and zooming leave it to the map's rules for every popup.
+    map.on('click', () => { if (active) hidePreview(); });
     map.on('moveend', () => { if (active) clearChrome(); });
-    // On touch, a tap on open map only dismisses the preview sheet: it does not
-    // also drop a location pin. Taps on markers, popups and controls go through as usual.
+    // On touch, a tap on open map only dismisses the sheet: it does not also drop a
+    // location pin. Taps on markers, popups and controls go through as usual.
     map.getContainer().addEventListener('click', event => {
-      if (active?.mode !== 'touch') return;
+      if (!active?.touch) return;
       const target = event.target instanceof root.Element ? event.target : null;
       if (target?.closest('.leaflet-marker-icon, .leaflet-interactive, .leaflet-popup, .leaflet-control-container, .destination-map-label')) return;
       event.stopPropagation();
       hidePreview();
     }, true);
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && active) hidePreview(); });
-    // A hover preview that is open when the welcome card appears closes; hovering works again once it closes.
-    if (welcomeCard && root.MutationObserver) {
-      new root.MutationObserver(() => { if (active?.mode === 'hover' && welcomeOpen()) hidePreview(); }).observe(welcomeCard, { attributes: true, attributeFilter: ['hidden'] });
-    }
 
     return { sync, hide, hidePreview, obstacles };
   }

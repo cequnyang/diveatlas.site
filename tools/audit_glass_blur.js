@@ -157,7 +157,7 @@ async function openDestinationList(page, tap) {
   await more.waitFor({ timeout: 20000 });
   const box = await more.boundingBox();
   if (tap) await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-  else await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  else await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await page.waitForSelector('.destination-popup-container .destination-popup-row', { timeout: 10000 });
   await page.waitForTimeout(1500);
 }

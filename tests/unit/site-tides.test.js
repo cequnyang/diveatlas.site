@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { localDayKey, localDayStart, utcOffsetLabel, turningPoints, tideDays, formatHeight, dayLabel, labelCentres } = require('../../js/site-tides.js');
+const { localDayKey, localDayStart, utcOffsetLabel, turningPoints, tideDays, daySpans, chartScale, formatHeight, dayLabel, labelCentres } = require('../../js/site-tides.js');
 
 const HOUR = 3600000;
 const STEP = 600000;
@@ -54,6 +54,24 @@ test('tideDays crosses a daylight-saving change without skipping a day', () => {
   const start = localDayStart(now, timezone) - STEP;
   const days = tideDays(series(start, 74, start), timezone, now);
   assert.deepEqual(days.map(day => day.key), ['2026-03-28', '2026-03-29', '2026-03-30']);
+});
+
+test('each day is charted midnight to midnight at the same pixels per metre', () => {
+  const timezone = 'Europe/Malta';
+  const now = Date.UTC(2026, 2, 28, 10);
+  const spans = daySpans(series(localDayStart(now, timezone) - STEP, 74, now), timezone, now);
+  assert.deepEqual(spans.map(span => (span.end - span.start) / HOUR), [24, 23, 24]);
+  assert.ok(spans.every(span => span.series[0].time_utc === span.start && span.series.at(-1).time_utc === span.end));
+  const flat = level => ({ series: [{ level_m: level }, { level_m: -level }] });
+  const today = flat(0.5);
+  const turns = range => [{ kind: 'high', level_m: range }, { kind: 'low', level_m: -range }];
+  const first = chartScale(today, turns(0.5), today.series);
+  const wider = chartScale(flat(1), turns(1), today.series);
+  const narrower = chartScale(flat(0.25), turns(0.25), today.series);
+  assert.equal(first.height, 156);
+  assert.equal(wider.perMetre, first.perMetre);
+  assert.equal(wider.height - first.height, first.perMetre);
+  assert.equal(first.height - narrower.height, first.perMetre / 2);
 });
 
 test('tideDays ignores duplicate and missing samples', () => {

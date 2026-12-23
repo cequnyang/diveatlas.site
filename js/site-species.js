@@ -13,8 +13,8 @@
   'use strict';
 
   const DATA_ROOT = '/datasets/site-species/';
-  const DATA_VERSION = '?v=2';
-  const STYLE_URL = '/assets/site-species.css?v=3';
+  const DATA_VERSION = '?v=3';
+  const STYLE_URL = '/assets/site-species.css?v=4';
   const SHOWN = 4;            // further species go in "More species"
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
     'August', 'September', 'October', 'November', 'December'];
@@ -38,19 +38,40 @@
     return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
   }
 
-  function itemMarkup({ slug, species, days, season }) {
+  // Twelve cells, January first: no records, recorded, or one of the busiest months.
+  function stripMarkup(recorded, busiest) {
+    const label = `Recorded in: ${monthRanges(recorded)}`
+      + (busiest.length ? `. Most sightings: ${monthRanges(busiest)}` : '');
+    const cells = MONTHS.map((name, index) => {
+      const state = busiest.includes(index + 1) ? 'busiest' : recorded.includes(index + 1) ? 'recorded' : 'none';
+      return `<span data-state="${state}" aria-hidden="true"><i></i><b>${name[0]}</b></span>`;
+    }).join('');
+    return `<div class="site-species-months" role="img" aria-label="${escapeText(label)}" `
+      + `data-site-species-months="${recorded.join(',')}" data-site-species-busiest="${busiest.join(',')}">${cells}</div>`;
+  }
+
+  const MONTH_LEGEND = '<p class="monthly-conditions-legend site-species-legend">'
+    + [['none', 'No records'], ['recorded', 'Recorded'], ['busiest', 'Most sightings']].map(([state, label]) =>
+      `<span class="monthly-conditions-legend-item" data-kind="bar" data-state="${state}"><i aria-hidden="true"></i>`
+      + `<span>${label}</span></span>`).join('')
+    + '</p>';
+
+  function itemMarkup({ slug, species, days, season, months }) {
     const photo = species.photo;
     const image = photo
       ? `<img src="${escapeText(photo.src)}" width="${escapeText(photo.width)}" height="${escapeText(photo.height)}" alt="" loading="lazy" decoding="async">`
       : '';
+    const strip = months ? stripMarkup(months, season || []) : '';
     let seasonLine = '';
     if (season === 0) seasonLine = '<p class="site-species-item__season" data-site-species-spread>Sighted in most months</p>';
-    else if (season) {
+    else if (season && months?.length === 12) {
+      seasonLine = `<p class="site-species-item__season" data-site-species-peak="${season.join(',')}" data-site-species-all-year>Recorded all year, most in ${monthRanges(season)}</p>`;
+    } else if (season) {
       seasonLine = `<p class="site-species-item__season" data-site-species-peak="${season.join(',')}">Most sightings: ${monthRanges(season)}</p>`;
     }
     return `<li class="site-species-item"><span class="site-species-item__photo">${image}</span>`
       + `<div class="site-species-item__text"><h3><a href="/species/${escapeText(slug)}/" data-site-species-link="${escapeText(slug)}">`
-      + `${escapeText(species.name)}</a></h3>${seasonLine}`
+      + `${escapeText(species.name)}</a></h3>${strip}${seasonLine}`
       + `<p class="site-species-item__days" data-count="${days}">Sighted on ${Number(days).toLocaleString('en-US')} days</p></div></li>`;
   }
 
@@ -64,10 +85,12 @@
     return `<li>${parts.filter(Boolean).join(' · ')}</li>`;
   }
 
-  // entries: [[slug, days, season?]], in the order shown.
+  // entries: [[slug, days, season?, months?]], in the order shown; months is a
+  // 12-bit number, January the lowest bit, and older shards do not carry it.
   function sectionItems(index, entries) {
     return (entries || []).filter(entry => index.species[entry[0]])
-      .map(([slug, days, season]) => ({ slug, species: index.species[slug], days, season: season ?? null }));
+      .map(([slug, days, season, bits]) => ({ slug, species: index.species[slug], days, season: season ?? null,
+        months: bits ? MONTHS.map((_, index) => index + 1).filter(month => bits & (1 << (month - 1))) : null }));
   }
 
   function sectionMarkup(source, items) {
@@ -76,6 +99,7 @@
     const { year, radius_km: km, fetched } = source;
     const [fetchedYear, month, day] = fetched.split('-').map(Number);
     const label = `${MONTHS[month - 1].slice(0, 3)} ${day}, ${fetchedYear}`;
+    const legend = items.some(item => item.months) ? MONTH_LEGEND : '';
     const more = cards.length > SHOWN
       ? '<details class="site-disclosure site-species-more"><summary>More species</summary>'
         + `<ul class="site-species-list">${cards.slice(SHOWN).join('')}</ul></details>`
@@ -86,7 +110,7 @@
       + '<h2 id="site-species-heading">Marine life recorded nearby</h2>'
       + '<p class="site-species-note">Wildlife that people have logged near this site. These are records from the surrounding area, '
       + 'not a promise you will see them on your dive.</p>'
-      + `<ul class="site-species-list">${cards.slice(0, SHOWN).join('')}</ul>${more}`
+      + `<ul class="site-species-list">${cards.slice(0, SHOWN).join('')}</ul>${more}${legend}`
       + '<details class="site-disclosure site-species-sources"><summary>Sources and photo credits</summary>'
       + '<p class="site-species-source"><span class="site-species-source__intro">Occurrence records from</span> <a href="https://www.gbif.org/" target="_blank" rel="noopener noreferrer">GBIF.org</a><span class="site-species-source__tail">, '
       + `downloaded ${label}: days with at least one sighting since ${escapeText(year)} within ${escapeText(km)} km of this site. `

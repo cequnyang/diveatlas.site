@@ -1,6 +1,6 @@
 /* "Marine life recorded nearby" on dive site pages (js/site-species.js, tools/detail_page_extras.py).
    The card surface and the disclosures are in assets/dive-site-cinematic-pilot.css. */
-.site-species-note { max-width: 78ch; margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.site-species-note { max-width: none; margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .site-species-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 14px 0 0; padding: 0; list-style: none; }
 .site-species[data-species-columns="3"] .site-species-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .site-species:is([data-species-columns="1"], [data-species-columns="2"]) .site-species-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -15,6 +15,21 @@
 .site-species-item h3 a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
 .site-species-item p { margin: 2px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
 .site-species-item .site-species-item__season { color: var(--text); font-size: 13px; }
+/* The months with records, under the name. */
+.site-species-months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; margin: 6px 0 2px; }
+/* Two-digit month numbers need about 14px a cell. In a narrower strip only the
+   odd months are numbered; the letters other languages use stay complete. */
+.site-species-months { container-type: inline-size; }
+@container (max-width: 164px) {
+  .site-species-months[data-numbered] > span:nth-child(even) > b { visibility: hidden; }
+}
+.site-species-months > span { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 2px; }
+.site-species-months i { box-sizing: border-box; width: 100%; height: 8px; border-radius: 2px; }
+.site-species-months b { color: var(--muted); font-size: 10px; font-weight: 400; line-height: 1.2; white-space: nowrap; }
+.site-species-months [data-state="none"] i, .site-species-legend [data-state="none"] i { box-sizing: border-box; border: 1px solid var(--line); background: transparent; }
+.site-species-months [data-state="recorded"] i, .site-species-legend [data-state="recorded"] i { background: color-mix(in srgb, var(--primary) 40%, transparent); }
+.site-species-months [data-state="busiest"] i, .site-species-legend [data-state="busiest"] i { background: var(--primary); }
+.site-species-legend { margin: 12px 0 0; }
 .site-species-more, .site-species-sources { margin-top: 16px; }
 .site-species-source, .site-species-credits { max-width: 78ch; margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
 .site-species-credits { padding: 0; list-style: none; overflow-wrap: anywhere; }

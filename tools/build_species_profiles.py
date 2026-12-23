@@ -298,6 +298,15 @@ def update_profiles(sightings: dict, profiles: dict, fetch: Fetch, today: str,
     return payload, log
 
 
+# Wikidata keeps the names of these species on the item filed under an older or
+# differently spelled scientific name; the item for the current one is a stub.
+NAMED_UNDER = {
+    "Carcharhinus perezii": "Carcharhinus perezi",
+    "Hypanus americanus": "Dasyatis americana",
+    "Mobula alfredi": "Manta alfredi",
+}
+
+
 def name_items(scientific: list[str], fetch: Fetch) -> dict[str, str]:
     """Scientific name -> Wikidata item; of several items with that name, the one with most sitelinks."""
     values = " ".join(json.dumps(name) for name in scientific)
@@ -352,6 +361,10 @@ def synonym_names(known: dict[str, dict], fetch: Fetch) -> dict[str, list[str]]:
 def species_names(sightings: dict, fetch: Fetch, today: str) -> tuple[dict, list[str]]:
     scientific = sorted(s["scientific"] for s in sightings["species"])
     items = name_items(scientific, fetch)
+    if any(name in NAMED_UNDER for name in scientific):
+        older = name_items(sorted(NAMED_UNDER[name] for name in scientific if name in NAMED_UNDER), fetch)
+        items.update({name: older[NAMED_UNDER[name]] for name in scientific
+                      if NAMED_UNDER.get(name) in older})
     known = entities(sorted(items.values()), fetch)
     # Walk up the parent taxa (P171) as far as the family.
     ancestors: dict[str, dict] = {name: {} for name in items}
@@ -369,6 +382,9 @@ def species_names(sightings: dict, fetch: Fetch, today: str) -> tuple[dict, list
                 if rank in ranks:
                     ancestors[name][key] = {"item": entity["id"], **names_of(entity)}
     synonyms = synonym_names({name: known[item] for name, item in items.items()}, fetch)
+    for name, older in NAMED_UNDER.items():
+        if name in synonyms:
+            synonyms[name] = sorted({*synonyms[name], older} - {name})
     entries = {name: {"item": items[name], **names_of(known[items[name]]), "synonyms": synonyms[name],
                       **ancestors[name]}
                for name in scientific if name in items}

@@ -1717,21 +1717,67 @@
    }
   },
   "Carcharhinus perezii": {
-   "item": "Q116178309",
+   "item": "Q592165",
    "labels": {
-    "de": "Carcharhinus perezii",
+    "de": "Karibischer Riffhai",
     "en": "Carcharhinus perezii",
-    "es": "Carcharhinus perezii",
+    "es": "Carcharhinus perezi",
     "fr": "Carcharhinus perezii",
-    "it": "Carcharhinus perezii",
-    "nl": "Carcharhinus perezii",
-    "pt": "Carcharhinus perezii",
-    "pt-br": "Carcharhinus perezii",
-    "ru": "Carcharhinus perezii"
+    "id": "Hiu karang karibia",
+    "it": "Carcharhinus perezi",
+    "ja": "ペレスメジロザメ",
+    "ko": "카리브암초상어",
+    "nl": "Caribische rifhaai",
+    "pt": "Tubarão bico-fino",
+    "ru": "Carcharhinus perezii",
+    "sv": "Karibisk revhaj",
+    "zh": "佩氏真鲨",
+    "zh-cn": "佩氏真鲨",
+    "zh-hans": "佩氏真鲨"
    },
-   "common": {},
-   "aliases": {},
-   "synonyms": [],
+   "common": {
+    "en": [
+     "Caribbean reef shark",
+     "Caribbean Reef Shark"
+    ],
+    "es": [
+     "Cabeza Dura",
+     "Tiburón Coralino",
+     "Tiburón Piedrero"
+    ],
+    "fr": [
+     "Requin De Recif"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Carcharhinus perezii",
+     "Carcharhinus perezi"
+    ],
+    "en": [
+     "Caribbean reef shark",
+     "Carcharhinus perezi"
+    ],
+    "es": [
+     "Tiburón Coralino",
+     "Tiburón Piedrero",
+     "Cabeza Dura"
+    ],
+    "fr": [
+     "Carcharhinus perezi",
+     "Requin De Recif"
+    ],
+    "nl": [
+     "Carcharhinus perezii",
+     "Carcharhinus perezi"
+    ],
+    "ru": [
+     "Carcharhinus perezi"
+    ]
+   },
+   "synonyms": [
+    "Carcharhinus perezi"
+   ],
    "genus": {
     "item": "Q312359",
     "labels": {
@@ -4308,21 +4354,67 @@
    }
   },
   "Hypanus americanus": {
-   "item": "Q28927075",
+   "item": "Q469958",
    "labels": {
-    "de": "Hypanus americanus",
-    "en": "Hypanus americanus",
-    "es": "Hypanus americanus",
-    "fr": "Hypanus americanus",
-    "it": "Hypanus americanus",
-    "nl": "Hypanus americanus",
-    "pt": "Hypanus americanus",
-    "pt-br": "Hypanus americanus",
-    "ru": "Hypanus americanus"
+    "de": "Amerikanischer Stechrochen",
+    "en": "southern stingray",
+    "es": "Dasyatis americana",
+    "fr": "Dasyatis americana",
+    "it": "Dasyatis americana",
+    "ja": "アメリカアカエイ",
+    "nl": "Amerikaanse pijlstaartrog",
+    "pt": "Dasyatis americana",
+    "ru": "Американский хвостокол",
+    "sv": "Västindisk spjutrocka",
+    "zh": "南部鳐鱼",
+    "zh-hans": "南部鳐鱼"
    },
-   "common": {},
-   "aliases": {},
-   "synonyms": [],
+   "common": {
+    "en": [
+     "Southern stingray",
+     "Southern Stingray"
+    ],
+    "es": [
+     "Raya Americana",
+     "Raya Chucho",
+     "Raya-látigo Americana"
+    ],
+    "fr": [
+     "Pastenague Américaine"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Südlicher Stechrochen"
+    ],
+    "en": [
+     "Dasyatis americana",
+     "American stingray"
+    ],
+    "es": [
+     "Raya Americana",
+     "Raya Chucho",
+     "Raya-látigo Americana"
+    ],
+    "fr": [
+     "Pastenague américaine"
+    ],
+    "it": [
+     "pastinaca americana",
+     "pastinaca atlantica",
+     "trigone americano",
+     "trigone atlantico"
+    ],
+    "nl": [
+     "Dasyatis americana"
+    ],
+    "sv": [
+     "Pastenague Américaine"
+    ]
+   },
+   "synonyms": [
+    "Dasyatis americana"
+   ],
    "genus": {
     "item": "Q26903845",
     "labels": {
@@ -5057,91 +5149,136 @@
    }
   },
   "Mobula alfredi": {
-   "item": "Q46459944",
+   "item": "Q1620164",
    "labels": {
-    "de": "Mobula alfredi",
-    "en": "Mobula alfredi",
-    "es": "Mobula alfredi",
-    "fr": "Mobula alfredi",
-    "it": "Mobula alfredi",
+    "de": "Riffmanta",
+    "en": "reef manta ray",
+    "es": "Manta alfredi",
+    "fr": "Raie manta de récif",
+    "it": "Manta alfredi",
+    "ja": "ナンヨウマンタ",
     "nl": "Mobula alfredi",
-    "pt": "Mobula alfredi",
-    "pt-br": "Mobula alfredi",
-    "ru": "Mobula alfredi"
+    "pt": "Manta alfredi",
+    "ru": "Manta alfredi",
+    "sv": "Manta alfredi",
+    "zh": "珊瑚礁鬼蝠魟",
+    "zh-cn": "珊瑚礁鬼蝠魟",
+    "zh-hans": "珊瑚礁鬼蝠魟"
    },
-   "common": {},
-   "aliases": {},
-   "synonyms": [],
+   "common": {
+    "en": [
+     "Reef manta ray",
+     "Coastal Manta Ray",
+     "Inshore Manta Ray",
+     "Prince Alfred's Ray",
+     "Reef Manta Ray",
+     "Resident Manta Ray"
+    ],
+    "es": [
+     "Mantarraya de arrecife"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Manta alfredi",
+     "Mobula alfredi"
+    ],
+    "en": [
+     "Manta alfredi",
+     "Reef manta ray",
+     "Mobula alfredi"
+    ],
+    "es": [
+     "Mantarraya de arrecife"
+    ],
+    "fr": [
+     "Manta alfredi",
+     "raie manta d'Alfred",
+     "Mobula alfredi"
+    ],
+    "it": [
+     "manta della barriera corallina",
+     "manta del reef"
+    ],
+    "ja": [
+     "アルフレッドマンタ",
+     "マンタ"
+    ],
+    "zh": [
+     "鬼蝠魟"
+    ]
+   },
+   "synonyms": [
+    "Manta alfredi"
+   ],
    "genus": {
-    "item": "Q843653",
+    "item": "Q1536199",
     "labels": {
-     "de": "Mobularochen",
-     "en": "Mobula",
-     "es": "Mobula",
-     "fr": "Mobula",
-     "id": "Mobula",
-     "it": "Mobula",
-     "ja": "イトマキエイ属",
-     "ko": "쥐가오리속",
-     "nb": "Mobula",
-     "nl": "Mobula",
-     "pt": "Mobula",
-     "pt-br": "Mobula",
-     "ru": "Мобулы",
-     "sv": "Mobula",
-     "zh": "蝠鲼属",
-     "zh-cn": "蝠鲼属",
-     "zh-hans": "蝠鲼属"
+     "de": "Mantarochen",
+     "en": "Manta",
+     "es": "Manta",
+     "fr": "Manta",
+     "id": "Pari manta",
+     "it": "manta",
+     "ja": "マンタ",
+     "nl": "Manta",
+     "pt": "Manta",
+     "pt-br": "Manta",
+     "ru": "Манты",
+     "sv": "Manta",
+     "zh": "前口蝠鲼属",
+     "zh-cn": "前口蝠鲼属",
+     "zh-hans": "前口蝠鲼属"
     },
-    "common": {},
+    "common": {
+     "en": [
+      "Manta Ray"
+     ]
+    },
     "aliases": {
      "de": [
+      "Manta"
+     ],
+     "en": [
+      "manta rays",
       "Mobula"
      ],
      "it": [
-      "mobule",
-      "diavoli di mare"
+      "manta",
+      "mante"
      ],
-     "ru": [
-      "рогачи"
+     "zh": [
+      "蝠魟"
      ]
     }
    },
    "family": {
-    "item": "Q6629661",
+    "item": "Q16354702",
     "labels": {
-     "de": "Myliobatidae",
-     "en": "Myliobatidae",
-     "es": "Myliobatidae",
-     "fr": "Myliobatidae",
-     "id": "Pari elang",
-     "it": "Myliobatidae",
-     "ja": "トビエイ科",
-     "ko": "매가오리과",
-     "nb": "ørneskatefamilien",
-     "nl": "Adelaarsroggen",
-     "pt": "Myliobatidae",
-     "pt-br": "Myliobatidae",
-     "ru": "орляковые скаты",
-     "sv": "Örnrockor",
-     "zh": "鲼科",
-     "zh-cn": "鲼科",
-     "zh-hans": "鲼科"
+     "de": "Mobulidae",
+     "en": "Mobulidae",
+     "es": "Mobulidae",
+     "fr": "Mobulidae",
+     "id": "Mobulidae",
+     "it": "Mobulidae",
+     "ja": "イトマキエイ",
+     "ko": "쥐가오리과",
+     "nl": "Duivelsroggen",
+     "pt": "Mobulidae",
+     "pt-br": "Mobulidae",
+     "ru": "Mobulidae",
+     "sv": "Djävulsrockor",
+     "zh": "蝠鲼科",
+     "zh-cn": "蝠鲼科",
+     "zh-hans": "蝠鲼科"
     },
-    "common": {
-     "nb": [
-      "ørneskatefamilien"
-     ]
-    },
+    "common": {},
     "aliases": {
-     "en": [
-      "eagle rays"
+     "ja": [
+      "イトマキエイ科"
      ],
-     "nb": [
-      "Myliobatidae"
-     ],
-     "ru": [
-      "Myliobatidae"
+     "zh": [
+      "蝠鱝科"
      ]
     }
    }

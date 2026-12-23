@@ -74,7 +74,7 @@ for (const theme of ['light', 'dark']) {
     await expect(more).toBeVisible({ timeout: 20_000 });
     const box = await more.boundingBox();
     if (isMobile) await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-    else await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    else await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await expect(page.locator('.destination-popup-container .destination-popup-row').first()).toBeVisible({ timeout: 10_000 });
     await expect.poll(async () => {
       const layers = [
@@ -168,7 +168,7 @@ test.describe('markers are blurred away behind the glass', () => {
         await expect(more).toBeVisible({ timeout: 20_000 });
         const box = await more.boundingBox();
         if (isMobile) await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-        else await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        else await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
         const list = isMobile ? '.leaflet-popup.destination-popup-container' : '.destination-popup-container .leaflet-popup-content-wrapper';
         await expect(page.locator(`${list} .destination-popup-row, .destination-popup-container .destination-popup-row`).first()).toBeVisible({ timeout: 10_000 });
         await page.waitForTimeout(1500);
