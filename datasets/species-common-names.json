@@ -1,0 +1,8568 @@
+{
+ "schema": "species-common-names-v1",
+ "source": {
+  "name": "Wikidata",
+  "license": "CC0 1.0",
+  "fetched": "2026-12-22"
+ },
+ "species": {
+  "Aetobatus narinari": {
+   "item": "Q655565",
+   "labels": {
+    "de": "Gefleckter Adlerrochen",
+    "en": "spotted eagle ray",
+    "es": "Aetobatus narinari",
+    "fr": "Raie léopard",
+    "id": "Ikan pari elang tutul",
+    "it": "Aetobatus narinari",
+    "ja": "Aetobatus narinari",
+    "nl": "Gevlekte adelaarsrog",
+    "pt": "Raia-pintada",
+    "ru": "Пятнистый орляк",
+    "zh": "纳氏鹞鲼",
+    "zh-cn": "纳氏鹞鲼",
+    "zh-hans": "纳氏鹞鲼"
+   },
+   "common": {
+    "en": [
+     "Spotted eagle ray",
+     "Bonnetray",
+     "Maylan",
+     "Spotted Eagle Ray"
+    ],
+    "zh": [
+     "納氏鷂鱝",
+     "雪花鴨嘴燕魟",
+     "魴仔",
+     "燕仔魟",
+     "花燕子",
+     "烏燕仔魴",
+     "纳氏鹞鲼"
+    ]
+   },
+   "aliases": {
+    "en": [
+     "Aetobatus narinari"
+    ],
+    "es": [
+     "chucho",
+     "chucho pintado",
+     "raya jaspeada"
+    ],
+    "fr": [
+     "Aetobatus narinari",
+     "Aigle de mer-léopard"
+    ],
+    "it": [
+     "aquila di mare maculata"
+    ],
+    "ja": [
+     "スポッテッドイーグルレイ"
+    ],
+    "nl": [
+     "Aetobatus narinari"
+    ],
+    "zh": [
+     "雪花鴨嘴燕魟"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q2825690",
+    "labels": {
+     "de": "Aetobatus",
+     "en": "Aetobatus",
+     "es": "Aetobatus",
+     "fr": "Aetobatus",
+     "id": "Aetobatus",
+     "it": "Aetobatus",
+     "ja": "マダラトビエイ属",
+     "ko": "얼룩매가오리속",
+     "nl": "Aetobatus",
+     "pt": "Aetobatus",
+     "pt-br": "Aetobatus",
+     "ru": "Пятнистые орляки",
+     "sv": "Aetobatus",
+     "zh": "鹞鲼属",
+     "zh-cn": "鹞鲼属",
+     "zh-hans": "鹞鲼属"
+    },
+    "common": {},
+    "aliases": {
+     "de": [
+      "Aetobates",
+      "Aetobatis"
+     ],
+     "zh": [
+      "鷂鱝屬"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q26037069",
+    "labels": {
+     "de": "Aetobatidae",
+     "en": "Aetobatidae",
+     "es": "Aetobatidae",
+     "fr": "Aetobatidae",
+     "it": "Aetobatidae",
+     "ja": "マダラトビエイ科",
+     "nl": "Aetobatidae",
+     "pt": "Aetobatidae",
+     "pt-br": "Aetobatidae",
+     "ru": "Aetobatidae"
+    },
+    "common": {},
+    "aliases": {
+     "ja": [
+      "Aetobatidae"
+     ]
+    }
+   }
+  },
+  "Alopias vulpinus": {
+   "item": "Q618595",
+   "labels": {
+    "de": "Gemeiner Fuchshai",
+    "en": "common thresher",
+    "es": "Alopias vulpinus",
+    "fr": "Requin-renard commun",
+    "id": "Hiu rubah laut",
+    "it": "Alopias vulpinus",
+    "ja": "マオナガ",
+    "ko": "흰배환도상어",
+    "nb": "revehai",
+    "nl": "voshaai",
+    "pt": "Alopias vulpinus",
+    "pt-br": "Alopias vulpinus",
+    "ru": "Лисья акула",
+    "sv": "rävhaj",
+    "zh": "弧形長尾鯊",
+    "zh-cn": "细尾长尾鲨",
+    "zh-hans": "细尾长尾鲨"
+   },
+   "common": {
+    "de": [
+     "Fuchshai"
+    ],
+    "en": [
+     "Thresher shark",
+     "Common Thresher Shark",
+     "tresher shark, tresher"
+    ],
+    "es": [
+     "Zorro"
+    ],
+    "fr": [
+     "Renard",
+     "requin renard, renard de mer"
+    ],
+    "nb": [
+     "revehai"
+    ],
+    "nl": [
+     "voshaai"
+    ],
+    "zh": [
+     "狐鯊",
+     "弧形長尾鯊",
+     "長尾沙",
+     "狐鮫"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Gewöhnlicher Fuchshai",
+     "Alopias vulpinus",
+     "Drescherhai",
+     "Fuchshai"
+    ],
+    "en": [
+     "Alopias vulpinus",
+     "thresher shark"
+    ],
+    "es": [
+     "Zorro marino",
+     "Azotador",
+     "Tiburón azotador",
+     "Alopiidae",
+     "Tiburon azotador",
+     "Zorro"
+    ],
+    "fr": [
+     "Requin renard commun",
+     "Alopias vulpinus",
+     "Renard",
+     "requin renard, renard de mer"
+    ],
+    "it": [
+     "Pesce volpe"
+    ],
+    "nb": [
+     "Alopias vulpinus"
+    ],
+    "nl": [
+     "Zeevos",
+     "Alopias vulpinus"
+    ],
+    "ru": [
+     "Лисьи акулы",
+     "Alopias vulpinus",
+     "Морская лисица обыкновенная",
+     "Акула-лисица"
+    ],
+    "sv": [
+     "Alopias vulpinus"
+    ],
+    "zh": [
+     "狐鮫",
+     "狐形长尾鲨"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q627902",
+    "labels": {
+     "de": "Fuchshaie",
+     "fr": "Requin-renard",
+     "id": "Hiu tikus",
+     "ja": "オナガザメ",
+     "ko": "환도상어속",
+     "ru": "лисьи акулы",
+     "sv": "Rävhajar",
+     "zh": "長尾鯊屬",
+     "zh-cn": "長尾鯊屬",
+     "zh-hans": "长尾鲨属"
+    },
+    "common": {},
+    "aliases": {
+     "de": [
+      "Fuchshai"
+     ],
+     "en": [
+      "thresher shark"
+     ],
+     "id": [
+      "Hiu monyet",
+      "Alopiidae"
+     ],
+     "zh": [
+      "长尾鲨",
+      "狐鮫屬",
+      "长尾鲨科",
+      "长尾鲨属"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q17280257",
+    "labels": {
+     "de": "Alopiidae",
+     "en": "Alopiidae",
+     "es": "Alopiidae",
+     "fr": "Alopiidae",
+     "it": "Alopiidae",
+     "nb": "revehaier",
+     "nl": "voshaaien",
+     "pt": "Alopiidae",
+     "ru": "лисьи акулы",
+     "zh": "长尾鲨科",
+     "zh-cn": "長尾鯊科",
+     "zh-hans": "长尾鲨科"
+    },
+    "common": {
+     "nb": [
+      "revehaifamilien"
+     ]
+    },
+    "aliases": {
+     "es": [
+      "tiburón zorro",
+      "tiburones zorro"
+     ],
+     "nb": [
+      "revehaifamilien"
+     ],
+     "nl": [
+      "Alopiidae"
+     ],
+     "ru": [
+      "Alopiidae"
+     ],
+     "zh": [
+      "狐鯊科"
+     ]
+    }
+   }
+  },
+  "Antennarius commerson": {
+   "item": "Q1115448",
+   "labels": {
+    "de": "Commersons Anglerfisch",
+    "en": "Commerson's frogfish",
+    "es": "Antennarius commerson",
+    "fr": "Antennarius commerson",
+    "id": "Antennarius commerson",
+    "it": "Antennarius commerson",
+    "ja": "オオモンカエルアンコウ",
+    "nl": "Antennarius commerson",
+    "pt": "Peixe-sapo-gigante",
+    "pt-br": "Peixe-sapo-gigante",
+    "ru": "Antennarius commerson",
+    "sv": "Antennarius commerson",
+    "zh": "康氏躄鱼",
+    "zh-cn": "康氏躄鱼"
+   },
+   "common": {},
+   "aliases": {
+    "de": [
+     "Antennarius commerson",
+     "Riesen-Anglerfisch",
+     "Antennarius commersoni",
+     "Antennarius commersonii"
+    ],
+    "en": [
+     "Antennarius commerson"
+    ],
+    "es": [
+     "Ranisapo de Commerson"
+    ],
+    "fr": [
+     "Antennarius commersonii",
+     "Antennarius Commersoni",
+     "Antennaire géant",
+     "Grenouille de Commerson"
+    ],
+    "pt": [
+     "Antennarius commerson"
+    ],
+    "pt-br": [
+     "Antennarius commerson"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q737422",
+    "labels": {
+     "de": "Antennarius",
+     "en": "Antennarius",
+     "es": "Antennarius",
+     "fr": "Antennarius",
+     "it": "Antennarius",
+     "nl": "Antennarius",
+     "pt": "Antennarius",
+     "pt-br": "Antennarius",
+     "ru": "бородавчатые рыбы-клоуны",
+     "sv": "Antennarius",
+     "zh": "躄鱼属",
+     "zh-cn": "躄魚屬",
+     "zh-hans": "躄鱼属"
+    },
+    "common": {},
+    "aliases": {
+     "ru": [
+      "Antennarius"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q540454",
+    "labels": {
+     "de": "Anglerfische",
+     "en": "Antennariidae",
+     "es": "Antennariidae",
+     "fr": "Antennariidae",
+     "id": "Ikan kodok",
+     "it": "Antennariidae",
+     "ja": "カエルアンコウ科",
+     "ko": "씬벵이과",
+     "nb": "sargassoulker",
+     "nl": "Antennariidae",
+     "pt": "Antennariidae",
+     "pt-br": "Antennariidae",
+     "ru": "клоуновые",
+     "sv": "Antennariidae",
+     "zh": "躄魚科",
+     "zh-cn": "躄鱼科",
+     "zh-hans": "躄鱼科"
+    },
+    "common": {
+     "nb": [
+      "sargassoulkefamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Fühlerfische",
+      "Antennariidae",
+      "Fühlerfisch"
+     ],
+     "en": [
+      "frogfish family"
+     ],
+     "es": [
+      "Sapo (pez)",
+      "Ranisapo"
+     ],
+     "fr": [
+      "Antennariidés",
+      "Poisson grenouille"
+     ],
+     "id": [
+      "Antennariidae"
+     ],
+     "ja": [
+      "イザリウオ",
+      "カエルアンコウ",
+      "イザリウオ科",
+      "Antennariidae"
+     ],
+     "nb": [
+      "Sargassoulkefamilien",
+      "Antennariidae"
+     ],
+     "ru": [
+      "Antennariidae",
+      "морские клоуны"
+     ],
+     "zh": [
+      "躄鱼"
+     ]
+    }
+   }
+  },
+  "Arctocephalus pusillus": {
+   "item": "Q466597",
+   "labels": {
+    "de": "Südafrikanischer Seebär",
+    "en": "Brown Fur Seal",
+    "es": "Arctocephalus pusillus",
+    "fr": "Otarie à fourrure d'Afrique du Sud",
+    "id": "Arctocephalus pusillus",
+    "it": "Arctocephalus pusillus",
+    "ja": "ミナミアフリカオットセイ",
+    "ko": "갈색물개",
+    "nb": "sørafrikansk pelssel",
+    "nl": "Kaapse pelsrob",
+    "pt": "Lobo-marinho-australiano",
+    "pt-br": "Lobo-marinho-australiano",
+    "ru": "Капский морской котик",
+    "sv": "Sydafrikansk pälssäl",
+    "zh": "非洲毛皮海狮",
+    "zh-cn": "非洲毛皮海狮",
+    "zh-hans": "非洲毛皮海狮"
+   },
+   "common": {
+    "de": [
+     "Südafrikanischer Seebär"
+    ],
+    "en": [
+     "Brown fur seal",
+     "Afro-Australian Fur Seal",
+     "Australian Fur Seal",
+     "Brown Fur Seal",
+     "Cape Fur Seal",
+     "South African Fur Seal"
+    ],
+    "es": [
+     "lobo marino australiano",
+     "lobo marino surafricano"
+    ],
+    "fr": [
+     "Arctocéphale d'Afrique du Sud"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Zwergseebär",
+     "Arctocephalus pusillus"
+    ],
+    "en": [
+     "Arctocephalus pusillus",
+     "Cape fur seal",
+     "South African fur seal",
+     "Australian fur seal"
+    ],
+    "es": [
+     "Lobo marino australiano"
+    ],
+    "fr": [
+     "Otarie d'Afrique du Sud",
+     "Arctocephalus pusillus",
+     "Otarie a fourrure d'Afrique du Sud",
+     "Arctocéphale d'Afrique du Sud"
+    ],
+    "it": [
+     "Otaria orsina del Capo",
+     "otaria orsina sudafricana",
+     "otaria orsina australiana"
+    ],
+    "ja": [
+     "ケープ毛アザラシ"
+    ],
+    "nb": [
+     "Sør-afrikansk pelssel",
+     "Arctocephalus pusillus",
+     "Sydafrikansk pelssel",
+     "Syd-afrikansk pelssel"
+    ],
+    "nl": [
+     "Kaapse zeebeer",
+     "Dwergzeebeer",
+     "Arctocephalus pusillus",
+     "Dwergpelsrob",
+     "Zuid-Afrikaanse zeebeer",
+     "West-Australische pelsrob",
+     "Zuid-Afrikaanse pelsrob"
+    ],
+    "pt": [
+     "Arctocephalus pusillus"
+    ],
+    "ru": [
+     "Южноафриканский морской котик",
+     "Arctocephalus pusillus"
+    ],
+    "sv": [
+     "Arctocephalus pusillus"
+    ],
+    "zh": [
+     "南非海狗"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q776652",
+    "labels": {
+     "de": "Südliche Seebären",
+     "en": "Arctocephalus",
+     "es": "Arctocephalus",
+     "fr": "Arctocephalus",
+     "id": "Arctocephalus",
+     "it": "Arctocephalus",
+     "ja": "ミナミオットセイ属",
+     "ko": "남방물개속",
+     "nb": "sørlige pelsseler",
+     "nl": "Arctocephalus",
+     "pt": "Lobo-marinho",
+     "pt-br": "Arctocephalus",
+     "ru": "Южные морские котики",
+     "sv": "Arctocephalus",
+     "zh": "毛皮海狮属",
+     "zh-cn": "毛皮海狮属",
+     "zh-hans": "毛皮海狮属"
+    },
+    "common": {},
+    "aliases": {
+     "de": [
+      "Südlicher Seebär",
+      "Arctocephalus"
+     ],
+     "fr": [
+      "Otarie à fourrure"
+     ],
+     "nl": [
+      "Zuidelijke zeeberen"
+     ],
+     "pt": [
+      "Arctocephalus"
+     ],
+     "ru": [
+      "Arctocephalus"
+     ],
+     "zh": [
+      "南海狗属",
+      "南海狮属"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q26700",
+    "labels": {
+     "de": "Ohrenrobben",
+     "en": "Otariidae",
+     "es": "Otariidae",
+     "fr": "otarie",
+     "id": "Anjing laut bertelinga",
+     "it": "Otariidae",
+     "ja": "アシカ科",
+     "ko": "바다사자과",
+     "nb": "øreselfamilien",
+     "nl": "oorrobben",
+     "pt": "Otariidae",
+     "pt-br": "Otariidae",
+     "ru": "ушастые тюлени",
+     "sv": "öronsälar",
+     "zh": "海獅科",
+     "zh-cn": "海狮科",
+     "zh-hans": "海狮科"
+    },
+    "common": {},
+    "aliases": {
+     "de": [
+      "Seebären",
+      "Pelzrobbe",
+      "Ohrenrobbe",
+      "Otariidae"
+     ],
+     "en": [
+      "eared seal family",
+      "eared seals",
+      "otariids"
+     ],
+     "es": [
+      "Otarido",
+      "Otáridos",
+      "Otaridos",
+      "Foca Otario",
+      "Otárido",
+      "Otario"
+     ],
+     "fr": [
+      "Otariidés",
+      "Otariidé",
+      "Otariidae"
+     ],
+     "it": [
+      "Leone marino",
+      "Otaridi",
+      "Otaria"
+     ],
+     "ko": [
+      "강치과"
+     ],
+     "nb": [
+      "Sjøløver",
+      "Pelssel",
+      "Otariidae",
+      "Øreseler"
+     ],
+     "nl": [
+      "Oorrob",
+      "Otariidae",
+      "Zeeleeuwachtigen"
+     ],
+     "ru": [
+      "Otariidae",
+      "сивучёвые",
+      "ушатые тюлени",
+      "ушастый тюлень"
+     ],
+     "sv": [
+      "Sjöleon",
+      "Sjölejon",
+      "Pälssäl",
+      "Pälssälar",
+      "Öron sälar",
+      "Otariidae"
+     ]
+    }
+   }
+  },
+  "Bolbometopon muricatum": {
+   "item": "Q2343773",
+   "labels": {
+    "de": "Büffelkopf-Papageifisch",
+    "en": "Bolbometopon muricatum",
+    "es": "Bolbometopon muricatum",
+    "fr": "Bolbometopon muricatum",
+    "id": "Bayan benjol hijau",
+    "it": "Bolbometopon muricatum",
+    "ja": "カンムリブダイ",
+    "nl": "Bultkoppapegaaivis",
+    "pt": "Bolbometopon",
+    "ru": "Зелёная шишколобая рыба-попугай",
+    "sv": "Bolbometopon muricatum",
+    "zh": "隆頭鸚哥魚",
+    "zh-cn": "隆头鹦哥鱼",
+    "zh-hans": "隆头鹦哥鱼"
+   },
+   "common": {
+    "en": [
+     "Humphead parrotfish",
+     "Bumphead Parrotfish",
+     "Double-headed Parrotfish",
+     "Green Humphead Parrotfish",
+     "Humphead Parrotfish"
+    ],
+    "es": [
+     "Loro Cototo Verde"
+    ],
+    "fr": [
+     "Filambase",
+     "Perroquet À Bosse",
+     "Perroquet Bossu Vert"
+    ],
+    "zh": [
+     "隆頭鸚哥魚",
+     "駝峰大鸚嘴魚",
+     "鸚哥",
+     "驼峰大鹦嘴鱼"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Bolbometopon muricatum"
+    ],
+    "en": [
+     "green humphead parrotfish",
+     "Humphead parrotfish",
+     "bumphead parrotfish"
+    ],
+    "es": [
+     "Loro cototo verde"
+    ],
+    "fr": [
+     "Poisson-Perroquet à Bosse",
+     "Poisson-Perroquet Bison",
+     "Filambase",
+     "Perroquet À Bosse",
+     "Perroquet Bossu Vert"
+    ],
+    "it": [
+     "Pesce Rinoceronte",
+     "Pesce Pappagallo Gigante"
+    ],
+    "nl": [
+     "Bulbometopon muricatum",
+     "Bolbometopon muricatum",
+     "Callyodon muricatus",
+     "Bolbometopon muricatus",
+     "Bolbometopon muricantum",
+     "Scarus muricatus",
+     "Bulbometopon muricatus"
+    ],
+    "ru": [
+     "Шишколобый болбометопон",
+     "Шишколобые рыбы-попугаи",
+     "Bolbometopon muricatum"
+    ],
+    "zh": [
+     "驼峰大鹦嘴鱼"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q17166605",
+    "labels": {
+     "de": "Bolbometopon",
+     "en": "Bolbometopon",
+     "es": "Bolbometopon",
+     "fr": "Bolbometopon",
+     "it": "Bolbometopon",
+     "nl": "Bolbometopon",
+     "pt": "Bolbometopon",
+     "ru": "Bolbometopon"
+    },
+    "common": {},
+    "aliases": {}
+   },
+   "family": {
+    "item": "Q208722",
+    "labels": {
+     "de": "Lippfische",
+     "en": "Labridae",
+     "es": "Labridae",
+     "fr": "Labridae",
+     "id": "Ikan Wrasse",
+     "it": "Labridae",
+     "ja": "ベラ",
+     "ko": "놀래기과",
+     "nb": "leppefisker",
+     "nl": "lipvissen",
+     "pt": "Labridae",
+     "pt-br": "Labridae",
+     "ru": "Губановые",
+     "sv": "Läppfiskar",
+     "zh": "隆头鱼科",
+     "zh-cn": "隆头鱼科",
+     "zh-hans": "隆头鱼科"
+    },
+    "common": {
+     "nb": [
+      "leppefiskfamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Lippfisch",
+      "Labridae"
+     ],
+     "en": [
+      "the wrasses"
+     ],
+     "es": [
+      "Lábrido",
+      "Labrido"
+     ],
+     "fr": [
+      "Labridé",
+      "Labridés"
+     ],
+     "id": [
+      "Labridae"
+     ],
+     "it": [
+      "Labridi"
+     ],
+     "ja": [
+      "遍羅",
+      "ベラ科"
+     ],
+     "nb": [
+      "Labridae",
+      "Leppefiskfamilien",
+      "Leppefisk",
+      "Berggyltfamilien"
+     ],
+     "nl": [
+      "Labridae"
+     ],
+     "pt": [
+      "Labrídeos",
+      "Bodião"
+     ],
+     "ru": [
+      "Labridae"
+     ],
+     "sv": [
+      "Snultror",
+      "Snultra",
+      "Labridae",
+      "Gyltor"
+     ]
+    }
+   }
+  },
+  "Carcharhinus amblyrhynchos": {
+   "item": "Q163523",
+   "labels": {
+    "de": "Grauer Riffhai",
+    "en": "Grey reef shark",
+    "es": "Carcharhinus amblyrhynchos",
+    "fr": "Requin dagsit",
+    "id": "Hiu karang abu-abu",
+    "it": "Carcharhinus amblyrhynchos",
+    "ja": "オグロメジロザメ",
+    "ko": "산호상어",
+    "nl": "Grijze rifhaai",
+    "pt": "Tubarão-cinzento-dos-recifes",
+    "pt-br": "Carcharhinus amblyrhynchos",
+    "ru": "Темнопёрая серая акула",
+    "sv": "Grå revhaj",
+    "zh": "黑尾真鲨",
+    "zh-cn": "黑尾真鲨",
+    "zh-hans": "黑尾真鲨"
+   },
+   "common": {
+    "en": [
+     "Grey reef shark",
+     "Gray Reef Shark",
+     "Grey Reef Shark"
+    ],
+    "fr": [
+     "Requin gris de récif"
+    ],
+    "zh": [
+     "鈍吻真鯊",
+     "黑印真鯊",
+     "大沙",
+     "黑印白眼鮫",
+     "黑尾真鯊",
+     "灰礁鯊"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Carcharhinus amblyrhynchos"
+    ],
+    "en": [
+     "grey reef shark",
+     "gray reef shark"
+    ],
+    "fr": [
+     "Carcharhinus amblyrhynchos",
+     "Requin gris de récif"
+    ],
+    "nl": [
+     "Carcharhinus amblyrhynchos",
+     "de ongevaarlijke rifhaai"
+    ],
+    "pt": [
+     "Carcharhinus amblyrhynchos"
+    ],
+    "zh": [
+     "钝吻真鲨"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q312359",
+    "labels": {
+     "ja": "メジロザメ属",
+     "ko": "흉상어속",
+     "ru": "Серые акулы",
+     "zh": "真鲨属",
+     "zh-cn": "真鯊屬",
+     "zh-hans": "真鲨属"
+    },
+    "common": {},
+    "aliases": {}
+   },
+   "family": {
+    "item": "Q48191",
+    "labels": {
+     "de": "Requiemhaie",
+     "en": "Carcharhinidae",
+     "ja": "メジロザメ科",
+     "ko": "흉상어과",
+     "nb": "blåhaifamilien",
+     "nl": "requiemhaaien",
+     "ru": "Серые акулы",
+     "sv": "gråhajar",
+     "zh": "真鲨科",
+     "zh-cn": "真鲨科",
+     "zh-hans": "真鲨科"
+    },
+    "common": {
+     "nb": [
+      "blåhaifamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Grauhaie (Carcharhinidae)",
+      "Grauhaie Carcharhinidae",
+      "Menschenhaie Carcharhinidae",
+      "Grundhaie Carcharhinidae"
+     ],
+     "en": [
+      "requiem sharks"
+     ],
+     "es": [
+      "Tiburon réquiem",
+      "Tiburón réquiem",
+      "Tiburón requiem",
+      "Tiburon requiem"
+     ],
+     "fr": [
+      "Carcharhinidé",
+      "Carcharhinidés"
+     ],
+     "nl": [
+      "Requiemhaai"
+     ],
+     "pt": [
+      "Carcharrinídeos"
+     ],
+     "zh": [
+      "真鲨"
+     ]
+    }
+   }
+  },
+  "Carcharhinus falciformis": {
+   "item": "Q252029",
+   "labels": {
+    "de": "Seidenhai",
+    "en": "silky shark",
+    "es": "Carcharhinus falciformis",
+    "fr": "Carcharhinus falciformis",
+    "id": "Hiu Sutra",
+    "it": "Carcharhinus falciformis",
+    "ja": "クロトガリザメ",
+    "ko": "미흑점상어",
+    "nl": "Zijdehaai",
+    "pt": "Carcharhinus falciformis",
+    "pt-br": "Carcharhinus falciformis",
+    "ru": "Шёлковая акула",
+    "sv": "Silkeshaj",
+    "zh": "平滑真鲨",
+    "zh-cn": "平滑真鲨",
+    "zh-hans": "平滑真鲨"
+   },
+   "common": {
+    "en": [
+     "Silky shark",
+     "Silky Shark"
+    ],
+    "zh": [
+     "鐮狀真鯊",
+     "大沙",
+     "平滑白眼鮫",
+     "鯊條",
+     "圓頭鯊"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Carcharhinus falciformis"
+    ],
+    "en": [
+     "Carcharhinus falciformis"
+    ],
+    "id": [
+     "Carcharhinus falciformis"
+    ],
+    "nl": [
+     "Carcharhinus falciformis"
+    ],
+    "pt": [
+     "tubarão-seda"
+    ],
+    "ru": [
+     "Carcharhinus falciformis"
+    ],
+    "sv": [
+     "Carcharhinus falciformis"
+    ],
+    "zh": [
+     "鐮狀真鯊"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q312359",
+    "labels": {
+     "ja": "メジロザメ属",
+     "ko": "흉상어속",
+     "ru": "Серые акулы",
+     "zh": "真鲨属",
+     "zh-cn": "真鯊屬",
+     "zh-hans": "真鲨属"
+    },
+    "common": {},
+    "aliases": {}
+   },
+   "family": {
+    "item": "Q48191",
+    "labels": {
+     "de": "Requiemhaie",
+     "en": "Carcharhinidae",
+     "ja": "メジロザメ科",
+     "ko": "흉상어과",
+     "nb": "blåhaifamilien",
+     "nl": "requiemhaaien",
+     "ru": "Серые акулы",
+     "sv": "gråhajar",
+     "zh": "真鲨科",
+     "zh-cn": "真鲨科",
+     "zh-hans": "真鲨科"
+    },
+    "common": {
+     "nb": [
+      "blåhaifamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Grauhaie (Carcharhinidae)",
+      "Grauhaie Carcharhinidae",
+      "Menschenhaie Carcharhinidae",
+      "Grundhaie Carcharhinidae"
+     ],
+     "en": [
+      "requiem sharks"
+     ],
+     "es": [
+      "Tiburon réquiem",
+      "Tiburón réquiem",
+      "Tiburón requiem",
+      "Tiburon requiem"
+     ],
+     "fr": [
+      "Carcharhinidé",
+      "Carcharhinidés"
+     ],
+     "nl": [
+      "Requiemhaai"
+     ],
+     "pt": [
+      "Carcharrinídeos"
+     ],
+     "zh": [
+      "真鲨"
+     ]
+    }
+   }
+  },
+  "Carcharhinus galapagensis": {
+   "item": "Q83722",
+   "labels": {
+    "de": "Galapagoshai",
+    "en": "Galapagos shark",
+    "es": "Carcharhinus galapagensis",
+    "fr": "Requin des Galapagos",
+    "id": "Hiu galapagos",
+    "it": "Carcharhinus galapagensis",
+    "ja": "ガラパゴスザメ",
+    "ko": "갈라파고스상어",
+    "nl": "Galapagoshaai",
+    "pt": "Tubarão-das-galápagos",
+    "ru": "Галапагосская акула",
+    "sv": "Galapagoshaj",
+    "zh": "加拉帕戈斯真鲨",
+    "zh-cn": "加拉帕戈斯真鲨",
+    "zh-hans": "直翅真鲨"
+   },
+   "common": {
+    "en": [
+     "Galapagos shark",
+     "Galapagos Shark"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Carcharhinus galapagensis"
+    ],
+    "en": [
+     "Carcharhinus galapagensis"
+    ],
+    "es": [
+     "Tiburón de Galápagos",
+     "Tiburon de Galapagos"
+    ],
+    "fr": [
+     "Carcharhinus galapagensis",
+     "Requin de Galapagos"
+    ],
+    "it": [
+     "Squalo delle Galapagos"
+    ],
+    "nl": [
+     "Carcharhinus galapagensis"
+    ],
+    "pt": [
+     "Carcharhinus galapagensis",
+     "Tubarão de galápagos",
+     "Tubarão-de-galápagos"
+    ],
+    "ru": [
+     "Carcharhinus galapagensis"
+    ],
+    "sv": [
+     "Carcharhinus galapagensis"
+    ],
+    "zh": [
+     "加拉帕戈斯鲨鱼"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q312359",
+    "labels": {
+     "ja": "メジロザメ属",
+     "ko": "흉상어속",
+     "ru": "Серые акулы",
+     "zh": "真鲨属",
+     "zh-cn": "真鯊屬",
+     "zh-hans": "真鲨属"
+    },
+    "common": {},
+    "aliases": {}
+   },
+   "family": {
+    "item": "Q48191",
+    "labels": {
+     "de": "Requiemhaie",
+     "en": "Carcharhinidae",
+     "ja": "メジロザメ科",
+     "ko": "흉상어과",
+     "nb": "blåhaifamilien",
+     "nl": "requiemhaaien",
+     "ru": "Серые акулы",
+     "sv": "gråhajar",
+     "zh": "真鲨科",
+     "zh-cn": "真鲨科",
+     "zh-hans": "真鲨科"
+    },
+    "common": {
+     "nb": [
+      "blåhaifamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Grauhaie (Carcharhinidae)",
+      "Grauhaie Carcharhinidae",
+      "Menschenhaie Carcharhinidae",
+      "Grundhaie Carcharhinidae"
+     ],
+     "en": [
+      "requiem sharks"
+     ],
+     "es": [
+      "Tiburon réquiem",
+      "Tiburón réquiem",
+      "Tiburón requiem",
+      "Tiburon requiem"
+     ],
+     "fr": [
+      "Carcharhinidé",
+      "Carcharhinidés"
+     ],
+     "nl": [
+      "Requiemhaai"
+     ],
+     "pt": [
+      "Carcharrinídeos"
+     ],
+     "zh": [
+      "真鲨"
+     ]
+    }
+   }
+  },
+  "Carcharhinus leucas": {
+   "item": "Q190469",
+   "labels": {
+    "de": "Bullenhai",
+    "en": "Carcharhinus leucas",
+    "es": "Carcharhinus leucas",
+    "fr": "Requin-bouledogue",
+    "id": "Hiu banteng",
+    "it": "Carcharhinus leucas",
+    "ja": "オオメジロザメ",
+    "ko": "황소상어",
+    "nb": "oksehai",
+    "nl": "Stierhaai",
+    "pt": "tubarão-cabeça-chata",
+    "pt-br": "Carcharhinus leucas",
+    "ru": "Тупорылая акула",
+    "sv": "tjurhaj",
+    "zh": "公牛鯊",
+    "zh-cn": "公牛鲨",
+    "zh-hans": "公牛鲨"
+   },
+   "common": {
+    "de": [
+     "Bullenhai"
+    ],
+    "en": [
+     "Bull shark",
+     "Bull Shark"
+    ],
+    "zh": [
+     "低鰭真鯊",
+     "低鰭真鯊(公牛真鯊)",
+     "大沙",
+     "公牛白眼鮫",
+     "公牛真鯊"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Stierhai",
+     "Carcharhinus leucas",
+     "Gemeiner Grundhai",
+     "Sambesihai",
+     "Sandrasischer Ahrabianhai"
+    ],
+    "en": [
+     "Bull shark",
+     "Zambezi shark",
+     "Nicaragua shark",
+     "Bolivian shark"
+    ],
+    "es": [
+     "Jaqueton toro",
+     "Jaquetón toro",
+     "Carcharinus leucas",
+     "Tiburón boliviano",
+     "Super bolivia"
+    ],
+    "fr": [
+     "Requin chasseur",
+     "Carcharhinus leucas",
+     "Requin bouledogue",
+     "Requin du Zambèze"
+    ],
+    "it": [
+     "Squalo leuca",
+     "Carcarino",
+     "Squalo dello Zambesi"
+    ],
+    "ja": [
+     "ウシザメ"
+    ],
+    "ko": [
+     "잠베지 상어",
+     "니카라과 상어"
+    ],
+    "nb": [
+     "Hvor lever oksehodehai",
+     "Carcharhinus leucas",
+     "Oksehodehaier",
+     "Oksehodehai"
+    ],
+    "nl": [
+     "Atlantische grondhaai",
+     "Carcharhinus leucas",
+     "Grondhaai"
+    ],
+    "pt": [
+     "Carcharhinus leucas",
+     "tubarão-buldogue"
+    ],
+    "ru": [
+     "Carcharhinus leucas",
+     "Бычья акула"
+    ],
+    "sv": [
+     "Carcharhinus leucas",
+     "Nicaraguahaj"
+    ],
+    "zh": [
+     "白真鯊",
+     "牛鲨",
+     "低鰭真鯊",
+     "公牛白眼鮫",
+     "公牛真鲨"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q312359",
+    "labels": {
+     "ja": "メジロザメ属",
+     "ko": "흉상어속",
+     "ru": "Серые акулы",
+     "zh": "真鲨属",
+     "zh-cn": "真鯊屬",
+     "zh-hans": "真鲨属"
+    },
+    "common": {},
+    "aliases": {}
+   },
+   "family": {
+    "item": "Q48191",
+    "labels": {
+     "de": "Requiemhaie",
+     "en": "Carcharhinidae",
+     "ja": "メジロザメ科",
+     "ko": "흉상어과",
+     "nb": "blåhaifamilien",
+     "nl": "requiemhaaien",
+     "ru": "Серые акулы",
+     "sv": "gråhajar",
+     "zh": "真鲨科",
+     "zh-cn": "真鲨科",
+     "zh-hans": "真鲨科"
+    },
+    "common": {
+     "nb": [
+      "blåhaifamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Grauhaie (Carcharhinidae)",
+      "Grauhaie Carcharhinidae",
+      "Menschenhaie Carcharhinidae",
+      "Grundhaie Carcharhinidae"
+     ],
+     "en": [
+      "requiem sharks"
+     ],
+     "es": [
+      "Tiburon réquiem",
+      "Tiburón réquiem",
+      "Tiburón requiem",
+      "Tiburon requiem"
+     ],
+     "fr": [
+      "Carcharhinidé",
+      "Carcharhinidés"
+     ],
+     "nl": [
+      "Requiemhaai"
+     ],
+     "pt": [
+      "Carcharrinídeos"
+     ],
+     "zh": [
+      "真鲨"
+     ]
+    }
+   }
+  },
+  "Carcharhinus longimanus": {
+   "item": "Q318090",
+   "labels": {
+    "de": "Weißspitzen-Hochseehai",
+    "en": "oceanic whitetip shark",
+    "es": "Carcharhinus longimanus",
+    "fr": "Requin longimane",
+    "id": "Hiu koboi",
+    "it": "Carcharhinus longimanus",
+    "ja": "ヨゴレ",
+    "ko": "장완흉상어",
+    "nb": "hvitfinnehai",
+    "nl": "Oceanische witpunthaai",
+    "pt": "Galha-branca-oceânico",
+    "pt-br": "Tubarão-galha-branca-oceânico",
+    "ru": "Длиннокрылая акула",
+    "sv": "årfenhaj",
+    "zh": "长鳍真鲨",
+    "zh-cn": "长鳍真鲨",
+    "zh-hans": "长鳍真鲨"
+   },
+   "common": {
+    "en": [
+     "Crow de brass star",
+     "Oceanic Whitetip Shark",
+     "Whitetip Oceanic Shark",
+     "White-tipped Shark",
+     "Whitetip Shark"
+    ],
+    "es": [
+     "Tiburón Oceanico"
+    ],
+    "fr": [
+     "Requin Océanique"
+    ],
+    "zh": [
+     "長鰭真鯊",
+     "大沙",
+     "污斑白眼鮫"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Hochsee-Weißflossenhai",
+     "Carcharhinus longimanus",
+     "Requin Océanique"
+    ],
+    "en": [
+     "Carcharhinus longimanus"
+    ],
+    "es": [
+     "Tiburón Oceanico",
+     "Tiburon oceanico de puntas blancas",
+     "Tiburón oceanico de punta blanca",
+     "Tiburon oceanico",
+     "Tiburón oceanico de puntas blancas",
+     "Tiburón oceánico de puntas blancas",
+     "Tiburón oceánico de punta blanca",
+     "Tiburon oceánico",
+     "Jaquetón de ley",
+     "Tiburón Oceánico",
+     "Tiburon oceánico de puntas blancas",
+     "Tiburon oceánico de punta blanca",
+     "Tiburon oceanico de punta blanca",
+     "Jaqueton de ley"
+    ],
+    "fr": [
+     "Requin canal",
+     "Requin océanique",
+     "Requin à aileron blanc",
+     "Carcharhinus longimanus",
+     "Requin à nageoires rondes",
+     "Requin à pointes"
+    ],
+    "id": [
+     "Carcharhinus longimanus"
+    ],
+    "it": [
+     "Squalo longimanus"
+    ],
+    "ja": [
+     "ヨゴレザメ"
+    ],
+    "nb": [
+     "hvitfinnet hai"
+    ],
+    "nl": [
+     "Carcharhinus longimanus",
+     "Witpunthaai"
+    ],
+    "pt": [
+     "Tubarão-de-galha-branca-oceânico"
+    ],
+    "pt-br": [
+     "Carcharhinus longimanus"
+    ],
+    "ru": [
+     "Longimanus",
+     "Лонгиманус",
+     "Carcharhinus longimanus"
+    ],
+    "sv": [
+     "Carcharias obtusus",
+     "Carcharhinus longimanus",
+     "Vitspetsig oceanhaj",
+     "Vitfenad oceanhaj",
+     "Carcharhinus maou",
+     "Vitfenig Oceanhaj",
+     "Squalus longimanus",
+     "Pterolamiops magnipinnis",
+     "Pterolamiops budkeri",
+     "Carcharias insularum",
+     "Requin Océanique"
+    ],
+    "zh": [
+     "遠洋白鰭鯊",
+     "污斑白眼鮫"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q312359",
+    "labels": {
+     "ja": "メジロザメ属",
+     "ko": "흉상어속",
+     "ru": "Серые акулы",
+     "zh": "真鲨属",
+     "zh-cn": "真鯊屬",
+     "zh-hans": "真鲨属"
+    },
+    "common": {},
+    "aliases": {}
+   },
+   "family": {
+    "item": "Q48191",
+    "labels": {
+     "de": "Requiemhaie",
+     "en": "Carcharhinidae",
+     "ja": "メジロザメ科",
+     "ko": "흉상어과",
+     "nb": "blåhaifamilien",
+     "nl": "requiemhaaien",
+     "ru": "Серые акулы",
+     "sv": "gråhajar",
+     "zh": "真鲨科",
+     "zh-cn": "真鲨科",
+     "zh-hans": "真鲨科"
+    },
+    "common": {
+     "nb": [
+      "blåhaifamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Grauhaie (Carcharhinidae)",
+      "Grauhaie Carcharhinidae",
+      "Menschenhaie Carcharhinidae",
+      "Grundhaie Carcharhinidae"
+     ],
+     "en": [
+      "requiem sharks"
+     ],
+     "es": [
+      "Tiburon réquiem",
+      "Tiburón réquiem",
+      "Tiburón requiem",
+      "Tiburon requiem"
+     ],
+     "fr": [
+      "Carcharhinidé",
+      "Carcharhinidés"
+     ],
+     "nl": [
+      "Requiemhaai"
+     ],
+     "pt": [
+      "Carcharrinídeos"
+     ],
+     "zh": [
+      "真鲨"
+     ]
+    }
+   }
+  },
+  "Carcharhinus melanopterus": {
+   "item": "Q726384",
+   "labels": {
+    "de": "Schwarzspitzen-Riffhai",
+    "en": "Blacktip reef shark",
+    "es": "Carcharhinus melanopterus",
+    "fr": "Requin à pointes noires",
+    "id": "Hiu Karang Sirip Hitam",
+    "it": "Carcharhinus melanopterus",
+    "ja": "ツマグロ",
+    "ko": "흑기흉상어",
+    "nl": "Zwartpuntrifhaai",
+    "pt": "Tubarão-de-pontas-negras-do-recife",
+    "ru": "Мальгашская ночная акула",
+    "sv": "Svartfenad revhaj",
+    "zh": "烏翅真鯊",
+    "zh-cn": "乌翅真鲨",
+    "zh-hans": "乌翅真鲨"
+   },
+   "common": {
+    "en": [
+     "Blacktip reef shark",
+     "Blacktip Reef Shark"
+    ],
+    "zh": [
+     "汙翅真鯊",
+     "烏翅真鯊",
+     "大沙",
+     "污翅白眼鮫"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Carcharhinus melanopterus",
+     "Schwarzspitzenriffhai"
+    ],
+    "en": [
+     "Carcharhinus melanopterus"
+    ],
+    "es": [
+     "Tiburón de Puntas Negras",
+     "Tiburón punta negra",
+     "Tiburon punta negra",
+     "Tiburon de Puntas Negras"
+    ],
+    "fr": [
+     "Carcharhinus melanopterus",
+     "Requin noir",
+     "Requin a pointes noires"
+    ],
+    "it": [
+     "Squalo pinnanera",
+     "Squalo pinna nera del Reef"
+    ],
+    "nl": [
+     "Carcharinus melanopterus",
+     "Carcharhinus melanopterus",
+     "Zwartpuntrif haai",
+     "Zwartvinrifhaai"
+    ],
+    "pt": [
+     "Carcharhinus melanopterus",
+     "Tubarão negro de recife"
+    ],
+    "ru": [
+     "Carcharhinus melanopterus",
+     "Черноперая рифовая акула"
+    ],
+    "sv": [
+     "Carcharhinus melanopterus"
+    ],
+    "zh": [
+     "黑鰭鯊",
+     "黑翼鯊",
+     "黑翼鲨",
+     "污翅白眼鮫",
+     "黑鳍鲨",
+     "礁鲨"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q312359",
+    "labels": {
+     "ja": "メジロザメ属",
+     "ko": "흉상어속",
+     "ru": "Серые акулы",
+     "zh": "真鲨属",
+     "zh-cn": "真鯊屬",
+     "zh-hans": "真鲨属"
+    },
+    "common": {},
+    "aliases": {}
+   },
+   "family": {
+    "item": "Q48191",
+    "labels": {
+     "de": "Requiemhaie",
+     "en": "Carcharhinidae",
+     "ja": "メジロザメ科",
+     "ko": "흉상어과",
+     "nb": "blåhaifamilien",
+     "nl": "requiemhaaien",
+     "ru": "Серые акулы",
+     "sv": "gråhajar",
+     "zh": "真鲨科",
+     "zh-cn": "真鲨科",
+     "zh-hans": "真鲨科"
+    },
+    "common": {
+     "nb": [
+      "blåhaifamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Grauhaie (Carcharhinidae)",
+      "Grauhaie Carcharhinidae",
+      "Menschenhaie Carcharhinidae",
+      "Grundhaie Carcharhinidae"
+     ],
+     "en": [
+      "requiem sharks"
+     ],
+     "es": [
+      "Tiburon réquiem",
+      "Tiburón réquiem",
+      "Tiburón requiem",
+      "Tiburon requiem"
+     ],
+     "fr": [
+      "Carcharhinidé",
+      "Carcharhinidés"
+     ],
+     "nl": [
+      "Requiemhaai"
+     ],
+     "pt": [
+      "Carcharrinídeos"
+     ],
+     "zh": [
+      "真鲨"
+     ]
+    }
+   }
+  },
+  "Carcharhinus perezii": {
+   "item": "Q116178309",
+   "labels": {
+    "de": "Carcharhinus perezii",
+    "en": "Carcharhinus perezii",
+    "es": "Carcharhinus perezii",
+    "fr": "Carcharhinus perezii",
+    "it": "Carcharhinus perezii",
+    "nl": "Carcharhinus perezii",
+    "pt": "Carcharhinus perezii",
+    "pt-br": "Carcharhinus perezii",
+    "ru": "Carcharhinus perezii"
+   },
+   "common": {},
+   "aliases": {},
+   "synonyms": [],
+   "genus": {
+    "item": "Q312359",
+    "labels": {
+     "ja": "メジロザメ属",
+     "ko": "흉상어속",
+     "ru": "Серые акулы",
+     "zh": "真鲨属",
+     "zh-cn": "真鯊屬",
+     "zh-hans": "真鲨属"
+    },
+    "common": {},
+    "aliases": {}
+   },
+   "family": {
+    "item": "Q48191",
+    "labels": {
+     "de": "Requiemhaie",
+     "en": "Carcharhinidae",
+     "ja": "メジロザメ科",
+     "ko": "흉상어과",
+     "nb": "blåhaifamilien",
+     "nl": "requiemhaaien",
+     "ru": "Серые акулы",
+     "sv": "gråhajar",
+     "zh": "真鲨科",
+     "zh-cn": "真鲨科",
+     "zh-hans": "真鲨科"
+    },
+    "common": {
+     "nb": [
+      "blåhaifamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Grauhaie (Carcharhinidae)",
+      "Grauhaie Carcharhinidae",
+      "Menschenhaie Carcharhinidae",
+      "Grundhaie Carcharhinidae"
+     ],
+     "en": [
+      "requiem sharks"
+     ],
+     "es": [
+      "Tiburon réquiem",
+      "Tiburón réquiem",
+      "Tiburón requiem",
+      "Tiburon requiem"
+     ],
+     "fr": [
+      "Carcharhinidé",
+      "Carcharhinidés"
+     ],
+     "nl": [
+      "Requiemhaai"
+     ],
+     "pt": [
+      "Carcharrinídeos"
+     ],
+     "zh": [
+      "真鲨"
+     ]
+    }
+   }
+  },
+  "Carcharias taurus": {
+   "item": "Q625161",
+   "labels": {
+    "de": "Sandtigerhai",
+    "en": "sand tiger shark",
+    "es": "Carcharias taurus",
+    "fr": "Carcharias taurus",
+    "id": "Hiu harimau pasir",
+    "it": "Carcharias taurus",
+    "ja": "シロワニ",
+    "ko": "샌드타이거상어",
+    "nb": "sandtigerhai",
+    "nl": "Zandtijgerhaai",
+    "pt": "Carcharias taurus",
+    "ru": "Обыкновенная песчаная акула",
+    "sv": "Sandtigerhaj",
+    "zh": "沙虎鯊",
+    "zh-cn": "沙虎鲨",
+    "zh-hans": "沙虎鲨"
+   },
+   "common": {
+    "en": [
+     "Sand tiger shark",
+     "Grey Nurse Shark",
+     "Sand Tiger Shark",
+     "Spotted Ragged-tooth Shark",
+     "Spotted Raggedtooth Shark"
+    ],
+    "es": [
+     "Toro Bacota"
+    ],
+    "fr": [
+     "Requin Taureau"
+    ],
+    "pt-br": [
+     "Tubarão-mangona"
+    ],
+    "zh": [
+     "錐齒鯊",
+     "大沙",
+     "戟齒砂鮫"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Carcharias taurus",
+     "Sandtiger",
+     "Großzahn-Sandtigerhai",
+     "Großzahn-Sandtigerhaie",
+     "Requin Taureau"
+    ],
+    "en": [
+     "Carcharias taurus",
+     "Carcharias taurus (west coast population)"
+    ],
+    "es": [
+     "tiburón tigre de arena",
+     "tiburón damisela",
+     "Toro Bacota"
+    ],
+    "fr": [
+     "Odontaspis taurus",
+     "Requin des sables",
+     "Requin-taureau",
+     "Requin taureau"
+    ],
+    "it": [
+     "Tigre della sabbia",
+     "Squalo toro"
+    ],
+    "nl": [
+     "Carcharias taurus",
+     "Zandhaai"
+    ],
+    "pt": [
+     "Tubarão mangona",
+     "Tubarão-Mangona"
+    ],
+    "ru": [
+     "Carcharias taurus"
+    ],
+    "sv": [
+     "Carcharias taurus",
+     "Oxhaj",
+     "Requin Taureau"
+    ],
+    "zh": [
+     "戟齒錐齒鯊",
+     "戟齒砂鮫"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q578852",
+    "labels": {
+     "de": "Carcharias",
+     "en": "Carcharias",
+     "es": "Carcharias",
+     "fr": "Carcharias",
+     "id": "Carcharias",
+     "it": "Carcharias",
+     "ko": "샌드타이거상어속",
+     "nb": "Carcharias",
+     "nl": "Carcharias",
+     "pt": "Carcharias",
+     "ru": "тигровые песчаные акулы",
+     "sv": "Carcharias",
+     "zh": "錐齒鯊屬",
+     "zh-cn": "锥齿鲨属",
+     "zh-hans": "锥齿鲨属"
+    },
+    "common": {},
+    "aliases": {
+     "it": [
+      "Carcaridi"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q259297",
+    "labels": {
+     "de": "Sandhaie",
+     "en": "sand shark",
+     "id": "Hiu pasir",
+     "ko": "치사상어과",
+     "nb": "sandhaier",
+     "nl": "tijgerhaaien",
+     "ru": "песчаные акулы",
+     "zh": "锥齿鲨科",
+     "zh-cn": "锥齿鲨科",
+     "zh-hans": "锥齿鲨科"
+    },
+    "common": {},
+    "aliases": {
+     "es": [
+      "tiburón de arena",
+      "tiburones de arena"
+     ]
+    }
+   }
+  },
+  "Carcharodon carcharias": {
+   "item": "Q129026",
+   "labels": {
+    "de": "Weißer Hai",
+    "en": "great white shark",
+    "es": "Carcharodon carcharias",
+    "fr": "Grand requin blanc",
+    "id": "Hiu putih raksasa",
+    "it": "Carcharodon carcharias",
+    "ja": "ホホジロザメ",
+    "ko": "백상아리",
+    "nb": "hvithai",
+    "nl": "witte haai",
+    "pt": "Tubarão-branco",
+    "pt-br": "Tubarão-branco",
+    "ru": "белая акула",
+    "sv": "vithaj",
+    "zh": "大白鲨",
+    "zh-cn": "大白鲨",
+    "zh-hans": "大白鲨"
+   },
+   "common": {
+    "de": [
+     "Weißer Hai"
+    ],
+    "en": [
+     "Great White Shark",
+     "Great white shark"
+    ],
+    "es": [
+     "Gran tiburón blanco",
+     "jaquetón"
+    ],
+    "fr": [
+     "Grand requin blanc"
+    ],
+    "id": [
+     "Hiu putih."
+    ],
+    "it": [
+     "Squalo bianco"
+    ],
+    "ja": [
+     "ホホジロザメ"
+    ],
+    "ko": [
+     "백상아리"
+    ],
+    "nb": [
+     "Hvithai"
+    ],
+    "nl": [
+     "Witte haai"
+    ],
+    "pt": [
+     "Tubarão-branco"
+    ],
+    "ru": [
+     "Белая акула"
+    ],
+    "sv": [
+     "Vithaj"
+    ],
+    "zh": [
+     "大白鲨",
+     "食人鯊",
+     "噬人鯊",
+     "大白鯊",
+     "食人鮫"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Weisser Hai",
+     "Weißhai",
+     "Weisshai",
+     "Carcharodon carcharias"
+    ],
+    "en": [
+     "Carcharodon carcharias",
+     "C. carcharias",
+     "white pointer",
+     "white shark",
+     "white death",
+     "great white"
+    ],
+    "es": [
+     "Gran Blanco",
+     "Gran tiburon blanco",
+     "Tiburón blanco",
+     "Tiburon blanco",
+     "Gran tiburón blanco",
+     "jaquetón"
+    ],
+    "fr": [
+     "Carcharodon carcharias",
+     "Requin blanc"
+    ],
+    "id": [
+     "Carcharodon carcharias",
+     "Hiu putih"
+    ],
+    "it": [
+     "Squalo bianco",
+     "Vitella di mare",
+     "Carcarodonte",
+     "Grande squalo bianco",
+     "Charcarodon carcharias"
+    ],
+    "ja": [
+     "ホオジロザメ",
+     "カルカロドン"
+    ],
+    "ko": [
+     "백상아리속"
+    ],
+    "nb": [
+     "Carcharodon carcharias",
+     "Kvithai"
+    ],
+    "nl": [
+     "mensenhaai",
+     "Carcharodon carcharias"
+    ],
+    "pt": [
+     "C. carcharias",
+     "Carcharodon carcharias",
+     "Tubarão branco"
+    ],
+    "ru": [
+     "Акулы-людоеды",
+     "Большая белая акула",
+     "Carcharodon carcharias",
+     "Акула-людоед",
+     "кархародон"
+    ],
+    "sv": [
+     "Carcharodon carcharias"
+    ],
+    "zh": [
+     "大白鯊",
+     "噬人鲨",
+     "食人鯊"
+    ],
+    "zh-hans": [
+     "噬人鲨"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q2938003",
+    "labels": {
+     "de": "Carcharodon",
+     "en": "Carcharodon",
+     "es": "Carcharodon",
+     "fr": "Carcharodon",
+     "id": "Carcharodon",
+     "it": "Carcharodon",
+     "ja": "ホホジロザメ属",
+     "nl": "Carcharodon",
+     "pt": "Carcharodon",
+     "ru": "Белые акулы",
+     "zh": "噬人鲨属",
+     "zh-cn": "噬人鯊屬",
+     "zh-hans": "噬人鲨属"
+    },
+    "common": {},
+    "aliases": {}
+   },
+   "family": {
+    "item": "Q136902",
+    "labels": {
+     "de": "Makrelenhaie",
+     "fr": "Lamnidés",
+     "it": "Lamnidi",
+     "ja": "ネズミザメ科",
+     "ko": "악상어과",
+     "nb": "håbrannfamilien",
+     "nl": "haringhaaien",
+     "pt": "Lamnídeos",
+     "pt-br": "Lamnidae",
+     "ru": "сельдевые акулы",
+     "sv": "Håbrandshajar",
+     "zh": "鼠鲨科",
+     "zh-cn": "鼠鲨科",
+     "zh-hans": "鼠鲨科"
+    },
+    "common": {
+     "de": [
+      "Makrelenhaie"
+     ],
+     "en": [
+      "Mackerel sharks",
+      "white sharks"
+     ],
+     "es": [
+      "lámnidos"
+     ],
+     "ja": [
+      "ネズミザメ科"
+     ],
+     "nb": [
+      "håbrannfamilien"
+     ],
+     "nl": [
+      "Makreelhaai"
+     ]
+    },
+    "aliases": {
+     "en": [
+      "mackerel sharks",
+      "white sharks",
+      "Lamnid",
+      "Lamnids"
+     ],
+     "es": [
+      "tiburones blanco",
+      "tiburón blanco"
+     ],
+     "fr": [
+      "Lamnidé"
+     ],
+     "it": [
+      "Isuridae"
+     ],
+     "ru": [
+      "ламновые акулы"
+     ],
+     "sv": [
+      "Makrillshajar",
+      "Makrillhajar"
+     ]
+    }
+   }
+  },
+  "Caretta caretta": {
+   "item": "Q192095",
+   "labels": {
+    "de": "Unechte Karettschildkröte",
+    "en": "loggerhead sea turtle",
+    "es": "Caretta caretta",
+    "fr": "Caretta caretta",
+    "id": "Penyu tempayan",
+    "it": "Caretta caretta",
+    "ja": "アカウミガメ",
+    "ko": "붉은바다거북",
+    "nb": "glattkarett",
+    "nl": "onechte karetschildpad",
+    "pt": "tartaruga-comum",
+    "pt-br": "Tartaruga-comum",
+    "ru": "логгерхед",
+    "sv": "oäkta karettsköldpadda",
+    "zh": "赤蠵龜",
+    "zh-cn": "蠵龟",
+    "zh-hans": "蠵龟"
+   },
+   "common": {
+    "de": [
+     "Unechte Karettschildkröte"
+    ],
+    "en": [
+     "Loggerhead turtle",
+     "Loggerhead Turtle",
+     "loggerhead turtle"
+    ],
+    "es": [
+     "Caguama",
+     "Tortuga Boba",
+     "Tortuga Cabezona",
+     "Tortuga Careta",
+     "Tortuga Comun"
+    ],
+    "fr": [
+     "Tortue caouanne"
+    ],
+    "id": [
+     "Penyu tempayan",
+     "Penyu bromo"
+    ],
+    "it": [
+     "Caretta caretta"
+    ],
+    "ja": [
+     "アカウミガメ"
+    ],
+    "ko": [
+     "붉은바다거북"
+    ],
+    "nb": [
+     "glattkarett"
+    ],
+    "nl": [
+     "dikkopschildpad, onechte karetschildpad"
+    ],
+    "pt": [
+     "Tartaruga-comum"
+    ],
+    "ru": [
+     "Логгерхед"
+    ],
+    "zh": [
+     "赤蠵龜",
+     "紅海龜",
+     "蠵龜",
+     "红海龟"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Caretta caretta"
+    ],
+    "en": [
+     "loggerhead",
+     "Caretta caretta",
+     "Loggerhead turtle",
+     "loggerhead turtle"
+    ],
+    "es": [
+     "Tortuga boba",
+     "Caguama",
+     "Tortuga caguama",
+     "Tortuga Cabezona",
+     "Tortuga Careta",
+     "Tortuga Comun"
+    ],
+    "fr": [
+     "Thalassochelys corticata",
+     "Testudo lauanna",
+     "Testudo caouana",
+     "Testudo cephalo",
+     "Thalassochelys caretta",
+     "Caretta atra",
+     "Testudo caretta",
+     "Caretta gigas",
+     "Chelonia pelasgorum",
+     "Caouana elongata",
+     "Caretta nasuta",
+     "tortue carette",
+     "tortue caouanne",
+     "tortues caouannes",
+     "caret",
+     "Caouanne"
+    ],
+    "ja": [
+     "赤海亀"
+    ],
+    "nb": [
+     "Caretta caretta",
+     "Caretta"
+    ],
+    "nl": [
+     "Caretta caretta",
+     "dikkopschildpad"
+    ],
+    "pt": [
+     "Tartaruga cabeçuda",
+     "Tartaruga-boba",
+     "Tartaruga-cabeçuda",
+     "Tartaruga-careta",
+     "Caretta caretta",
+     "Tartaruga-mestiça",
+     "Tartaruga mestiça"
+    ],
+    "ru": [
+     "Caretta caretta",
+     "головастая морская черепаха",
+     "логгерхеды",
+     "ложная каретта",
+     "головастая черепаха",
+     "головастые черепахи",
+     "головастые морские черепахи",
+     "каретта"
+    ],
+    "sv": [
+     "Caretta caretta",
+     "Falsk karettsköldpadda"
+    ],
+    "zh": [
+     "嘴蠵",
+     "赤蠵龟",
+     "蠵龟属",
+     "红海龟",
+     "灵蠵"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q2938164",
+    "labels": {
+     "de": "Caretta",
+     "en": "Caretta",
+     "es": "Caretta",
+     "fr": "Caretta",
+     "it": "Caretta",
+     "nl": "Caretta",
+     "pt": "Caretta",
+     "pt-br": "Caretta",
+     "ru": "Caretta",
+     "zh": "蠵龟属",
+     "zh-cn": "蠵龟属"
+    },
+    "common": {},
+    "aliases": {
+     "fr": [
+      "Thalassochelys",
+      "Caouana",
+      "Halichelys",
+      "Eremonia"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q30143",
+    "labels": {
+     "de": "Meeresschildkröten",
+     "en": "Cheloniidae",
+     "es": "Cheloniidae",
+     "fr": "Cheloniidae",
+     "it": "Cheloniidae",
+     "ja": "ウミガメ科",
+     "ko": "바다거북과",
+     "nb": "havskilpadder",
+     "nl": "zeeschildpadden",
+     "pt": "Cheloniidae",
+     "pt-br": "Cheloniidae",
+     "ru": "морские черепахи",
+     "sv": "Havssköldpaddor",
+     "zh": "海龜科",
+     "zh-cn": "海龟科",
+     "zh-hans": "海龟科"
+    },
+    "common": {
+     "en": [
+      "Typical sea turtles"
+     ],
+     "nb": [
+      "havskilpadder"
+     ],
+     "sv": [
+      "Havssköldpaddor"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Cheloniidae",
+      "Meeresschildkröte"
+     ],
+     "en": [
+      "Typical sea turtles"
+     ],
+     "fr": [
+      "Chelonioinea",
+      "Mydae",
+      "Carettidae"
+     ],
+     "it": [
+      "Chelonidi"
+     ],
+     "nb": [
+      "Cheloniidae"
+     ],
+     "nl": [
+      "Cheloniidae",
+      "zeeschildpad"
+     ],
+     "pt": [
+      "Tartarugas Marinhas",
+      "Tartaruga marinha",
+      "Tartaruga-marinha",
+      "Queloniídeos",
+      "Tartarugas-marinhas"
+     ],
+     "ru": [
+      "Cheloniidae",
+      "морская черепаха"
+     ],
+     "sv": [
+      "Cheloniidae",
+      "Havssköldpadda"
+     ]
+    }
+   }
+  },
+  "Cheilinus undulatus": {
+   "item": "Q179377",
+   "labels": {
+    "de": "Napoleon-Lippfisch",
+    "en": "Humphead wrasse",
+    "es": "Cheilinus undulatus",
+    "fr": "Napoléon",
+    "id": "Ikan Napoleon",
+    "it": "Cheilinus undulatus",
+    "ja": "メガネモチノウオ",
+    "ko": "큰양놀래기",
+    "nb": "Cheilinus undulatus",
+    "nl": "Napoleonvis",
+    "pt": "Cheilinus undulatus",
+    "ru": "Cheilinus undulatus",
+    "sv": "Napoleonfisk",
+    "zh": "波纹唇鱼",
+    "zh-cn": "波纹唇鱼",
+    "zh-hans": "波纹唇鱼"
+   },
+   "common": {
+    "en": [
+     "Humphead wrasse",
+     "Giant Wrasse",
+     "Humphead",
+     "Humphead Wrasse",
+     "Maori Wrasse",
+     "Napoleon Wrasse",
+     "Truck Wrasse",
+     "Undulate Wrasse"
+    ],
+    "fr": [
+     "Napoleon"
+    ],
+    "zh": [
+     "曲紋唇魚",
+     "波紋唇魚(蘇眉)",
+     "拿破崙",
+     "龍王鯛",
+     "海哥龍王",
+     "大片仔",
+     "石蚱仔",
+     "汕散仔",
+     "闊嘴郎",
+     "波紋鸚鯛",
+     "波纹唇鱼"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Cheilinus undulatus"
+    ],
+    "en": [
+     "Cheilinus undulatus"
+    ],
+    "es": [
+     "pez Napoleón"
+    ],
+    "fr": [
+     "Cheilinus undulatus",
+     "Napoleon"
+    ],
+    "ja": [
+     "ナポレオンフィッシュ",
+     "Cheilinus undulatus"
+    ],
+    "nl": [
+     "Cheilinus undulatus"
+    ],
+    "sv": [
+     "Cheilinus undulatus"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q860437",
+    "labels": {
+     "de": "Cheilinus",
+     "en": "Cheilinus",
+     "es": "Cheilinus",
+     "fr": "Cheilinus",
+     "id": "Cheilinus",
+     "it": "Cheilinus",
+     "nl": "Cheilinus",
+     "pt": "Cheilinus",
+     "pt-br": "Cheilinus",
+     "ru": "хейлины",
+     "sv": "Cheilinus",
+     "zh": "唇鱼属",
+     "zh-cn": "唇鱼属",
+     "zh-hans": "唇鱼属"
+    },
+    "common": {},
+    "aliases": {
+     "ru": [
+      "Cheilinus"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q208722",
+    "labels": {
+     "de": "Lippfische",
+     "en": "Labridae",
+     "es": "Labridae",
+     "fr": "Labridae",
+     "id": "Ikan Wrasse",
+     "it": "Labridae",
+     "ja": "ベラ",
+     "ko": "놀래기과",
+     "nb": "leppefisker",
+     "nl": "lipvissen",
+     "pt": "Labridae",
+     "pt-br": "Labridae",
+     "ru": "Губановые",
+     "sv": "Läppfiskar",
+     "zh": "隆头鱼科",
+     "zh-cn": "隆头鱼科",
+     "zh-hans": "隆头鱼科"
+    },
+    "common": {
+     "nb": [
+      "leppefiskfamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Lippfisch",
+      "Labridae"
+     ],
+     "en": [
+      "the wrasses"
+     ],
+     "es": [
+      "Lábrido",
+      "Labrido"
+     ],
+     "fr": [
+      "Labridé",
+      "Labridés"
+     ],
+     "id": [
+      "Labridae"
+     ],
+     "it": [
+      "Labridi"
+     ],
+     "ja": [
+      "遍羅",
+      "ベラ科"
+     ],
+     "nb": [
+      "Labridae",
+      "Leppefiskfamilien",
+      "Leppefisk",
+      "Berggyltfamilien"
+     ],
+     "nl": [
+      "Labridae"
+     ],
+     "pt": [
+      "Labrídeos",
+      "Bodião"
+     ],
+     "ru": [
+      "Labridae"
+     ],
+     "sv": [
+      "Snultror",
+      "Snultra",
+      "Labridae",
+      "Gyltor"
+     ]
+    }
+   }
+  },
+  "Chelonia mydas": {
+   "item": "Q199458",
+   "labels": {
+    "de": "Grüne Meeresschildkröte",
+    "en": "Chelonia mydas",
+    "es": "Chelonia mydas",
+    "fr": "Chelonia mydas",
+    "id": "Penyu hijau",
+    "it": "Chelonia mydas",
+    "ja": "アオウミガメ",
+    "ko": "푸른바다거북",
+    "nb": "grønn havskilpadde",
+    "nl": "soepschildpad",
+    "pt": "tartaruga-verde",
+    "pt-br": "tartaruga-verde",
+    "ru": "Зелёная черепаха",
+    "sv": "Grön havssköldpadda",
+    "zh": "綠蠵龜",
+    "zh-cn": "绿蠵龟",
+    "zh-hans": "绿蠵龟"
+   },
+   "common": {
+    "en": [
+     "Green turtle",
+     "Green Turtle",
+     "green turtle"
+    ],
+    "es": [
+     "Tortuga Blanca",
+     "Tortuga Verde"
+    ],
+    "fr": [
+     "Tortue comestible",
+     "Tortue franche",
+     "Tortue verte"
+    ],
+    "id": [
+     "Penyu hijau"
+    ],
+    "nl": [
+     "soepschildpad"
+    ],
+    "zh": [
+     "綠蠵龜",
+     "綠海龜",
+     "海龜",
+     "石龜",
+     "黑龜",
+     "菜龜",
+     "绿海龟"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Atlantische Suppenschildkröte",
+     "Chelonia mydas",
+     "Pazifische Suppenschildkröte"
+    ],
+    "en": [
+     "Green sea turtle",
+     "Green turtle",
+     "black (sea) turtle"
+    ],
+    "es": [
+     "Tortuga verde",
+     "Tortuga Blanca"
+    ],
+    "fr": [
+     "Tortue franche du Pacifique",
+     "Caretta esculenta",
+     "Chelonia marmorata",
+     "Testudo cepediana",
+     "Testudo japonica",
+     "Caretta thunbergii",
+     "Testudo chloronotus",
+     "Caretta cepedii",
+     "Chelonia lachrymata",
+     "Chelonia albiventer",
+     "Chelonia tenuis",
+     "Euchelys",
+     "Chelonia mydas carrinegra",
+     "Chelonia lata",
+     "Tortue comestible",
+     "Tortue franche"
+    ],
+    "id": [
+     "Chelonia mydas"
+    ],
+    "it": [
+     "Tartaruga verde",
+     "Testuggine franca"
+    ],
+    "ja": [
+     "黿",
+     "アオウミガメ属",
+     "青海亀",
+     "正覚坊"
+    ],
+    "ko": [
+     "초록바다거북",
+     "청색바다거북"
+    ],
+    "nb": [
+     "Chelonia mydas",
+     "suppeskilpadde"
+    ],
+    "nl": [
+     "Chelonia midas",
+     "Chelonia mydas",
+     "groene zeeschildpad",
+     "groene schildpad"
+    ],
+    "pt": [
+     "Tartaruga verde",
+     "Chelonia mydas"
+    ],
+    "ru": [
+     "Зеленая черепаха",
+     "Суповая морская черепаха",
+     "Суповые черепахи",
+     "Черепаха зелёная",
+     "Chelonia mydas",
+     "Зелёная морская черепаха",
+     "Зелёные черепахи",
+     "Суповая черепаха"
+    ],
+    "sv": [
+     "Soppsköldpadda",
+     "Chelonia mydas"
+    ],
+    "zh": [
+     "綠海龜",
+     "绿海龟"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q14566112",
+    "labels": {
+     "de": "Chelonia",
+     "en": "Chelonia",
+     "es": "Chelonia",
+     "fr": "Chelonia",
+     "it": "Chelonia",
+     "nb": "Chelonia",
+     "nl": "Chelonia",
+     "pt": "Chelonia",
+     "ru": "Chelonia",
+     "zh": "海龟属",
+     "zh-cn": "海龟属"
+    },
+    "common": {
+     "de": [
+      "Suppenschildkröte"
+     ],
+     "en": [
+      "Green Turtle"
+     ],
+     "fr": [
+      "Tortue Verte"
+     ],
+     "ja": [
+      "アオウミガメ属"
+     ],
+     "ko": [
+      "바다거북속"
+     ],
+     "nl": [
+      "Soepschildpad"
+     ],
+     "pt": [
+      "Tartaruga Verde"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Suppenschildkröte"
+     ],
+     "en": [
+      "Testudoformes"
+     ],
+     "fr": [
+      "Tortue Verte"
+     ],
+     "pt": [
+      "Tartaruga Verde"
+     ],
+     "zh": [
+      "蠵龟属"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q30143",
+    "labels": {
+     "de": "Meeresschildkröten",
+     "en": "Cheloniidae",
+     "es": "Cheloniidae",
+     "fr": "Cheloniidae",
+     "it": "Cheloniidae",
+     "ja": "ウミガメ科",
+     "ko": "바다거북과",
+     "nb": "havskilpadder",
+     "nl": "zeeschildpadden",
+     "pt": "Cheloniidae",
+     "pt-br": "Cheloniidae",
+     "ru": "морские черепахи",
+     "sv": "Havssköldpaddor",
+     "zh": "海龜科",
+     "zh-cn": "海龟科",
+     "zh-hans": "海龟科"
+    },
+    "common": {
+     "en": [
+      "Typical sea turtles"
+     ],
+     "nb": [
+      "havskilpadder"
+     ],
+     "sv": [
+      "Havssköldpaddor"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Cheloniidae",
+      "Meeresschildkröte"
+     ],
+     "en": [
+      "Typical sea turtles"
+     ],
+     "fr": [
+      "Chelonioinea",
+      "Mydae",
+      "Carettidae"
+     ],
+     "it": [
+      "Chelonidi"
+     ],
+     "nb": [
+      "Cheloniidae"
+     ],
+     "nl": [
+      "Cheloniidae",
+      "zeeschildpad"
+     ],
+     "pt": [
+      "Tartarugas Marinhas",
+      "Tartaruga marinha",
+      "Tartaruga-marinha",
+      "Queloniídeos",
+      "Tartarugas-marinhas"
+     ],
+     "ru": [
+      "Cheloniidae",
+      "морская черепаха"
+     ],
+     "sv": [
+      "Cheloniidae",
+      "Havssköldpadda"
+     ]
+    }
+   }
+  },
+  "Dugong dugon": {
+   "item": "Q129544",
+   "labels": {
+    "de": "Dugong",
+    "en": "dugong",
+    "es": "dugong dugon",
+    "fr": "Dugong",
+    "id": "Dugong",
+    "it": "Dugong dugon",
+    "ja": "ジュゴン",
+    "ko": "듀공",
+    "nb": "dugong",
+    "nl": "doejong",
+    "pt": "Dugongo",
+    "ru": "дюгонь",
+    "sv": "dugong",
+    "zh": "儒艮",
+    "zh-cn": "儒艮",
+    "zh-hans": "儒艮"
+   },
+   "common": {
+    "de": [
+     "Gabelschwanzseekuh",
+     "Seeschwein",
+     "Dugong",
+     "Gabelschwanz-Seekuh"
+    ],
+    "en": [
+     "Dugong",
+     "Sea Cow"
+    ],
+    "es": [
+     "Dugón",
+     "Dugon"
+    ],
+    "fr": [
+     "Dugong"
+    ],
+    "it": [
+     "Dugongo"
+    ],
+    "ja": [
+     "ジュゴン"
+    ],
+    "ko": [
+     "듀공"
+    ],
+    "zh": [
+     "儒艮"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Dugong dugon",
+     "Seeschwein",
+     "Gabelschwanzseekuh",
+     "Gabelschwanz-Seekuh"
+    ],
+    "en": [
+     "Dugong dugon"
+    ],
+    "es": [
+     "Dugón",
+     "Dugon",
+     "Dugongo"
+    ],
+    "fr": [
+     "Dugong dugon",
+     "Dugongs",
+     "Dugongue",
+     "Dugong dugong",
+     "Barbarouffe"
+    ],
+    "id": [
+     "Ikan duyung"
+    ],
+    "it": [
+     "Dugongo"
+    ],
+    "ja": [
+     "ジュゴン科",
+     "儒艮"
+    ],
+    "ko": [
+     "듀공속",
+     "듀공아과"
+    ],
+    "nb": [
+     "Dugong dugon"
+    ],
+    "nl": [
+     "Dugong dugon",
+     "Indische zeekoe"
+    ],
+    "pt": [
+     "Dugong dugon",
+     "Dungongo"
+    ],
+    "ru": [
+     "Dugong dugon",
+     "дюгони",
+     "обыкновенный дюгонь"
+    ],
+    "sv": [
+     "Dugong dugon",
+     "Dugonger"
+    ],
+    "zh": [
+     "海和尚",
+     "儒艮属"
+    ]
+   },
+   "synonyms": [
+    "Trichechus dugong",
+    "Trichechus dugung",
+    "Trichecus dugon"
+   ],
+   "genus": {
+    "item": "Q10978076",
+    "labels": {
+     "de": "Dugong",
+     "en": "Dugong",
+     "es": "Dugong",
+     "fr": "Dugong",
+     "it": "Dugong",
+     "nl": "Dugong",
+     "pt": "Dugong",
+     "ru": "дюгони"
+    },
+    "common": {
+     "it": [
+      "Dugongo"
+     ],
+     "ja": [
+      "ジュゴン属"
+     ],
+     "zh": [
+      "儒艮"
+     ]
+    },
+    "aliases": {
+     "en": [
+      "dugongs"
+     ],
+     "it": [
+      "Dugongo"
+     ],
+     "ru": [
+      "Dugong"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q838603",
+    "labels": {
+     "de": "Gabelschwanzseekühe",
+     "en": "Dugongidae",
+     "es": "Dugongidae",
+     "fr": "Dugongidae",
+     "id": "Dugongidae",
+     "it": "Dugongidae",
+     "ja": "ジュゴン科",
+     "ko": "듀공과",
+     "nb": "Dugongfamilien",
+     "nl": "doejongs",
+     "pt": "Dugongidae",
+     "pt-br": "Dugongidae",
+     "ru": "дюгоневые",
+     "zh": "儒艮科",
+     "zh-cn": "儒艮科",
+     "zh-hans": "儒艮科"
+    },
+    "common": {},
+    "aliases": {
+     "de": [
+      "Dugongidae",
+      "Seeschweine",
+      "Dugongs"
+     ],
+     "en": [
+      "dugongid"
+     ],
+     "es": [
+      "Dugonguidos",
+      "Dugónguidos",
+      "Dugónguido",
+      "Dugonguido"
+     ],
+     "fr": [
+      "Dugongidé"
+     ],
+     "it": [
+      "dugongidi"
+     ],
+     "nb": [
+      "Dugongidae"
+     ],
+     "nl": [
+      "Dugongidae"
+     ],
+     "pt": [
+      "Hydrodamalinae"
+     ],
+     "ru": [
+      "Dugongidae"
+     ]
+    }
+   }
+  },
+  "Enteroctopus dofleini": {
+   "item": "Q912404",
+   "labels": {
+    "de": "Pazifischer Riesenkrake",
+    "en": "North Pacific giant octopus",
+    "es": "Enteroctopus dofleini",
+    "fr": "Pieuvre géante du Pacifique",
+    "id": "Gurita pasifik utara",
+    "it": "Enteroctopus dofleini",
+    "ja": "ミズダコ",
+    "ko": "문어",
+    "nl": "Reuzenkraak",
+    "pt": "Polvo-gigante-do-pacífico",
+    "pt-br": "Polvo-gigante-do-pacífico",
+    "ru": "Гигантский осьминог",
+    "sv": "Enteroctopus dofleini",
+    "zh": "北太平洋巨型章魚",
+    "zh-cn": "北太平洋巨型章鱼",
+    "zh-hans": "北太平洋巨型章鱼"
+   },
+   "common": {
+    "en": [
+     "North Pacific giant octopus",
+     "North Pacific Giant Octopus",
+     "Pacific Giant Octopus",
+     "Giant Pacific Octopus",
+     "giant octopus"
+    ],
+    "ko": [
+     "문어"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Enteroctopus dofleini"
+    ],
+    "en": [
+     "Enteroctopus dofleini",
+     "Pacific giant octopus",
+     "giant Pacific octopus",
+     "giant octopus"
+    ],
+    "es": [
+     "Pulpo gigante del Pacífico Norte",
+     "Pulpo gigante del Pacifico Norte",
+     "Pulpo gigante",
+     "Pulpo gigante de California"
+    ],
+    "fr": [
+     "Pieuvre géante",
+     "La pieuvre géante",
+     "Enteroctopus dofleini"
+    ],
+    "ja": [
+     "水蛸",
+     "ミズタコ",
+     "オオダコ"
+    ],
+    "ko": [
+     "물낙지",
+     "팔초어"
+    ],
+    "nl": [
+     "Enteroctopus dofleini"
+    ],
+    "pt": [
+     "Enteroctopus dofleini"
+    ],
+    "pt-br": [
+     "Enteroctopus dofleini"
+    ],
+    "ru": [
+     "Paroctopus dofleini",
+     "Enteroctopus dofleini"
+    ],
+    "zh": [
+     "北太平洋巨型章鱼",
+     "北太平洋巨人章魚",
+     "水蛸"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q2002060",
+    "labels": {
+     "de": "Riesenkraken",
+     "en": "Enteroctopus",
+     "es": "Enteroctopus",
+     "fr": "Enteroctopus",
+     "it": "Enteroctopus",
+     "nl": "reuzenkraken",
+     "pt": "Polvo gigante",
+     "pt-br": "Enteroctopus",
+     "ru": "Enteroctopus",
+     "sv": "Enteroctopus",
+     "zh": "肠腕蛸属",
+     "zh-cn": "肠腕蛸属",
+     "zh-hans": "肠腕蛸属"
+    },
+    "common": {},
+    "aliases": {
+     "de": [
+      "Enteroctopus",
+      "Riesenkrake"
+     ],
+     "en": [
+      "giant octopus"
+     ],
+     "nl": [
+      "Enteroctopus"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q21129859",
+    "labels": {
+     "de": "Enteroctopodidae",
+     "en": "Enteroctopodidae",
+     "es": "Enteroctopodidae",
+     "fr": "Enteroctopodidae",
+     "id": "Enteroctopodidae",
+     "it": "Enteroctopodidae",
+     "nb": "blekkfrispruter",
+     "nl": "Enteroctopodidae",
+     "pt": "Enteroctopodidae",
+     "pt-br": "Enteroctopodidae",
+     "ru": "Enteroctopodidae",
+     "zh": "肠腕蛸科",
+     "zh-cn": "肠腕蛸科"
+    },
+    "common": {
+     "nb": [
+      "blekkfrispruter"
+     ]
+    },
+    "aliases": {}
+   }
+  },
+  "Epinephelus itajara": {
+   "item": "Q1920243",
+   "labels": {
+    "de": "Epinephelus itajara",
+    "en": "Atlantic goliath grouper",
+    "es": "Epinephelus itajara",
+    "fr": "Epinephelus itajara",
+    "it": "Epinephelus itajara",
+    "ja": "イタヤラ",
+    "ko": "대서양골리앗참바리",
+    "nl": "Itajara",
+    "pt": "Mero",
+    "ru": "Атлантический гигантский групер",
+    "sv": "Goliatgrouper",
+    "zh": "伊氏石斑魚",
+    "zh-cn": "伊氏石斑鱼",
+    "zh-hans": "伊氏石斑鱼"
+   },
+   "common": {
+    "en": [
+     "Atlantic goliath grouper",
+     "Atlantic Goliath Grouper",
+     "Goliath Grouper",
+     "Jewfish"
+    ],
+    "es": [
+     "Cherna",
+     "Cherne",
+     "Guasa",
+     "Guato",
+     "Guaza",
+     "Mero",
+     "Mero Batata",
+     "Mero Guasa",
+     "Mero Güasa",
+     "Mero Pintado",
+     "Mero Sapo"
+    ],
+    "fr": [
+     "Mérou",
+     "Mérou Géant",
+     "Têtard"
+    ]
+   },
+   "aliases": {
+    "en": [
+     "Epinephelus itajara"
+    ],
+    "es": [
+     "Epinephelus quinquefasciatus",
+     "Mero",
+     "Cherna",
+     "Guato",
+     "Mero Pintado",
+     "Cherne",
+     "Mero Guasa",
+     "Guasa",
+     "Guaza",
+     "Mero Batata",
+     "Mero Güasa",
+     "Mero Sapo"
+    ],
+    "fr": [
+     "Têtard",
+     "Mérou",
+     "Mérou Géant"
+    ],
+    "ja": [
+     "Epinephelus itajara"
+    ],
+    "nl": [
+     "Epinephelus itajara"
+    ],
+    "pt": [
+     "Epinephelus itajara"
+    ],
+    "sv": [
+     "Epinephelus itajara"
+    ],
+    "zh": [
+     "伊氏石斑鱼"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q284420",
+    "labels": {
+     "de": "Epinephelus",
+     "en": "Epinephelus",
+     "es": "Epinephelus",
+     "fr": "Epinephelus",
+     "id": "Epinephelus",
+     "it": "Epinephelus",
+     "ja": "アカハタ属",
+     "ko": "우레기속",
+     "nb": "Epinephelus",
+     "nl": "Epinephelus",
+     "pt": "Epinephelus",
+     "pt-br": "Epinephelus",
+     "ru": "груперы",
+     "sv": "Epinephelus",
+     "zh": "石斑魚屬",
+     "zh-cn": "石斑鱼属",
+     "zh-hans": "石斑鱼属"
+    },
+    "common": {},
+    "aliases": {
+     "es": [
+      "Cherna",
+      "Mero"
+     ],
+     "ru": [
+      "Каменный окунь",
+      "групер",
+      "групперы",
+      "группер"
+     ],
+     "zh": [
+      "石斑鱼",
+      "石斑",
+      "石斑鱼属"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q207941",
+    "labels": {
+     "de": "Sägebarsche",
+     "en": "Serranidae",
+     "ja": "ヒメコダイ科",
+     "ko": "바리과",
+     "nl": "zaag- of zeebaarzen",
+     "pt": "Serranídeos",
+     "ru": "каменные окуни",
+     "sv": "Havsabborrfiskar",
+     "zh": "鮨科",
+     "zh-cn": "鮨科",
+     "zh-hans": "鮨科"
+    },
+    "common": {},
+    "aliases": {
+     "de": [
+      "Serranoidei"
+     ],
+     "es": [
+      "Serránidos",
+      "Serranidos"
+     ],
+     "fr": [
+      "Serranidés",
+      "Serranidé"
+     ],
+     "nb": [
+      "Korallbarser"
+     ],
+     "nl": [
+      "Zaag of Zeebaarzen"
+     ],
+     "ru": [
+      "Серрановые"
+     ],
+     "sv": [
+      "Havsaborrfiskar"
+     ]
+    }
+   }
+  },
+  "Eretmochelys imbricata": {
+   "item": "Q203538",
+   "labels": {
+    "de": "Echte Karettschildkröte",
+    "en": "hawksbill sea turtle",
+    "es": "tortuga carey",
+    "fr": "tortue imbriquée",
+    "id": "Penyu sisik",
+    "it": "Eretmochelys imbricata",
+    "ja": "タイマイ",
+    "ko": "매부리바다거북",
+    "nb": "karett",
+    "nl": "karetschildpad",
+    "pt": "Tartaruga-de-pente",
+    "pt-br": "Tartaruga-de-pente",
+    "ru": "Бисса",
+    "sv": "karettsköldpadda",
+    "zh": "玳瑁",
+    "zh-cn": "玳瑁",
+    "zh-hans": "玳瑁"
+   },
+   "common": {
+    "en": [
+     "Hawksbill turtle",
+     "Hawksbill Turtle",
+     "hawksbill turtle"
+    ],
+    "es": [
+     "Tortuga de Carey"
+    ],
+    "fr": [
+     "Caret",
+     "Tortue à bec faucon",
+     "Tortue à écailles",
+     "Tortue Caret",
+     "Tortue imbriquée"
+    ],
+    "ja": [
+     "タイマイ"
+    ],
+    "nl": [
+     "karetschildpad"
+    ],
+    "zh": [
+     "玳瑁",
+     "鷹嘴海龜",
+     "毒瑁"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Pazifische Karettschildkröte",
+     "Atlantische Karettschildkröte",
+     "Eretmochelys imbricata",
+     "Tortue Caret"
+    ],
+    "en": [
+     "hawksbill turtle",
+     "Eretmochelys imbricata",
+     "Hawksbill turtle"
+    ],
+    "es": [
+     "Tortuga de carey",
+     "Carey",
+     "Eretmochelys imbricata"
+    ],
+    "fr": [
+     "Onychochelys",
+     "Testudo nasicornis",
+     "Chelonia pseudo-midas",
+     "Onychochelys kraussi",
+     "Testudo imbricata",
+     "Caretta imbricata",
+     "Tortue à écailles",
+     "Eretmochelys imbricata imbricata",
+     "Chelonia radiata",
+     "Chelonia pseudocaretta",
+     "Tortue caret",
+     "Chelonia griseam",
+     "Chelone imbricata",
+     "Eretmochelys squamata",
+     "Tortue à bec faucon",
+     "Tortue imbriquée",
+     "Caret"
+    ],
+    "id": [
+     "Eretmochelys imbricata"
+    ],
+    "it": [
+     "Tartaruga embricata"
+    ],
+    "ja": [
+     "瑇瑁",
+     "玳瑁"
+    ],
+    "ko": [
+     "대모",
+     "玳瑁"
+    ],
+    "nb": [
+     "ekte karett",
+     "karettskilpadde",
+     "Eretmochelys imbricata"
+    ],
+    "nl": [
+     "Eretmochelys imbricata",
+     "caretschildpad",
+     "echte karetschildpad"
+    ],
+    "ru": [
+     "Каретта",
+     "Биссы",
+     "Бисс",
+     "Настоящая каретта",
+     "Eretmochelys imbricata",
+     "черепаха-бисс"
+    ],
+    "sv": [
+     "Äkta karettsköldpadda",
+     "Eretmochelys imbricata",
+     "Karettsköldpaddor",
+     "Tortue Caret"
+    ],
+    "zh": [
+     "千年龟",
+     "蝳",
+     "十三鳞",
+     "蝐",
+     "鹰嘴海龟",
+     "文甲",
+     "十三棱龟",
+     "玳",
+     "大西洋玳瑁",
+     "瑇",
+     "黄肚",
+     "十三鲮龟",
+     "玳瑁龟",
+     "明玳瑁",
+     "太平洋玳瑁",
+     "瑇瑁"
+    ]
+   },
+   "synonyms": [
+    "Eretmochelys imbricata squamata"
+   ],
+   "genus": {
+    "item": "Q14566111",
+    "labels": {
+     "de": "Eretmochelys",
+     "en": "Eretmochelys",
+     "es": "Eretmochelys",
+     "fr": "Eretmochelys",
+     "it": "Eretmochelys",
+     "ja": "タイマイ属",
+     "nl": "Eretmochelys",
+     "pt": "Eretmochelys",
+     "ru": "Eretmochelys",
+     "zh": "玳瑁属",
+     "zh-cn": "玳瑁属"
+    },
+    "common": {
+     "de": [
+      "Echte Karettschildkröte"
+     ],
+     "en": [
+      "Hawksbill Turtle"
+     ],
+     "es": [
+      "Tortuga carey"
+     ],
+     "fr": [
+      "Tortue Imbriquée"
+     ],
+     "nl": [
+      "Karetschildpad"
+     ],
+     "pt": [
+      "Tartaruga de Pente"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Echte Karettschildkröte"
+     ],
+     "fr": [
+      "Tortue Imbriquée"
+     ],
+     "ja": [
+      "Eretmochelys"
+     ],
+     "pt": [
+      "Tartaruga de Pente"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q30143",
+    "labels": {
+     "de": "Meeresschildkröten",
+     "en": "Cheloniidae",
+     "es": "Cheloniidae",
+     "fr": "Cheloniidae",
+     "it": "Cheloniidae",
+     "ja": "ウミガメ科",
+     "ko": "바다거북과",
+     "nb": "havskilpadder",
+     "nl": "zeeschildpadden",
+     "pt": "Cheloniidae",
+     "pt-br": "Cheloniidae",
+     "ru": "морские черепахи",
+     "sv": "Havssköldpaddor",
+     "zh": "海龜科",
+     "zh-cn": "海龟科",
+     "zh-hans": "海龟科"
+    },
+    "common": {
+     "en": [
+      "Typical sea turtles"
+     ],
+     "nb": [
+      "havskilpadder"
+     ],
+     "sv": [
+      "Havssköldpaddor"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Cheloniidae",
+      "Meeresschildkröte"
+     ],
+     "en": [
+      "Typical sea turtles"
+     ],
+     "fr": [
+      "Chelonioinea",
+      "Mydae",
+      "Carettidae"
+     ],
+     "it": [
+      "Chelonidi"
+     ],
+     "nb": [
+      "Cheloniidae"
+     ],
+     "nl": [
+      "Cheloniidae",
+      "zeeschildpad"
+     ],
+     "pt": [
+      "Tartarugas Marinhas",
+      "Tartaruga marinha",
+      "Tartaruga-marinha",
+      "Queloniídeos",
+      "Tartarugas-marinhas"
+     ],
+     "ru": [
+      "Cheloniidae",
+      "морская черепаха"
+     ],
+     "sv": [
+      "Cheloniidae",
+      "Havssköldpadda"
+     ]
+    }
+   }
+  },
+  "Galeocerdo cuvier": {
+   "item": "Q188212",
+   "labels": {
+    "de": "Tigerhai",
+    "en": "tiger shark",
+    "es": "Galeocerdo cuvier",
+    "fr": "Requin-tigre",
+    "id": "Hiu macan",
+    "it": "Galeocerdo cuvier",
+    "ja": "イタチザメ",
+    "ko": "뱀상어",
+    "nb": "tigerhai",
+    "nl": "tijgerhaai",
+    "pt": "Tubarão-tigre",
+    "pt-br": "Galeocerdo cuvier",
+    "ru": "тигровая акула",
+    "sv": "tigerhaj",
+    "zh": "鼬鯊",
+    "zh-cn": "鼬鲨",
+    "zh-hans": "鼬鲨"
+   },
+   "common": {
+    "de": [
+     "Tigerhai"
+    ],
+    "en": [
+     "Tiger shark",
+     "Tiger Shark"
+    ],
+    "zh": [
+     "鼬鯊",
+     "虎沙",
+     "鼬鮫",
+     "爛沙",
+     "鳥鯊"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Galeocerdo cuvier",
+     "Galeacerdo cuiver",
+     "Galeacerdo",
+     "Tigerhaie",
+     "žralok tygří"
+    ],
+    "en": [
+     "Galeocerdo cuvier"
+    ],
+    "es": [
+     "Tiburón tigre",
+     "Tiburon tigre"
+    ],
+    "fr": [
+     "Galeocerdo cuvier",
+     "Requin leopard",
+     "Le requin léopard",
+     "Galeocerdo cuvieri",
+     "Requin tigre"
+    ],
+    "it": [
+     "Squalo Tigre"
+    ],
+    "ja": [
+     "イタチザメ属",
+     "サバブカ"
+    ],
+    "ko": [
+     "범상어",
+     "호랑이상어"
+    ],
+    "nb": [
+     "Galeocerdo cuvier",
+     "Galeocerdo"
+    ],
+    "nl": [
+     "Galeocerdo cuvier",
+     "Galeocerdo cuvieri"
+    ],
+    "pt": [
+     "Galeocerdo cuvier",
+     "Tubarão tigre"
+    ],
+    "ru": [
+     "Galeocerdo cuvier",
+     "тигровые акулы",
+     "леопардовая акула"
+    ],
+    "sv": [
+     "Galeocerdo cuvier"
+    ],
+    "zh": [
+     "鼬鮫"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q2186811",
+    "labels": {
+     "de": "Galeocerdo",
+     "en": "Galeocerdo",
+     "es": "Galeocerdo",
+     "fr": "Galeocerdo",
+     "id": "Galeocerdo",
+     "it": "Galeocerdo",
+     "nl": "Galeocerdo",
+     "pt": "Galeocerdo",
+     "pt-br": "Galeocerdo",
+     "ru": "Galeocerdo",
+     "zh": "鼬鯊屬",
+     "zh-cn": "鼬鯊屬",
+     "zh-hans": "鼬鲨属"
+    },
+    "common": {},
+    "aliases": {}
+   },
+   "family": {
+    "item": "Q137613924",
+    "labels": {
+     "en": "Galeocerdonidae",
+     "es": "Galeocerdonidae"
+    },
+    "common": {},
+    "aliases": {
+     "en": [
+      "tiger shark",
+      "tiger sharks"
+     ],
+     "es": [
+      "tiburón tigre",
+      "tiburones tigre"
+     ]
+    }
+   }
+  },
+  "Ginglymostoma cirratum": {
+   "item": "Q756859",
+   "labels": {
+    "de": "Atlantischer Ammenhai",
+    "en": "nurse shark",
+    "es": "Ginglymostoma cirratum",
+    "fr": "Ginglymostoma cirratum",
+    "id": "Hiu perawat",
+    "it": "Ginglymostoma cirratum",
+    "ja": "コモリザメ",
+    "ko": "대서양수염상어",
+    "nl": "Verpleegsterhaai",
+    "pt": "tubarão-enfermeiro",
+    "ru": "Усатая акула-нянька",
+    "sv": "Amhaj",
+    "zh": "鉸口鯊"
+   },
+   "common": {
+    "en": [
+     "Nurse shark",
+     "Nurse Shark"
+    ],
+    "es": [
+     "Gata",
+     "Tiburón-gata"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Ginglymostoma cirratum",
+     "Echte Ammenhaie"
+    ],
+    "en": [
+     "Ginglymostoma cirratum"
+    ],
+    "es": [
+     "Tiburón nodriza",
+     "Tiburon nodriza",
+     "tiburón gata",
+     "Tiburón-gata",
+     "Gata"
+    ],
+    "fr": [
+     "Ginglymostoma Cirratum"
+    ],
+    "it": [
+     "Nurse Shark"
+    ],
+    "ko": [
+     "너스상어"
+    ],
+    "nl": [
+     "Ginglymostoma cirratum"
+    ],
+    "pt": [
+     "Tubarão-lixa",
+     "Ginglymostoma cirratum",
+     "cação-lixa",
+     "cação-barroso",
+     "cação-gata",
+     "lambaru"
+    ],
+    "ru": [
+     "Ginglymostoma cirratum",
+     "Усатые акулы-няньки",
+     "Акула-нянька"
+    ],
+    "zh": [
+     "护士鲨"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q17283693",
+    "labels": {
+     "de": "Ginglymostoma",
+     "en": "Ginglymostoma",
+     "es": "Ginglymostoma",
+     "fr": "Ginglymostoma",
+     "id": "Ginglymostoma",
+     "it": "Ginglymostoma",
+     "nl": "Ginglymostoma",
+     "pt": "Ginglymostoma",
+     "ru": "Ginglymostoma",
+     "zh": "絞口鯊屬",
+     "zh-cn": "絞口鯊屬",
+     "zh-hans": "铰口鲨属"
+    },
+    "common": {},
+    "aliases": {}
+   },
+   "family": {
+    "item": "Q473022",
+    "labels": {
+     "de": "Ammenhaie",
+     "en": "Ginglymostomatidae",
+     "es": "Ginglymostomatidae",
+     "fr": "Ginglymostomatidae",
+     "id": "Ginglymostomatidae",
+     "it": "Ginglymostomatidae",
+     "ko": "너스상어과",
+     "nl": "verpleegsterhaaien",
+     "pt": "Ginglymostomatidae",
+     "pt-br": "Ginglymostomatidae",
+     "ru": "Акулы-няньки",
+     "sv": "Ginglymostomatidae",
+     "zh": "绞口鲨科",
+     "zh-cn": "绞口鲨科",
+     "zh-hans": "绞口鲨科"
+    },
+    "common": {},
+    "aliases": {
+     "de": [
+      "Ammenhai",
+      "Ginglymostomatidae"
+     ],
+     "fr": [
+      "Requin nourrice",
+      "Requin-nourrice"
+     ],
+     "it": [
+      "Squalo nutrice"
+     ],
+     "nl": [
+      "Ginglymostomatidae"
+     ],
+     "ru": [
+      "Акулы-няньки (семейство)",
+      "Ginglymostomatidae",
+      "Усатые акулы"
+     ],
+     "zh": [
+      "锈须鲛科"
+     ]
+    }
+   }
+  },
+  "Halichoerus grypus": {
+   "item": "Q27370",
+   "labels": {
+    "de": "Kegelrobbe",
+    "en": "Grey Seal",
+    "es": "Halichoerus grypus",
+    "fr": "Phoque gris",
+    "id": "Anjing laut abu-abu",
+    "it": "Halichoerus grypus",
+    "ja": "ハイイロアザラシ",
+    "ko": "회색물범",
+    "nb": "havert",
+    "nl": "grijze zeehond",
+    "pt": "Halichoerus grypus",
+    "ru": "Длинномордый тюлень",
+    "sv": "gråsäl",
+    "zh": "灰海豹",
+    "zh-cn": "灰海豹",
+    "zh-hans": "灰海豹"
+   },
+   "common": {
+    "de": [
+     "Kegelrobbe"
+    ],
+    "en": [
+     "Grey Seal",
+     "Horsehead Seal",
+     "Long-nosed Seal",
+     "grey seal"
+    ],
+    "es": [
+     "Foca Gris"
+    ],
+    "fr": [
+     "Phoque gris",
+     "phoque gris"
+    ],
+    "it": [
+     "foca grigia"
+    ],
+    "nb": [
+     "havert"
+    ],
+    "nl": [
+     "grijze zeehond, kegelrob"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Halichoerus grypus"
+    ],
+    "en": [
+     "Halichoerus grypus",
+     "gray seal",
+     "Atlantic seal",
+     "horsehead seal",
+     "grey seal"
+    ],
+    "es": [
+     "Foca gris"
+    ],
+    "fr": [
+     "Halichoerus grypus",
+     "phoque gris"
+    ],
+    "id": [
+     "Halichoerus grypus"
+    ],
+    "it": [
+     "Foca grigia",
+     "Alichero"
+    ],
+    "ja": [
+     "ハイイロアザラシ属"
+    ],
+    "nb": [
+     "Halichoerus grypus",
+     "Havkobbe",
+     "Gråsel",
+     "Grå sel"
+    ],
+    "nl": [
+     "Halichoerus grypus",
+     "Kegelrob"
+    ],
+    "ru": [
+     "Тевяки",
+     "Серые тюлени",
+     "Тевяк",
+     "Тюлень серый",
+     "Горбоносый тюлень",
+     "Halichoerus grypus",
+     "Серый тюлень",
+     "Длинномордые тюлени"
+    ],
+    "sv": [
+     "Halichoerus grypus"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q18001682",
+    "labels": {
+     "de": "Halichoerus",
+     "en": "Halichoerus",
+     "es": "Halichoerus",
+     "fr": "Halichoerus",
+     "it": "Halichoerus",
+     "nl": "Halichoerus",
+     "pt": "Halichoerus",
+     "ru": "Halichoerus",
+     "zh": "灰海豹属",
+     "zh-cn": "灰海豹属",
+     "zh-hans": "灰海豹属"
+    },
+    "common": {},
+    "aliases": {}
+   },
+   "family": {
+    "item": "Q25587",
+    "labels": {
+     "de": "Hundsrobben",
+     "en": "Phocidae",
+     "es": "Phocidae",
+     "fr": "Phocidae",
+     "id": "Phocidae",
+     "it": "Phocidae",
+     "ja": "アザラシ",
+     "ko": "물범과",
+     "nb": "selfamilien",
+     "nl": "zeehonden",
+     "pt": "Foca",
+     "pt-br": "Phocidae",
+     "ru": "настоящие тюлени",
+     "sv": "öronlösa sälar",
+     "zh": "海豹科",
+     "zh-cn": "海豹科",
+     "zh-hans": "海豹科"
+    },
+    "common": {
+     "nb": [
+      "selfamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Phocidae",
+      "Hundsrobbe"
+     ],
+     "en": [
+      "earless seal family",
+      "true seals",
+      "earless seals",
+      "phocids"
+     ],
+     "es": [
+      "foca",
+      "focidos",
+      "fócidos"
+     ],
+     "fr": [
+      "phocinés",
+      "eystophorinés",
+      "phocidé",
+      "loup-marin",
+      "lobodontini",
+      "phocidés",
+      "lobodontinés",
+      "phoques",
+      "phoque"
+     ],
+     "it": [
+      "Foca",
+      "Foche",
+      "Focidi"
+     ],
+     "ja": [
+      "アザラシ亜科",
+      "あざらし",
+      "アザラシ科",
+      "海豹"
+     ],
+     "ko": [
+      "바다표범",
+      "물범",
+      "바다표범과",
+      "물곰과"
+     ],
+     "nb": [
+      "Phocidae",
+      "ekte seler",
+      "hårselfamilien",
+      "hårseler"
+     ],
+     "nl": [
+      "Phocidae",
+      "Pocidae"
+     ],
+     "pt": [
+      "Phocidae",
+      "Focídeo",
+      "Focídeos"
+     ],
+     "ru": [
+      "Phocidae",
+      "тюленьи",
+      "тюленевые"
+     ],
+     "sv": [
+      "Phocidae",
+      "äkta sälar"
+     ],
+     "zh": [
+      "海豹"
+     ]
+    }
+   }
+  },
+  "Hippocampus bargibanti": {
+   "item": "Q244011",
+   "labels": {
+    "de": "Zwerg-Seepferdchen",
+    "en": "Pygmy seahorse",
+    "es": "Hippocampus bargibanti",
+    "fr": "Hippocampus bargibanti",
+    "it": "Hippocampus bargibanti",
+    "ko": "피그미 해마",
+    "nb": "Pygmésjøhest",
+    "nl": "Hippocampus bargibanti",
+    "pt": "Hippocampus bargibanti",
+    "ru": "Hippocampus bargibanti",
+    "sv": "Hippocampus bargibanti",
+    "zh": "巴氏豆丁海馬",
+    "zh-cn": "巴氏豆丁海马",
+    "zh-hans": "巴氏豆丁海马"
+   },
+   "common": {
+    "en": [
+     "Pygmy seahorse",
+     "Bargibant's Seahorse",
+     "Gorgonian Seahorse",
+     "Pygmy Seahorse"
+    ],
+    "zh": [
+     "巴氏海馬",
+     "巴氏豆丁海馬"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Hippocampus bargibanti"
+    ],
+    "en": [
+     "Hippocampus bargibanti"
+    ],
+    "fr": [
+     "Hippocampe pygmée des gorgones"
+    ],
+    "zh": [
+     "巴氏海馬",
+     "巴氏海马"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q74363",
+    "labels": {
+     "de": "Seepferdchen",
+     "en": "Hippocampus",
+     "es": "Hippocampus",
+     "fr": "hippocampe",
+     "id": "Kuda laut",
+     "it": "Hippocampus",
+     "ja": "タツノオトシゴ",
+     "ko": "해마",
+     "nb": "sjøhester",
+     "nl": "zeepaardjes",
+     "pt": "Cavalo-marinho",
+     "pt-br": "Cavalo-marinho",
+     "ru": "морские коньки",
+     "sv": "Hippocampus",
+     "zh": "海马属",
+     "zh-cn": "海马属",
+     "zh-hans": "海马属"
+    },
+    "common": {},
+    "aliases": {
+     "de": [
+      "Hippocampus"
+     ],
+     "en": [
+      "the seahorse genus",
+      "seahorse genus",
+      "sea horses",
+      "seahorse",
+      "sea horse",
+      "seahorses"
+     ],
+     "es": [
+      "Caballito de mar",
+      "Hipocampo",
+      "Caballo de mar"
+     ],
+     "fr": [
+      "Cheval de mer",
+      "Hippocampus"
+     ],
+     "it": [
+      "cavalluccio marino",
+      "cavalluccio"
+     ],
+     "ja": [
+      "竜の落とし子",
+      "タツノオトシゴ属"
+     ],
+     "nb": [
+      "sjøhest"
+     ],
+     "nl": [
+      "Hippocampus"
+     ],
+     "pt": [
+      "Hippocampus",
+      "cavalo marinho",
+      "hipocampos",
+      "cavalos marinhos"
+     ],
+     "ru": [
+      "морской конёк",
+      "морской конек"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q213534",
+    "labels": {
+     "de": "Seenadeln",
+     "en": "Syngnathidae",
+     "es": "Syngnathidae",
+     "fr": "Syngnathidae",
+     "id": "Syngnathidae",
+     "it": "Syngnathidae",
+     "ja": "ヨウジウオ科",
+     "ko": "실고기과",
+     "nb": "nålefiskfamilien",
+     "nl": "Syngnathidae",
+     "pt": "Syngnathidae",
+     "pt-br": "Syngnathidae",
+     "ru": "Игловые",
+     "sv": "kantnålsfiskar",
+     "zh": "海龍科",
+     "zh-cn": "海龙科",
+     "zh-hans": "海龙科"
+    },
+    "common": {
+     "nb": [
+      "nålefiskfamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Seenadeln und Seepferde",
+      "Seenadel",
+      "Syngnathidae"
+     ],
+     "fr": [
+      "Syngnathidé",
+      "Syngnathidés"
+     ],
+     "it": [
+      "Singnatidi",
+      "Pesce ago"
+     ],
+     "nb": [
+      "Syngnathidae",
+      "Egentlige nålefisker"
+     ],
+     "nl": [
+      "Zeenaalden en Zeepaardjes"
+     ],
+     "ru": [
+      "Syngnathidae"
+     ],
+     "sv": [
+      "Kantnålsfiskar och sjöhästar",
+      "Syngnathidae"
+     ],
+     "zh": [
+      "海龍魚科",
+      "合鳃鱼科"
+     ]
+    }
+   }
+  },
+  "Hypanus americanus": {
+   "item": "Q28927075",
+   "labels": {
+    "de": "Hypanus americanus",
+    "en": "Hypanus americanus",
+    "es": "Hypanus americanus",
+    "fr": "Hypanus americanus",
+    "it": "Hypanus americanus",
+    "nl": "Hypanus americanus",
+    "pt": "Hypanus americanus",
+    "pt-br": "Hypanus americanus",
+    "ru": "Hypanus americanus"
+   },
+   "common": {},
+   "aliases": {},
+   "synonyms": [],
+   "genus": {
+    "item": "Q26903845",
+    "labels": {
+     "de": "Hypanus",
+     "en": "Hypanus",
+     "es": "Hypanus",
+     "fr": "Hypanus",
+     "it": "Hypanus",
+     "nl": "Hypanus",
+     "pt": "Hypanus",
+     "pt-br": "Hypanus",
+     "ru": "Hypanus"
+    },
+    "common": {},
+    "aliases": {}
+   },
+   "family": {
+    "item": "Q205678",
+    "labels": {
+     "de": "Stechrochen",
+     "en": "Dasyatidae",
+     "es": "Dasyatidae",
+     "fr": "Dasyatidae",
+     "id": "Dasyatidae",
+     "it": "Dasyatidae",
+     "ja": "アカエイ科",
+     "ko": "색가오리과",
+     "nb": "piggrokker",
+     "nl": "pijlstaartroggen",
+     "pt": "Dasyatidae",
+     "pt-br": "Dasyatidae",
+     "ru": "хвостоколовые",
+     "sv": "Spjutrockor",
+     "zh": "魟科",
+     "zh-cn": "𫚉科",
+     "zh-hans": "𫚉科"
+    },
+    "common": {
+     "fr": [
+      "Dasyatidés"
+     ],
+     "nb": [
+      "pilskatefamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Dasyatidae"
+     ],
+     "es": [
+      "Raya de aguijón",
+      "Raya de aguijon"
+     ],
+     "fr": [
+      "Dasyatidés"
+     ],
+     "it": [
+      "pastinache",
+      "trigoni"
+     ],
+     "nb": [
+      "Pilrokke",
+      "Pilskate",
+      "Piggrokke",
+      "Dasyatidae",
+      "Piggskate",
+      "pilskatefamilien"
+     ],
+     "nl": [
+      "Dasyatidae"
+     ],
+     "ru": [
+      "Dasyatididae",
+      "Dasyatidae",
+      "скаты-хвостоколы",
+      "морская лиса",
+      "хвостоколы",
+      "жалящие скаты"
+     ],
+     "sv": [
+      "Dasyatidae"
+     ],
+     "zh": [
+      "魟",
+      "魟魚"
+     ]
+    }
+   }
+  },
+  "Isurus oxyrinchus": {
+   "item": "Q192158",
+   "labels": {
+    "de": "Kurzflossen-Makohai",
+    "en": "shortfin mako shark",
+    "es": "Isurus oxyrinchus",
+    "fr": "Requin mako",
+    "id": "Hiu mako sirip pendek",
+    "it": "Isurus oxyrinchus",
+    "ja": "アオザメ",
+    "ko": "청상아리",
+    "nb": "makrellhai",
+    "nl": "kortvinmakreelhaai",
+    "pt": "Tubarão-mako",
+    "pt-br": "Tubarão-mako",
+    "ru": "Мако",
+    "sv": "Makohaj",
+    "zh": "尖吻鲭鲨",
+    "zh-cn": "尖吻鲭鲨",
+    "zh-hans": "尖吻鲭鲨"
+   },
+   "common": {
+    "en": [
+     "Shortfin mako",
+     "Shortfin Mako"
+    ],
+    "nb": [
+     "makrellhai"
+    ],
+    "zh": [
+     "尖吻鯖鯊",
+     "馬加鯊",
+     "煙仔沙",
+     "灰鯖鮫",
+     "馬加",
+     "煙仔鯊"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Kurzflossen-Mako"
+    ],
+    "en": [
+     "Isurus oxyrinchus",
+     "shortfin mako"
+    ],
+    "es": [
+     "Tiburón mako",
+     "Mako de aleta corta",
+     "Marrajo",
+     "Tiburon mako"
+    ],
+    "fr": [
+     "Isurus oxyrinchus",
+     "Requin maquereau",
+     "Requin-taupe bleu"
+    ],
+    "it": [
+     "Squalo mako"
+    ],
+    "ja": [
+     "アオザメ属",
+     "青鮫"
+    ],
+    "ko": [
+     "마코상어"
+    ],
+    "nb": [
+     "Isurus oxyrinchus"
+    ],
+    "nl": [
+     "Isurus oxyrinchus"
+    ],
+    "pt": [
+     "Tubarão-mako-cavala",
+     "Isurus oxyrinchus",
+     "Tubarão Mako"
+    ],
+    "ru": [
+     "Чернорылая акула",
+     "Серо-голубая сельдевая акула",
+     "Акула-мако",
+     "Isurus oxyrinchus",
+     "Макрелевая акула"
+    ],
+    "sv": [
+     "Isurus oxyrinchus",
+     "Makrillhaj"
+    ],
+    "zh": [
+     "灰鯖鯊",
+     "尖吻灰鲭鲨",
+     "灰鲭鲨"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q171298",
+    "labels": {
+     "de": "Makohaie",
+     "en": "mako shark",
+     "es": "Isurus",
+     "fr": "Isurus",
+     "id": "Hiu mako",
+     "it": "Isurus",
+     "ko": "청상아리속",
+     "nb": "Isurus",
+     "nl": "makreelhaai",
+     "pt": "Isurus",
+     "pt-br": "Isurus",
+     "ru": "Акулы-мако",
+     "sv": "Isurus",
+     "zh": "鲭鲨属",
+     "zh-cn": "鯖鯊屬",
+     "zh-hans": "鲭鲨属"
+    },
+    "common": {},
+    "aliases": {
+     "de": [
+      "Mako-Hai",
+      "Makohai",
+      "Makos",
+      "Mako"
+     ],
+     "en": [
+      "mako sharks",
+      "mako",
+      "makos",
+      "Isurus"
+     ],
+     "es": [
+      "tiburón mako",
+      "tiburones mako"
+     ],
+     "it": [
+      "squalo mako"
+     ],
+     "nl": [
+      "Isurus",
+      "Makohaai"
+     ],
+     "ru": [
+      "Серо-голубые акулы",
+      "Isurus"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q136902",
+    "labels": {
+     "de": "Makrelenhaie",
+     "fr": "Lamnidés",
+     "it": "Lamnidi",
+     "ja": "ネズミザメ科",
+     "ko": "악상어과",
+     "nb": "håbrannfamilien",
+     "nl": "haringhaaien",
+     "pt": "Lamnídeos",
+     "pt-br": "Lamnidae",
+     "ru": "сельдевые акулы",
+     "sv": "Håbrandshajar",
+     "zh": "鼠鲨科",
+     "zh-cn": "鼠鲨科",
+     "zh-hans": "鼠鲨科"
+    },
+    "common": {
+     "de": [
+      "Makrelenhaie"
+     ],
+     "en": [
+      "Mackerel sharks",
+      "white sharks"
+     ],
+     "es": [
+      "lámnidos"
+     ],
+     "ja": [
+      "ネズミザメ科"
+     ],
+     "nb": [
+      "håbrannfamilien"
+     ],
+     "nl": [
+      "Makreelhaai"
+     ]
+    },
+    "aliases": {
+     "en": [
+      "mackerel sharks",
+      "white sharks",
+      "Lamnid",
+      "Lamnids"
+     ],
+     "es": [
+      "tiburones blanco",
+      "tiburón blanco"
+     ],
+     "fr": [
+      "Lamnidé"
+     ],
+     "it": [
+      "Isuridae"
+     ],
+     "ru": [
+      "ламновые акулы"
+     ],
+     "sv": [
+      "Makrillshajar",
+      "Makrillhajar"
+     ]
+    }
+   }
+  },
+  "Megaptera novaeangliae": {
+   "item": "Q132905",
+   "labels": {
+    "de": "Buckelwal",
+    "en": "humpback whale",
+    "es": "Megaptera novaeangliae",
+    "fr": "baleine à bosse",
+    "id": "Paus bungkuk",
+    "it": "Megaptera novaeangliae",
+    "ja": "ザトウクジラ",
+    "ko": "혹등고래",
+    "nb": "knølhval",
+    "nl": "bultrug",
+    "pt": "baleia-jubarte",
+    "pt-br": "baleia-jubarte",
+    "ru": "Горбатый кит",
+    "sv": "knölval",
+    "zh": "大翅鲸",
+    "zh-cn": "大翅鯨",
+    "zh-hans": "大翅鲸"
+   },
+   "common": {
+    "de": [
+     "Buckelwal"
+    ],
+    "en": [
+     "Humpback whale",
+     "Bunch",
+     "Humpback Whale",
+     "Hump Whale",
+     "Hunchbacked Whale",
+     "humpback whale"
+    ],
+    "es": [
+     "Ballena Jorobada",
+     "Gubarte",
+     "Jorobada",
+     "Rorcual Jorobado"
+    ],
+    "fr": [
+     "Baleine à bosse",
+     "jubarte",
+     "megaptère",
+     "Baleine à taquet",
+     "Jubarte",
+     "Mégaptère",
+     "Rorqual à bosse",
+     "Rorqual du Cap",
+     "baleine à bosse"
+    ],
+    "id": [
+     "Paus Bungkuk"
+    ],
+    "it": [
+     "Megattera"
+    ],
+    "ja": [
+     "ザトウクジラ"
+    ],
+    "ko": [
+     "혹등고래"
+    ],
+    "nb": [
+     "knølhval"
+    ],
+    "nl": [
+     "Bultrug",
+     "bultrug"
+    ],
+    "pt": [
+     "Baleia-jubarte",
+     "Jubarte"
+    ],
+    "sv": [
+     "Knölval"
+    ],
+    "zh": [
+     "大翅鯨",
+     "大翅鲸"
+    ],
+    "zh-hans": [
+     "座头鲸"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Megaptera novaeangliae",
+     "Buckelwale",
+     "Megapterinae",
+     "Jubarte",
+     "Rorqual à bosse"
+    ],
+    "en": [
+     "Megaptera novaeangliae"
+    ],
+    "es": [
+     "Ballenas yubartas",
+     "Megapterinae",
+     "Yubartas",
+     "Rorcual jorobado",
+     "Yubarta",
+     "Gubarte",
+     "Ballena yubarta",
+     "Megaptera novaengliae",
+     "Ballenas jorobadas",
+     "Ballena jorobada",
+     "Jorobada"
+    ],
+    "fr": [
+     "Mégaptère",
+     "Megaptera novaeangliae",
+     "rorqual à bosse",
+     "jubarte",
+     "baleine à bosses",
+     "baleine a bosse",
+     "baleines à bosse",
+     "Baleine à bosse",
+     "Baleine à taquet",
+     "megaptère",
+     "Rorqual du Cap"
+    ],
+    "it": [
+     "Megattera",
+     "Balena gobba"
+    ],
+    "ja": [
+     "座頭鯨"
+    ],
+    "ko": [
+     "흑고래속",
+     "혹등고래속",
+     "혹고래",
+     "흑고래"
+    ],
+    "nb": [
+     "Magaptera novaeangliae",
+     "Megaptera",
+     "knølhvalslekten",
+     "knølhvaler",
+     "Balaena novaeangliae"
+    ],
+    "nl": [
+     "Megaptera novaeangliae",
+     "bultrugwalvis",
+     "langarmvinvis"
+    ],
+    "pt": [
+     "Megapterinae",
+     "jubarte",
+     "baleia jubarte",
+     "baleia de bossa",
+     "baleia-de-bossa",
+     "Megaptera novaeangliae"
+    ],
+    "pt-br": [
+     "Megapterinae",
+     "jubarte",
+     "baleia jubarte",
+     "baleia de bossa",
+     "baleia-de-bossa",
+     "Megaptera novaeangliae"
+    ],
+    "ru": [
+     "Горбатые киты",
+     "Megaptera novaeangliae",
+     "Кит-горбач",
+     "Megapterinae"
+    ],
+    "sv": [
+     "Megaptera novaeangliae",
+     "Jubarte",
+     "Rorqual à bosse"
+    ],
+    "zh": [
+     "巨臂鲸",
+     "座頭鯨",
+     "驼背鲸",
+     "座头鲸"
+    ]
+   },
+   "synonyms": [
+    "Balaena nodosa",
+    "Megaptera longipinna"
+   ],
+   "genus": {
+    "item": "Q12771348",
+    "labels": {
+     "de": "Megaptera",
+     "en": "Megaptera",
+     "es": "Megaptera",
+     "fr": "Megaptera",
+     "it": "Megaptera",
+     "ja": "ザトウクジラ属",
+     "nl": "Megaptera",
+     "pt": "Megaptera",
+     "pt-br": "Megaptera",
+     "ru": "Megaptera",
+     "zh": "大翅鯨屬",
+     "zh-cn": "大翅鯨屬",
+     "zh-hans": "大翅鲸属"
+    },
+    "common": {
+     "en": [
+      "Humpback Whales"
+     ],
+     "ja": [
+      "ザトウクジラ属"
+     ],
+     "nl": [
+      "Bultrug"
+     ]
+    },
+    "aliases": {
+     "zh": [
+      "座頭鯨屬"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q232829",
+    "labels": {
+     "de": "Furchenwale",
+     "en": "Balaenopteridae",
+     "es": "Balaenopteridae",
+     "fr": "Balaenopteridae",
+     "id": "rorqual",
+     "it": "Balaenopteridae",
+     "ja": "ナガスクジラ科",
+     "ko": "수염고래과",
+     "nb": "finnhvalfamilien",
+     "nl": "Vinvissen",
+     "pt": "Balaenopteridae",
+     "pt-br": "Balaenopteridae",
+     "ru": "полосатиковые",
+     "sv": "Fenvalar",
+     "zh": "鬚鯨科",
+     "zh-cn": "须鲸科",
+     "zh-hans": "须鲸科"
+    },
+    "common": {
+     "nb": [
+      "finnhvalfamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Balaenopteridae"
+     ],
+     "en": [
+      "Rorquals",
+      "rorqual family"
+     ],
+     "es": [
+      "Rorcual",
+      "Balaenopterinae"
+     ],
+     "fr": [
+      "Rorqual",
+      "Balaenoptiidae"
+     ],
+     "id": [
+      "Balaenopteridae",
+      "Balaenoptiidae",
+      "paus rorkual"
+     ],
+     "it": [
+      "Balenotteridi",
+      "Balenottera"
+     ],
+     "ko": [
+      "수염고랫과"
+     ],
+     "nb": [
+      "Balaenopteridae",
+      "finnhvaler"
+     ],
+     "nl": [
+      "Vinvis",
+      "Balaenopteridae"
+     ],
+     "pt": [
+      "Balenopterídeo",
+      "Rorqual"
+     ],
+     "ru": [
+      "Balaenopteridae",
+      "полосатик",
+      "кит-полосатик"
+     ],
+     "sv": [
+      "Balaenopteridae"
+     ],
+     "zh": [
+      "鰮鯨科"
+     ],
+     "zh-cn": [
+      "鳁鲸科"
+     ]
+    }
+   }
+  },
+  "Metasepia pfefferi": {
+   "item": "Q1754577",
+   "labels": {
+    "de": "Prachtsepia",
+    "en": "Metasepia pfefferi",
+    "es": "Metasepia pfefferi",
+    "fr": "Seiche flamboyante",
+    "id": "Metasepia pfefferi",
+    "it": "Metasepia pfefferi",
+    "ja": "ミナミハナイカ",
+    "ko": "프페퍼 불꽃 갑오징어",
+    "nb": "Metasepia pfefferi",
+    "nl": "Metasepia pfefferi",
+    "pt": "Metasepia pfefferi",
+    "pt-br": "Metasepia pfefferi",
+    "ru": "Metasepia pfefferi",
+    "sv": "Metasepia pfefferi",
+    "zh": "火焰墨魚",
+    "zh-hans": "火焰墨鱼"
+   },
+   "common": {
+    "en": [
+     "Flamboyant cuttlefish",
+     "Flamboyant Cuttlefish"
+    ],
+    "es": [
+     "Sepia llamativa"
+    ],
+    "fr": [
+     "Seiche flamboyante"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Metasepia pfefferi",
+     "Flammende Sepia",
+     "Prachtsepie",
+     "Pfeffers Prachtsepia"
+    ],
+    "en": [
+     "Flamboyant cuttlefish"
+    ],
+    "es": [
+     "Sepia llamativa"
+    ],
+    "fr": [
+     "Metasepia pfefferi"
+    ],
+    "zh": [
+     "火焰烏賊",
+     "火焰魷魚"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q3205493",
+    "labels": {
+     "de": "Metasepia",
+     "en": "Metasepia",
+     "es": "Metasepia",
+     "fr": "Metasepia",
+     "it": "Metasepia",
+     "nl": "Metasepia",
+     "pt": "Metasepia",
+     "pt-br": "Metasepia",
+     "ru": "Metasepia",
+     "sv": "Metasepia",
+     "zh": "花烏賊屬"
+    },
+    "common": {},
+    "aliases": {}
+   },
+   "family": {
+    "item": "Q135119",
+    "labels": {
+     "de": "Sepiidae",
+     "en": "Sepiidae",
+     "es": "Sepiidae",
+     "fr": "Sepiidae",
+     "id": "Sotong",
+     "it": "Sepiidae",
+     "ja": "コウイカ科",
+     "ko": "갑오징어과",
+     "nb": "sepiablekkspruter",
+     "nl": "Sepiidae",
+     "pt": "Sepiidae",
+     "pt-br": "Sepiidae",
+     "ru": "Sepiidae",
+     "sv": "Sepiidae",
+     "zh": "乌贼科‌",
+     "zh-cn": "乌贼科‌"
+    },
+    "common": {
+     "de": [
+      "Sepien"
+     ],
+     "it": [
+      "Seppie"
+     ],
+     "ja": [
+      "コウイカ"
+     ],
+     "nb": [
+      "sepiablekkspruter"
+     ],
+     "nl": [
+      "Zeekatten"
+     ]
+    },
+    "aliases": {
+     "en": [
+      "cuttlefish"
+     ],
+     "fr": [
+      "Sépiidés"
+     ],
+     "it": [
+      "Seppie",
+      "Seppia"
+     ],
+     "ja": [
+      "セピア科",
+      "セフィア科"
+     ],
+     "ko": [
+      "갑오징엇과"
+     ]
+    }
+   }
+  },
+  "Mobula alfredi": {
+   "item": "Q46459944",
+   "labels": {
+    "de": "Mobula alfredi",
+    "en": "Mobula alfredi",
+    "es": "Mobula alfredi",
+    "fr": "Mobula alfredi",
+    "it": "Mobula alfredi",
+    "nl": "Mobula alfredi",
+    "pt": "Mobula alfredi",
+    "pt-br": "Mobula alfredi",
+    "ru": "Mobula alfredi"
+   },
+   "common": {},
+   "aliases": {},
+   "synonyms": [],
+   "genus": {
+    "item": "Q843653",
+    "labels": {
+     "de": "Mobularochen",
+     "en": "Mobula",
+     "es": "Mobula",
+     "fr": "Mobula",
+     "id": "Mobula",
+     "it": "Mobula",
+     "ja": "イトマキエイ属",
+     "ko": "쥐가오리속",
+     "nb": "Mobula",
+     "nl": "Mobula",
+     "pt": "Mobula",
+     "pt-br": "Mobula",
+     "ru": "Мобулы",
+     "sv": "Mobula",
+     "zh": "蝠鲼属",
+     "zh-cn": "蝠鲼属",
+     "zh-hans": "蝠鲼属"
+    },
+    "common": {},
+    "aliases": {
+     "de": [
+      "Mobula"
+     ],
+     "it": [
+      "mobule",
+      "diavoli di mare"
+     ],
+     "ru": [
+      "рогачи"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q6629661",
+    "labels": {
+     "de": "Myliobatidae",
+     "en": "Myliobatidae",
+     "es": "Myliobatidae",
+     "fr": "Myliobatidae",
+     "id": "Pari elang",
+     "it": "Myliobatidae",
+     "ja": "トビエイ科",
+     "ko": "매가오리과",
+     "nb": "ørneskatefamilien",
+     "nl": "Adelaarsroggen",
+     "pt": "Myliobatidae",
+     "pt-br": "Myliobatidae",
+     "ru": "орляковые скаты",
+     "sv": "Örnrockor",
+     "zh": "鲼科",
+     "zh-cn": "鲼科",
+     "zh-hans": "鲼科"
+    },
+    "common": {
+     "nb": [
+      "ørneskatefamilien"
+     ]
+    },
+    "aliases": {
+     "en": [
+      "eagle rays"
+     ],
+     "nb": [
+      "Myliobatidae"
+     ],
+     "ru": [
+      "Myliobatidae"
+     ]
+    }
+   }
+  },
+  "Mobula birostris": {
+   "item": "Q321976",
+   "labels": {
+    "de": "Riesenmanta",
+    "en": "Giant oceanic manta ray",
+    "es": "Manta birostris",
+    "fr": "Raie manta océanique",
+    "id": "Pari manta raksasa",
+    "it": "Manta birostris",
+    "ja": "オニイトマキエイ",
+    "ko": "대왕쥐가오리",
+    "nb": "Djevelskate",
+    "nl": "reuzenmanta",
+    "pt": "jamanta",
+    "pt-br": "Mobula birostris",
+    "ru": "манта",
+    "sv": "manta",
+    "zh": "双吻前口蝠鲼",
+    "zh-cn": "双吻前口蝠鲼",
+    "zh-hans": "双吻前口蝠鲼"
+   },
+   "common": {
+    "en": [
+     "Giant manta ray",
+     "Chevron Manta Ray",
+     "Giant Manta Ray",
+     "Oceanic Manta Ray",
+     "Pacific Manta Ray",
+     "Pelagic Manta Ray"
+    ],
+    "es": [
+     "Mantarraya",
+     "Manta Gigante"
+    ],
+    "zh": [
+     "雙吻前口蝠鱝",
+     "鬼蝠魟",
+     "飛魴仔",
+     "鷹魴"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Manta birostris",
+     "Mobula birostris"
+    ],
+    "en": [
+     "Manta birostris",
+     "Giant manta ray",
+     "Atlantic manta",
+     "giant devil ray",
+     "oceanic manta ray",
+     "Mobula birostris"
+    ],
+    "es": [
+     "Manta gigante",
+     "Mantarraya",
+     "Mobula birostris"
+    ],
+    "fr": [
+     "Manta birostris",
+     "Raie manta",
+     "raie manta géante",
+     "Mobula birostris"
+    ],
+    "id": [
+     "Manta birostris"
+    ],
+    "it": [
+     "manta gigante"
+    ],
+    "ja": [
+     "オオイトマキエイ",
+     "マンタレイ",
+     "マンタ・レイ"
+    ],
+    "nb": [
+     "Djevlerokke",
+     "Manta",
+     "Kjempemanta",
+     "Djevleskate",
+     "Manta birostris",
+     "Djevelrokke"
+    ],
+    "nl": [
+     "Manta birostris",
+     "Grote duivelsrog",
+     "Mobula birostris"
+    ],
+    "pt": [
+     "Raias jamantas",
+     "Manta birostris",
+     "Mobula birostris"
+    ],
+    "ru": [
+     "Manta birostris",
+     "Гигантский морской дьявол",
+     "манты",
+     "Mobula birostris"
+    ],
+    "sv": [
+     "Manta birostris",
+     "Djävulsrocka"
+    ],
+    "zh": [
+     "鬼蝠魟"
+    ]
+   },
+   "synonyms": [
+    "Manta birostris"
+   ],
+   "genus": {
+    "item": "Q843653",
+    "labels": {
+     "de": "Mobularochen",
+     "en": "Mobula",
+     "es": "Mobula",
+     "fr": "Mobula",
+     "id": "Mobula",
+     "it": "Mobula",
+     "ja": "イトマキエイ属",
+     "ko": "쥐가오리속",
+     "nb": "Mobula",
+     "nl": "Mobula",
+     "pt": "Mobula",
+     "pt-br": "Mobula",
+     "ru": "Мобулы",
+     "sv": "Mobula",
+     "zh": "蝠鲼属",
+     "zh-cn": "蝠鲼属",
+     "zh-hans": "蝠鲼属"
+    },
+    "common": {},
+    "aliases": {
+     "de": [
+      "Mobula"
+     ],
+     "it": [
+      "mobule",
+      "diavoli di mare"
+     ],
+     "ru": [
+      "рогачи"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q6629661",
+    "labels": {
+     "de": "Myliobatidae",
+     "en": "Myliobatidae",
+     "es": "Myliobatidae",
+     "fr": "Myliobatidae",
+     "id": "Pari elang",
+     "it": "Myliobatidae",
+     "ja": "トビエイ科",
+     "ko": "매가오리과",
+     "nb": "ørneskatefamilien",
+     "nl": "Adelaarsroggen",
+     "pt": "Myliobatidae",
+     "pt-br": "Myliobatidae",
+     "ru": "орляковые скаты",
+     "sv": "Örnrockor",
+     "zh": "鲼科",
+     "zh-cn": "鲼科",
+     "zh-hans": "鲼科"
+    },
+    "common": {
+     "nb": [
+      "ørneskatefamilien"
+     ]
+    },
+    "aliases": {
+     "en": [
+      "eagle rays"
+     ],
+     "nb": [
+      "Myliobatidae"
+     ],
+     "ru": [
+      "Myliobatidae"
+     ]
+    }
+   }
+  },
+  "Mola mola": {
+   "item": "Q192285",
+   "labels": {
+    "de": "Mondfisch",
+    "en": "ocean sunfish",
+    "es": "Mola mola",
+    "fr": "Môle",
+    "id": "Molamola",
+    "it": "Mola mola",
+    "ja": "マンボウ",
+    "ko": "개복치",
+    "nb": "månefisk",
+    "nl": "maanvis",
+    "pt": "peixe-lua",
+    "ru": "Обыкновенная луна-рыба",
+    "sv": "klumpfisk",
+    "zh": "翻车鲀",
+    "zh-cn": "翻车鲀",
+    "zh-hans": "翻车鲀"
+   },
+   "common": {
+    "de": [
+     "Mondfisch"
+    ],
+    "en": [
+     "Sunfish",
+     "Headfish",
+     "Mola Ocean Sunfish",
+     "Moonfish",
+     "Ocean Sunfish",
+     "Sun-fish",
+     "sunfish"
+    ],
+    "es": [
+     "Mola",
+     "Peixe Lua",
+     "Pez Cabeza",
+     "Pez Luna",
+     "Pez Sol"
+    ],
+    "fr": [
+     "Môle",
+     "Môle Commun",
+     "Poisson-lune",
+     "Poisson Lune",
+     "poisson-lune"
+    ],
+    "nb": [
+     "månefisk"
+    ],
+    "nl": [
+     "maanvis"
+    ],
+    "zh": [
+     "翻車魨",
+     "翻車魚",
+     "蜇魴",
+     "蜇魚",
+     "海蟲",
+     "曼波"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Mola mola",
+     "poisson-lune"
+    ],
+    "en": [
+     "common mola",
+     "Mola mola",
+     "Sunfish"
+    ],
+    "es": [
+     "Troco",
+     "Pez luna",
+     "Mola",
+     "Pez Sol",
+     "Peixe Lua",
+     "Pez Cabeza"
+    ],
+    "fr": [
+     "Mola mola",
+     "Poisson-lune",
+     "Môle Commun",
+     "Poisson Lune"
+    ],
+    "it": [
+     "Pesce luna"
+    ],
+    "ja": [
+     "翻車魚"
+    ],
+    "ko": [
+     "깨복짱",
+     "몰라몰라",
+     "몰라 몰라",
+     "골복짱",
+     "안진복"
+    ],
+    "nb": [
+     "Klumpfisk",
+     "Mola mola"
+    ],
+    "nl": [
+     "Mola mola",
+     "klompvis"
+    ],
+    "pt": [
+     "Cephalus ortagoriscus",
+     "Acanthosoma carinatum",
+     "Tympanomium planci",
+     "Orthragoriscus rondeletii",
+     "Diodon nummularis",
+     "Orthragoriscus retzii",
+     "Orthragoriscus alexandrini",
+     "Diplanchias nasus",
+     "Molacanthus pallasii",
+     "Peixe lua",
+     "Mola rotunda",
+     "Cephalus brevis",
+     "Ozodura orsini",
+     "Aledon capensis",
+     "Orthragoriscus redi",
+     "Pallasina pallasi"
+    ],
+    "ru": [
+     "Mola mola",
+     "рыба-луна",
+     "рыба-солнце",
+     "рыба луна",
+     "луна рыба",
+     "рыба-голова",
+     "луна-рыба"
+    ],
+    "sv": [
+     "Mola mola",
+     "poisson-lune"
+    ],
+    "zh": [
+     "翻車魨",
+     "曼波魚",
+     "曼波鱼",
+     "石磨鱼",
+     "翻车鱼"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q1178471",
+    "labels": {
+     "de": "Mola",
+     "en": "Mola",
+     "es": "Mola",
+     "fr": "Mola",
+     "id": "Ikan mola-mola",
+     "it": "Mola",
+     "ja": "マンボウ属",
+     "ko": "개복치속",
+     "nl": "Mola",
+     "pt": "Mola",
+     "pt-br": "Mola",
+     "ru": "луны-рыбы",
+     "sv": "Mola",
+     "zh": "翻车鲀属"
+    },
+    "common": {},
+    "aliases": {
+     "en": [
+      "sunfish"
+     ],
+     "pt": [
+      "Aledon",
+      "Diplanchias",
+      "Molacanthus",
+      "Orthragus",
+      "Ozodura",
+      "Pallasina",
+      "Pedalion",
+      "Tympanomium",
+      "Trematopsis"
+     ],
+     "ru": [
+      "Mola"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q726231",
+    "labels": {
+     "de": "Mondfische",
+     "en": "Molidae",
+     "es": "Molidae",
+     "fr": "Molidae",
+     "id": "Molidae",
+     "it": "Molidae",
+     "ja": "マンボウ科",
+     "ko": "개복치과",
+     "nb": "månefiskfamilien",
+     "nl": "maanvissen",
+     "pt": "Molidae",
+     "pt-br": "Molidae",
+     "ru": "Луны-рыбы",
+     "sv": "Klumpfiskar",
+     "zh": "翻車魨科",
+     "zh-cn": "翻车鲀科",
+     "zh-hans": "翻车鲀科"
+    },
+    "common": {
+     "nb": [
+      "månefiskfamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Molidae"
+     ],
+     "en": [
+      "Ocean sunfishes",
+      "Molas"
+     ],
+     "nb": [
+      "Molidae"
+     ],
+     "nl": [
+      "Molidae"
+     ],
+     "ru": [
+      "Molidae"
+     ],
+     "sv": [
+      "Molidae"
+     ],
+     "zh": [
+      "翻车鱼科"
+     ]
+    }
+   }
+  },
+  "Negaprion brevirostris": {
+   "item": "Q206495",
+   "labels": {
+    "de": "Zitronenhai",
+    "en": "Negaprion brevirostris",
+    "es": "Negaprion brevirostris",
+    "fr": "Requin-citron",
+    "it": "Negaprion brevirostris",
+    "ja": "ニシレモンザメ",
+    "ko": "레몬상어",
+    "nb": "Sitronhai",
+    "nl": "Citroenhaai",
+    "pt": "Tubarão-limão",
+    "pt-br": "Negaprion brevirostris",
+    "ru": "Лимонная акула",
+    "sv": "Citronhaj",
+    "zh": "柠檬鲨"
+   },
+   "common": {
+    "en": [
+     "lemon shark"
+    ]
+   },
+   "aliases": {
+    "en": [
+     "lemon shark"
+    ],
+    "fr": [
+     "Negaprion brevirostris"
+    ],
+    "ru": [
+     "Negaprion brevirostris"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q206485",
+    "labels": {
+     "de": "Zitronenhaie",
+     "en": "Negaprion",
+     "es": "Negaprion",
+     "fr": "Negaprion",
+     "it": "Negaprion",
+     "nl": "Negaprion",
+     "pt": "Negaprion",
+     "pt-br": "Negaprion",
+     "ru": "Острозубые акулы",
+     "sv": "Negaprion",
+     "zh": "檸檬鯊屬",
+     "zh-cn": "檸檬鯊屬",
+     "zh-hans": "柠檬鲨属"
+    },
+    "common": {},
+    "aliases": {}
+   },
+   "family": {
+    "item": "Q48191",
+    "labels": {
+     "de": "Requiemhaie",
+     "en": "Carcharhinidae",
+     "ja": "メジロザメ科",
+     "ko": "흉상어과",
+     "nb": "blåhaifamilien",
+     "nl": "requiemhaaien",
+     "ru": "Серые акулы",
+     "sv": "gråhajar",
+     "zh": "真鲨科",
+     "zh-cn": "真鲨科",
+     "zh-hans": "真鲨科"
+    },
+    "common": {
+     "nb": [
+      "blåhaifamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Grauhaie (Carcharhinidae)",
+      "Grauhaie Carcharhinidae",
+      "Menschenhaie Carcharhinidae",
+      "Grundhaie Carcharhinidae"
+     ],
+     "en": [
+      "requiem sharks"
+     ],
+     "es": [
+      "Tiburon réquiem",
+      "Tiburón réquiem",
+      "Tiburón requiem",
+      "Tiburon requiem"
+     ],
+     "fr": [
+      "Carcharhinidé",
+      "Carcharhinidés"
+     ],
+     "nl": [
+      "Requiemhaai"
+     ],
+     "pt": [
+      "Carcharrinídeos"
+     ],
+     "zh": [
+      "真鲨"
+     ]
+    }
+   }
+  },
+  "Odontodactylus scyllarus": {
+   "item": "Q43735",
+   "labels": {
+    "de": "Odontodactylus scyllarus",
+    "en": "Odontodactylus scyllarus",
+    "es": "Odontodactylus scyllarus",
+    "fr": "Squille multicolore",
+    "it": "Odontodactylus scyllarus",
+    "ja": "モンハナシャコ",
+    "nl": "Odontodactylus scyllarus",
+    "pt": "Odontodactylus scyllarus",
+    "pt-br": "Odontodactylus scyllarus",
+    "ru": "Odontodactylus scyllarus",
+    "sv": "Odontodactylus scyllarus",
+    "zh": "雀尾螳螂蝦",
+    "zh-cn": "雀尾螳螂虾",
+    "zh-hans": "蝉形齿指虾蛄"
+   },
+   "common": {
+    "zh": [
+     "蟬形齒指蝦蛄"
+    ]
+   },
+   "aliases": {
+    "en": [
+     "peacock mantis shrimp",
+     "harlequin mantis shrimp",
+     "painted mantis shrimp",
+     "clown mantis shrimp",
+     "rainbow mantis shrimp"
+    ],
+    "es": [
+     "camarón mantis pavo real",
+     "camarón mantis arlequín",
+     "camarón mantis pintado",
+     "camarón mantis payaso",
+     "camarón mantis arcoíris"
+    ],
+    "fr": [
+     "Odontodactylus scyllarus",
+     "Squille mante",
+     "Gonodactylus elegans",
+     "Cancer scyllarus",
+     "Gonodactylus bleekeri"
+    ],
+    "ja": [
+     "紋花蝦蛄"
+    ],
+    "zh": [
+     "孔雀蝦蛄",
+     "蟬形齒指蝦蛄",
+     "雀尾螳螂虾"
+    ],
+    "zh-hans": [
+     "雀尾螳螂虾"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q3855697",
+    "labels": {
+     "de": "Odontodactylus",
+     "en": "Odontodactylus",
+     "es": "Odontodactylus",
+     "fr": "Odontodactylus",
+     "it": "Odontodactylus",
+     "ja": "ハナシャコ属",
+     "nl": "Odontodactylus",
+     "pt": "Odontodactylus",
+     "pt-br": "Odontodactylus",
+     "ru": "Odontodactylus",
+     "sv": "Odontodactylus",
+     "zh": "齒指蝦蛄属",
+     "zh-cn": "齿指虾蛄属",
+     "zh-hans": "齿指虾蛄属"
+    },
+    "common": {},
+    "aliases": {}
+   },
+   "family": {
+    "item": "Q11846153",
+    "labels": {
+     "de": "Odontodactylidae",
+     "en": "Odontodactylidae",
+     "es": "Odontodactylidae",
+     "fr": "Odontodactylidae",
+     "it": "Odontodactylidae",
+     "nl": "Odontodactylidae",
+     "pt": "Odontodactylidae",
+     "ru": "Odontodactylidae",
+     "zh": "齿趾虾蛄科",
+     "zh-cn": "齿趾虾蛄科",
+     "zh-hans": "齿趾虾蛄科"
+    },
+    "common": {},
+    "aliases": {
+     "zh": [
+      "齿指虾蛄科"
+     ]
+    }
+   }
+  },
+  "Phyllopteryx taeniolatus": {
+   "item": "Q1120403",
+   "labels": {
+    "de": "Seedrache",
+    "en": "Phyllopteryx taeniolatus",
+    "es": "Phyllopteryx taeniolatus",
+    "fr": "Phyllopteryx taeniolatus",
+    "it": "Phyllopteryx taeniolatus",
+    "ja": "ウィーディーシードラゴン",
+    "ko": "풀잎해룡",
+    "nl": "Phyllopteryx",
+    "pt": "Dragão-marinho-comum",
+    "pt-br": "Phyllopteryx taeniolatus",
+    "ru": "Phyllopteryx taeniolatus",
+    "sv": "Sjödrake",
+    "zh": "草海龍",
+    "zh-cn": "草海龙",
+    "zh-hans": "草海龙"
+   },
+   "common": {
+    "en": [
+     "Weedy seadragon",
+     "Weedy sea dragon",
+     "Common Seadragon",
+     "Lucas' Seadragon",
+     "Weedy Seadragon"
+    ],
+    "zh": [
+     "澳洲葉海馬魚",
+     "草海龍"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Phyllopteryx taeniolatus",
+     "Kleiner Fetzenfisch"
+    ],
+    "en": [
+     "Weedy sea dragon",
+     "Weedy seadragon",
+     "Common seadragon"
+    ],
+    "es": [
+     "Dragón marino",
+     "Dragón de agua",
+     "Dragon de agua",
+     "Dragon marino"
+    ],
+    "it": [
+     "Penetopteryx lucasi",
+     "Drago marino comune",
+     "Penetopteryx eques",
+     "Fillotterige",
+     "Penetopteryx foliatus"
+    ],
+    "ja": [
+     "Phyllopteryx taeniolatus",
+     "ウィーディ・シードラゴン",
+     "ウィーディー・シードラゴン",
+     "ウィーディシードラゴン"
+    ],
+    "pt": [
+     "Phyllopteryx taeniolatus"
+    ],
+    "sv": [
+     "Sjödrakar",
+     "Phyllopteryx taeniolatus"
+    ],
+    "zh": [
+     "草形海龍",
+     "澳洲葉海馬魚",
+     "草形海龙",
+     "葉海馬魚屬"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q14096303",
+    "labels": {
+     "de": "Phyllopteryx",
+     "en": "Phyllopteryx",
+     "es": "Phyllopteryx",
+     "fr": "Phyllopteryx",
+     "it": "Phyllopteryx",
+     "ko": "풀잎해룡속",
+     "nb": "Phyllopteryx",
+     "nl": "Phyllopteryx",
+     "pt": "Phyllopteryx",
+     "pt-br": "Phyllopteryx",
+     "ru": "Phyllopteryx",
+     "sv": "Phyllopteryx",
+     "zh": "叶海马鱼属",
+     "zh-cn": "叶海马鱼属",
+     "zh-hans": "叶海马鱼属"
+    },
+    "common": {},
+    "aliases": {
+     "zh": [
+      "葉海馬魚屬"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q213534",
+    "labels": {
+     "de": "Seenadeln",
+     "en": "Syngnathidae",
+     "es": "Syngnathidae",
+     "fr": "Syngnathidae",
+     "id": "Syngnathidae",
+     "it": "Syngnathidae",
+     "ja": "ヨウジウオ科",
+     "ko": "실고기과",
+     "nb": "nålefiskfamilien",
+     "nl": "Syngnathidae",
+     "pt": "Syngnathidae",
+     "pt-br": "Syngnathidae",
+     "ru": "Игловые",
+     "sv": "kantnålsfiskar",
+     "zh": "海龍科",
+     "zh-cn": "海龙科",
+     "zh-hans": "海龙科"
+    },
+    "common": {
+     "nb": [
+      "nålefiskfamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Seenadeln und Seepferde",
+      "Seenadel",
+      "Syngnathidae"
+     ],
+     "fr": [
+      "Syngnathidé",
+      "Syngnathidés"
+     ],
+     "it": [
+      "Singnatidi",
+      "Pesce ago"
+     ],
+     "nb": [
+      "Syngnathidae",
+      "Egentlige nålefisker"
+     ],
+     "nl": [
+      "Zeenaalden en Zeepaardjes"
+     ],
+     "ru": [
+      "Syngnathidae"
+     ],
+     "sv": [
+      "Kantnålsfiskar och sjöhästar",
+      "Syngnathidae"
+     ],
+     "zh": [
+      "海龍魚科",
+      "合鳃鱼科"
+     ]
+    }
+   }
+  },
+  "Prionace glauca": {
+   "item": "Q26337",
+   "labels": {
+    "de": "Blauhai",
+    "en": "Prionace glauca",
+    "es": "Prionace glauca",
+    "fr": "Requin bleu",
+    "id": "Hiu biru",
+    "it": "Prionace glauca",
+    "ja": "ヨシキリザメ",
+    "ko": "청새리상어",
+    "nb": "blåhai",
+    "nl": "Grote blauwe haai",
+    "pt": "Prionace glauca",
+    "pt-br": "Prionace glauca",
+    "ru": "Синяя акула",
+    "sv": "blåhaj",
+    "zh": "大青鲨",
+    "zh-cn": "大青鲨",
+    "zh-hans": "大青鲨"
+   },
+   "common": {
+    "de": [
+     "Blauhai"
+    ],
+    "en": [
+     "Blue shark",
+     "Blue Shark"
+    ],
+    "nb": [
+     "blåhai"
+    ],
+    "sv": [
+     "Blåhaj"
+    ],
+    "zh": [
+     "鋸峰齒鯊",
+     "大青鯊",
+     "水沙",
+     "大翅沙",
+     "鋸峰齒鮫",
+     "爛沙"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Prionace glauca",
+     "Blauhaie"
+    ],
+    "en": [
+     "blue shark"
+    ],
+    "es": [
+     "tiburón azul",
+     "quella",
+     "caella",
+     "tintorera"
+    ],
+    "fr": [
+     "Requin squale",
+     "Prionace glauca",
+     "Requin tchi",
+     "Peau bleue"
+    ],
+    "it": [
+     "verdesca",
+     "squalo azzurro"
+    ],
+    "ja": [
+     "ミズブカ",
+     "アオブカ",
+     "ヨシキリザメ属"
+    ],
+    "nb": [
+     "Prionace glauca",
+     "blåhaier"
+    ],
+    "nl": [
+     "Blauwe haai",
+     "Prionace glauca"
+    ],
+    "pt": [
+     "Tintureira",
+     "Tubarão-azul"
+    ],
+    "ru": [
+     "Синие акулы",
+     "Большая голубая акула",
+     "Prionace glauca",
+     "Мокой",
+     "Голубая акула"
+    ],
+    "sv": [
+     "Prionace glauca"
+    ],
+    "zh": [
+     "鋸峰齒鮫",
+     "鋸峰齒鯊"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q15695051",
+    "labels": {
+     "de": "Prionace",
+     "en": "Prionace",
+     "es": "Prionace",
+     "fr": "Prionace",
+     "it": "Prionace",
+     "nl": "Prionace",
+     "pt": "Prionace",
+     "ru": "Prionace",
+     "zh": "大青鲨属",
+     "zh-cn": "大青鯊屬",
+     "zh-hans": "大青鲨属"
+    },
+    "common": {
+     "en": [
+      "Blue Shark"
+     ]
+    },
+    "aliases": {}
+   },
+   "family": {
+    "item": "Q48191",
+    "labels": {
+     "de": "Requiemhaie",
+     "en": "Carcharhinidae",
+     "ja": "メジロザメ科",
+     "ko": "흉상어과",
+     "nb": "blåhaifamilien",
+     "nl": "requiemhaaien",
+     "ru": "Серые акулы",
+     "sv": "gråhajar",
+     "zh": "真鲨科",
+     "zh-cn": "真鲨科",
+     "zh-hans": "真鲨科"
+    },
+    "common": {
+     "nb": [
+      "blåhaifamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Grauhaie (Carcharhinidae)",
+      "Grauhaie Carcharhinidae",
+      "Menschenhaie Carcharhinidae",
+      "Grundhaie Carcharhinidae"
+     ],
+     "en": [
+      "requiem sharks"
+     ],
+     "es": [
+      "Tiburon réquiem",
+      "Tiburón réquiem",
+      "Tiburón requiem",
+      "Tiburon requiem"
+     ],
+     "fr": [
+      "Carcharhinidé",
+      "Carcharhinidés"
+     ],
+     "nl": [
+      "Requiemhaai"
+     ],
+     "pt": [
+      "Carcharrinídeos"
+     ],
+     "zh": [
+      "真鲨"
+     ]
+    }
+   }
+  },
+  "Rhincodon typus": {
+   "item": "Q80378",
+   "labels": {
+    "de": "Walhai",
+    "en": "whale shark",
+    "es": "Rhincodon typus",
+    "fr": "Requin-baleine",
+    "id": "hiu paus",
+    "it": "Rhincodon typus",
+    "ja": "ジンベエザメ",
+    "ko": "고래상어",
+    "nb": "hvalhai",
+    "nl": "walvishaai",
+    "pt": "Tubarão-baleia",
+    "ru": "Китовая акула",
+    "sv": "valhaj",
+    "zh": "鯨鯊",
+    "zh-cn": "鲸鲨",
+    "zh-hans": "鲸鲨"
+   },
+   "common": {
+    "de": [
+     "Walhai"
+    ],
+    "en": [
+     "Whale shark",
+     "Whale Shark"
+    ],
+    "es": [
+     "Tiburón Ballena"
+    ],
+    "fr": [
+     "Requin Baleine"
+    ],
+    "id": [
+     "Hiu Paus"
+    ],
+    "zh": [
+     "鯨鯊",
+     "豆腐沙",
+     "大憨沙",
+     "鯨鮫"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Rhincodon typus",
+     "Walhaie",
+     "Requin Baleine"
+    ],
+    "en": [
+     "Rhincodon typus"
+    ],
+    "es": [
+     "Tiburón Ballena",
+     "Tiburon ballena"
+    ],
+    "fr": [
+     "Requins-baleines",
+     "Rhinodontes",
+     "Rhincodon typus",
+     "Requin baleine"
+    ],
+    "id": [
+     "Rhincodon typus"
+    ],
+    "it": [
+     "squalo balena"
+    ],
+    "ja": [
+     "ジンベイザメ"
+    ],
+    "ko": [
+     "고래상어과"
+    ],
+    "nb": [
+     "Verdens største fisk"
+    ],
+    "nl": [
+     "Rhincodon typus",
+     "Rhincodus typus"
+    ],
+    "pt": [
+     "Tubarão baleia",
+     "Rhincodon typus"
+    ],
+    "ru": [
+     "Акула китовая",
+     "Rhincodon typus",
+     "Rhiniodon",
+     "Китовые акулы"
+    ],
+    "sv": [
+     "Valhajar",
+     "Rhincodon typus",
+     "Requin Baleine"
+    ],
+    "zh": [
+     "豆腐鯊"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q17284129",
+    "labels": {
+     "de": "Rhincodon",
+     "en": "Rhincodon",
+     "es": "Rhincodon",
+     "fr": "Rhincodon",
+     "it": "Rhincodon",
+     "ja": "ジンベエザメ属",
+     "nl": "Rhincodon",
+     "pt": "Rhincodon",
+     "ru": "Rhincodon",
+     "zh": "鲸鲨属",
+     "zh-cn": "鯨鯊屬",
+     "zh-hans": "鲸鲨属"
+    },
+    "common": {},
+    "aliases": {
+     "ru": [
+      "Китовые акулы"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q2803916",
+    "labels": {
+     "de": "Rhincodontidae",
+     "en": "Rhincodontidae",
+     "es": "Rhincodontidae",
+     "fr": "Rhincodontidae",
+     "id": "Rhincodontidae",
+     "it": "Rhincodontidae",
+     "ja": "ジンベエザメ科",
+     "nl": "walvishaaien",
+     "pt": "Rhincodontidae",
+     "ru": "Rhincodontidae"
+    },
+    "common": {},
+    "aliases": {
+     "en": [
+      "Rhincodontid",
+      "Rhincodontids"
+     ],
+     "es": [
+      "tiburón ballena",
+      "tiburones ballena"
+     ],
+     "nl": [
+      "Rhincodontidae",
+      "Rhincodontide",
+      "Rhincodontiden"
+     ],
+     "ru": [
+      "Китовые акулы"
+     ]
+    }
+   }
+  },
+  "Rhinomuraena quaesita": {
+   "item": "Q917209",
+   "labels": {
+    "de": "Nasenmuräne",
+    "en": "ribbon eel",
+    "es": "Rhinomuraena quaesita",
+    "fr": "Rhinomuraena quaesita",
+    "it": "Rhinomuraena quaesita",
+    "ja": "ハナヒゲウツボ",
+    "ko": "리본장어",
+    "nl": "Rhinomuraena quaesita",
+    "pt": "Rhinomuraena quaesita",
+    "ru": "Rhinomuraena quaesita",
+    "sv": "Rhinomuraena quaesita",
+    "zh": "黑身管鼻鯙",
+    "zh-cn": "黑身管鼻鯙",
+    "zh-hans": "黑身管鼻鯙"
+   },
+   "common": {
+    "en": [
+     "Black Leafnosed Moray Eel",
+     "Black Ribbon Eel",
+     "Ribbon Eel",
+     "Ribbon Moray"
+    ],
+    "fr": [
+     "Rhinomurène Bleue",
+     "Rhinomurène Noire"
+    ],
+    "zh": [
+     "管鼻鯙",
+     "大口管鼻鱔",
+     "黑身管鼻鯙",
+     "海龍",
+     "五彩鰻"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Geistermuräne",
+     "Rhinomuraena quaesita"
+    ],
+    "en": [
+     "Rhinomuraena quaesita",
+     "Bernis eel",
+     "Leaf-nosed moray eel"
+    ],
+    "fr": [
+     "Murène ruban bleue",
+     "Murène ruban",
+     "Rhinomurène Bleue",
+     "Rhinomurène Noire"
+    ],
+    "zh": [
+     "五彩鰻"
+    ]
+   },
+   "synonyms": [
+    "Rhinomuraena ambonensis"
+   ],
+   "genus": {
+    "item": "Q6107731",
+    "labels": {
+     "de": "Rhinomuraena",
+     "en": "Rhinomuraena",
+     "es": "Rhinomuraena",
+     "fr": "Rhinomuraena",
+     "it": "Rhinomuraena",
+     "nl": "Rhinomuraena",
+     "pt": "Rhinomuraena",
+     "ru": "Rhinomuraena",
+     "zh": "管鼻鯙属",
+     "zh-cn": "管鼻鯙屬",
+     "zh-hans": "管鼻鯙属"
+    },
+    "common": {},
+    "aliases": {}
+   },
+   "family": {
+    "item": "Q35076",
+    "labels": {
+     "de": "Muränen",
+     "en": "Muraenidae",
+     "es": "Muraenidae",
+     "fr": "Muraenidae",
+     "id": "Belut Moray",
+     "it": "Muraenidae",
+     "ja": "ウツボ科",
+     "ko": "곰치과",
+     "nb": "Murener",
+     "nl": "Murenen",
+     "pt": "Moreia",
+     "pt-br": "Moreia",
+     "ru": "Муреновые",
+     "sv": "Muränor",
+     "zh": "鯙科",
+     "zh-cn": "海鳝科",
+     "zh-hans": "鯙科"
+    },
+    "common": {
+     "nb": [
+      "murenefamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Muraenidae",
+      "Mureaene",
+      "Muraenen"
+     ],
+     "en": [
+      "Moray eel family"
+     ],
+     "es": [
+      "murénidos",
+      "murenidos",
+      "morena"
+     ],
+     "fr": [
+      "Murènes"
+     ],
+     "id": [
+      "Muraenidae"
+     ],
+     "nb": [
+      "Muraenidae",
+      "murenefamilien"
+     ],
+     "nl": [
+      "Muraenidae"
+     ],
+     "pt": [
+      "Muraenidae"
+     ],
+     "pt-br": [
+      "Muraenidae"
+     ],
+     "sv": [
+      "Muraenidae"
+     ]
+    }
+   }
+  },
+  "Sepia apama": {
+   "item": "Q1632342",
+   "labels": {
+    "de": "Riesensepia",
+    "en": "Giant cuttlefish",
+    "es": "Sepia apama",
+    "fr": "Sepia apama",
+    "it": "Sepia apama",
+    "ja": "オーストラリアコウイカ",
+    "ko": "호주참갑오징어",
+    "nl": "Sepia apama",
+    "pt": "Sepia apama",
+    "ru": "Гигантская австралийская каракатица",
+    "sv": "Sepia apama",
+    "zh": "傘膜烏賊"
+   },
+   "common": {
+    "en": [
+     "Giant Australian cuttlefish",
+     "Giant Australian Cuttlefish"
+    ],
+    "es": [
+     "Sepia gigante Australiana"
+    ],
+    "fr": [
+     "Seiche géante Australienne"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Sepia apama"
+    ],
+    "en": [
+     "Sepia apama",
+     "Giant Australian cuttlefish"
+    ],
+    "es": [
+     "Sepia gigante australiana"
+    ],
+    "fr": [
+     "Seiche géante",
+     "Seiche géante Australienne"
+    ],
+    "ru": [
+     "Австралийская гигантская каракатица",
+     "Sepia apama"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q286026",
+    "labels": {
+     "de": "Sepia",
+     "en": "Sepia",
+     "es": "Sepia",
+     "fr": "Sepia",
+     "it": "Sepia",
+     "ja": "コウイカ属",
+     "nl": "Sepia",
+     "pt": "Sepia",
+     "pt-br": "Sepia",
+     "ru": "Sepia",
+     "sv": "Sepia",
+     "zh": "乌贼属",
+     "zh-cn": "乌贼属",
+     "zh-hans": "乌贼属"
+    },
+    "common": {
+     "ja": [
+      "コウイカ"
+     ]
+    },
+    "aliases": {
+     "en": [
+      "jibia"
+     ],
+     "it": [
+      "seppia"
+     ],
+     "ja": [
+      "セピア属",
+      "セフィア属"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q135119",
+    "labels": {
+     "de": "Sepiidae",
+     "en": "Sepiidae",
+     "es": "Sepiidae",
+     "fr": "Sepiidae",
+     "id": "Sotong",
+     "it": "Sepiidae",
+     "ja": "コウイカ科",
+     "ko": "갑오징어과",
+     "nb": "sepiablekkspruter",
+     "nl": "Sepiidae",
+     "pt": "Sepiidae",
+     "pt-br": "Sepiidae",
+     "ru": "Sepiidae",
+     "sv": "Sepiidae",
+     "zh": "乌贼科‌",
+     "zh-cn": "乌贼科‌"
+    },
+    "common": {
+     "de": [
+      "Sepien"
+     ],
+     "it": [
+      "Seppie"
+     ],
+     "ja": [
+      "コウイカ"
+     ],
+     "nb": [
+      "sepiablekkspruter"
+     ],
+     "nl": [
+      "Zeekatten"
+     ]
+    },
+    "aliases": {
+     "en": [
+      "cuttlefish"
+     ],
+     "fr": [
+      "Sépiidés"
+     ],
+     "it": [
+      "Seppie",
+      "Seppia"
+     ],
+     "ja": [
+      "セピア科",
+      "セフィア科"
+     ],
+     "ko": [
+      "갑오징엇과"
+     ]
+    }
+   }
+  },
+  "Sphyrna lewini": {
+   "item": "Q873701",
+   "labels": {
+    "de": "Bogenstirn-Hammerhai",
+    "en": "scalloped hammerhead",
+    "es": "Sphyrna lewini",
+    "fr": "Requin-marteau halicorne",
+    "id": "Hiu martil bergerigi",
+    "it": "Sphyrna lewini",
+    "ja": "アカシュモクザメ",
+    "ko": "홍살귀상어",
+    "nl": "Geschulpte hamerhaai",
+    "pt": "Tubarão-martelo-recortado",
+    "ru": "Бронзовая молот-рыба",
+    "sv": "flerhornig hammarhaj",
+    "zh": "路氏雙髻鯊",
+    "zh-cn": "路氏双髻鲨",
+    "zh-hans": "路氏双髻鲨"
+   },
+   "common": {
+    "en": [
+     "Scalloped hammerhead",
+     "Scalloped Hammerhead"
+    ],
+    "zh": [
+     "路易氏雙髻鯊",
+     "路氏雙髻鯊",
+     "路易氏丫髻鯊",
+     "紅肉丫髻鮫",
+     "紅肉雙髻",
+     "犛頭沙",
+     "雙髻鯊",
+     "雙過仔"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Sphyrna lewini",
+     "Weissflossen-Hammerhai",
+     "Weißflossen-Hammerhai",
+     "Sphyrna couardi",
+     "Gekerbter Hammerhai"
+    ],
+    "en": [
+     "Sp"
+    ],
+    "es": [
+     "Cornuda Común",
+     "Cornuda Comun"
+    ],
+    "fr": [
+     "Requin marteau halicorne",
+     "Sphyrna lewini"
+    ],
+    "nl": [
+     "Sphyrna lewini"
+    ],
+    "pt": [
+     "Sphyrna lewini"
+    ],
+    "ru": [
+     "Sphyrna lewini"
+    ],
+    "sv": [
+     "Sphyrna lewini"
+    ],
+    "zh": [
+     "紅肉丫髻鮫",
+     "路易氏雙髻鯊",
+     "路易氏丫髻鯊",
+     "紅肉雙髻",
+     "犛頭沙",
+     "雙髻鯊",
+     "雙過仔"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q132998",
+    "labels": {
+     "de": "Sphyrna",
+     "en": "Sphyrna",
+     "es": "Sphyrna",
+     "fr": "Sphyrna",
+     "it": "Sphyrna",
+     "nb": "hammerhaier",
+     "nl": "Sphyrna",
+     "pt": "Tubarão-martelo",
+     "pt-br": "Sphyrna",
+     "ru": "Акулы-молоты",
+     "sv": "Sphyrna",
+     "zh": "双髻鲨属",
+     "zh-cn": "雙髻鯊屬",
+     "zh-hans": "双髻鲨属"
+    },
+    "common": {
+     "en": [
+      "Hammerhead shark"
+     ]
+    },
+    "aliases": {
+     "nb": [
+      "Sphyrna"
+     ],
+     "pt": [
+      "Tubarão contorno",
+      "Sphyrna",
+      "Tubarao contorno",
+      "Tubarão Martelo"
+     ],
+     "ru": [
+      "Молот-рыбы",
+      "Sphyrna"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q208490",
+    "labels": {
+     "de": "Hammerhaie",
+     "en": "hammerhead sharks",
+     "es": "Sphyrnidae",
+     "fr": "Sphyrnidae",
+     "id": "Hiu martil",
+     "it": "Sphyrnidae",
+     "ja": "シュモクザメ",
+     "ko": "귀상어과",
+     "nl": "hamerhaaien",
+     "pt": "Sphyrnidae",
+     "pt-br": "Sphyrnidae",
+     "ru": "Молотоголовые акулы",
+     "sv": "Hammarhajar",
+     "zh": "双髻鲨科",
+     "zh-cn": "双髻鲨科",
+     "zh-hans": "双髻鲨科"
+    },
+    "common": {},
+    "aliases": {
+     "de": [
+      "Hammerhai"
+     ],
+     "en": [
+      "hammerhead",
+      "hammerhead shark",
+      "hammerheads",
+      "Sphyrnidae"
+     ],
+     "fr": [
+      "Requin-marteau",
+      "Requin marteau"
+     ],
+     "id": [
+      "Cucut martil"
+     ],
+     "it": [
+      "Squalo martello",
+      "Sphyrna",
+      "Sfirnidi",
+      "Pesce martello"
+     ],
+     "ja": [
+      "シュモクザメ科",
+      "撞木鮫",
+      "Sphyrnidae"
+     ],
+     "nl": [
+      "Sphyrnidae",
+      "Hamerhaai"
+     ],
+     "ru": [
+      "Sphyrnidae",
+      "Рыба-молот",
+      "Акула-молот"
+     ],
+     "sv": [
+      "Sphyrnidae"
+     ],
+     "zh": [
+      "雙髻鯊",
+      "雙髻鯊屬",
+      "槌頭鯊",
+      "丫髻鲨科",
+      "丫髻鲨"
+     ]
+    }
+   }
+  },
+  "Sphyrna mokarran": {
+   "item": "Q757353",
+   "labels": {
+    "de": "Großer Hammerhai",
+    "en": "great hammerhead",
+    "es": "Sphyrna mokarran",
+    "fr": "Grand requin-marteau",
+    "id": "Hiu martil besar",
+    "it": "Sphyrna mokarran",
+    "ja": "ヒラシュモクザメ",
+    "ko": "큰귀상어",
+    "nb": "hammerhai",
+    "nl": "Grote hamerhaai",
+    "pt": "Sphyrna mokarran",
+    "ru": "Гигантская акула-молот",
+    "sv": "Stor hammarhaj",
+    "zh": "无沟双髻鲨",
+    "zh-cn": "无沟双髻鲨",
+    "zh-hans": "无沟双髻鲨"
+   },
+   "common": {
+    "en": [
+     "Great hammerhead",
+     "Great Hammerhead",
+     "Hammerhead Shark",
+     "Squat-headed Hammerhead Shark"
+    ],
+    "es": [
+     "Cornuda",
+     "El Tiburon",
+     "Guardia Civil",
+     "Pez Martillo",
+     "Tiburon"
+    ],
+    "fr": [
+     "Grand Requin-marteau",
+     "Marieau Millet",
+     "Poisson Pantouflier",
+     "Sorosena"
+    ],
+    "zh": [
+     "無溝雙髻鯊",
+     "無溝丫髻鯊",
+     "犛頭沙",
+     "雙髻鯊",
+     "雙過仔",
+     "八鰭丫髻鮫"
+    ]
+   },
+   "aliases": {
+    "en": [
+     "Sphyrna mokarran",
+     "great hammerhead shark"
+    ],
+    "es": [
+     "Tiburon martillo",
+     "Pez martillo",
+     "Tiburón martillo",
+     "Cornuda Gigante",
+     "Great hammerhead",
+     "Tiburon",
+     "Guardia Civil",
+     "Cornuda",
+     "El Tiburon"
+    ],
+    "fr": [
+     "Sphyrna mokarran",
+     "Grand requin marteau",
+     "Grand Requin-marteau",
+     "Marieau Millet",
+     "Poisson Pantouflier",
+     "Sorosena"
+    ],
+    "nb": [
+     "Sphyrna mokarran"
+    ],
+    "nl": [
+     "Sphyrna mokarran",
+     "Sphyrna mokkaran"
+    ],
+    "ru": [
+     "Sphyrna mokarran"
+    ],
+    "sv": [
+     "Sphyrna mokarran"
+    ],
+    "zh": [
+     "無溝丫髻鯊",
+     "犛頭沙",
+     "雙髻鯊",
+     "雙過仔",
+     "八鰭丫髻鮫"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q132998",
+    "labels": {
+     "de": "Sphyrna",
+     "en": "Sphyrna",
+     "es": "Sphyrna",
+     "fr": "Sphyrna",
+     "it": "Sphyrna",
+     "nb": "hammerhaier",
+     "nl": "Sphyrna",
+     "pt": "Tubarão-martelo",
+     "pt-br": "Sphyrna",
+     "ru": "Акулы-молоты",
+     "sv": "Sphyrna",
+     "zh": "双髻鲨属",
+     "zh-cn": "雙髻鯊屬",
+     "zh-hans": "双髻鲨属"
+    },
+    "common": {
+     "en": [
+      "Hammerhead shark"
+     ]
+    },
+    "aliases": {
+     "nb": [
+      "Sphyrna"
+     ],
+     "pt": [
+      "Tubarão contorno",
+      "Sphyrna",
+      "Tubarao contorno",
+      "Tubarão Martelo"
+     ],
+     "ru": [
+      "Молот-рыбы",
+      "Sphyrna"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q208490",
+    "labels": {
+     "de": "Hammerhaie",
+     "en": "hammerhead sharks",
+     "es": "Sphyrnidae",
+     "fr": "Sphyrnidae",
+     "id": "Hiu martil",
+     "it": "Sphyrnidae",
+     "ja": "シュモクザメ",
+     "ko": "귀상어과",
+     "nl": "hamerhaaien",
+     "pt": "Sphyrnidae",
+     "pt-br": "Sphyrnidae",
+     "ru": "Молотоголовые акулы",
+     "sv": "Hammarhajar",
+     "zh": "双髻鲨科",
+     "zh-cn": "双髻鲨科",
+     "zh-hans": "双髻鲨科"
+    },
+    "common": {},
+    "aliases": {
+     "de": [
+      "Hammerhai"
+     ],
+     "en": [
+      "hammerhead",
+      "hammerhead shark",
+      "hammerheads",
+      "Sphyrnidae"
+     ],
+     "fr": [
+      "Requin-marteau",
+      "Requin marteau"
+     ],
+     "id": [
+      "Cucut martil"
+     ],
+     "it": [
+      "Squalo martello",
+      "Sphyrna",
+      "Sfirnidi",
+      "Pesce martello"
+     ],
+     "ja": [
+      "シュモクザメ科",
+      "撞木鮫",
+      "Sphyrnidae"
+     ],
+     "nl": [
+      "Sphyrnidae",
+      "Hamerhaai"
+     ],
+     "ru": [
+      "Sphyrnidae",
+      "Рыба-молот",
+      "Акула-молот"
+     ],
+     "sv": [
+      "Sphyrnidae"
+     ],
+     "zh": [
+      "雙髻鯊",
+      "雙髻鯊屬",
+      "槌頭鯊",
+      "丫髻鲨科",
+      "丫髻鲨"
+     ]
+    }
+   }
+  },
+  "Stegostoma fasciatum": {
+   "item": "Q169468",
+   "labels": {
+    "de": "Zebrahai",
+    "en": "zebra shark",
+    "es": "Stegostoma fasciatum",
+    "fr": "Stegostoma fasciatum",
+    "id": "Cucut tokek",
+    "it": "Stegostoma fasciatum",
+    "ja": "トラフザメ",
+    "ko": "얼룩말상어",
+    "nb": "Stegostoma fasciatum",
+    "nl": "zebrahaai",
+    "pt": "Tubarão-zebra",
+    "ru": "Зебровая акула",
+    "sv": "Sebrahaj",
+    "zh": "豹纹鲨",
+    "zh-cn": "豹纹鲨",
+    "zh-hans": "豹纹鲨"
+   },
+   "common": {
+    "en": [
+     "Leopard shark",
+     "Zebra Shark"
+    ],
+    "zh": [
+     "大尾虎鯊",
+     "豹紋鯊",
+     "長尾虎沙",
+     "沙條",
+     "虎鯊",
+     "厚皮鯊",
+     "俺奧仔"
+    ]
+   },
+   "aliases": {
+    "en": [
+     "Stegostoma fasciatum",
+     "Leopard shark"
+    ],
+    "es": [
+     "tiburón cebra"
+    ],
+    "ja": [
+     "虎斑鮫"
+    ],
+    "nl": [
+     "Stegostoma fasciatum"
+    ],
+    "zh": [
+     "大尾虎鮫",
+     "大尾虎鯊"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q17284383",
+    "labels": {
+     "de": "Stegostoma",
+     "en": "Stegostoma",
+     "es": "Stegostoma",
+     "fr": "Stegostoma",
+     "it": "Stegostoma",
+     "nl": "Stegostoma",
+     "pt": "Stegostoma",
+     "ru": "Stegostoma",
+     "sv": "Stegostoma",
+     "zh": "豹纹鲨属",
+     "zh-cn": "豹紋鯊屬",
+     "zh-hans": "豹纹鲨属"
+    },
+    "common": {},
+    "aliases": {}
+   },
+   "family": {
+    "item": "Q3485242",
+    "labels": {
+     "de": "Stegostomatidae",
+     "en": "Stegostomatidae",
+     "es": "Stegostomatidae",
+     "fr": "Stegostomatidae",
+     "it": "Stegostomatidae",
+     "nl": "Stegostomatidae",
+     "pt": "Stegostomatidae",
+     "ru": "Stegostomatidae",
+     "zh": "豹纹鲨科",
+     "zh-cn": "豹纹鲨科",
+     "zh-hans": "豹纹鲨科"
+    },
+    "common": {},
+    "aliases": {
+     "zh": [
+      "虎鲛科"
+     ]
+    }
+   }
+  },
+  "Stenella longirostris": {
+   "item": "Q649513",
+   "labels": {
+    "de": "Ostpazifischer Delfin",
+    "en": "Stenella longirostris",
+    "es": "Stenella longirostris",
+    "fr": "Dauphin à long bec",
+    "id": "Lumba-lumba moncong panjang",
+    "it": "Stenella longirostris",
+    "ja": "ハシナガイルカ",
+    "ko": "긴부리돌고래",
+    "nl": "Langsnuitdolfijn",
+    "pt": "Golfinho-rotador",
+    "pt-br": "Stenella longirostris",
+    "ru": "Длиннорылый продельфин",
+    "sv": "Spinndelfin",
+    "zh": "长吻飞旋原海豚",
+    "zh-cn": "长吻飞旋原海豚",
+    "zh-hans": "长吻飞旋原海豚"
+   },
+   "common": {
+    "de": [
+     "Schmalschnabeldelfin",
+     "Spinnerdelfin",
+     "Ostpazifischer Delfin"
+    ],
+    "en": [
+     "Spinner dolphin",
+     "Long-beaked Dolphin",
+     "Long-snouted Dolphin",
+     "Spinner Dolphin",
+     "Pantropical Spinner Dolphin",
+     "Spinning Dolphin"
+    ],
+    "es": [
+     "Delfín Tornillón",
+     "Estenela Giradora"
+    ],
+    "fr": [
+     "Dauphin longirostre"
+    ],
+    "zh": [
+     "長吻飛旋海豚",
+     "飞旋原海豚"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Spinnerdelfin",
+     "Spinnerdelphin",
+     "Stenella longirostris",
+     "Schmalschnabeldelfin"
+    ],
+    "en": [
+     "spinner dolphin",
+     "Spinner dolphin"
+    ],
+    "es": [
+     "Delfín girador",
+     "Delfin tornillo",
+     "Delfín tornillo",
+     "Delfin girado",
+     "Delfín Tornillón",
+     "Estenela Giradora"
+    ],
+    "fr": [
+     "Dauphin a long bec",
+     "Stenella longirostris",
+     "Dauphin longirostre"
+    ],
+    "it": [
+     "Stenella dal lungo rostro"
+    ],
+    "nl": [
+     "Spinnerdolfijn",
+     "Stenella longirostris"
+    ],
+    "pt": [
+     "Stenella longirostris"
+    ],
+    "ru": [
+     "Длиннорылый дельфин",
+     "Длинноносый дельфин",
+     "Stenella longirostris",
+     "Длиноклювая стенелла",
+     "Малоголовый продельфин"
+    ],
+    "sv": [
+     "Stenella longirostris"
+    ],
+    "zh": [
+     "飞旋海豚",
+     "长吻飞旋海豚",
+     "飞旋原海豚"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q594051",
+    "labels": {
+     "de": "Fleckendelfine",
+     "en": "Stenella",
+     "es": "Stenella",
+     "fr": "Stenella",
+     "it": "Stenella",
+     "ja": "スジイルカ属",
+     "ko": "알락돌고래속",
+     "nl": "Stenella",
+     "pt": "Stenella",
+     "pt-br": "Stenella",
+     "ru": "Продельфины",
+     "sv": "Stenella",
+     "zh": "原海豚属",
+     "zh-cn": "原海豚属",
+     "zh-hans": "原海豚属"
+    },
+    "common": {},
+    "aliases": {
+     "zh": [
+      "细吻海豚属"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q215760",
+    "labels": {
+     "de": "Delfine",
+     "en": "Delphinidae",
+     "es": "Delphinidae",
+     "fr": "Delphinidae",
+     "id": "Lumba-lumba",
+     "it": "Delphinidae",
+     "ja": "マイルカ科",
+     "ko": "참돌고래과",
+     "nb": "delfinfamilien",
+     "nl": "dolfijnen",
+     "pt": "Delphinidae",
+     "pt-br": "Delphinidae",
+     "ru": "дельфиновые",
+     "sv": "Delfiner",
+     "zh": "海豚科",
+     "zh-cn": "海豚科",
+     "zh-hans": "海豚科"
+    },
+    "common": {
+     "nb": [
+      "delfinfamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Delphinidae",
+      "Delphine",
+      "pliskavke"
+     ],
+     "en": [
+      "dolphin",
+      "dolphins",
+      "oceanic dolphin",
+      "oceanic dolphins"
+     ],
+     "es": [
+      "delfín",
+      "delfines oceánicos",
+      "delfinidos",
+      "delfin",
+      "delfines oceanicos"
+     ],
+     "fr": [
+      "Delphinidés",
+      "Dauphins océaniques",
+      "Dauphins vrais",
+      "Delphinidé"
+     ],
+     "it": [
+      "Delfinidi",
+      "Delfino oceanico",
+      "Delfini oceanici",
+      "Delfinidae"
+     ],
+     "ja": [
+      "ママイルカ科"
+     ],
+     "ko": [
+      "참돌고랫과",
+      "돌고래과"
+     ],
+     "nb": [
+      "Delphinidae",
+      "delfiner"
+     ],
+     "nl": [
+      "Delphinidae",
+      "dolfijnachtigen",
+      "zeedolfijnen",
+      "echte dolfijnen"
+     ],
+     "ru": [
+      "Delphinidae",
+      "океанический дельфин",
+      "океанические дельфины"
+     ],
+     "sv": [
+      "Delphinidae"
+     ]
+    }
+   }
+  },
+  "Synchiropus splendidus": {
+   "item": "Q77062",
+   "labels": {
+    "de": "Mandarinfisch",
+    "en": "Mandarinfish",
+    "es": "Synchiropus splendidus",
+    "fr": "Synchiropus splendidus",
+    "id": "Ikan mandarin",
+    "it": "Synchiropus splendidus",
+    "ja": "ニシキテグリ",
+    "ko": "만다린피시",
+    "nl": "blauwe mandarijn pitvis",
+    "pt": "Mandarim-real",
+    "ru": "мандаринка",
+    "sv": "Synchiropus splendidus",
+    "zh": "花斑連鰭䲗"
+   },
+   "common": {
+    "zh": [
+     "花斑連鰭",
+     "老鼠",
+     "狗圻",
+     "青蛙"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Synchiropus splendidus",
+     "Mandarin-Leierfisch"
+    ],
+    "en": [
+     "Synchiropus splendidus"
+    ],
+    "fr": [
+     "Poisson-mandarin",
+     "Poisson cachemire",
+     "Gobie mandarin",
+     "Pterosynchiropus splendidus"
+    ],
+    "ja": [
+     "錦手繰",
+     "マンダリンフィッシュ"
+    ],
+    "nl": [
+     "Synchiropus splendidus",
+     "Mandarinska riba"
+    ],
+    "pt": [
+     "Synchiropus splendidus",
+     "Peixe mandarim"
+    ],
+    "ru": [
+     "Synchiropus splendidus",
+     "мандаринка (рыба)",
+     "бычковая мандаринка"
+    ],
+    "zh": [
+     "皇冠青蛙",
+     "五彩青蛙",
+     "綠青蛙",
+     "七彩麒麟",
+     "花斑连鳍䲗",
+     "綠麒麟"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q2684354",
+    "labels": {
+     "de": "Synchiropus",
+     "en": "Synchiropus",
+     "es": "Synchiropus",
+     "fr": "Synchiropus",
+     "id": "Synchiropus",
+     "it": "Synchiropus",
+     "nl": "Synchiropus",
+     "pt": "Synchiropus",
+     "pt-br": "Synchiropus",
+     "ru": "мандаринки",
+     "sv": "Synchiropus",
+     "zh": "連鰭䲗屬"
+    },
+    "common": {},
+    "aliases": {
+     "ru": [
+      "Synchiropus",
+      "мандаринки (рыбы)"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q688312",
+    "labels": {
+     "de": "Leierfische",
+     "en": "Callionymidae",
+     "es": "Callionymidae",
+     "fr": "Callionymidae",
+     "id": "Dragonet",
+     "it": "Callionymidae",
+     "ja": "ネズッポ科",
+     "ko": "돛양태과",
+     "nb": "fløyfisker",
+     "nl": "Callionymidae",
+     "pt": "Callionymidae",
+     "pt-br": "Callionymidae",
+     "ru": "Лировые",
+     "sv": "Sjökocksfiskar",
+     "zh": "鼠䲗科",
+     "zh-cn": "鼠䲗科",
+     "zh-hans": "鼠䲗科"
+    },
+    "common": {
+     "nb": [
+      "fløyfiskfamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Callionymidae",
+      "Leierfisch"
+     ],
+     "en": [
+      "dragonet"
+     ],
+     "fr": [
+      "Callionymidés",
+      "Dragonnet"
+     ],
+     "nb": [
+      "Fløyfisk",
+      "Fløyfiskfamilien",
+      "Callionymidae"
+     ],
+     "nl": [
+      "pitvissen"
+     ],
+     "ru": [
+      "Callionymidae"
+     ],
+     "sv": [
+      "Callionymidae"
+     ],
+     "zh": [
+      "䲗科"
+     ]
+    }
+   }
+  },
+  "Taeniura lymma": {
+   "item": "Q964954",
+   "labels": {
+    "de": "Blaupunktrochen",
+    "en": "bluespotted ribbontail ray",
+    "es": "Taeniura lymma",
+    "fr": "Raie pastenague à points bleus",
+    "id": "Pari tutul-biru ekor-pita",
+    "it": "Taeniura lymma",
+    "ja": "ルリホシエイ",
+    "ko": "꽁지가오리",
+    "nl": "blauwgespikkelde pijlstaartrog",
+    "pt": "Taeniura lymma",
+    "ru": "Тэниура-лимма",
+    "sv": "Taeniura lymma",
+    "zh": "藍斑條尾魟",
+    "zh-cn": "蓝斑条尾魟"
+   },
+   "common": {
+    "en": [
+     "Ribbontailed stingray",
+     "Bluespotted Ribbontail",
+     "Bluespotted Ribbontail Ray",
+     "Blue-spotted Stingray",
+     "Fantail Ray",
+     "Ribbontailed Stingray"
+    ]
+   },
+   "aliases": {
+    "en": [
+     "Taeniura lymma",
+     "Ribbontailed stingray"
+    ],
+    "it": [
+     "pastinaca a macchie blu",
+     "trigone a macchie blu"
+    ]
+   },
+   "synonyms": [
+    "Trygon ornatus"
+   ],
+   "genus": {
+    "item": "Q2704211",
+    "labels": {
+     "de": "Taeniura",
+     "en": "Taeniura",
+     "es": "Taeniura",
+     "fr": "Taeniura",
+     "id": "Taeniura",
+     "it": "Taeniura",
+     "ja": "マダラエイ属",
+     "nl": "Taeniura",
+     "pt": "Taeniura",
+     "pt-br": "Taeniura",
+     "ru": "Тэниуры",
+     "sv": "Taeniura",
+     "zh": "条尾𫚉属",
+     "zh-cn": "条尾𫚉属",
+     "zh-hans": "条尾𫚉属"
+    },
+    "common": {},
+    "aliases": {}
+   },
+   "family": {
+    "item": "Q205678",
+    "labels": {
+     "de": "Stechrochen",
+     "en": "Dasyatidae",
+     "es": "Dasyatidae",
+     "fr": "Dasyatidae",
+     "id": "Dasyatidae",
+     "it": "Dasyatidae",
+     "ja": "アカエイ科",
+     "ko": "색가오리과",
+     "nb": "piggrokker",
+     "nl": "pijlstaartroggen",
+     "pt": "Dasyatidae",
+     "pt-br": "Dasyatidae",
+     "ru": "хвостоколовые",
+     "sv": "Spjutrockor",
+     "zh": "魟科",
+     "zh-cn": "𫚉科",
+     "zh-hans": "𫚉科"
+    },
+    "common": {
+     "fr": [
+      "Dasyatidés"
+     ],
+     "nb": [
+      "pilskatefamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Dasyatidae"
+     ],
+     "es": [
+      "Raya de aguijón",
+      "Raya de aguijon"
+     ],
+     "fr": [
+      "Dasyatidés"
+     ],
+     "it": [
+      "pastinache",
+      "trigoni"
+     ],
+     "nb": [
+      "Pilrokke",
+      "Pilskate",
+      "Piggrokke",
+      "Dasyatidae",
+      "Piggskate",
+      "pilskatefamilien"
+     ],
+     "nl": [
+      "Dasyatidae"
+     ],
+     "ru": [
+      "Dasyatididae",
+      "Dasyatidae",
+      "скаты-хвостоколы",
+      "морская лиса",
+      "хвостоколы",
+      "жалящие скаты"
+     ],
+     "sv": [
+      "Dasyatidae"
+     ],
+     "zh": [
+      "魟",
+      "魟魚"
+     ]
+    }
+   }
+  },
+  "Thaumoctopus mimicus": {
+   "item": "Q132999",
+   "labels": {
+    "de": "Thaumoctopus mimicus",
+    "en": "Thaumoctopus mimicus",
+    "es": "Thaumoctopus mimicus",
+    "fr": "pieuvre mimétique",
+    "id": "Gurita penyamar",
+    "it": "Thaumoctopus mimicus",
+    "ja": "ミミックオクトパス",
+    "ko": "흉내문어",
+    "nl": "Thaumoctopus mimicus",
+    "pt": "Polvo mímico",
+    "pt-br": "Thaumoctopus mimicus",
+    "ru": "Thaumoctopus mimicus",
+    "sv": "Thaumoctopus mimicus",
+    "zh": "擬態章魚",
+    "zh-cn": "拟态章鱼",
+    "zh-hans": "拟态章鱼"
+   },
+   "common": {},
+   "aliases": {
+    "de": [
+     "Karnevalstintenfisch"
+    ],
+    "en": [
+     "mimic octopus"
+    ],
+    "es": [
+     "Pulpo imitador"
+    ],
+    "fr": [
+     "Thaumoctopus mimicus",
+     "poulpe mimétique",
+     "pieuvre-mime"
+    ],
+    "ja": [
+     "ゼブラオクトパス"
+    ],
+    "ko": [
+     "Thaumoctopus mimicus"
+    ],
+    "nl": [
+     "Mimische octopus"
+    ],
+    "ru": [
+     "Осьминог-имитатор"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q2637936",
+    "labels": {
+     "de": "Thaumoctopus",
+     "en": "Thaumoctopus",
+     "es": "Thaumoctopus",
+     "fr": "Thaumoctopus",
+     "it": "Thaumoctopus",
+     "nl": "Thaumoctopus",
+     "pt": "Thaumoctopus",
+     "pt-br": "Thaumoctopus",
+     "ru": "Thaumoctopus"
+    },
+    "common": {},
+    "aliases": {}
+   },
+   "family": {
+    "item": "Q1202874",
+    "labels": {
+     "de": "Octopodidae",
+     "en": "Octopodidae",
+     "es": "Octopodidae",
+     "fr": "Octopodidae",
+     "it": "Octopodidae",
+     "ja": "マダコ科",
+     "ko": "문어과",
+     "nl": "Octopodidae",
+     "pt": "Octopodidae",
+     "pt-br": "Octopodidae",
+     "ru": "Octopodidae",
+     "sv": "Octopodidae",
+     "zh": "章鱼科",
+     "zh-cn": "章鱼科",
+     "zh-hans": "章鱼科"
+    },
+    "common": {
+     "de": [
+      "Echte Kraken"
+     ],
+     "nl": [
+      "Achtarmen"
+     ]
+    },
+    "aliases": {
+     "fr": [
+      "Octopodidés"
+     ],
+     "ru": [
+      "осьминоговые"
+     ],
+     "zh": [
+      "蛸",
+      "蛸科"
+     ]
+    }
+   }
+  },
+  "Triaenodon obesus": {
+   "item": "Q695344",
+   "labels": {
+    "de": "Weißspitzen-Riffhai",
+    "en": "Whitetip reef shark",
+    "es": "Triaenodon obesus",
+    "fr": "Requin-corail",
+    "id": "Hiu karang",
+    "it": "Triaenodon obesus",
+    "ja": "ネムリブカ",
+    "ko": "백기흉상어",
+    "nl": "witpuntrifhaai",
+    "pt": "Tubarão-de-pontas-brancas-de-recife",
+    "ru": "Рифовая акула",
+    "sv": "Korallhaj",
+    "zh": "灰三齿鲨",
+    "zh-cn": "灰三齿鲨",
+    "zh-hans": "灰三齿鲨"
+   },
+   "common": {
+    "en": [
+     "Whitetip reef shark",
+     "Whitetip Reef Shark"
+    ],
+    "zh": [
+     "灰三齒鯊",
+     "沙魚",
+     "鱟鮫"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Weissspitzen-Riffhai",
+     "Weißspitzenriffhai",
+     "Weißspitzen-Riffhaie",
+     "Weißspitzenhai",
+     "Triaenodon obesus",
+     "Carcharias obesus"
+    ],
+    "en": [
+     "Triaenodon obesus",
+     "Blunt-head Shark",
+     "Blunthead Shark",
+     "Light-tip Shark",
+     "Reef Whitetip",
+     "Reef Whitetip Shark",
+     "White-tip Reef Shark",
+     "White-tip Shark",
+     "Whitetip Reef Shark",
+     "Carcharias obesus",
+     "Leptocharias obesus",
+     "Triaenodon apicalis",
+     "Trianodon obesus"
+    ],
+    "es": [
+     "Tiburón Coralino de Puntas Blancas",
+     "Tiburon Coralino de Puntas Blancas"
+    ],
+    "fr": [
+     "Requin corail",
+     "Triaenodon obesus",
+     "Carcharias obesus"
+    ],
+    "it": [
+     "Squalo pinna bianca del reef",
+     "Squalo pinna bianca di scogliera"
+    ],
+    "nl": [
+     "Trianodon obesus",
+     "Triaenodon obesus",
+     "Carcharias obesus"
+    ],
+    "ru": [
+     "Белоперая рифовая акула",
+     "Белопёрая рифовая акула",
+     "Triaenodon obesus"
+    ],
+    "zh": [
+     "三齿鲨",
+     "白顶礁鲨",
+     "白头礁鲨"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q2806074",
+    "labels": {
+     "de": "Triaenodon",
+     "en": "Triaenodon",
+     "es": "Triaenodon",
+     "fr": "Triaenodon",
+     "it": "Triaenodon",
+     "nl": "Triaenodon",
+     "pt": "Triaenodon",
+     "ru": "Triaenodon",
+     "zh": "三齿鲨属",
+     "zh-cn": "三齒鯊屬",
+     "zh-hans": "三齿鲨属"
+    },
+    "common": {},
+    "aliases": {
+     "ru": [
+      "рифовые акулы"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q48191",
+    "labels": {
+     "de": "Requiemhaie",
+     "en": "Carcharhinidae",
+     "ja": "メジロザメ科",
+     "ko": "흉상어과",
+     "nb": "blåhaifamilien",
+     "nl": "requiemhaaien",
+     "ru": "Серые акулы",
+     "sv": "gråhajar",
+     "zh": "真鲨科",
+     "zh-cn": "真鲨科",
+     "zh-hans": "真鲨科"
+    },
+    "common": {
+     "nb": [
+      "blåhaifamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Grauhaie (Carcharhinidae)",
+      "Grauhaie Carcharhinidae",
+      "Menschenhaie Carcharhinidae",
+      "Grundhaie Carcharhinidae"
+     ],
+     "en": [
+      "requiem sharks"
+     ],
+     "es": [
+      "Tiburon réquiem",
+      "Tiburón réquiem",
+      "Tiburón requiem",
+      "Tiburon requiem"
+     ],
+     "fr": [
+      "Carcharhinidé",
+      "Carcharhinidés"
+     ],
+     "nl": [
+      "Requiemhaai"
+     ],
+     "pt": [
+      "Carcharrinídeos"
+     ],
+     "zh": [
+      "真鲨"
+     ]
+    }
+   }
+  },
+  "Trichechus manatus": {
+   "item": "Q40261",
+   "labels": {
+    "de": "Karibik-Manati",
+    "en": "West Indian manatee",
+    "es": "Trichechus manatus",
+    "fr": "Trichechus manatus",
+    "id": "Lembu laut amerika utara",
+    "it": "Trichechus manatus",
+    "ja": "アメリカマナティー",
+    "ko": "서인도제도매너티",
+    "nb": "amerikamanat",
+    "nl": "Caribische lamantijn",
+    "pt": "Peixe-boi-marinho",
+    "pt-br": "Peixe-boi-marinho",
+    "ru": "Американский ламантин",
+    "sv": "lamantin",
+    "zh": "西印度海牛",
+    "zh-cn": "北美海牛"
+   },
+   "common": {
+    "de": [
+     "Karibik-Manati",
+     "Nagel-Manati"
+    ],
+    "en": [
+     "West Indian manatee",
+     "American Manatee",
+     "West Indian Manatee",
+     "Caribbean Manatee"
+    ],
+    "es": [
+     "Manati"
+    ],
+    "fr": [
+     "Lamantin"
+    ],
+    "it": [
+     "lamantino dei Caraibi"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Trichechus manatus",
+     "Nagel-Manati"
+    ],
+    "en": [
+     "Caribbean manatee",
+     "Trichechus manatus",
+     "Antillean manatee",
+     "manatee",
+     "American manatee"
+    ],
+    "es": [
+     "Manati del Caribe",
+     "Manatí del Caribe",
+     "Manati"
+    ],
+    "fr": [
+     "Lamantin des Caraïbes",
+     "Lamantin"
+    ],
+    "it": [
+     "Lamantino dei Caraibi"
+    ],
+    "nb": [
+     "Trichechus manatus",
+     "karibiamanat",
+     "floridamanat",
+     "antillmanat"
+    ],
+    "nl": [
+     "Trichechus manatus",
+     "Amerikaanse manati",
+     "Floridalamantijn",
+     "Caribische manati",
+     "Floridamanati",
+     "Amerikaanse lamantijn"
+    ],
+    "pt": [
+     "Trichechus manatus",
+     "Manatim-das-caraibas"
+    ],
+    "ru": [
+     "Trichechus manatus",
+     "Ламантин американский"
+    ],
+    "sv": [
+     "Trichechus manatus"
+    ],
+    "zh": [
+     "美洲海牛"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q42797",
+    "labels": {
+     "de": "Rundschwanzseekühe",
+     "en": "Trichechus",
+     "es": "Trichechus",
+     "fr": "Trichechus",
+     "id": "Lembu Laut",
+     "it": "Trichechus",
+     "ja": "マナティー",
+     "ko": "매너티",
+     "nb": "manater",
+     "nl": "lamantijnen",
+     "pt": "peixe-boi",
+     "pt-br": "Trichechus",
+     "ru": "Ламантины",
+     "sv": "Manater",
+     "zh": "海牛属",
+     "zh-cn": "海牛属"
+    },
+    "common": {},
+    "aliases": {
+     "de": [
+      "Manatis",
+      "Manatee",
+      "Trichechus",
+      "Rundschwanzseekuh"
+     ],
+     "en": [
+      "manatee",
+      "lamantin"
+     ],
+     "es": [
+      "Manatí",
+      "Manati",
+      "Manaties",
+      "Manatíes"
+     ],
+     "fr": [
+      "Lamantins",
+      "Trichecus",
+      "Trichéchidé",
+      "Trichéchidés",
+      "Lamantin"
+     ],
+     "id": [
+      "Manatee"
+     ],
+     "it": [
+      "Trichecus",
+      "Lamantini",
+      "Manato",
+      "Lamantino"
+     ],
+     "ja": [
+      "マナティー科",
+      "マナティ科",
+      "マナティ"
+     ],
+     "ko": [
+      "매너티과",
+      "바다소"
+     ],
+     "nb": [
+      "Manatfamilien",
+      "Manat"
+     ],
+     "nl": [
+      "Manatee",
+      "Trichechus",
+      "Lamantijn"
+     ],
+     "pt": [
+      "Vaca marinha",
+      "Triquecídeos",
+      "Trichechus",
+      "Guaraguá",
+      "Vaca-marinha",
+      "Peixe boi",
+      "manatim"
+     ],
+     "ru": [
+      "Ламантина",
+      "Ламантин",
+      "Trichechus",
+      "Ламантиновые"
+     ],
+     "sv": [
+      "Trichechus"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q10827895",
+    "labels": {
+     "de": "Rundschwanzseekühe",
+     "en": "Trichechidae",
+     "es": "Trichechidae",
+     "fr": "Trichechidae",
+     "id": "Trichechidae",
+     "it": "Trichechidae",
+     "nb": "manater",
+     "nl": "Trichechidae",
+     "pt": "Trichechidae",
+     "pt-br": "Trichechidae",
+     "ru": "Trichechidae",
+     "zh": "海牛科",
+     "zh-cn": "海牛科",
+     "zh-hans": "海牛科"
+    },
+    "common": {
+     "de": [
+      "Runschwanzseekühe"
+     ],
+     "en": [
+      "Manatee"
+     ],
+     "es": [
+      "Manatí"
+     ],
+     "fr": [
+      "Lamantin"
+     ],
+     "it": [
+      "Lamantini"
+     ],
+     "nb": [
+      "Manater"
+     ],
+     "nl": [
+      "Lamantijnen"
+     ],
+     "pt": [
+      "Peixe-boi"
+     ],
+     "ru": [
+      "Ламантины"
+     ],
+     "sv": [
+      "Manater"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Trichechidae",
+      "Runschwanzseekühe"
+     ],
+     "es": [
+      "Manatí"
+     ],
+     "fr": [
+      "lamantins",
+      "Lamantin"
+     ],
+     "it": [
+      "Lamantini"
+     ],
+     "pt": [
+      "Peixe-boi"
+     ],
+     "ru": [
+      "ламантины"
+     ]
+    }
+   }
+  },
+  "Tursiops truncatus": {
+   "item": "Q174199",
+   "labels": {
+    "de": "Großer Tümmler",
+    "en": "common bottlenose dolphin",
+    "es": "Tursiops truncatus",
+    "fr": "grand dauphin",
+    "id": "Lumba-lumba hidung botol",
+    "it": "Tursiops truncatus",
+    "ja": "ハンドウイルカ",
+    "ko": "큰돌고래",
+    "nb": "Tumler",
+    "nl": "tuimelaar",
+    "pt": "golfinho-comum",
+    "ru": "Афалина",
+    "sv": "öresvin",
+    "zh": "瓶鼻海豚",
+    "zh-cn": "宽吻海豚",
+    "zh-hans": "宽吻海豚"
+   },
+   "common": {
+    "de": [
+     "Großer Tümmler",
+     "Großtümmler",
+     "Flaschennasendelfin",
+     "Grosse Tümmler, Grosstümmler"
+    ],
+    "en": [
+     "Bottlenose dolphin",
+     "Bottle-nosed Dolphin",
+     "Bottlenosed Dolphin",
+     "Bottlenose Dolphin",
+     "Common Bottlenose Dolphin",
+     "Cowfish",
+     "bottle-nosed dophin, common bottle-nosed dolphin"
+    ],
+    "es": [
+     "Delfín Mular",
+     "Pez Mular",
+     "Tursión",
+     "Delfín nariz de botella"
+    ],
+    "fr": [
+     "Dauphin souffleur",
+     "Grand dauphin",
+     "Souffleur",
+     "Tursiops",
+     "grand dauphin, souffleur, dauphin à gros nez"
+    ],
+    "it": [
+     "tursìope"
+    ],
+    "nb": [
+     "tumler"
+    ],
+    "nl": [
+     "tuimelaar"
+    ],
+    "zh": [
+     "瓶鼻海豚"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Flaschennasendelfin",
+     "Großtümmler",
+     "Große Tümmler"
+    ],
+    "en": [
+     "bottlenose dolphin",
+     "Atlantic bottlenose dolphin",
+     "Bottlenose dolphin",
+     "Bottle-Nosed Dolphin"
+    ],
+    "es": [
+     "Delfin mular",
+     "Delfín nariz de botella",
+     "Delfin nariz de botella",
+     "Delfin soplador",
+     "Delfín mular",
+     "Delfín soplador",
+     "Pez Mular",
+     "Tursión"
+    ],
+    "fr": [
+     "grand dauphin, souffleur, dauphin à gros nez",
+     "Tursiops",
+     "dauphin souffleur",
+     "souffleur"
+    ],
+    "it": [
+     "Tursiops tursio",
+     "Delfini dal naso a bottiglia",
+     "Tursiope",
+     "Tursiopi",
+     "Delfino dal naso a bottiglia",
+     "Delfino dal naso a bottiglia dell'oceano Indiano",
+     "Tursiope troncato"
+    ],
+    "ja": [
+     "バンドウイルカ",
+     "半道海豚",
+     "坂東海豚"
+    ],
+    "ko": [
+     "병코돌고래"
+    ],
+    "pt": [
+     "Roaz-corvineiro",
+     "Toninha-brava",
+     "Golfinho-nariz-de-garrafa",
+     "Roaz corvineiro",
+     "Golfinho-roaz",
+     "Gofinho-roaz"
+    ],
+    "ru": [
+     "Большой дельфин",
+     "Дельфин-бутылконос",
+     "Дельфин-афалина",
+     "Бутылконосый дельфин",
+     "Черноморская афалина",
+     "Tursiops maugeanus"
+    ],
+    "sv": [
+     "flasknosdelfin"
+    ],
+    "zh": [
+     "樽鼻海豚",
+     "尖吻海豚",
+     "大海豚",
+     "宽吻海豚"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q149069",
+    "labels": {
+     "de": "Tursiops",
+     "en": "bottlenose dolphin",
+     "es": "Tursiops",
+     "fr": "Tursiops",
+     "id": "Lumba-lumba hidung botol",
+     "it": "Tursiops",
+     "ja": "ハンドウイルカ属",
+     "ko": "큰돌고래속",
+     "nb": "Tumlere",
+     "nl": "Tursiops",
+     "pt": "Tursiops",
+     "pt-br": "Tursiops",
+     "ru": "Афалины",
+     "sv": "Tursiops",
+     "zh": "寬吻海豚屬",
+     "zh-cn": "宽吻海豚属",
+     "zh-hans": "宽吻海豚属"
+    },
+    "common": {
+     "de": [
+      "Großer Tümmler"
+     ],
+     "en": [
+      "Bottlenose Dolphin"
+     ],
+     "es": [
+      "Delfin mular"
+     ],
+     "fr": [
+      "Grand dauphin"
+     ],
+     "it": [
+      "Delfino"
+     ],
+     "ja": [
+      "ハンドウイルカ属"
+     ],
+     "nl": [
+      "Tuimelaar"
+     ],
+     "pt": [
+      "Golfinho comum"
+     ],
+     "sv": [
+      "Öresvin"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Großer Tümmler"
+     ],
+     "en": [
+      "Tursiops"
+     ],
+     "es": [
+      "delfines nariz de botella",
+      "Delfin mular"
+     ],
+     "fr": [
+      "Grand dauphin"
+     ],
+     "it": [
+      "tursiopi",
+      "delfini dal naso a bottiglia"
+     ],
+     "pt": [
+      "Golfinho comum"
+     ],
+     "ru": [
+      "Tursiops"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q215760",
+    "labels": {
+     "de": "Delfine",
+     "en": "Delphinidae",
+     "es": "Delphinidae",
+     "fr": "Delphinidae",
+     "id": "Lumba-lumba",
+     "it": "Delphinidae",
+     "ja": "マイルカ科",
+     "ko": "참돌고래과",
+     "nb": "delfinfamilien",
+     "nl": "dolfijnen",
+     "pt": "Delphinidae",
+     "pt-br": "Delphinidae",
+     "ru": "дельфиновые",
+     "sv": "Delfiner",
+     "zh": "海豚科",
+     "zh-cn": "海豚科",
+     "zh-hans": "海豚科"
+    },
+    "common": {
+     "nb": [
+      "delfinfamilien"
+     ]
+    },
+    "aliases": {
+     "de": [
+      "Delphinidae",
+      "Delphine",
+      "pliskavke"
+     ],
+     "en": [
+      "dolphin",
+      "dolphins",
+      "oceanic dolphin",
+      "oceanic dolphins"
+     ],
+     "es": [
+      "delfín",
+      "delfines oceánicos",
+      "delfinidos",
+      "delfin",
+      "delfines oceanicos"
+     ],
+     "fr": [
+      "Delphinidés",
+      "Dauphins océaniques",
+      "Dauphins vrais",
+      "Delphinidé"
+     ],
+     "it": [
+      "Delfinidi",
+      "Delfino oceanico",
+      "Delfini oceanici",
+      "Delfinidae"
+     ],
+     "ja": [
+      "ママイルカ科"
+     ],
+     "ko": [
+      "참돌고랫과",
+      "돌고래과"
+     ],
+     "nb": [
+      "Delphinidae",
+      "delfiner"
+     ],
+     "nl": [
+      "Delphinidae",
+      "dolfijnachtigen",
+      "zeedolfijnen",
+      "echte dolfijnen"
+     ],
+     "ru": [
+      "Delphinidae",
+      "океанический дельфин",
+      "океанические дельфины"
+     ],
+     "sv": [
+      "Delphinidae"
+     ]
+    }
+   }
+  },
+  "Zalophus californianus": {
+   "item": "Q379732",
+   "labels": {
+    "de": "Kalifornischer Seelöwe",
+    "en": "California sea lion",
+    "es": "Zalophus californianus",
+    "fr": "otarie de Californie",
+    "id": "Singa laut california",
+    "it": "Zalophus californianus",
+    "ja": "カリフォルニアアシカ",
+    "ko": "캘리포니아바다사자",
+    "nb": "Californiasjøløve",
+    "nl": "Californische zeeleeuw",
+    "pt": "Zalophus californianus",
+    "ru": "калифорнийский морской лев",
+    "sv": "Kaliforniskt sjölejon",
+    "zh": "加州海獅",
+    "zh-cn": "加州海狮",
+    "zh-hans": "加州海狮"
+   },
+   "common": {
+    "de": [
+     "Kalifornischer Seelöwe"
+    ],
+    "en": [
+     "California sea lion",
+     "Californian Sea Lion",
+     "California Sea Lion"
+    ],
+    "es": [
+     "lobo común",
+     "Lobo marino de California",
+     "marino de California"
+    ],
+    "fr": [
+     "Lion de mer de Californie",
+     "Otarie de Californie"
+    ]
+   },
+   "aliases": {
+    "de": [
+     "Zalophus californianus"
+    ],
+    "en": [
+     "Zalophus californianus"
+    ],
+    "es": [
+     "León marino de California",
+     "Leon marino de California",
+     "lobo común",
+     "Lobo marino de California",
+     "marino de California"
+    ],
+    "fr": [
+     "Zalophus californianus californianus",
+     "Lion de mer de Californie",
+     "Zalophus californianus",
+     "Otarie de Californie"
+    ],
+    "ko": [
+     "캘리포니아강치"
+    ],
+    "nl": [
+     "Zalophus californianus",
+     "Zalophus californianus californianus"
+    ],
+    "ru": [
+     "Zalophus californianus",
+     "калифорнийский тюлень",
+     "калифорнийские морские львы",
+     "чёрный морской лев"
+    ],
+    "sv": [
+     "Zalophus californianus"
+    ]
+   },
+   "synonyms": [],
+   "genus": {
+    "item": "Q135911",
+    "labels": {
+     "de": "Zalophus",
+     "en": "Zalophus",
+     "es": "Zalophus",
+     "fr": "Zalophus",
+     "id": "Zalophus",
+     "it": "Zalophus",
+     "ja": "アシカ属",
+     "ko": "바다사자속",
+     "nl": "Zalophus",
+     "pt": "Zalophus",
+     "pt-br": "Zalophus",
+     "ru": "калифорнийские морские львы",
+     "sv": "Zalophus",
+     "zh": "加州海狮属",
+     "zh-cn": "加州海狮属",
+     "zh-hans": "加州海狮属"
+    },
+    "common": {
+     "en": [
+      "Sea Lion"
+     ],
+     "ko": [
+      "강치속"
+     ]
+    },
+    "aliases": {
+     "fr": [
+      "otarie"
+     ],
+     "ru": [
+      "северные морские львы",
+      "чёрные морские львы",
+      "черные морские львы",
+      "Zalophus"
+     ]
+    }
+   },
+   "family": {
+    "item": "Q26700",
+    "labels": {
+     "de": "Ohrenrobben",
+     "en": "Otariidae",
+     "es": "Otariidae",
+     "fr": "otarie",
+     "id": "Anjing laut bertelinga",
+     "it": "Otariidae",
+     "ja": "アシカ科",
+     "ko": "바다사자과",
+     "nb": "øreselfamilien",
+     "nl": "oorrobben",
+     "pt": "Otariidae",
+     "pt-br": "Otariidae",
+     "ru": "ушастые тюлени",
+     "sv": "öronsälar",
+     "zh": "海獅科",
+     "zh-cn": "海狮科",
+     "zh-hans": "海狮科"
+    },
+    "common": {},
+    "aliases": {
+     "de": [
+      "Seebären",
+      "Pelzrobbe",
+      "Ohrenrobbe",
+      "Otariidae"
+     ],
+     "en": [
+      "eared seal family",
+      "eared seals",
+      "otariids"
+     ],
+     "es": [
+      "Otarido",
+      "Otáridos",
+      "Otaridos",
+      "Foca Otario",
+      "Otárido",
+      "Otario"
+     ],
+     "fr": [
+      "Otariidés",
+      "Otariidé",
+      "Otariidae"
+     ],
+     "it": [
+      "Leone marino",
+      "Otaridi",
+      "Otaria"
+     ],
+     "ko": [
+      "강치과"
+     ],
+     "nb": [
+      "Sjøløver",
+      "Pelssel",
+      "Otariidae",
+      "Øreseler"
+     ],
+     "nl": [
+      "Oorrob",
+      "Otariidae",
+      "Zeeleeuwachtigen"
+     ],
+     "ru": [
+      "Otariidae",
+      "сивучёвые",
+      "ушатые тюлени",
+      "ушастый тюлень"
+     ],
+     "sv": [
+      "Sjöleon",
+      "Sjölejon",
+      "Pälssäl",
+      "Pälssälar",
+      "Öron sälar",
+      "Otariidae"
+     ]
+    }
+   }
+  }
+ }
+}

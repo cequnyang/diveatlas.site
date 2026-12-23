@@ -138,10 +138,13 @@ body.cinematic-pilot > .site-recommendations { visibility: hidden; }
 }
 .cinematic-pilot__trigger-hint { display: inline-flex; align-items: center; gap: 8px; }
 /* Disclosures on the page share the hero hint's chevron. */
-.site-disclosure > summary { display: flex; width: fit-content; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; }
-.site-disclosure > summary::-webkit-details-marker { display: none; }
+.site-disclosure > summary,
+.cinematic-pilot .record-evidence :is(.record-evidence-metadata, .enrichment-evidence) > summary { display: flex; width: fit-content; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; }
+.site-disclosure > summary::-webkit-details-marker,
+.cinematic-pilot .record-evidence :is(.record-evidence-metadata, .enrichment-evidence) > summary::-webkit-details-marker { display: none; }
 .cinematic-pilot__trigger-hint::after,
 .site-disclosure > summary::after,
+.cinematic-pilot .record-evidence :is(.record-evidence-metadata, .enrichment-evidence) > summary::after,
 .site-tides__arrow::after,
 .cinematic-pilot .record-evidence-action::after {
   content: ''; display: block; width: 6px; height: 6px; flex: 0 0 auto;
@@ -151,10 +154,12 @@ body.cinematic-pilot > .site-recommendations { visibility: hidden; }
 .cinematic-pilot__trigger:is(:hover, :focus-visible) .cinematic-pilot__trigger-hint::after { transform: translateX(3px) rotate(45deg); }
 .cinematic-pilot__trigger[aria-expanded="true"] .cinematic-pilot__trigger-hint::after,
 .site-disclosure[open] > summary::after,
+.cinematic-pilot .record-evidence :is(.record-evidence-metadata, .enrichment-evidence)[open] > summary::after,
 .cinematic-pilot .record-evidence details[open] .record-evidence-action::after { transform: rotate(135deg); }
 .site-tides__now[data-trend="rising"] > .site-tides__arrow::after { transform: rotate(-45deg); }
 .site-tides__now[data-trend="falling"] > .site-tides__arrow::after { transform: rotate(135deg); }
 [dir="rtl"] .site-disclosure:not([open]) > summary::after,
+[dir="rtl"] .cinematic-pilot .record-evidence :is(.record-evidence-metadata, .enrichment-evidence):not([open]) > summary::after,
 [dir="rtl"] .cinematic-pilot .record-evidence details:not([open]) .record-evidence-action::after { transform: rotate(-135deg); }
 .cinematic-pilot__trigger:focus-visible .cinematic-pilot__stack > :nth-child(1),
 .cinematic-pilot__trigger[aria-expanded="true"] .cinematic-pilot__stack > :nth-child(1) { transform: translate(-5px, -4px) rotate(-19deg); }
@@ -170,6 +175,7 @@ body.cinematic-pilot > .site-recommendations { visibility: hidden; }
 }
 .cinematic-pilot__trigger:focus-visible,.cinematic-pilot__close:focus-visible,
 .site-disclosure > summary:focus-visible,
+.cinematic-pilot .record-evidence :is(.record-evidence-metadata, .enrichment-evidence) > summary:focus-visible,
 .cinematic-pilot .site-species-item h3 a:focus-visible::after { outline: 3px solid var(--primary); outline-offset: 3px; }
 .cinematic-pilot .site-species-item h3 a:focus-visible { outline: none; }
 .cinematic-pilot .site-photo-gallery-main figcaption { z-index: 4; }
@@ -283,6 +289,7 @@ body.cinematic-pilot--exploring { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .cinematic-pilot__trigger, .cinematic-pilot__stack > *, .cinematic-pilot__trigger-hint::after,
   .site-disclosure > summary::after,
+  .cinematic-pilot .record-evidence :is(.record-evidence-metadata, .enrichment-evidence) > summary::after,
   .cinematic-pilot .record-evidence-action::after { transition: none; }
   .cinematic-pilot__trigger:active { transform: none; }
 }
@@ -394,10 +401,6 @@ body.cinematic-pilot--exploring { overflow: hidden; }
 .cinematic-pilot .record-evidence .source-list li { margin: 0; padding: 10px 12px; border: 0; border-radius: 8px; }
 .cinematic-pilot .record-evidence .source-list a { overflow-wrap: anywhere; }
 .cinematic-pilot .record-evidence :is(.record-evidence-metadata, .enrichment-evidence, .enrichment-planning-notes) { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
-.cinematic-pilot .record-evidence :is(.record-evidence-metadata, .enrichment-evidence) > summary { display: list-item; list-style: disclosure-closed; font-weight: 600; font-size: 14px; }
-.cinematic-pilot .record-evidence :is(.record-evidence-metadata, .enrichment-evidence)[open] > summary { list-style: disclosure-open; }
-.cinematic-pilot .record-evidence :is(.record-evidence-metadata, .enrichment-evidence) > summary::marker { color: var(--muted); }
-.cinematic-pilot .record-evidence :is(.record-evidence-metadata, .enrichment-evidence) > summary::-webkit-details-marker { display: inline; }
 .cinematic-pilot .record-evidence :is(.record-evidence-metadata, .enrichment-evidence) p { max-width: 82ch; }
 .cinematic-pilot .record-evidence :is(.record-evidence-metadata, .enrichment-evidence) ul { padding-left: 20px; margin: 12px 0 0; }
 .cinematic-pilot .record-evidence :is(.record-evidence-metadata, .enrichment-evidence) li { padding-bottom: 10px; }

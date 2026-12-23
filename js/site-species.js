@@ -13,7 +13,7 @@
   'use strict';
 
   const DATA_ROOT = '/datasets/site-species/';
-  const DATA_VERSION = '?v=1';
+  const DATA_VERSION = '?v=2';
   const STYLE_URL = '/assets/site-species.css?v=3';
   const SHOWN = 4;            // further species go in "More species"
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
@@ -132,6 +132,29 @@
     return facts && UUID.test(id) ? { main, facts, id } : null;
   }
 
+  const pageLanguage = () => (document.documentElement.lang || 'en').split('-')[0];
+
+  // The page is written with English names. Other languages show the names
+  // datasets/site-species/index.json has for them; the rest stay English and say so.
+  async function localizeNames() {
+    const links = [...document.querySelectorAll('.site-species [data-site-species-link]')];
+    if (!links.length) return;
+    links.forEach(link => { link.dataset.siteSpeciesName ||= link.textContent; });
+    const language = pageLanguage();
+    let species = {};
+    if (language !== 'en') {
+      try { species = (await loadJson('index.json')).species; } catch (_) {}
+      if (pageLanguage() !== language) return;  // the later change makes its own pass
+    }
+    for (const link of links) {
+      const name = species[link.dataset.siteSpeciesLink]?.names?.[language];
+      const text = name || link.dataset.siteSpeciesName;
+      if (link.textContent !== text) link.textContent = text;
+      if (language !== 'en' && !name) link.lang = 'en';
+      else link.removeAttribute('lang');
+    }
+  }
+
   // Other modules insert their sections after the facts too; species stays first.
   function place(site, section) {
     if (site.facts.nextElementSibling !== section) site.facts.after(section);
@@ -146,6 +169,7 @@
     if (existing) {
       place(site, existing);
       ensureStyles();
+      localizeNames();
       existing.querySelectorAll('img').forEach(image => { if (image.complete && !image.naturalWidth) dropBrokenPhoto(image); });
       return;
     }
@@ -166,6 +190,7 @@
       section.dataset.siteSpeciesFor = site.id;
       place(current, section);
       window.DiveAtlasSiteDetailI18n?.renderSiteSpecies?.();
+      localizeNames();
     } catch (_) {
       // Leave the page as it was; the section is a convenience.
       settled.add(site.id);
@@ -197,6 +222,7 @@
       }).observe(document.body, { childList: true, subtree: true });
       const relocalize = () => window.DiveAtlasSiteDetailI18n?.renderSiteSpecies?.();
       window.addEventListener('diveatlas:language-change', () => setTimeout(relocalize, 0));
+      new MutationObserver(localizeNames).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', begin, { once: true });
     else begin();

@@ -1533,7 +1533,7 @@ test('a static page keeps its server marine life and an unbuilt one renders it',
   const committed = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../dive-sites/south-kri/index.html'), 'utf8')
     .replace(/(<section class="detail-section facts-section"[\s\S]*?<\/section>)/, facts => `${facts}${markup.replace(/ data-site-species-for="[^"]*"/, '')}`);
   await page.route('**/dive-sites/south-kri/', route => route.fulfill({ contentType:'text/html; charset=utf-8',
-    body:committed.replace('</body>', '<script src="/js/site-species.js?v=2" defer></script></body>') }));
+    body:committed.replace('</body>', '<script src="/js/site-species.js?v=3" defer></script></body>') }));
   let shardRequests = 0;
   page.on('request', request => { if (request.url().includes('/datasets/site-species/')) shardRequests += 1; });
   await page.reload({ waitUntil:'networkidle' });
@@ -1595,4 +1595,65 @@ test('a static page asks the data base for its conditions', async ({ page }) => 
   await page.goto('/dive-sites/south-kri/');
   await expect.poll(() => asked).toContain('data/waves/metadata.json');
   expect(stayed).toEqual([]);
+});
+
+// The page sets <html lang> and then announces the change; see js/seo-page-controls.js.
+// The dictionary sets the saved language when it loads, so wait for it first.
+const changeLanguage = async (page, language) => {
+  await page.waitForFunction(() => window.DiveAtlasSiteDetailI18n);
+  await page.evaluate(value => {
+    document.documentElement.lang = value;
+    window.dispatchEvent(new CustomEvent('diveatlas:language-change', { detail:{ language:value } }));
+  }, language);
+};
+
+for (const kind of ['static', 'live']) {
+  test(`species names follow the language on the ${kind} page`, async ({ page }) => {
+    const id = '8384c222-a513-4b51-bd1b-48f33e8e5509';
+    await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record(id, 'South Kri') }));
+    await page.goto(kind === 'static' ? '/dive-sites/south-kri/' : `/dive-site.html?id=${id}`);
+    const name = slug => speciesSection(page).locator(`[data-site-species-link="${slug}"]`);
+    const { species } = await (await page.request.get('/datasets/site-species/index.json')).json();
+    const links = speciesSection(page).locator('[data-site-species-link]');
+    await expect(name('whale-shark').or(name('humphead-wrasse')).first()).toBeAttached();
+    const slugs = await links.evaluateAll(nodes => nodes.map(node => node.dataset.siteSpeciesLink));
+    for (const language of ['de', 'ja', 'en', 'de']) {
+      await changeLanguage(page, language);
+      for (const slug of slugs) {
+        const translated = species[slug].names?.[language];
+        await expect(name(slug)).toHaveText(translated || species[slug].name);
+        expect(await name(slug).getAttribute('lang')).toBe(language !== 'en' && !translated ? 'en' : null);
+      }
+    }
+    // At least one name here has a German form and at least one falls back.
+    expect(slugs.some(slug => species[slug].names?.de)).toBe(true);
+    expect(slugs.some(slug => !species[slug].names?.de)).toBe(true);
+  });
+}
+
+test('the source evidence block is worded in the page language', async ({ page }) => {
+  await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record() }));
+  await page.goto(`/dive-site.html?id=${FIRST}`);
+  const block = page.locator('main > .record-evidence > details');
+  await expect(block.locator('.record-evidence-action')).toHaveText('Sources and notes');
+  await changeLanguage(page, 'de');
+  await expect(block.locator('.record-evidence-action')).toHaveText('Quellen und Hinweise');
+  await block.locator(':scope > summary').click();
+  await expect(block.locator('.record-evidence-summary')).toContainText('Informiere dich vor dem Tauchen');
+  await expect(block.locator('.source-section h2')).toHaveText('Quellen');
+  const metadata = block.locator('.record-evidence-metadata > summary');
+  await expect(metadata).toHaveText('Originaleinträge und Unsicherheiten');
+  // The page's chevron, flush with the text above it. Its line width follows
+  // the screen density, so it is compared with the block's own chevron.
+  const line = await block.locator('.record-evidence-action').evaluate(node => getComputedStyle(node, '::after').borderRightWidth);
+  const look = () => metadata.evaluate(node => {
+    const after = getComputedStyle(node, '::after'), own = getComputedStyle(node);
+    const range = document.createRange(); range.selectNodeContents(node);
+    const above = document.querySelector('.record-evidence-summary').getBoundingClientRect().left;
+    return [own.listStyleType, after.borderRightWidth, own.columnGap, own.fontSize, own.fontWeight,
+      Math.round(range.getBoundingClientRect().left - above)];
+  });
+  expect(await look()).toEqual(['none', line, '8px', '13px', '600', 0]);
+  await changeLanguage(page, 'en');
+  await expect(metadata).toHaveText('Original records and uncertainties');
 });
