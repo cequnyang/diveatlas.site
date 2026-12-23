@@ -1564,3 +1564,35 @@ test('a translated map link stays in the facts and sources share the chevron', a
   await details.locator(':scope > summary').click();
   await expect.poll(marker).toEqual(['""', '0px', 135]);
 });
+
+test('the page keeps the one stylesheet version its HTML asks for', async ({ page }) => {
+  await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record() }));
+  const sheet = /\/assets\/dive-site-cinematic-pilot\.css\?v=\d+/;
+  const current = (await (await page.request.get('/dive-site.html')).text()).match(sheet)[0];
+  for (const url of [`/dive-site.html?id=${FIRST}`, '/dive-sites/south-kri/']) {
+    // A committed page may have no link of its own; the script then adds the current one.
+    const written = (await (await page.request.get(url)).text()).match(sheet)?.[0] || current;
+    await page.goto(url);
+    await expect(page.locator('body')).toHaveClass(/cinematic-pilot/);
+    await expect(page.locator('#detailPage[data-appearance-initialized]')).toHaveCount(1);
+    expect(await page.locator('link[href*="dive-site-cinematic-pilot.css"]')
+      .evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual([written]);
+  }
+});
+
+test('a static page asks the data base for its conditions', async ({ page }) => {
+  const base = 'https://data.example.com/releases/test/';
+  const asked = [], stayed = [];
+  await page.route('**/js/data-assets-config.js', route => route.fulfill({
+    contentType:'text/javascript', body:`window.DIVEATLAS_DATA_ASSET_BASE_URL="${base}";`
+  }));
+  await page.route(`${base}**`, route => route.fulfill({ status:404, headers:{ 'access-control-allow-origin':'*' }, body:'' }));
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (request.url().startsWith(base)) asked.push(request.url().slice(base.length).split('?')[0]);
+    else if (url.pathname.includes('/data/waves/')) stayed.push(url.pathname);
+  });
+  await page.goto('/dive-sites/south-kri/');
+  await expect.poll(() => asked).toContain('data/waves/metadata.json');
+  expect(stayed).toEqual([]);
+});
