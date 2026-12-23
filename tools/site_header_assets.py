@@ -21,7 +21,7 @@ def shared_header_assets(version: str | None = None) -> str:
     # Same version site-header.js asks for, so the runtime does not refetch it.
     return ('<link rel="stylesheet" href="/assets/site-header.css?v=16">\n'
             '<link rel="stylesheet" href="/assets/search-results-menu.css?v=36">\n'
-            f'<script src="/js/site-header.js?v=26"{release} defer></script>\n')
+            f'<script src="/js/site-header.js?v=27"{release} defer></script>\n')
 
 
 # Every page picks its first-paint theme the same way: the visitor's own toggle
@@ -147,6 +147,48 @@ def install_site_tides(markup: str) -> str:
     return markup + SITE_TIDES_SCRIPT
 
 
+# Scripts the rating needs, in the order they depend on each other. Deferred
+# scripts run in document order, so these come before every other page script.
+RATING_FIRST_SCRIPTS = ('<script src="/js/data-assets-config.js" defer></script>\n'
+                        '<script src="/js/data-assets.js" defer></script>\n'
+                        '<script src="/js/dive-site-rating-first.js?v=1" defer></script>\n'
+                        '<script src="/js/dive-site-rating-card.js?v=32" defer></script>\n')
+RATING_MODULE_PRELOAD = '<link rel="modulepreload" href="/js/dive-experience-outlook-map.js?v=7">\n'
+# Recommendation photos are below the first screen, but a slow connection makes
+# browsers fetch lazy images far ahead. Hold them until the score is shown; this
+# runs while the page is still being read, so none has been requested yet.
+# Without JavaScript the photos load as written.
+RECOMMENDATION_PHOTO_HOLD = (
+    "<script data-photo-hold>(() => { const images = document.querySelectorAll('img.site-recommendations__image[loading=\"lazy\"]'); "
+    "for (const image of images) { image.dataset.heldSrc = image.getAttribute('src'); image.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=='; } "
+    "window.DiveAtlasReleaseImages = () => { for (const image of document.querySelectorAll('img[data-held-src]')) { "
+    "image.src = image.dataset.heldSrc; delete image.dataset.heldSrc; "
+    "image.dispatchEvent(new CustomEvent('diveatlas:reviewed-thumbnail-updated', { bubbles:true })); } }; "
+    "window.DiveAtlasImageFallback = setTimeout(window.DiveAtlasReleaseImages, 25000); })();</script>\n"
+)
+
+
+def install_rating_first(markup: str) -> str:
+    """Let a dive-site page's rating load ahead of everything that can wait."""
+    if not re.search(r'<main\b[^>]*data-site-id=', markup) or 'site-photo-gallery-rating' not in markup \
+            or '/js/dive-site-rating-card.js' not in markup:
+        return markup
+    # Rebuild our own tags, so that repeating the build changes nothing.
+    markup = re.sub(r'<script\b[^>]*src="/(?:js/(?:data-assets-config|data-assets|dive-site-rating-first|dive-site-rating-card)'
+                    r'|datasets/dive-site-name-translations)\.js[^"]*"[^>]*>\s*</script>\n?', '', markup)
+    markup = re.sub(r'<link rel="modulepreload" href="/js/dive-experience-outlook-map\.js[^"]*">\n?', '', markup)
+    markup = re.sub(r'<script data-photo-hold>.*?</script>\n?', '', markup, flags=re.S)
+    markup = markup.replace('</head>', RATING_MODULE_PRELOAD + '</head>', 1)
+    scripts = re.search(r'<script\b[^>]*\bsrc="/(?:js|datasets)/[^"]*"[^>]*\bdefer\b',
+                        markup[markup.index('</head>'):])
+    at = markup.index('</head>') + scripts.start() if scripts else markup.rindex('</body>')
+    markup = markup[:at] + RATING_FIRST_SCRIPTS + markup[at:]
+    footer = markup.find('<footer')
+    if footer >= 0 and 'site-recommendations__image' in markup:
+        markup = markup[:footer] + RECOMMENDATION_PHOTO_HOLD + markup[footer:]
+    return markup
+
+
 def install_shared_header_assets(markup: str, version: str) -> str:
     """Cover legacy and future pages without rewriting generated source trees."""
     markup = install_initial_detail_appearance(markup)
@@ -162,7 +204,8 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     # too; retaining the old renderer could replace newly bound header nodes.
     markup = re.sub(r'<script\b[^>]*src=["\']/js/seo-browse-header\.js[^"\']*["\'][^>]*>\s*</script>\s*', '', markup)
     markup = install_theme_boot(markup)
-    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=54', markup)
+    markup = install_rating_first(markup)
+    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=55', markup)
     markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=224', markup)
     markup = re.sub(r'(/assets/region-browse\.css)\?v=\d+', r'\1?v=36', markup)
     # Destination pages: monthly DiveAtlas Rating strip and its copy.
@@ -170,15 +213,16 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = re.sub(r'(/js/destination-overview-i18n\.js)\?v=\d+', r'\1?v=7', markup)
     markup = re.sub(r'(/assets/destination-overview\.css)\?v=\d+', r'\1?v=90', markup)
     markup = re.sub(r'(/js/region-browse\.js)\?v=\d+', r'\1?v=35', markup)
-    markup = re.sub(r'(/js/dive-conditions-chart\.js)\?v=\d+', r'\1?v=67', markup)
-    markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=53', markup)
-    markup = re.sub(r'(/js/seo-search-catalog-loader\.js)\?v=\d+', r'\1?v=4', markup)
+    markup = re.sub(r'(/js/dive-conditions-chart\.js)\?v=\d+', r'\1?v=66', markup)
+    markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=54', markup)
+    markup = re.sub(r'(/js/seo-search-catalog-loader\.js)\?v=\d+', r'\1?v=5', markup)
     markup = re.sub(r'(/assets/seo-site-search\.css)\?v=\d+', r'\1?v=13', markup)
     markup = re.sub(r'(/datasets/dive-site-name-translations\.js)\?v=\d+', r'\1?v=4', markup)
     markup = re.sub(r'(/js/dive-site-name-localization\.js)\?v=\d+', r'\1?v=2', markup)
     markup = re.sub(r'(/js/dive-site-summary-translations\.js)\?v=\d+', r'\1?v=2', markup)
     markup = re.sub(r'(/js/dive-site-detail-i18n\.js)\?v=\d+', r'\1?v=20', markup)
-    markup = re.sub(r'(/js/dive-site-rating-card\.js)\?v=\d+', r'\1?v=31', markup)
+    markup = re.sub(r'(/js/dive-site-rating-card\.js)\?v=\d+', r'\1?v=32', markup)
+    markup = re.sub(r'(/js/site-recommendations\.js)\?v=\d+', r'\1?v=22', markup)
     markup = install_site_airports(markup)
     markup = install_site_tides(markup)
     markup = install_site_species(markup)

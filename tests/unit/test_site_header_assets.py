@@ -44,7 +44,7 @@ class SharedHeaderAssetsTests(unittest.TestCase):
             with self.subTest(document=document):
                 result = install_shared_header_assets(document, '1.2.3')
                 self.assertEqual(install_shared_header_assets(result, '1.2.3'), result)
-                self.assertEqual(result.count('/js/site-header.js?v=26'), 1)
+                self.assertEqual(result.count('/js/site-header.js?v=27'), 1)
                 self.assertEqual(result.count('/assets/site-header.css?v=16'), 1)
                 self.assertEqual(result.count('/assets/search-results-menu.css?v=36'), 1)
                 upgraded = install_shared_header_assets(result, '2.0.0')
@@ -70,25 +70,25 @@ class SharedHeaderAssetsTests(unittest.TestCase):
                      'site-directory-page', 'destination-directory-page']:
             with self.subTest(kind=kind):
                 result = page_shell('Test', 'Description', 'https://diveatlas.site/test/', '<main>Body</main>', kind)
-                self.assertIn('/js/site-header.js?v=26', result)
+                self.assertIn('/js/site-header.js?v=27', result)
                 self.assertIn('/assets/site-header.css?v=16', result)
                 if kind != 'seo-site-detail-layout':
-                    self.assertIn('/js/seo-page-controls.js?v=54', result)
+                    self.assertIn('/js/seo-page-controls.js?v=56', result)
 
     def test_cached_generated_pages_upgrade_controller_contract(self):
         old = ('<html><head><link rel="stylesheet" href="/assets/seo-site-search.css?v=11">'
                '<link rel="stylesheet" href="/assets/search-results-menu.css?v=0"></head><body>'
                '<script src="/js/seo-browse-header.js?v=2" defer></script>'
-               '<script src="/js/seo-page-controls.js?v=54" defer></script>'
-               '<script src="/js/seo-site-search.js?v=11" defer></script></body></html>')
+               '<script src="/js/seo-page-controls.js?v=56" defer></script>'
+               '<script src="/js/seo-site-search.js?v=54" defer></script></body></html>')
         result = install_shared_header_assets(old, '1.2.3')
         self.assertNotIn('seo-browse-header.js', result)
-        self.assertIn('seo-page-controls.js?v=54', result)
-        self.assertIn('seo-site-search.js?v=53', result)
+        self.assertIn('seo-page-controls.js?v=56', result)
+        self.assertIn('seo-site-search.js?v=54', result)
         self.assertIn('seo-site-search.css?v=13', result)
         self.assertEqual(result.count('/assets/search-results-menu.css?v=36'), 1)
         self.assertNotIn('search-results-menu.css?v=0', result)
-        self.assertEqual(result.count('/js/site-header.js?v=26'), 1)
+        self.assertEqual(result.count('/js/site-header.js?v=27'), 1)
 
     def test_cached_detail_pages_upgrade_glass_and_chart_assets(self):
         old = ('<html><head><link rel="stylesheet" href="/assets/seo.css?v=200"></head>'
@@ -122,6 +122,48 @@ class SharedHeaderAssetsTests(unittest.TestCase):
         self.assertIn('site-tides.js?v=5', install_shared_header_assets(old, '1.2.3'))
         region = '<html><head></head><body><main><h1>Regions</h1></main></body></html>'
         self.assertNotIn('site-tides.js', install_shared_header_assets(region, '1.2.3'))
+
+
+class RatingFirstOrderTests(unittest.TestCase):
+    PAGE = Path(__file__).resolve().parents[2] / 'dive-sites' / 'ss-thistlegorm-wreck' / 'index.html'
+
+    def build(self, markup):
+        return install_shared_header_assets(markup, '1.2.3')
+
+    def test_committed_page_loads_the_rating_before_every_other_page_script(self):
+        source = self.PAGE.read_text(encoding='utf-8')
+        result = self.build(source)
+        scripts = re.findall(r'<script\b[^>]*src="(/(?:js|datasets)/[^"?]+)', result.split('</head>')[1])
+        self.assertEqual(scripts[:4], ['/js/data-assets-config.js', '/js/data-assets.js',
+                                       '/js/dive-site-rating-first.js', '/js/dive-site-rating-card.js'])
+        self.assertEqual(len(scripts), len(set(scripts)))
+        self.assertNotIn('/datasets/dive-site-name-translations.js', result)
+        self.assertEqual(result.count('rel="modulepreload" href="/js/dive-experience-outlook-map.js?v=7"'), 1)
+        self.assertEqual(result.count('<script data-photo-hold>'), 1)
+        # Photos stay in the markup for readers without JavaScript.
+        images = r'<img class="site-recommendations__image"[^>]*>'
+        self.assertEqual(re.findall(images, result), re.findall(images, source))
+        self.assertEqual(self.build(result), result)
+
+    def test_newly_generated_pages_get_the_same_order(self):
+        markup = page_shell('Reef', 'Reef', 'https://diveatlas.site/dive-sites/reef/',
+                            '<main class="detail-page" data-site-id="x"><div class="site-photo-gallery-rating"></div></main>\n'
+                            '<script src="/datasets/dive-site-name-translations.js?v=4" defer></script>'
+                            '<script src="/js/data-assets-config.js" defer></script><script src="/js/data-assets.js" defer></script>'
+                            '<script src="/js/seo-page-controls.js?v=56" defer></script><script src="/js/dive-site-rating-card.js?v=32" defer></script>',
+                            'seo-site-detail-layout')
+        result = self.build(markup)
+        self.assertEqual(result.count('/js/dive-site-rating-card.js'), 1)
+        self.assertLess(result.index('/js/dive-site-rating-card.js'), result.index('/js/seo-page-controls.js'))
+        self.assertEqual(self.build(result), result)
+
+    def test_pages_without_a_rating_are_left_alone(self):
+        markup = ('<html><head></head><body><main>'
+                  '</main><script src="/datasets/dive-site-name-translations.js?v=4" defer></script></body></html>')
+        result = self.build(markup)
+        self.assertIn('/datasets/dive-site-name-translations.js', result)
+        self.assertNotIn('dive-site-rating-first', result)
+
 
 if __name__ == '__main__':
     unittest.main()
@@ -164,7 +206,7 @@ class SearchNameAssetVersionTests(unittest.TestCase):
         result = install_shared_header_assets(old, 'test')
         self.assertIn('/datasets/dive-site-name-translations.js?v=4', result)
         self.assertNotIn('/datasets/dive-site-name-translations.js?v=1', result)
-        self.assertIn('/js/seo-search-catalog-loader.js?v=4', result)
+        self.assertIn('/js/seo-search-catalog-loader.js?v=5', result)
         self.assertNotIn('/js/seo-search-catalog-loader.js?v=1', result)
 
     def test_cached_pages_upgrade_site_name_localization(self):

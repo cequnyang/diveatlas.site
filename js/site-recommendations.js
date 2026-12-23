@@ -166,7 +166,11 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
         items.push(empty);
       }
       const orderedItems = window.DiveAtlasRecommendationOrdering?.spreadByPreview(items,
-        item => item.querySelector('.site-recommendations__image')?.getAttribute('src') || '') || items;
+        item => {
+          // A held-back photo still counts as that photo.
+          const image = item.querySelector('.site-recommendations__image');
+          return image?.dataset.heldSrc || image?.getAttribute('src') || '';
+        }) || items;
       combinedList.replaceChildren(...orderedItems);
       const moreButtons = groups.flatMap(group => [...group.querySelectorAll('[data-recommendation-more]')]);
       if (moreButtons.length) {
