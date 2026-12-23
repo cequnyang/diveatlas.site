@@ -584,7 +584,8 @@ test('individual Dive site opens its details popup', async ({ page }) => {
   const ratingValue = page.locator('.dive-popup-rating__value');
   const currentMonth = await page.evaluate(() => new Intl.DateTimeFormat('en', { month:'short' }).format(new Date()));
   await expect(ratingValue).toContainText(currentMonth);
-  await expect(ratingValue).toContainText(/\d+ · (Challenging|Fair|Good|Excellent)/);
+  await expect(ratingValue).toContainText(/^(Challenging|Fair|Good|Excellent) in /);
+  await expect(page.locator('.dive-popup-rating__score')).toHaveText(/^\d+$/);
   await expect(ratingValue).not.toContainText('nearby estimate');
   await expectMapViewUnchanged(page, before, after);
 });
