@@ -1619,7 +1619,7 @@
       font-size: 11px;
       line-height: 1.5;
     }
-    .dive-popup-location { position:relative; margin:0 0 4px; color:var(--muted); font-size:10px; line-height:1.2; }
+    .dive-popup-location { position:relative; margin:0 0 4px; color:var(--muted); font-size:11px; line-height:1.2; }
     .dive-popup-rating { display:flex; box-sizing:border-box; width:100%; min-height:44px; align-items:center; justify-content:space-between; gap:10px; margin:0 0 5px; padding:5px 8px; border:0; border-top:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft); border-radius:6px; background:transparent; color:var(--muted); font:inherit; font-size:10px; line-height:1.25; text-align:left; cursor:pointer; transition:background-color .12s ease; }
     .dive-popup-rating::after, .dive-search-result-guide::after, .destination-popup-row__link::after, .map-welcome-guide::after { content:''; flex:0 0 7px; width:7px; height:7px; margin-left:2px; border-top:2px solid var(--muted); border-right:2px solid var(--muted); transform:rotate(45deg); }
     .dive-popup-rating:hover, .dive-popup-rating:active { background:var(--panel-soft); }
@@ -1630,7 +1630,7 @@
     .dive-popup-rating__value { margin-left:auto; color:var(--text); font-size:11px; font-weight:700; text-align:right; white-space:nowrap; }
     .dive-popup-rating__value[data-status="loading"] { color:var(--muted); font-weight:500; }
     .dive-popup-location__region { margin:0 !important; line-height:inherit; }
-    .dive-popup-location__region { width:max-content; max-width:100%; font-size:9px; cursor:pointer; }
+    .dive-popup-location__region { width:max-content; max-width:100%; font-size:11px; cursor:pointer; }
     .dive-conditions-popup-location-row { position:relative; }
     .dive-conditions-popup-region { width:max-content; max-width:100%; cursor:pointer; }
     .dive-popup-location__region:focus-visible,
@@ -1647,23 +1647,23 @@
     .dive-popup-location { min-height:1.2em; }
     .dive-popup-location.has-destination { display:flex; align-items:center; gap:5px; white-space:nowrap; }
     .dive-popup-location.has-destination .dive-popup-location__region { flex:0 1 auto; width:auto; min-width:0; overflow:hidden; text-overflow:ellipsis; color:var(--muted); }
-    .dive-popup-location .dive-popup-location__destination { position:relative; display:inline-flex; flex:0 1 auto; min-width:44px; align-items:center; gap:4px; color:rgb(55, 104, 213); font-size:9px; text-decoration:none; }
+    .dive-popup-location .dive-popup-location__destination { position:relative; display:inline-flex; flex:0 1 auto; min-width:44px; align-items:center; gap:4px; color:var(--primary-hover); font-size:11px; text-decoration:none; }
     .dive-popup-location__destination > span { overflow:hidden; text-overflow:ellipsis; }
     .dive-popup-location__destination::before { content:''; position:absolute; left:0; right:0; top:50%; height:44px; transform:translateY(-50%); }
-    .dive-popup-location__destination::after { content:''; flex:0 0 4px; width:4px; height:4px; margin-inline-end:2px; border-top:1.5px solid currentColor; border-right:1.5px solid currentColor; transform:rotate(45deg); }
+    .dive-popup-location__destination::after { content:''; flex:0 0 5px; width:5px; height:5px; margin-inline-end:2px; border-top:1.5px solid currentColor; border-right:1.5px solid currentColor; transform:rotate(45deg); }
     [dir="rtl"] .dive-popup-location__destination::after { transform:rotate(225deg); }
     .dive-popup-location__destination:focus-visible { border-radius:3px; outline:2px solid var(--layers-focus-ring); outline-offset:2px; }
     .dive-popup-species { margin:0 0 5px; }
     .dive-popup-species[hidden] { display:none; }
-    .dive-popup-species__heading { margin-bottom:4px; color:var(--muted); font-size:10px; font-weight:650; line-height:1.3; }
+    .dive-popup-species__heading { margin-bottom:4px; color:var(--muted); font-size:11px; font-weight:650; line-height:1.3; }
     .dive-popup-species__list { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); align-items:start; gap:6px; margin:0; padding:0; list-style:none; }
     .dive-popup-species .dive-popup-species__link { display:block; color:var(--text); text-decoration:none; }
     .dive-popup-species__link:focus-visible { border-radius:6px; outline:2px solid var(--layers-focus-ring); outline-offset:1px; }
     .dive-popup-species__photo { display:block; width:100%; height:58px; overflow:hidden; border-radius:6px; background:linear-gradient(145deg, var(--primary-soft), var(--panel-soft) 65%, var(--line-soft)); }
     .dive-popup-species__photo img { display:block; width:100%; height:100%; object-fit:cover; }
     .dive-popup-species__text { display:block; min-width:0; }
-    .dive-popup-species__name { display:-webkit-box; margin-top:3px; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; font-size:10px; line-height:1.25; overflow-wrap:anywhere; hyphens:auto; }
-    .dive-popup-species__peak { display:block; margin-top:1px; color:rgb(55, 104, 213); font-size:9px; line-height:1.25; }
+    .dive-popup-species__name { display:-webkit-box; margin-top:3px; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:3; line-clamp:3; font-size:11px; line-height:1.25; overflow-wrap:anywhere; hyphens:auto; }
+    .dive-popup-species__peak { display:block; margin-top:1px; color:var(--primary-hover); font-size:10px; line-height:1.25; }
     .dive-popup-species__list--single { display:block; }
     .dive-popup-species__list--single .dive-popup-species__link { display:flex; align-items:center; gap:8px; }
     .dive-popup-species__list--single .dive-popup-species__photo { flex:0 0 84px; width:84px; }
@@ -1685,10 +1685,10 @@
     .dive-popup-facts__column[data-fact="level"] { flex-grow:2; }
     /* A depth is not squeezed until its unit drops to the next line; a long range still wraps. */
     .dive-popup-facts__column[data-fact="depth"] { flex-shrink:0; max-width:45%; }
-    .dive-popup-facts__label { display:block; color:var(--muted); font-size:10px; line-height:1.3; }
+    .dive-popup-facts__label { display:block; color:var(--muted); font-size:11px; line-height:1.3; }
     .dive-popup-facts__spoken { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
     .dive-popup-facts__value { display:block; font-size:12px; font-weight:650; line-height:1.3; overflow-wrap:anywhere; }
-    .dive-popup-facts__features { display:block; margin-top:3px; color:var(--muted); font-size:10px; line-height:1.3; overflow-wrap:anywhere; }
+    .dive-popup-facts__features { display:block; margin-top:3px; color:var(--muted); font-size:11px; line-height:1.3; overflow-wrap:anywhere; }
     .dive-popup-facts__columns[hidden] + .dive-popup-facts__features { margin-top:0; }
     .dive-popup-property__value a { color:inherit; text-decoration:none; }
     /* Destination labels on the map (js/destination-labels.js): a dot fixed on the destination and its

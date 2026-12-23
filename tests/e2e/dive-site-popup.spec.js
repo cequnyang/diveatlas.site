@@ -201,3 +201,25 @@ for (const [unit, range] of [['m', /^5 m – 30 m$/], ['ft', /^16(,4)? ft – 98
     expect(await popup.locator('.dive-popup-facts').evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
   });
 }
+
+test('long species names are not cut off, and the popup\'s small text is readable', async ({ page }) => {
+  await prepare(page, { language: 'de' });
+  const popup = await openSite(page, '3632e756-ab0b-4521-aebe-1ac146c7995e'); // Sairee Reef: two long German names
+  await expect(popup.locator('.dive-popup-species__link')).toHaveCount(4);
+  const clipped = await popup.locator('.dive-popup-species__name').evaluateAll(names =>
+    names.filter(name => name.scrollHeight > name.clientHeight + 1).map(name => name.textContent));
+  expect(clipped).toEqual([]);
+  for (const selector of ['.dive-popup-location__destination', '.dive-popup-location__region', '.dive-popup-species__heading',
+    '.dive-popup-species__name', '.dive-popup-facts__label', '.dive-popup-facts__features']) {
+    await expect(popup.locator(selector).first(), selector).toHaveCSS('font-size', '11px');
+  }
+  const link = popup.locator('.dive-popup-location__destination');
+  const primary = await link.evaluate(element => {
+    const probe = element.appendChild(document.createElement('i'));
+    probe.style.color = 'var(--primary-hover)';
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  await expect(link).toHaveCSS('color', primary);
+});
