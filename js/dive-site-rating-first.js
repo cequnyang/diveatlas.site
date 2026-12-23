@@ -80,5 +80,8 @@
   });
 
   // Recommendation photos held back by the page (tools/site_header_assets.py).
+  // Its own timer is only for a page where this script never runs: the gate,
+  // which waits while the score is still arriving, decides from here on.
+  window.clearTimeout(window.DiveAtlasImageFallback);
   void window.DiveAtlasAfterRating().then(() => window.DiveAtlasReleaseImages?.());
 })();

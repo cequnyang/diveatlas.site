@@ -269,6 +269,7 @@ for (const [kind, url] of pages) {
 }
 
 test('generated page holds its recommendation photos until the score is shown', async ({ page }) => {
+  await page.clock.install();
   const held = gate();
   await setUp(page, { manifest:async route => {
     await held.opened;
@@ -278,6 +279,13 @@ test('generated page holds its recommendation photos until the score is shown', 
   const images = page.locator('.site-recommendations__groups img.site-recommendations__image, .site-recommendations__combined img.site-recommendations__image');
   const waiting = page.locator('.site-recommendations img[data-held-src]');
   await expect(waiting.first()).toBeAttached();
+  expect(await images.evaluateAll(all => all.filter(image => !image.src.startsWith('data:')).length)).toBe(0);
+  // A slow score that is still arriving keeps them back, however long it takes.
+  for (let elapsed = 0; elapsed < 3; elapsed++) {
+    await page.clock.fastForward(10000);
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('diveatlas:rating-progress')));
+  }
+  await expect(score(page)).toHaveText('Loading rating…');
   expect(await images.evaluateAll(all => all.filter(image => !image.src.startsWith('data:')).length)).toBe(0);
   held.open();
   await expect(score(page)).toContainText('82/100');

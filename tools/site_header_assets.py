@@ -164,7 +164,7 @@ RECOMMENDATION_PHOTO_HOLD = (
     "window.DiveAtlasReleaseImages = () => { for (const image of document.querySelectorAll('img[data-held-src]')) { "
     "image.src = image.dataset.heldSrc; delete image.dataset.heldSrc; "
     "image.dispatchEvent(new CustomEvent('diveatlas:reviewed-thumbnail-updated', { bubbles:true })); } }; "
-    "setTimeout(window.DiveAtlasReleaseImages, 25000); })();</script>\n"
+    "window.DiveAtlasImageFallback = setTimeout(window.DiveAtlasReleaseImages, 25000); })();</script>\n"
 )
 
 
