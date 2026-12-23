@@ -524,9 +524,6 @@
     page.setAttribute('aria-busy', 'false');
   }
 
-  // The recommendation catalog is several megabytes. Fetch it once the rating
-  // is shown or has failed, after 8 seconds, or as soon as the visitor opens
-  // search or scrolls down to where the recommendations go.
   // Module URLs: a classic script that failed to load can be requested again.
   async function loadScripts(sources) {
     for (const src of sources) {
