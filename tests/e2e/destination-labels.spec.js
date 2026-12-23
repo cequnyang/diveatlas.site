@@ -351,3 +351,56 @@ test('a destination under a cluster has no dot: its name stands 4px outside the 
   }
   expect(await labels(page).count()).toBeLessThanOrEqual(isMobile ? 5 : 10);
 });
+
+// The welcome card holds buttons the preview card (a sheet, stacked above it) would cover: while the
+// card shows, pointing at a label opens no preview; a preview open from hover closes when the card appears.
+const welcome = page => page.locator('#mapWelcome');
+const showWelcome = page => page.evaluate(() => document.getElementById('bioLegendWelcome').click());
+// Move the mouse onto a label that nothing covers, again if the labels were laid out anew meanwhile.
+async function pointAtLabel(page) {
+  await expect.poll(async () => {
+    const found = await target(page);
+    await page.mouse.move(found.x - 40, found.y - 40);
+    await page.mouse.move(found.x, found.y, { steps:6 });
+    return page.evaluate(() => [...document.querySelectorAll('.destination-map-label__text')].some(element => element.matches(':hover')));
+  }, { timeout:20_000 }).toBe(true);
+}
+
+test('while the welcome card shows, pointing at a label opens no preview; it works again once the card closes', async ({ page }) => {
+  // A first visit: the welcome card is up over the map, which starts where the visitor's IP is (Washington state here).
+  await page.route(/https:\/\/ipwho\.is\//, route => route.fulfill({ json:{ success:true, latitude:47.23, longitude:-119.85, country_code:'US' } }));
+  await page.route(/https:\/\/ipinfo\.io\//, route => route.abort());
+  await page.goto('/?__diveatlas_test=1');
+  await expect(welcome(page)).toBeVisible();
+  await expect(labels(page).first()).toBeVisible({ timeout:20_000 });
+  // A preview card that is only open for an instant (a phone's sheet closes as the pointer leaves the label) still counts.
+  await page.evaluate(() => {
+    window.__previewSeen = false;
+    new MutationObserver(() => { if (document.querySelector('.destination-popup-container')) window.__previewSeen = true; }).observe(document.body, { childList:true, subtree:true });
+  });
+  await pointAtLabel(page);
+  // Well past the hover delay.
+  await page.waitForTimeout(700);
+  expect(await page.evaluate(() => window.__previewSeen)).toBe(false);
+  await expect(card(page)).toHaveCount(0);
+  await expect(outline(page)).toHaveCount(0);
+  // Closing the card brings hover back, without a reload.
+  // (Closing it by its button also reopens the Layers panel over a phone's map: hide it as the app does.)
+  await page.evaluate(() => { document.getElementById('mapWelcome').hidden = true; });
+  await expect(welcome(page)).toBeHidden();
+  await expect.poll(async () => {
+    await pointAtLabel(page);
+    return card(page).isVisible();
+  }, { timeout:20_000 }).toBe(true);
+});
+
+test('a hover preview that is open closes when the welcome card appears', async ({ page }) => {
+  await openMap(page, VIEW);
+  await expect(labels(page).first()).toBeVisible({ timeout:20_000 });
+  await pointAtLabel(page);
+  await expect(card(page)).toBeVisible();
+  await showWelcome(page);
+  await expect(welcome(page)).toBeVisible();
+  await expect(card(page)).toHaveCount(0);
+  await expect(outline(page)).toHaveCount(0);
+});
