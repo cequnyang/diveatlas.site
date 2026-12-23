@@ -1,4 +1,6 @@
 const { test, expect } = require('@playwright/test');
+const { openMap } = require('./support');
+const { openFallbackPhotoPopup } = require('./photo-ui-support');
 
 const MIKES = '7acd8a36-75a2-46d8-82ec-74a0144001ec';   // four species, in Raja Ampat
 const ONE = 'a1fac657-c231-4a30-852a-cef2d006c573';     // Cenote Dos Ojos: one species
@@ -38,7 +40,7 @@ test('the popup reads header, rating, species, source', async ({ page }) => {
   const cards = popup.locator('.dive-popup-species__link');
   await expect(popup.locator('.dive-popup-species__heading')).toHaveText('Recorded nearby');
   // The species in its busiest month leads; then the recorded order.
-  await expect(popup.locator('.dive-popup-species__name')).toHaveText(['Peacock mantis shrimp', 'Humphead wrasse', 'Whitetip reef shark']);
+  await expect(popup.locator('.dive-popup-species__name')).toHaveText(['Peacock mantis shrimp', 'Humphead wrasse', 'Whitetip reef shark', 'Bluespotted ribbontail ray']);
   await expect(cards.nth(1)).toHaveAttribute('href', '/species/humphead-wrasse/');
   await expect(cards.first()).toHaveAttribute('data-ui-action', 'species_from_popup');
   await expect(popup.locator('.dive-popup-species__peak')).toHaveText(['Most in Dec']);
@@ -91,6 +93,14 @@ test('the photo, name, description, facts and empty space of the header open the
   }
 });
 
+test('the upload label on an illustrative photo stays its own control', async ({ page }) => {
+  await openMap(page, { localStorage: { 'global-coral-map-lang': 'en' } });
+  const popup = await openFallbackPhotoPopup(page);
+  const upload = popup.locator('.dive-popup-photo-label--upload');
+  await expect(upload).toBeVisible();
+  expect(await reaches(upload)).not.toBe('site');
+});
+
 test('ctrl-click opens the dive site page in a new tab, and Enter opens it from the keyboard @desktop-only', async ({ page, context }) => {
   await prepare(page);
   const popup = await openSite(page, DESCRIBED);
@@ -134,7 +144,7 @@ test('on a phone a tap opens the page in the same tab; dragging the sheet by its
   for (let step = 1; step <= 6; step += 1) await touch('touchMove', box.y + 40 + step * 8);
   await touch('touchEnd');
   await page.waitForTimeout(500);
-  expect(page.url()).toContain('site=' + MIKES);
+  expect(new URL(page.url()).pathname).toBe('/');
   await expect(popup.locator('.dive-popup-facts')).toBeVisible();
   await popup.locator('.dive-popup-photo-frame').tap({ force: true });
   await page.waitForURL(/\/dive-site\.html\?id=/);
@@ -240,7 +250,7 @@ test('a failed species load leaves no block; a failed photo leaves the placehold
   await page.unroute('**/datasets/site-species/**');
   await page.route(/https:\/\/thumb\.wikimedia\.org\//, route => route.fulfill({ status: 404, body: '' }));
   const again = await openSite(page, MIKES);
-  await expect(again.locator('.dive-popup-species__photo')).toHaveCount(3);
+  await expect(again.locator('.dive-popup-species__photo')).toHaveCount(4);
   await expect(again.locator('.dive-popup-species__photo img')).toHaveCount(0);
 });
 
@@ -254,7 +264,7 @@ test('species that arrive late are inserted without moving the popup\'s anchor',
   const tip = popup.locator('.leaflet-popup-tip-container');
   const before = await tip.count() && await tip.isVisible() ? await top(tip) : null;
   release();
-  await expect(popup.locator('.dive-popup-species__link')).toHaveCount(3);
+  await expect(popup.locator('.dive-popup-species__link')).toHaveCount(4);
   await page.waitForTimeout(400);
   if (before !== null) expect(Math.abs(await top(tip) - before)).toBeLessThanOrEqual(1);
 });
@@ -282,9 +292,10 @@ for (const language of ['en', 'zh', 'de', 'ru']) {
       .map(selector => root.querySelector(selector).getBoundingClientRect().left));
     expect(Math.max(...lefts) - Math.min(...lefts)).toBeLessThanOrEqual(1);
     const overflowing = await popup.locator('.bio-popup').evaluate(root => {
-      const right = root.getBoundingClientRect().right + 1;
+      // The sheet is as wide as the screen; its title buttons may use the side padding.
+      const right = window.innerWidth + 1;
       return [...root.querySelectorAll('.dive-popup-head *, .dive-popup-rating *, .dive-popup-species *')]
-        .filter(element => !element.closest('.dive-popup-spoken, .dive-popup-species__spoken, .dive-popup-photo-frame')
+        .filter(element => !element.closest('.dive-popup-spoken, .dive-popup-species__spoken, .dive-popup-photo-frame, .dive-popup-species__list--scroll')
           && element.getBoundingClientRect().right > right)
         .map(element => element.className);
     });
@@ -300,7 +311,7 @@ test('the destination popup shows its species as photos', async ({ page }) => {
   await label.click();
   const popup = page.locator('.destination-popup').first();
   await expect(popup.locator('.dive-popup-species__link').first()).toHaveAttribute('data-ui-action', 'species_from_label');
-  await expect(popup.locator('.dive-popup-species__link')).toHaveCount(3);
+  await expect(popup.locator('.dive-popup-species__link').nth(2)).toBeVisible();
   await expect(popup.locator('.dive-popup-species__peak')).toHaveCount(0);
   await expect(popup.locator('.dive-popup-title-link .dive-popup-chevron')).toBeVisible();
   await expect(popup.locator('.dive-popup-best')).toHaveText(/^Best /);
@@ -320,7 +331,7 @@ for (const [unit, depth] of [['m', /^5 m – 30 m · /], ['ft', /^16(,4)? ft –
 test('with a 12px minimum font nothing in the popup is cut off', async ({ page }) => {
   await prepare(page, { language: 'de' });
   const popup = await openSite(page, SAIREE);
-  await expect(popup.locator('.dive-popup-species__link')).toHaveCount(3);
+  await expect(popup.locator('.dive-popup-species__link')).toHaveCount(4);
   // What the browser setting does: every smaller text is drawn at 12px.
   await popup.locator('.bio-popup').evaluate(root => [...root.querySelectorAll('*')]
     .map(element => [element, parseFloat(getComputedStyle(element).fontSize)])
@@ -330,4 +341,156 @@ test('with a 12px minimum font nothing in the popup is cut off', async ({ page }
     elements.filter(element => element.scrollHeight > element.clientHeight + 1 && element.clientHeight
       || element.scrollWidth > element.clientWidth + 1 && element.clientWidth).map(element => element.textContent));
   expect(clipped).toEqual([]);
+});
+
+// Sites with three, four and six recorded species.
+const THREE = '000bd772-c75f-4032-9307-0a549104ce56';
+const FOUR = '00094575-c514-4101-ada4-7aead462e10e';
+const SIX = '001e9f4e-7ff2-4dda-9e02-7ac82be9d158';
+const row = popup => popup.locator('.dive-popup-species__list');
+// How much of each card is inside the popup, as a share of its width.
+const visibility = popup => popup.evaluate(root => {
+  const edge = root.querySelector('.leaflet-popup-content-wrapper').getBoundingClientRect();
+  const view = root.querySelector('.dive-popup-species__list').getBoundingClientRect();
+  return [...root.querySelectorAll('.dive-popup-species__list > li')].map(item => {
+    const box = item.getBoundingClientRect();
+    return Math.max(0, Math.min(box.right, view.right, edge.right) - Math.max(box.left, view.left, edge.left)) / box.width;
+  });
+});
+const offset = popup => row(popup).evaluate(element => Math.round(element.scrollLeft));
+const cardSources = popup => popup.locator('.dive-popup-species__list > li').evaluateAll(items => items.map(item => !!item.querySelector('img')?.getAttribute('src')));
+
+test('three species stand as before, without a row to scroll', async ({ page }) => {
+  await prepare(page);
+  const popup = await openSite(page, THREE);
+  await expect(popup.locator('.dive-popup-species__link')).toHaveCount(3);
+  await expect(popup.locator('.dive-popup-species__list--scroll, .dive-popup-species__arrow')).toHaveCount(0);
+  expect(await row(popup).evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+});
+
+for (const [id, count] of [[FOUR, 4], [SIX, 6]]) {
+  test(`${count} species: three in full, a quarter of the fourth, the rest loaded on use`, async ({ page }) => {
+    const photos = new Set();
+    page.on('request', request => { if (request.url().includes('thumb.wikimedia.org')) photos.add(request.url()); });
+    await prepare(page);
+    const popup = await openSite(page, id);
+    await expect(popup.locator('.dive-popup-species__link')).toHaveCount(count);
+    const shown = await visibility(popup);
+    shown.slice(0, 3).forEach(share => expect(share).toBeGreaterThan(0.99));
+    expect(shown[3]).toBeGreaterThan(0.18);
+    expect(shown[3]).toBeLessThan(0.33);
+    await page.waitForTimeout(800);
+    expect((await cardSources(popup)).slice(4).filter(Boolean)).toEqual([]);
+    expect(photos.size).toBeLessThanOrEqual(4);
+
+    await row(popup).evaluate(element => { element.scrollLeft = element.scrollWidth; });
+    await expect.poll(async () => (await cardSources(popup)).filter(Boolean).length).toBe(count);
+    await expect.poll(async () => (await visibility(popup))[count - 1]).toBeGreaterThan(0.99);
+    // The last card keeps the popup's normal right margin: that of the block above.
+    const [last, rating] = await Promise.all([popup.locator('.dive-popup-species__list > li').last().boundingBox(), popup.locator('.dive-popup-species').boundingBox()]);
+    expect(Math.abs(last.x + last.width - (rating.x + rating.width))).toBeLessThanOrEqual(1.5);
+    await popup.locator('.dive-popup-sources > summary').click();
+    await expect(popup.locator('.dive-popup-species-credits a[href*="commons.wikimedia.org"]')).toHaveCount(count);
+  });
+}
+
+test('the arrows move a page, dim at the ends and leave the heading its height @desktop-only', async ({ page }) => {
+  await prepare(page);
+  const gap = popup => row(popup).evaluate(element => element.getBoundingClientRect().top - element.parentElement.getBoundingClientRect().top);
+  let popup = await openSite(page, THREE);
+  await expect(popup.locator('.dive-popup-species__link')).toHaveCount(3);
+  const plain = await gap(popup);
+  popup = await openSite(page, SIX);
+  await expect(popup.locator('.dive-popup-species__link')).toHaveCount(6);
+  expect(Math.abs(await gap(popup) - plain)).toBeLessThanOrEqual(0.5);
+  const previous = popup.getByRole('button', { name: 'Previous species' });
+  const next = popup.getByRole('button', { name: 'Next species' });
+  await expect(previous).toHaveAttribute('aria-disabled', 'true');
+  await expect(next).toHaveAttribute('aria-disabled', 'false');
+  await next.click();
+  await expect.poll(async () => (await visibility(popup))[5]).toBeGreaterThan(0.99);
+  await expect(next).toHaveAttribute('aria-disabled', 'true');
+  await expect(previous).toHaveAttribute('aria-disabled', 'false');
+  await previous.click();
+  await expect.poll(() => offset(popup)).toBe(0);
+  expect(page.url()).not.toContain('/species/');
+});
+
+test('tabbing to a species brings its card into view @desktop-only', async ({ page }) => {
+  await prepare(page);
+  const popup = await openSite(page, SIX);
+  const links = popup.locator('.dive-popup-species__link');
+  await expect(links).toHaveCount(6);
+  await links.first().focus();
+  for (let index = 1; index < 6; index += 1) {
+    await page.keyboard.press('Tab');
+    await expect(links.nth(index)).toBeFocused();
+    await expect.poll(async () => (await visibility(popup))[index], `card ${index}`).toBeGreaterThan(0.99);
+  }
+});
+
+test('a finger swipes the row without opening a species or moving the map @mobile-only', async ({ page, context }) => {
+  await prepare(page);
+  const popup = await openSite(page, SIX);
+  await expect(popup.locator('.dive-popup-species__link')).toHaveCount(6);
+  await row(popup).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  await expect(popup.locator('.dive-popup-species__arrow').first()).toBeHidden();
+  const box = await row(popup).boundingBox();
+  const center = () => page.evaluate(() => window.__DIVEATLAS_TEST__.map.getCenter());
+  const before = await center();
+  const session = await context.newCDPSession(page);
+  const swipe = (type, dx) => session.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: box.x + box.width * 0.8 + dx, y: box.y + 30 }] });
+  await swipe('touchStart', 0);
+  for (let step = 1; step <= 10; step += 1) { await swipe('touchMove', -15 * step); await page.waitForTimeout(16); }
+  await swipe('touchEnd');
+  await expect.poll(() => offset(popup)).toBeGreaterThan(50);
+  await page.waitForTimeout(500);
+  expect(new URL(page.url()).pathname).toBe('/');
+  expect(await center()).toEqual(before);
+  await expect(popup.locator('.dive-popup-facts')).toBeVisible();
+});
+
+test('a downward drag that starts on the row drags the sheet and leaves the row alone @mobile-only', async ({ page, context }) => {
+  await prepare(page);
+  const popup = await openSite(page, SIX);
+  await expect(popup.locator('.dive-popup-species__link')).toHaveCount(6);
+  await page.waitForTimeout(800);
+  const session = await context.newCDPSession(page);
+  const at = await row(popup).boundingBox();
+  const touch = (type, dy) => session.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: at.x + 60, y: at.y + 20 + dy }] });
+  await touch('touchStart', 0);
+  for (let step = 1; step <= 5; step += 1) await touch('touchMove', step * 10);
+  const dragged = await page.locator('.dive-site-popup').first().evaluate(element => parseFloat(element.style.getPropertyValue('--mobile-panel-drag-y')) || 0);
+  await touch('touchEnd');
+  expect(dragged).toBeGreaterThan(0);
+  expect(await offset(popup)).toBe(0);
+  expect(new URL(page.url()).pathname).toBe('/');
+});
+
+test('the row keeps its place through a popup update and starts over for another site', async ({ page }) => {
+  await prepare(page);
+  let popup = await openSite(page, SIX);
+  await expect(popup.locator('.dive-popup-species__link')).toHaveCount(6);
+  await row(popup).evaluate(element => { element.scrollLeft = element.scrollWidth; });
+  await page.waitForTimeout(400);
+  const kept = await offset(popup);
+  expect(kept).toBeGreaterThan(0);
+  await page.evaluate(() => window.__DIVEATLAS_TEST__.map._popup.update());
+  await page.waitForTimeout(400);
+  expect(await offset(popup)).toBe(kept);
+  popup = await openSite(page, FOUR);
+  await expect(popup.locator('.dive-popup-species__link')).toHaveCount(4);
+  expect(await offset(popup)).toBe(0);
+});
+
+test('six species at 320px still show three and a peek', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await prepare(page, { language: 'de' });
+  const popup = await openSite(page, SIX);
+  await expect(popup.locator('.dive-popup-species__link')).toHaveCount(6);
+  const shown = await visibility(popup);
+  shown.slice(0, 3).forEach(share => expect(share).toBeGreaterThan(0.99));
+  expect(shown[3]).toBeGreaterThan(0.15);
+  expect(shown[3]).toBeLessThan(0.35);
 });

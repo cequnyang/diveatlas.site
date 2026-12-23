@@ -21277,7 +21277,7 @@ function closeShareDialog() {
         content._diveAtlasRatingSwipeBound = true;
         let dragStart = null;
         content.addEventListener('pointerdown', event => {
-          if (event.button !== 0 || isMobileMapSheetChartTarget(event.target)) return;
+          if (event.button !== 0 || isMobileMapSheetChartTarget(event.target) || event.target.closest?.('.dive-popup-species__list--scroll')) return;
           dragStart = { x:event.clientX, y:event.clientY, id:event.pointerId };
         }, { passive:true });
         content.addEventListener('pointerup', event => {
@@ -21361,7 +21361,7 @@ function closeShareDialog() {
         content._diveAtlasChildSheetSwipeBound = true;
         let dragStart = null;
         content.addEventListener('pointerdown', event => {
-          if (event.button !== 0 || isMobileMapSheetChartTarget(event.target)) return;
+          if (event.button !== 0 || isMobileMapSheetChartTarget(event.target) || event.target.closest?.('.dive-popup-species__list--scroll')) return;
           dragStart = { x:event.clientX, y:event.clientY, id:event.pointerId };
         }, { passive:true });
         content.addEventListener('pointerup', event => {

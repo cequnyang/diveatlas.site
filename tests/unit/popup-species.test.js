@@ -11,11 +11,17 @@ const index = read('index.json');
 const mikes = '7acd8a36-75a2-46d8-82ec-74a0144001ec';
 const items = () => popup.items(index, read('7a.json').sites[mikes]);
 
-test('a site shows three of its own records, those in a busiest month first', () => {
+test('a site shows all of its own records, those in a busiest month first', () => {
   assert.deepEqual(popup.shown(items(), 12).map(item => item.slug),
-    ['peacock-mantis-shrimp', 'humphead-wrasse', 'whitetip-reef-shark']);
+    ['peacock-mantis-shrimp', 'humphead-wrasse', 'whitetip-reef-shark', 'bluespotted-ribbontail-ray']);
   assert.deepEqual(popup.shown(items(), 6).map(item => item.slug),
-    ['humphead-wrasse', 'peacock-mantis-shrimp', 'whitetip-reef-shark']);
+    ['humphead-wrasse', 'peacock-mantis-shrimp', 'whitetip-reef-shark', 'bluespotted-ribbontail-ray']);
+  const six = popup.items(index, Object.keys(index.species).slice(0, 6).map(slug => [slug, 1]));
+  const html = popup.markup(six, { lang: 'de', month: 1 });
+  assert.equal((html.match(/<img src=/g) || []).length, 4);
+  assert.equal((html.match(/<img data-src=/g) || []).length, 2);
+  assert.match(html, /aria-label="Vorherige Arten"/);
+  assert.doesNotMatch(popup.markup(six.slice(0, 3), { lang: 'en', month: 1 }), /__arrow|--scroll/);
   assert.deepEqual(popup.items(index, [['not-a-species', 1]]), []);
 });
 
