@@ -78,8 +78,11 @@
   trendHandle.setAttribute('aria-label', 'Collapse monthly rating chart');
   trendHandle.innerHTML = '<span aria-hidden="true"></span>';
   trendPanel.append(trendHandle);
-  const ratingRecommendations = document.querySelector('[data-recommendation-rating-candidates]');
-  const ratingTab = document.querySelector('[data-recommendation-tab="rating"]');
+  // The recommendation cards may be on the page already (generated pages) or
+  // arrive after the score (live pages); bindRecommendations() covers both.
+  let ratingRecommendations = null;
+  let ratingTab = null;
+  let outcome = null;
   const currentSiteId = document.querySelector('.detail-page')?.dataset.siteId || '';
   // Rank the full published catalog by distance, but sample at most this many
   // sites so opening the rating tab stays responsive as the catalog grows.
@@ -585,19 +588,102 @@
     });
   }
 
-  document.querySelector('.site-recommendations')?.addEventListener('diveatlas:recommendations-expanded', event => {
-    if (!ratingStore || event.target.closest('[data-recommendation-group="rating"]')) return;
-    refreshStaticCardRatings(ratingStore, event.detail.cards);
-  });
+  function refreshAllCardRatings(store) {
+    refreshStaticCardRatings(store).catch(error => {
+      console.warn('Dive-site recommendation ratings could not be calculated:', error);
+    });
+  }
 
-  ratingTab?.addEventListener('click', () => {
-    if (ratingStore && Number.isFinite(currentRecommendationScore)) {
+  function showSimilarUnavailable() {
+    if (!ratingRecommendations) return;
+    const item = document.createElement('li');
+    item.className = 'site-recommendations__empty';
+    item.textContent = 'Similar ratings are unavailable right now.';
+    ratingRecommendations.replaceChildren(item);
+    ratingRecommendations.dataset.status = 'error';
+  }
+
+  // Bring the rating list up to date with a score that is already known.
+  function showOutcomeInRecommendations() {
+    if (outcome === 'error') showSimilarUnavailable();
+    else if (outcome === 'unavailable') showRatingRecommendations(NaN, ratingStore);
+    else if (outcome === 'ready' && ratingTab?.getAttribute('aria-selected') === 'true') {
       showRatingRecommendations(currentRecommendationScore, ratingStore);
     }
-  });
+  }
+
+  function bindRecommendations() {
+    const list = document.querySelector('[data-recommendation-rating-candidates]');
+    if (ratingRecommendations || !list) return false;
+    ratingRecommendations = list;
+    ratingTab = document.querySelector('[data-recommendation-tab="rating"]');
+    document.querySelector('.site-recommendations')?.addEventListener('diveatlas:recommendations-expanded', event => {
+      if (!ratingStore || event.target.closest('[data-recommendation-group="rating"]')) return;
+      refreshStaticCardRatings(ratingStore, event.detail.cards);
+    });
+    ratingTab?.addEventListener('click', () => {
+      if (ratingStore && Number.isFinite(currentRecommendationScore)) {
+        showRatingRecommendations(currentRecommendationScore, ratingStore);
+      }
+    });
+    return true;
+  }
+  if (!bindRecommendations()) {
+    window.addEventListener('diveatlas:recommendations-ready', () => {
+      if (!bindRecommendations()) return;
+      if (ratingStore) refreshAllCardRatings(ratingStore);
+      showOutcomeInRecommendations();
+    });
+  }
+
+  // Each request the score needs is tried twice: a failure or a stall waits
+  // two seconds and asks once more for that file only.
+  const requestTimeoutMs = 30000;
+  const retryDelayMs = 2000;
+  const wait = ms => new Promise(resolve => window.setTimeout(resolve, ms));
+
+  async function fetchOnce(url, options) {
+    const controller = new AbortController();
+    const abort = () => controller.abort(options?.signal?.reason);
+    options?.signal?.addEventListener('abort', abort, { once:true });
+    if (options?.signal?.aborted) abort();
+    const timer = window.setTimeout(() => controller.abort(new DOMException('Rating data timed out.', 'TimeoutError')), requestTimeoutMs);
+    try {
+      const response = await window.fetch(url, { ...options, signal:controller.signal });
+      if (!response.ok) throw new Error(`Rating data HTTP ${response.status}: ${url}`);
+      // Read the body here, so a connection lost part-way is retried too.
+      return new Response(await response.arrayBuffer(), { status:response.status, headers:response.headers });
+    } finally {
+      window.clearTimeout(timer);
+      options?.signal?.removeEventListener('abort', abort);
+    }
+  }
+
+  async function fetchRatingData(url, options, early) {
+    try { return await (early || fetchOnce(url, options)); }
+    catch (error) {
+      if (options?.signal?.aborted) throw error;
+      await wait(retryDelayMs);
+      // Skip the HTTP cache, which may hold the bad answer.
+      return fetchOnce(url, { ...options, cache:'reload' });
+    }
+  }
+
+  async function loadOutlookModule() {
+    const load = url => new Promise((resolve, reject) => {
+      const timer = window.setTimeout(() => reject(new Error('Rating module timed out.')), requestTimeoutMs);
+      import(url).then(resolve, reject).finally(() => window.clearTimeout(timer));
+    });
+    try { await load('./dive-experience-outlook-map.js?v=7'); }
+    catch (_) {
+      await wait(retryDelayMs);
+      // A browser remembers a failed module by its URL, so the retry names another.
+      await load('./dive-experience-outlook-map.js?v=7&retry=1');
+    }
+  }
 
   async function loadRating() {
-    await import('./dive-experience-outlook-map.js?v=7');
+    await loadOutlookModule();
     const outlook = window.DiveAtlasDiveExperienceMap;
     if (!outlook) throw new Error('Dive Experience Outlook module did not initialize.');
     // Detail pages have nested URLs; resolve the release explicitly rather than
@@ -607,17 +693,28 @@
       : new URL('/data/dive-experience-outlook/v3/manifest.json', window.location.origin).href;
     const baseUrl = new URL('./', manifestUrl).href;
     const landMaskUrl = new URL('/datasets/dive-experience-land-mask-v1.bin.gz', window.location.origin).href;
-    const store = outlook.createDataStore({ baseUrl, landMaskUrl });
+    // Live pages asked for these files already (js/dive-site-detail.js).
+    const early = window.DiveAtlasRatingRequests;
+    // Calls that overlap share one download.
+    const pending = new Map();
+    const fetchImpl = (url, options) => {
+      if (!pending.has(url)) {
+        const started = early?.get(url);
+        early?.delete(url);
+        pending.set(url, fetchRatingData(url, options, started).finally(() => pending.delete(url)));
+      }
+      return pending.get(url).then(response => response.clone());
+    };
+    const store = outlook.createDataStore({ baseUrl, landMaskUrl, fetchImpl });
     ratingStore = store;
-    refreshStaticCardRatings(store).catch(error => {
-      console.warn('Dive-site recommendation ratings could not be calculated:', error);
-    });
+    refreshAllCardRatings(store);
     const sample = await store.sample(location, currentMonth);
     if (card.matches(':hover')) void loadRatingTrend(store);
 
     if (sample?.score == null) {
       score.textContent = 'No score available';
       score.dataset.status = 'unavailable';
+      outcome = 'unavailable';
       showRatingRecommendations(NaN, store);
       return;
     }
@@ -630,21 +727,21 @@
     score.replaceChildren(value, level);
     score.dataset.status = 'ready';
     currentRecommendationScore = sample.score;
-    if (ratingTab?.getAttribute('aria-selected') === 'true') {
-      showRatingRecommendations(sample.score, store);
-    }
+    outcome = 'ready';
+    showOutcomeInRecommendations();
+  }
+
+  // Large downloads elsewhere on the page wait for this.
+  function announceSettled() {
+    window.DiveAtlasRatingSettled = true;
+    window.dispatchEvent(new CustomEvent('diveatlas:rating-settled'));
   }
 
   loadRating().catch(error => {
     console.warn('Dive-site rating card could not be loaded:', error);
     score.textContent = 'Rating unavailable';
     score.dataset.status = 'unavailable';
-    if (ratingRecommendations) {
-      const item = document.createElement('li');
-      item.className = 'site-recommendations__empty';
-      item.textContent = 'Similar ratings are unavailable right now.';
-      ratingRecommendations.replaceChildren(item);
-      ratingRecommendations.dataset.status = 'error';
-    }
-  });
+    outcome = 'error';
+    showSimilarUnavailable();
+  }).finally(announceSettled);
 })();

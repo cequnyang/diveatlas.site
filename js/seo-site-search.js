@@ -21,9 +21,27 @@
   const mobileLayoutQuery = window.matchMedia('(max-width: 720px)');
   if (!slot || !section || !searchBox || !input || !results || !resultsScroll || !filterControls) return;
   if (!window.DiveAtlasAreaSearch) await import('/js/area-search.js?v=42');
-  await window.DiveAtlasAreaSearch.ready?.().catch(error => console.warn('Search aliases unavailable:', error));
-  if (!window.DIVE_SITE_NAME_TRANSLATIONS) await import('/datasets/dive-site-name-translations.js?v=4')
-    .catch(error => console.warn('Verified search names unavailable:', error));
+  // The alias and name tables are megabytes: on a dive-site page they wait for
+  // the rating, unless search is opened first. The controls
+  // below work meanwhile; results follow once the tables are in.
+  const tablesReady = new Promise(resolve => {
+    if (!document.querySelector('.site-photo-gallery-rating, main.detail-page[aria-busy="true"]')
+        || window.DiveAtlasRatingSettled) { resolve(); return; }
+    const listeners = new AbortController();
+    const go = () => { clearTimeout(timer); listeners.abort(); resolve(); };
+    // The long limit only covers a rating that never settles.
+    const timer = setTimeout(go, 20000);
+    const onSearch = event => { if (event.target?.closest?.('#seoSiteSearchSlot')) go(); };
+    window.addEventListener('diveatlas:rating-settled', go, { signal:listeners.signal });
+    window.addEventListener('diveatlas:detail-error', go, { signal:listeners.signal });
+    document.addEventListener('focusin', onSearch, { signal:listeners.signal });
+    document.addEventListener('pointerdown', onSearch, { signal:listeners.signal });
+    if (document.activeElement?.closest?.('#seoSiteSearchSlot')) go();
+  }).then(async () => {
+    await window.DiveAtlasAreaSearch.ready?.().catch(error => console.warn('Search aliases unavailable:', error));
+    if (!window.DIVE_SITE_NAME_TRANSLATIONS) await import('/datasets/dive-site-name-translations.js?v=4')
+      .catch(error => console.warn('Verified search names unavailable:', error));
+  });
   if (!window.DiveAtlasSearchResultsMenu) await import('/js/search-results-menu.js?v=1');
   let areas = [];
   const areaText = () => window.DiveAtlasAreaSearch.text(document.documentElement.lang);
@@ -192,10 +210,12 @@
     if (isOpen) renderResults();
   }
 
+  // The catalog is indexed with the tables, so it is taken in once they are in.
+  const takeCatalog = sites => tablesReady.then(() => setCatalog(sites));
   if (Array.isArray(window.DIVE_ATLAS_SEO_SEARCH_CATALOG)) {
-    setCatalog(window.DIVE_ATLAS_SEO_SEARCH_CATALOG);
+    takeCatalog(window.DIVE_ATLAS_SEO_SEARCH_CATALOG);
   }
-  window.addEventListener('diveatlas:seo-search-catalog-ready', event => setCatalog(event.detail?.sites));
+  window.addEventListener('diveatlas:seo-search-catalog-ready', event => takeCatalog(event.detail?.sites));
   window.addEventListener('diveatlas:seo-search-catalog-error', () => { if (isOpen) renderResults(); });
 
   function activeFilters() {

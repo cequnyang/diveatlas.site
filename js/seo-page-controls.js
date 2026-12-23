@@ -4,7 +4,7 @@ reviewedPhotos.catch(error => console.warn('Reviewed previews unavailable:', err
 // context photos in one component so static exports cannot diverge from the shell.
 reviewedPhotos.then(({reviewedPhoto}) => {
   if (reviewedPhoto(document.querySelector('main.detail-page')?.dataset.siteId)) {
-    return import('/js/dive-site-reviewed-images.js?v=8');
+    return import('/js/dive-site-reviewed-images.js?v=9');
   }
 }).catch(error => console.error('Reviewed image component unavailable:', error));
 
@@ -590,7 +590,7 @@ else refreshRecordEvidence();
 // the module guard prevents duplicate setup when both entry points run.
 if (document.querySelector('main.detail-page[data-site-id]:not([data-appearance-initialized])')) {
   const appearance = document.createElement('script');
-  appearance.src = '/js/dive-site-cinematic-pilot.js?v=65';
+  appearance.src = '/js/dive-site-cinematic-pilot.js?v=66';
   document.head.append(appearance);
 }
 // Offline support (sw.js, offline notice) loads after the page has loaded. The
