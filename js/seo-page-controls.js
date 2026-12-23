@@ -4,7 +4,7 @@ reviewedPhotos.catch(error => console.warn('Reviewed previews unavailable:', err
 // context photos in one component so static exports cannot diverge from the shell.
 reviewedPhotos.then(({reviewedPhoto}) => {
   if (reviewedPhoto(document.querySelector('main.detail-page')?.dataset.siteId)) {
-    return import('/js/dive-site-reviewed-images.js?v=9');
+    return import('/js/dive-site-reviewed-images.js?v=10');
   }
 }).catch(error => console.error('Reviewed image component unavailable:', error));
 
@@ -89,7 +89,7 @@ reviewedPhotos.then(({reviewedPhoto}) => {
     }
     return new Promise(resolve => {
       const script = document.createElement('script');
-      script.src = '/js/dive-site-detail-i18n.js?v=20';
+      script.src = '/js/dive-site-detail-i18n.js?v=21';
       script.onload = resolve;
       script.onerror = resolve;
       document.head.append(script);
@@ -99,7 +99,7 @@ reviewedPhotos.then(({reviewedPhoto}) => {
   if (document.body.classList.contains('seo-site-detail-layout') && !window.DiveAtlasSiteSpecies
       && !document.querySelector('script[src*="/js/site-species.js"]')) {
     const script = document.createElement('script');
-    script.src = '/js/site-species.js?v=4';
+    script.src = '/js/site-species.js?v=5';
     document.head.append(script);
   }
   const originalName = document.querySelector('[data-seo-site-name]')?.textContent || '';
@@ -582,7 +582,9 @@ reviewedPhotos.then(({reviewedPhoto}) => {
 })();
 
 // Shared detail pages load these controls after DOMContentLoaded.
-const refreshRecordEvidence = () => import('/js/dive-site-record-evidence.js?v=5').then(module => module.enhanceRecordedEvidence());
+const refreshRecordEvidence = () => import('/js/dive-site-record-evidence.js?v=6').then(module => module.enhanceRecordedEvidence())
+  // Without it, or the popover module it loads, every note stays readable.
+  .catch(() => document.documentElement.classList.add('info-notes-plain'));
 if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', refreshRecordEvidence, { once:true });
 else refreshRecordEvidence();
 

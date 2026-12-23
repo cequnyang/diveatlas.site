@@ -231,17 +231,17 @@
     const y = level => scale.above + (scale.top - level) * scale.perMetre;
     svg.setAttribute('viewBox', `0 0 ${width} ${scale.height}`);
     svg.replaceChildren();
-    svgNode(svg, 'line', { class: 'site-tides__sea-level', x1: 0, x2: width, y1: y(0), y2: y(0) });
-    svgNode(svg, 'path', { class: 'site-tides__curve', d: span.series.map((point, index) =>
+    svgNode(svg, 'line', { class: 'site-tides__sea-level', stroke: 'currentColor', x1: 0, x2: width, y1: y(0), y2: y(0) });
+    svgNode(svg, 'path', { class: 'site-tides__curve', fill: 'none', stroke: 'currentColor', d: span.series.map((point, index) =>
       `${index ? 'L' : 'M'}${x(point.time_utc).toFixed(1)} ${y(point.level_m).toFixed(1)}`).join('') });
     if (now && now.time >= span.start && now.time <= span.end) {
-      svgNode(svg, 'circle', { class: 'site-tides__dot', cx: x(now.time), cy: y(now.level), r: 4 });
+      svgNode(svg, 'circle', { class: 'site-tides__dot', fill: 'currentColor', cx: x(now.time), cy: y(now.level), r: 4 });
     }
     for (const kind of ['high', 'low']) {
       // The text is measured once it is in the chart: fonts differ too much to guess.
       const labels = turns.filter(turn => turn.kind === kind).map(turn => {
         const base = kind === 'high' ? y(turn.level_m) - 22 : y(turn.level_m) + 17;
-        const group = svgNode(svg, 'g', { class: 'site-tides__mark', 'data-kind': kind });
+        const group = svgNode(svg, 'g', { class: 'site-tides__mark', fill: 'currentColor', 'data-kind': kind });
         const label = { turn, texts: [
           svgNode(group, 'text', { class: 'site-tides__mark-time', y: base }, clock(turn.time_utc, timezone, language)),
           svgNode(group, 'text', { class: 'site-tides__mark-height', y: base + 14 }, formatHeight(turn.level_m, unit, language))
@@ -341,9 +341,14 @@
     credit.target = '_blank';
     credit.rel = 'noopener noreferrer';
     note.append(el('span', '', 'Local time'), document.createTextNode(': '), zone, document.createTextNode(' · '),
-      el('span', '', 'Model estimate relative to mean sea level. Reefs, channels and harbours can differ; check local tide tables before diving.'),
+      el('span', '', 'Check local tide tables before diving.'));
+    const source = el('div', 'site-tides__source');
+    source.dataset.info = 'About these tides';
+    const method = el('p', '');
+    method.append(el('span', '', 'Model estimate relative to mean sea level. Reefs, channels and harbours can differ.'),
       document.createTextNode(' '), credit);
-    section.append(head, dayChart(forecast, 0, translate('Tides'), unit, language), more, note);
+    source.append(method);
+    section.append(head, dayChart(forecast, 0, translate('Tides'), unit, language), more, note, source);
     return section;
   }
 
@@ -372,13 +377,16 @@
     return true;
   }
 
+  // Requested when the script starts; the section waits until it applies.
+  let styles = null;
   function ensureStyles() {
-    if (document.querySelector('link[data-site-tides-css]')) return;
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = STYLE_URL;
-    link.dataset.siteTidesCss = '';
-    document.head.append(link);
+    // Without the popover module the source notes stay as text in the page.
+    styles ||= Promise.all([
+      import('/js/section-styles.js?v=1').then(module => module.loadStylesheet(STYLE_URL)).catch(() => {}),
+      import('/js/info-popover.js?v=1').then(module => module.watchInfoNotes())
+        .catch(() => document.documentElement.classList.add('info-notes-plain'))
+    ]);
+    return styles;
   }
 
   async function forecastAt(lat, lon, now = Date.now()) {
@@ -411,6 +419,7 @@
     rendering = key;
     try {
       const forecast = fresh ? shown.forecast : await forecastAt(site.lat, site.lon);
+      await ensureStyles();
       const current = siteCoordinates();
       if (!current || `${current.lat},${current.lon}` !== key) return;
       const previous = document.querySelector('.site-tides');
@@ -419,7 +428,6 @@
         return;
       }
       shown = { key, forecast };
-      ensureStyles();
       const section = buildSection(forecast, site);
       if (previous) replaceSection(previous, section);
       else insertSection(section);
@@ -446,6 +454,7 @@
   }
 
   function start() {
+    ensureStyles();
     let scheduled = false;
     const schedule = () => {
       if (scheduled) return;

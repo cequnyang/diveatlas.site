@@ -13,8 +13,8 @@
   'use strict';
 
   const DATA_ROOT = '/datasets/site-species/';
-  const DATA_VERSION = '?v=3';
-  const STYLE_URL = '/assets/site-species.css?v=4';
+  const DATA_VERSION = '?v=4';
+  const STYLE_URL = '/assets/site-species.css?v=5';
   const SHOWN = 4;            // further species go in "More species"
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
     'August', 'September', 'October', 'November', 'December'];
@@ -111,11 +111,11 @@
       + '<p class="site-species-note">Wildlife that people have logged near this site. These are records from the surrounding area, '
       + 'not a promise you will see them on your dive.</p>'
       + `<ul class="site-species-list">${cards.slice(0, SHOWN).join('')}</ul>${more}${legend}`
-      + '<details class="site-disclosure site-species-sources"><summary>Sources and photo credits</summary>'
+      + '<div class="site-species-sources" data-info="About these marine life records">'
       + '<p class="site-species-source"><span class="site-species-source__intro">Occurrence records from</span> <a href="https://www.gbif.org/" target="_blank" rel="noopener noreferrer">GBIF.org</a><span class="site-species-source__tail">, '
       + `downloaded ${label}: days with at least one sighting since ${escapeText(year)} within ${escapeText(km)} km of this site. `
       + 'Busier months partly reflect when more divers visit. Only species with a DiveAtlas guide are shown; each guide lists its sources and licences.</span></p>'
-      + `${credits ? `<ul class="site-species-credits">${credits}</ul>` : ''}</details></section>`;
+      + `${credits ? `<ul class="site-species-credits">${credits}</ul>` : ''}</div></section>`;
   }
 
   // A photo that fails leaves the plain block behind it.
@@ -133,19 +133,15 @@
     return requests.get(name);
   }
 
-  // Resolves once the styles apply, so the section does not arrive unstyled.
+  // Requested when the script starts; the section waits until it applies.
   let styles = null;
   function ensureStyles() {
-    if (!styles) {
-      styles = new Promise(resolve => {
-        if (document.querySelector('link[rel="stylesheet"][href*="/assets/site-species.css"]')) { resolve(); return; }
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        link.href = STYLE_URL;
-        link.onload = link.onerror = () => resolve();
-        document.head.append(link);
-      });
-    }
+    // Without the popover module the source notes stay as text in the page.
+    styles ||= Promise.all([
+      import('/js/section-styles.js?v=1').then(module => module.loadStylesheet(STYLE_URL)).catch(() => {}),
+      import('/js/info-popover.js?v=1').then(module => module.watchInfoNotes())
+        .catch(() => document.documentElement.classList.add('info-notes-plain'))
+    ]);
     return styles;
   }
 
@@ -224,6 +220,7 @@
   }
 
   function start() {
+    ensureStyles();
     let scheduled = false;
     const schedule = () => {
       if (scheduled) return;

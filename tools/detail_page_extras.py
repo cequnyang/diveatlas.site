@@ -35,7 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MONTHLY_RATINGS = Path("datasets/dive-site-monthly-ratings.json.gz")
 MONTHLY_RATINGS_SCHEMA = "dive-site-monthly-ratings-v1"
-SEASON_STYLESHEET = "/assets/site-season.css?v=3"
+SEASON_STYLESHEET = "/assets/site-season.css?v=4"
 SEASON_MARKER = 'class="detail-section season-section"'
 MONTHS = ("January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December")
@@ -155,10 +155,12 @@ def season_section(scores: list[int | None], thresholds: dict[str, int]) -> str:
         '<summary><h2 id="season-heading">DiveAtlas Rating by month</h2></summary>'
         f'<p class="season-summary">{season_summary(scores, thresholds)}</p>'
         f'<ol class="season-months" aria-label="DiveAtlas rating by month, out of 100">{"".join(cells)}</ol>'
+        '</details>'
+        '<div class="season-source" data-info="About these scores" data-info-after=".season-disclosure" data-info-beside="summary">'
         '<p class="season-note">Scores out of 100 for a typical month, modelled from water clarity, current, waves and '
         'water temperature, plus reef habitat, fish and heat-stress records. A planning guide, not a forecast: '
         'check local conditions before you dive.</p>'
-        '</details></section>'
+        '</div></section>'
     )
 
 
@@ -314,7 +316,7 @@ def card_link(candidate: dict) -> str:
 SITE_SPECIES = Path("datasets/site-species.json")
 SITE_SPECIES_SCHEMA = "site-species-v1"
 SITE_SPECIES_INDEX = Path("datasets/site-species/index.json")
-SITE_SPECIES_STYLESHEET = "/assets/site-species.css?v=4"
+SITE_SPECIES_STYLESHEET = "/assets/site-species.css?v=5"
 SITE_SPECIES_MARKER = 'class="detail-section site-species"'
 FACTS_SECTION = re.compile(r'<section class="detail-section facts-section"[^>]*>.*?</section>', re.S)
 # depth, difficulty, features, setting, access; other facts follow, then the map link.
@@ -402,11 +404,11 @@ def species_section(source: dict, items: list[tuple]) -> str:
         '<p class="site-species-note">Wildlife that people have logged near this site. These are records from the surrounding area, '
         'not a promise you will see them on your dive.</p>'
         f'<ul class="site-species-list">{"".join(cards[:SPECIES_SHOWN])}</ul>{more}{legend}'
-        '<details class="site-disclosure site-species-sources"><summary>Sources and photo credits</summary>'
+        '<div class="site-species-sources" data-info="About these marine life records">'
         '<p class="site-species-source"><span class="site-species-source__intro">Occurrence records from</span> <a href="https://www.gbif.org/" target="_blank" rel="noopener noreferrer">GBIF.org</a><span class="site-species-source__tail">, '
         f'downloaded {label}: days with at least one sighting since {_text(year)} within {_text(km)} km of this site. '
         'Busier months partly reflect when more divers visit. Only species with a DiveAtlas guide are shown; each guide lists its sources and licences.</span></p>'
-        f'{credit_list}</details></section>'
+        f'{credit_list}</div></section>'
     )
 
 

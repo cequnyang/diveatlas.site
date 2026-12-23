@@ -125,20 +125,24 @@
       (index < SHOWN ? list : rest).append(item);
     });
     const note = el('p', 'site-airports__note');
-    const noteText = el('span', '', 'Straight-line distances to airports with scheduled flights. Check transfers and boat access locally.');
+    note.append(el('span', '', 'Check transfers and boat access locally.'));
+    const source = el('div', 'site-airports__source');
+    source.dataset.info = 'About these distances';
+    const method = el('p', '');
     const credit = el('a', 'site-airports__credit', 'OurAirports');
     credit.href = 'https://ourairports.com/data/';
     credit.target = '_blank';
     credit.rel = 'noopener noreferrer';
     credit.setAttribute('data-i18n-ignore', '');
-    note.append(noteText, document.createTextNode(' '), credit);
+    method.append(el('span', '', 'Straight-line distances to airports with scheduled flights.'), document.createTextNode(' '), credit);
+    source.append(method);
     section.append(heading, list);
     if (rest.children.length) {
       const more = el('details', 'site-disclosure site-airports__more');
       more.append(el('summary', '', 'More airports'), rest);
       section.append(more);
     }
-    section.append(note);
+    section.append(note, source);
     return section;
   }
 
@@ -167,13 +171,16 @@
     return true;
   }
 
+  // Requested when the script starts; the section waits until it applies.
+  let styles = null;
   function ensureStyles() {
-    if (document.querySelector('link[data-site-airports-css]')) return;
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = STYLE_URL;
-    link.dataset.siteAirportsCss = '';
-    document.head.append(link);
+    // Without the popover module the source notes stay as text in the page.
+    styles ||= Promise.all([
+      import('/js/section-styles.js?v=1').then(module => module.loadStylesheet(STYLE_URL)).catch(() => {}),
+      import('/js/info-popover.js?v=1').then(module => module.watchInfoNotes())
+        .catch(() => document.documentElement.classList.add('info-notes-plain'))
+    ]);
+    return styles;
   }
 
   let airportsPromise = null;
@@ -197,11 +204,11 @@
     rendering = key;
     try {
       const airports = nearestAirports(await loadAirports(), site.lat, site.lon);
+      await ensureStyles();
       const current = siteCoordinates();
       if (!current || `${current.lat},${current.lon}` !== key) return;
       document.querySelector('.site-airports')?.remove();
       if (airports.length) {
-        ensureStyles();
         const section = buildSection(airports, site);
         section.dataset.airports = JSON.stringify(airports.map(({ iata, km }) => [iata, km]));
         insertSection(section);
@@ -232,6 +239,7 @@
   }
 
   function start() {
+    ensureStyles();
     let scheduled = false;
     const schedule = () => {
       if (scheduled) return;
