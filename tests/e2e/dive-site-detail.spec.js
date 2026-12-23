@@ -470,6 +470,8 @@ test('Malpelo cinematic pilot opens a full-page explorer with the thumbnail card
   const panel = page.locator('#cinematicRecommendations');
   const trigger = page.getByRole('button', { name:/^Keep exploring/ });
   await expect(panel).not.toBeVisible();
+  // The explorer is built once the recommendations arrive, after the rating.
+  await expect(trigger.locator('.cinematic-pilot__stack > *')).toHaveCount(3);
   const previews = await trigger.locator('.cinematic-pilot__stack img').evaluateAll(images => images.map(image => image.getAttribute('src')));
   await trigger.click();
   await expect(panel).toBeVisible();

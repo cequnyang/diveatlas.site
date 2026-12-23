@@ -20,13 +20,11 @@
   const filterClear = document.getElementById('seoSiteSearchFilterClear');
   const mobileLayoutQuery = window.matchMedia('(max-width: 720px)');
   if (!slot || !section || !searchBox || !input || !results || !resultsScroll || !filterControls) return;
+  if (!window.DiveAtlasAreaSearch) await import('/js/area-search.js?v=42');
   // The alias and name tables are megabytes: on a dive-site page they wait for
-  // the rating, unless search is opened first (or 8 seconds pass).
-  // A press on the header search before its listeners exist is replayed below.
-  let wanted = false;
-  const trackWanted = event => { wanted = Boolean(event.target?.closest?.('#seoSiteSearchSlot')); };
-  document.addEventListener('pointerdown', trackWanted, true);
-  await new Promise(resolve => {
+  // the rating, unless search is opened first (or 8 seconds pass). The controls
+  // below work meanwhile; results follow once the tables are in.
+  const tablesReady = new Promise(resolve => {
     if (!document.querySelector('.site-photo-gallery-rating, main.detail-page[aria-busy="true"]')
         || window.DiveAtlasRatingSettled) { resolve(); return; }
     const listeners = new AbortController();
@@ -38,11 +36,11 @@
     document.addEventListener('focusin', onSearch, { signal:listeners.signal });
     document.addEventListener('pointerdown', onSearch, { signal:listeners.signal });
     if (document.activeElement?.closest?.('#seoSiteSearchSlot')) go();
+  }).then(async () => {
+    await window.DiveAtlasAreaSearch.ready?.().catch(error => console.warn('Search aliases unavailable:', error));
+    if (!window.DIVE_SITE_NAME_TRANSLATIONS) await import('/datasets/dive-site-name-translations.js?v=4')
+      .catch(error => console.warn('Verified search names unavailable:', error));
   });
-  if (!window.DiveAtlasAreaSearch) await import('/js/area-search.js?v=42');
-  await window.DiveAtlasAreaSearch.ready?.().catch(error => console.warn('Search aliases unavailable:', error));
-  if (!window.DIVE_SITE_NAME_TRANSLATIONS) await import('/datasets/dive-site-name-translations.js?v=4')
-    .catch(error => console.warn('Verified search names unavailable:', error));
   if (!window.DiveAtlasSearchResultsMenu) await import('/js/search-results-menu.js?v=1');
   let areas = [];
   const areaText = () => window.DiveAtlasAreaSearch.text(document.documentElement.lang);
@@ -211,10 +209,12 @@
     if (isOpen) renderResults();
   }
 
+  // The catalog is indexed with the tables, so it is taken in once they are in.
+  const takeCatalog = sites => tablesReady.then(() => setCatalog(sites));
   if (Array.isArray(window.DIVE_ATLAS_SEO_SEARCH_CATALOG)) {
-    setCatalog(window.DIVE_ATLAS_SEO_SEARCH_CATALOG);
+    takeCatalog(window.DIVE_ATLAS_SEO_SEARCH_CATALOG);
   }
-  window.addEventListener('diveatlas:seo-search-catalog-ready', event => setCatalog(event.detail?.sites));
+  window.addEventListener('diveatlas:seo-search-catalog-ready', event => takeCatalog(event.detail?.sites));
   window.addEventListener('diveatlas:seo-search-catalog-error', () => { if (isOpen) renderResults(); });
 
   function activeFilters() {
@@ -496,7 +496,5 @@
   // typing that arrived before its listeners were installed.
   clearButton?.classList.toggle('visible', Boolean(input.value));
   searchBox.classList.toggle('has-query', Boolean(input.value.trim()));
-  document.removeEventListener('pointerdown', trackWanted, true);
-  if (wanted && document.activeElement !== input) input.focus({ preventScroll:true });
   setOpen(document.activeElement === input);
 })();
