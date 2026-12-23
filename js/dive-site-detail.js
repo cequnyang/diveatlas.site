@@ -527,27 +527,6 @@
   // The recommendation catalog is several megabytes. Fetch it once the rating
   // is shown or has failed, after 8 seconds, or as soon as the visitor opens
   // search or scrolls down to where the recommendations go.
-  function ratingSettledOrWanted() {
-    return new Promise(resolve => {
-      if (window.DiveAtlasRatingSettled) { resolve(); return; }
-      const listeners = new AbortController();
-      const options = { signal:listeners.signal, passive:true };
-      const go = () => { clearTimeout(timer); listeners.abort(); resolve(); };
-      // Counted from the score's last progress, so a slow link is not split
-      // while the score is still arriving.
-      let timer = setTimeout(go, 20000);
-      window.addEventListener('diveatlas:rating-progress', () => { clearTimeout(timer); timer = setTimeout(go, 20000); }, options);
-      const onSearch = event => { if (event.target?.closest?.('#seoSiteSearchSlot')) go(); };
-      window.addEventListener('diveatlas:rating-settled', go, options);
-      document.addEventListener('focusin', onSearch, options);
-      document.addEventListener('pointerdown', onSearch, options);
-      window.addEventListener('scroll', () => {
-        if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 600) go();
-      }, options);
-      if (document.activeElement?.closest?.('#seoSiteSearchSlot')) go();
-    });
-  }
-
   // Module URLs: a classic script that failed to load can be requested again.
   async function loadScripts(sources) {
     for (const src of sources) {
@@ -578,7 +557,7 @@
   }
 
   async function loadRatingCard() {
-    const src = '/js/dive-site-rating-card.js?v=31';
+    const src = '/js/dive-site-rating-card.js?v=32';
     try { await loadScript(src); return; }
     catch (_) { await new Promise(resolve => setTimeout(resolve, 2000)); }
     try { await loadScript(src); }
@@ -618,38 +597,28 @@
       return;
     }
     // Apply appearance first: the rating card reads the layout it applies.
-    try { await loadScript('/js/dive-site-cinematic-pilot.js?v=66'); }
+    try { await loadScript('/js/dive-site-cinematic-pilot.js?v=67'); }
     catch (_) { console.warn('Detail appearance could not load.'); }
     // The rating needs only the rendered record and that layout.
     void loadRatingCard();
     // Existing page modules inspect the DOM once at startup. Load them only
     // after the record is rendered so they bind to the correct site and title.
     // The page controls use the names, summaries and preview loaded before
-    // them; the chart reads the language the controls set.
-    // English shows the recorded names, so the 1 MB name list can follow the
-    // rating there; apply it again if the language changed meanwhile.
-    const names = () => loadScripts(['/datasets/dive-site-name-translations.js?v=4']);
-    let language = 'en';
-    try { language = localStorage.getItem('global-coral-map-lang') || 'en'; } catch (_) {}
-    if (language === 'en') void ratingSettledOrWanted().then(names).then(() => {
-      if (document.documentElement.lang !== 'en') {
-        window.dispatchEvent(new CustomEvent('diveatlas:site-names-ready'));
-        window.dispatchEvent(new CustomEvent('diveatlas:language-change', { detail:{ language:document.documentElement.lang } }));
-      }
-    });
+    // them; the chart reads the language the controls set. English shows the
+    // recorded names, so dive-site-rating-first.js loads that list later.
     void (async () => {
       await Promise.all([
-        language === 'en' ? null : names(),
+        window.DiveAtlasPageNames,
         loadScripts(['/js/dive-site-name-localization.js?v=2']),
         loadScripts(['/js/dive-site-summary-translations.js?v=2']),
         loadScripts(['/js/dive-photo-preview.js?v=5'])
       ]);
-      await loadScripts(['/js/seo-page-controls.js?v=53', '/js/dive-conditions-chart.js?v=66']);
+      await loadScripts(['/js/seo-page-controls.js?v=55', '/js/dive-conditions-chart.js?v=66']);
     })();
-    await ratingSettledOrWanted();
+    await window.DiveAtlasAfterRating();
     await renderRecommendations(record);
     // The tabs, explorer and rating list bind to the cards that now exist.
-    await loadScripts(['/js/site-recommendations.js?v=20']);
+    await loadScripts(['/js/site-recommendations.js?v=22']);
     window.DiveAtlasRecommendationsReady = true;
     window.dispatchEvent(new CustomEvent('diveatlas:recommendations-ready'));
   }

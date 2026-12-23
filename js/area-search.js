@@ -149,7 +149,8 @@
     if (aliasTables && root.DIVE_SITE_NAME_TRANSLATIONS) return Promise.resolve();
     readyPromise ||= Promise.all([
       loadAliases(),
-      root.DIVE_SITE_NAME_TRANSLATIONS ? null : loadScript(new URL('../datasets/dive-site-name-translations.js?v=4', scriptBase).href)
+      root.DIVE_SITE_NAME_TRANSLATIONS ? null : root.DiveAtlasLoadNames?.()
+        || loadScript(new URL('../datasets/dive-site-name-translations.js?v=4', scriptBase).href)
     ]).then(() => undefined).catch(error => {
       readyPromise = null;
       throw error;

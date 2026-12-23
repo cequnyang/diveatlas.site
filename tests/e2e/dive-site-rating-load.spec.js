@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { mockR2Images } = require('./photo-assets.cjs');
+const { execFileSync } = require('node:child_process');
 
 // The rating comes first: it must not wait for the recommendation catalog or
 // the photo lists, and one failed request must not lose it.
@@ -8,10 +9,22 @@ const NEARBY = '3a532e42-9890-4ea9-b239-0f5fbb836317';
 const assignments = require('../../assets/dive-sites/assignments.json');
 const assigned = assignments.find(entry => entry.role === 'main' && entry.hero && entry.alt);
 
+// A committed page with recommendation photos.
+const WITH_CARDS = 'ss-thistlegorm-wreck';
 const record = {
   schema:'dive-site-detail-v1', site_id:SITE, name:'Example reef', lat:-0.55, lon:130.7,
   country:'Indonesia', region:'Raja Ampat', difficulty:'Beginner',
   categories:{ setting:'marine', access:'boat', features:'reef' }, sources:[], related:[], photo:null
+};
+// Generated pages are committed as written and rewritten when the site is built;
+// test the built form.
+const built = new Map();
+const builtPage = slug => {
+  if (!built.has(slug)) built.set(slug, execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['-c',
+    'import sys; from tools.site_header_assets import install_shared_header_assets as build; '
+    + 'sys.stdout.buffer.write(build(open(sys.argv[1], encoding="utf-8").read(), "0.0.1").encode("utf-8"))',
+    `dive-sites/${slug}/index.html`], { maxBuffer:8 * 1024 * 1024 }).toString('utf8'));
+  return built.get(slug);
 };
 const catalog = [{ site_id:NEARBY, name:'Nearby reef', country:'Indonesia', region:'Raja Ampat',
   lat:-0.551, lon:130.71, difficulty:'Beginner', features:['reef'], feature_values:['reef'], photo:null }];
@@ -36,6 +49,10 @@ async function setUp(page, { manifest, shards } = {}) {
   page.on('request', request => requests.all.push(request.url()));
   await page.route('https://**', route => route.abort());
   await mockR2Images(page);
+  for (const slug of [assigned.slug, WITH_CARDS]) {
+    await page.route(`**/dive-sites/${slug}/`, route =>
+      route.fulfill({ contentType:'text/html; charset=utf-8', body:builtPage(slug) }));
+  }
   await page.route('**/data/**', route => route.fulfill({ status:404, body:'Unavailable in test' }));
   await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record }));
   await page.route('**/data/dive-site-details/v2/*.json', async route => {
@@ -165,6 +182,119 @@ for (const order of ['score first', 'cards first']) {
     await expect(page.locator('[data-recommendation-rating-candidates] .site-recommendations__name')).toHaveText(['Nearby reef']);
   });
 }
+
+const times = (requests, part) => requests.all.filter(value => value.includes(part)).length;
+const chooseLanguage = async (page, language) => {
+  await page.locator('#seoLanguageSelect').selectOption(language, { force:true });
+  await expect(page.locator('html')).toHaveAttribute('lang', language);
+};
+
+for (const [kind, url] of pages) {
+  test(`${kind} page asks for each rating file once and for the name list after the score`, async ({ page }) => {
+    const held = gate();
+    const requests = await setUp(page, { manifest:async route => {
+      await held.opened;
+      await route.fulfill({ json:{ score:82, label:'Excellent' } });
+    } });
+    await page.goto(url, { waitUntil:'load' });
+    await expect.poll(() => requests.manifest).toBe(1);
+    await expect(page.locator('#seoLanguageButton')).toBeVisible();
+    expect(times(requests, 'dive-site-name-translations.js')).toBe(0);
+    held.open();
+    await expect(score(page)).toContainText('82/100');
+    await expect.poll(() => times(requests, 'dive-site-name-translations.js')).toBe(1);
+    await expect.poll(() => times(requests, 'site-airports.js')).toBe(1);
+    expect(requests.manifest).toBe(1);
+    expect(requests.mask).toBe(1);
+    for (const file of ['dive-site-rating-first.js', 'dive-site-rating-card.js', '/js/data-assets.js']) {
+      expect(times(requests, file), file).toBe(1);
+    }
+  });
+
+  test(`${kind} page changes language before the name list arrives`, async ({ page }) => {
+    const held = gate(), names = gate();
+    const requests = await setUp(page, { manifest:async route => {
+      await held.opened;
+      await route.fulfill({ json:{ score:82, label:'Excellent' } });
+    } });
+    await page.route('**/datasets/dive-site-name-translations.js*', async route => {
+      await names.opened;
+      await route.fallback();
+    });
+    await page.goto(url, { waitUntil:'domcontentloaded' });
+    await expect.poll(() => page.evaluate(() => Boolean(window.DiveAtlasSiteDetailI18n))).toBe(true);
+    await chooseLanguage(page, 'de');
+    await expect.poll(() => times(requests, 'dive-site-name-translations.js')).toBe(1);
+    names.open();
+    held.open();
+    await expect(score(page)).toContainText('82/100');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await chooseLanguage(page, 'en');
+    await chooseLanguage(page, 'ja');
+    expect(times(requests, 'dive-site-name-translations.js')).toBe(1);
+  });
+
+  test(`${kind} page asks for the name list at once in another language`, async ({ page }) => {
+    const held = gate();
+    const requests = await setUp(page, { manifest:async route => {
+      await held.opened;
+      await route.fulfill({ json:{ score:82, label:'Excellent' } });
+    } });
+    await page.addInitScript(() => localStorage.setItem('global-coral-map-lang', 'de'));
+    await page.goto(url, { waitUntil:'domcontentloaded' });
+    await expect.poll(() => times(requests, 'dive-site-name-translations.js')).toBe(1);
+    held.open();
+    await expect(score(page)).toContainText('82/100');
+    expect(times(requests, 'dive-site-name-translations.js')).toBe(1);
+  });
+
+  test(`${kind} page serves a search opened before the score`, async ({ page }) => {
+    const held = gate();
+    const requests = await setUp(page, { manifest:async route => {
+      await held.opened;
+      await route.fulfill({ json:{ score:82, label:'Excellent' } });
+    } });
+    await page.goto(url, { waitUntil:'domcontentloaded' });
+    await expect.poll(() => requests.manifest).toBe(1);
+    expect(requests.catalog).toEqual([]);
+    const input = page.locator('#seoSiteSearchInput');
+    if (!await input.isVisible()) await page.locator('#seoSiteSearchToggle').click();
+    await input.fill('Nearby');
+    await expect(page.locator('#seoSiteSearchResultsScroll')).toContainText('Nearby reef');
+    await expect(score(page)).toHaveText('Loading rating…');
+    expect(times(requests, 'dive-site-name-translations.js')).toBe(1);
+    held.open();
+    await expect(score(page)).toContainText('82/100');
+  });
+}
+
+test('generated page holds its recommendation photos until the score is shown', async ({ page }) => {
+  const held = gate();
+  await setUp(page, { manifest:async route => {
+    await held.opened;
+    await route.fulfill({ json:{ score:82, label:'Excellent' } });
+  } });
+  await page.goto(`/dive-sites/${WITH_CARDS}/`, { waitUntil:'load' });
+  const images = page.locator('.site-recommendations__groups img.site-recommendations__image, .site-recommendations__combined img.site-recommendations__image');
+  const waiting = page.locator('.site-recommendations img[data-held-src]');
+  await expect(waiting.first()).toBeAttached();
+  expect(await images.evaluateAll(all => all.filter(image => !image.src.startsWith('data:')).length)).toBe(0);
+  held.open();
+  await expect(score(page)).toContainText('82/100');
+  await expect(waiting).toHaveCount(0);
+  expect(await images.evaluateAll(all => all.filter(image => image.src.startsWith('data:')).length)).toBe(0);
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled:false });
+  test('generated page keeps its recommendation photos as written', async ({ page }) => {
+    await setUp(page);
+    await page.goto(`/dive-sites/${WITH_CARDS}/`);
+    const sources = await page.locator('img.site-recommendations__image').evaluateAll(all => all.map(image => image.getAttribute('src')));
+    expect(sources.length).toBeGreaterThan(0);
+    expect(sources.filter(src => src.startsWith('data:'))).toEqual([]);
+  });
+});
 
 const RECORD_URL = '**/data/dive-site-details/v1/*.json';
 const live = `/dive-site.html?id=${SITE}`;

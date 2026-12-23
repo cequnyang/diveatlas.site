@@ -217,7 +217,8 @@
       // Shared filters/ratings can rebuild or reorder All. Pin the exact cards
       // shown in the launcher for this visit, including their original images.
       const signature = item => [item.querySelector('a[href]')?.getAttribute('href'),
-        item.querySelector('.site-recommendations__image')?.getAttribute('src') || ''];
+        item.querySelector('.site-recommendations__image')?.dataset.heldSrc
+          || item.querySelector('.site-recommendations__image')?.getAttribute('src') || ''];
       if (JSON.stringify(items.slice(0, pinnedItems.length).map(signature)) !== JSON.stringify(pinnedItems.map(signature))) {
         const pinnedUrls = new Set(pinnedItems.map(item => signature(item)[0]));
         list.replaceChildren(...pinnedItems.map(item => item.cloneNode(true)),

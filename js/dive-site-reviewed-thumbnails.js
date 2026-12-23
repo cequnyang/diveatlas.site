@@ -104,6 +104,8 @@ async function updateCard(card) {
   // Only cards with an image slot can show a photo; skip plain links before
   // fetching anything.
   if (!card.querySelector('img, .site-recommendations__image--placeholder')) return;
+  // A held-back photo is decorated once it is released, which changes its src.
+  if (card.querySelector('img[data-held-src]')) return;
   let photo;
   try {
     photo = await registry.loadLink(card.href, location.origin);
