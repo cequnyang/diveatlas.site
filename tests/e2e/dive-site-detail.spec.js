@@ -1567,9 +1567,11 @@ test('a translated map link stays in the facts and sources share the chevron', a
 
 test('the page keeps the one stylesheet version its HTML asks for', async ({ page }) => {
   await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record() }));
+  const sheet = /\/assets\/dive-site-cinematic-pilot\.css\?v=\d+/;
+  const current = (await (await page.request.get('/dive-site.html')).text()).match(sheet)[0];
   for (const url of [`/dive-site.html?id=${FIRST}`, '/dive-sites/south-kri/']) {
-    const html = await (await page.request.get(url)).text();
-    const written = html.match(/\/assets\/dive-site-cinematic-pilot\.css\?v=\d+/)[0];
+    // A committed page may have no link of its own; the script then adds the current one.
+    const written = (await (await page.request.get(url)).text()).match(sheet)?.[0] || current;
     await page.goto(url);
     await expect(page.locator('body')).toHaveClass(/cinematic-pilot/);
     await expect(page.locator('#detailPage[data-appearance-initialized]')).toHaveCount(1);
