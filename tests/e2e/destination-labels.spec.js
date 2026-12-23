@@ -41,25 +41,27 @@ async function cardSettled(page) {
   }, { intervals:[250] }).toBe(true);
 }
 // Labels are laid out again as site markers and basemap text arrive: wait until they stay put,
-// then describe the first one nothing covers ({ plain }: one that gathers no "+N").
-async function target(page, { plain = false, more = false, dot = false } = {}) {
+// then describe the first one nothing covers ({ plain }: one that gathers no "+N"; { inside }:
+// one well away from the map's edges, so a popup's point stays in view after a small drag).
+async function target(page, { plain = false, more = false, dot = false, inside = false } = {}) {
   const layout = () => page.evaluate(() => [...document.querySelectorAll('.destination-map-label__text')].map(a => { const b = a.getBoundingClientRect(); return `${a.textContent}@${Math.round(b.left)},${Math.round(b.top)}`; }).join('|'));
   let last = '';
   let steady = 0;
   await expect.poll(async () => { const now = await layout(); steady = Boolean(now) && now === last ? steady + 1 : 0; last = now; return steady; }, { intervals:[1000], timeout:30_000 }).toBeGreaterThanOrEqual(3);
-  const found = await page.evaluate(({ plain, more, dot }) => {
+  const found = await page.evaluate(({ plain, more, dot, inside }) => {
     for (const [index, a] of [...document.querySelectorAll('.destination-map-label__text')].entries()) {
       if (plain && a.querySelector('.destination-map-label__more')) continue;
       if (more && !a.querySelector('.destination-map-label__more')) continue;
       if (dot && !a.previousElementSibling?.classList.contains('destination-map-label__dot')) continue;
       const box = a.getBoundingClientRect();
       const x = box.left + box.width / 2, y = box.top + box.height / 2;
-      if (x > 0 && y > 0 && x < innerWidth && y < innerHeight && document.elementFromPoint(x, y)?.closest('a') === a) {
+      const edge = inside ? 150 : 0;
+      if (x > edge && y > edge && x < innerWidth - edge && y < innerHeight - edge && document.elementFromPoint(x, y)?.closest('a') === a) {
         return { index, x, y, href: a.getAttribute('href'), name: a.querySelector('.destination-map-label__name').textContent };
       }
     }
     return null;
-  }, { plain, more, dot });
+  }, { plain, more, dot, inside });
   expect(found).not.toBeNull();
   return found;
 }
@@ -243,10 +245,13 @@ test('keyboard focus only outlines; Enter opens the popup and Escape closes it',
 
 test('the popup stays until its close button, Escape, a map click or another popup', { tag:'@desktop-only' }, async ({ page }) => {
   await openMap(page, VIEW);
-  const label = await target(page, { plain:true });
+  // A popup closes, as a dive site's does, once its point leaves the map's safe area: take a
+  // label with its own dot (the popup's point) far enough from every edge to survive the drag.
+  const wanted = { plain:true, dot:true, inside:true };
+  const label = await target(page, wanted);
   const open = async () => {
     await page.mouse.move(700, 790);
-    const found = await target(page, { plain:true });
+    const found = await target(page, wanted);
     await page.mouse.click(found.x, found.y);
     await expect(card(page)).toBeVisible();
     await cardSettled(page);
