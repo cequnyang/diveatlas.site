@@ -39,6 +39,22 @@ class SpeciesNameFilterTest(unittest.TestCase):
         dugong = species_names.judge("Dugong dugon", "Dugong", entry({"de": "Dugong"}, genus={"de": "Dugong"}), "de")
         self.assertEqual(dugong["name"], "Dugong")
 
+    def test_scientific_names_in_any_form(self):
+        old = {**entry({"es": "Vetus exemplus"}), "synonyms": ["Vetus priscus"]}
+        judged = lambda text: species_names.judge("Galeo exemplus", "x", {**old, "labels": {"es": text}}, "es")
+        for text in ("Vetus priscus", "Vetus exemplus", "Exemplus"):
+            self.assertEqual(judged(text).get("reason"), "scientific name", text)
+        self.assertEqual(judged("Tiburón exemplar")["status"], "accepted")
+
+    def test_sentence_case(self):
+        show = species_names.display
+        self.assertEqual(show("Delfín Mular", "es"), "Delfín mular")
+        self.assertEqual(show("lobo marino de california", "es"), "Lobo marino de California")
+        self.assertEqual(show("Lembu laut amerika utara", "id"), "Lembu laut Amerika Utara")
+        self.assertEqual(show("Gurita pasifik utara", "id"), "Gurita Pasifik utara")
+        self.assertEqual(show("Otarie à fourrure d'Afrique du Sud", "fr"), "Otarie à fourrure d'Afrique du Sud")
+        self.assertEqual(show("Gemeiner Fuchshai", "de"), "Gemeiner Fuchshai")
+
     def test_label_before_common_name_and_the_difference_is_listed(self):
         both = species_names.judge("Galeo exemplus", "Example shark", entry({"de": "Erster"}, {"de": ["Zweiter"]}), "de")
         self.assertEqual((both["name"], both["disagrees"]), ("Erster", ["Zweiter"]))
@@ -49,6 +65,15 @@ class SpeciesNameFilterTest(unittest.TestCase):
 
 
 class SpeciesNameDataTest(unittest.TestCase):
+    def test_reviewed_names_are_ones_wikidata_lists(self):
+        common = json.loads((ROOT / "datasets/species-common-names.json").read_text(encoding="utf-8"))["species"]
+        for (scientific, language), (chosen, why) in species_names.REVIEWED.items():
+            self.assertIn(language, species_names.LANGUAGES)
+            self.assertTrue(why, scientific)
+            listed = species_names.candidates_of(common[scientific], language, ("labels", "common", "aliases"))
+            if chosen is not None:
+                self.assertIn(chosen, [text for _, text in listed], f"{scientific} {language}")
+
     def test_index_carries_exactly_the_accepted_names(self):
         common = json.loads((ROOT / "datasets/species-common-names.json").read_text(encoding="utf-8"))["species"]
         index = json.loads((ROOT / "datasets/site-species/index.json").read_text(encoding="utf-8"))["species"]

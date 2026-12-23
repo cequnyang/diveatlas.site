@@ -20,9 +20,9 @@ stays until --refresh-photos, and "photo_file" pins the Commons file to use
 instead of Wikidata's image. tools/species_pages.py renders the result.
 
 --names instead writes datasets/species-common-names.json: for every species,
-looked up by scientific name, the Wikidata item with its labels and taxon common
-names (P1843, CC0) in the site's languages, and the same for its genus and
-family. tools/species_names.py decides which of them the site shows.
+looked up by scientific name, the Wikidata item with its labels, taxon common
+names (P1843) and aliases (CC0) in the site's languages, the scientific names of
+its synonyms (P1420, P566), and the same names for its genus and family. tools/species_names.py decides which of them the site shows.
 """
 from __future__ import annotations
 
@@ -317,7 +317,7 @@ def entities(ids: list[str], fetch: Fetch) -> dict[str, dict]:
     for start in range(0, len(ids), 50):
         found.update(fetch("https://www.wikidata.org/w/api.php?" + urllib.parse.urlencode({
             "action": "wbgetentities", "format": "json", "ids": "|".join(ids[start:start + 50]),
-            "props": "labels|claims", "languages": "|".join(NAME_LANGUAGES)}))["entities"])
+            "props": "labels|aliases|claims", "languages": "|".join(NAME_LANGUAGES)}))["entities"])
     return found
 
 
@@ -335,7 +335,18 @@ def names_of(entity: dict) -> dict:
         if value["language"] in NAME_LANGUAGES:
             common.setdefault(value["language"], []).append(value["text"])
     return {"labels": {code: label["value"] for code, label in sorted(entity.get("labels", {}).items())},
-            "common": dict(sorted(common.items()))}
+            "common": dict(sorted(common.items())),
+            "aliases": {code: [alias["value"] for alias in values]
+                        for code, values in sorted(entity.get("aliases", {}).items())}}
+
+
+def synonym_names(known: dict[str, dict], fetch: Fetch) -> dict[str, list[str]]:
+    """Scientific name -> the other scientific names Wikidata links to it (P1420, P566)."""
+    linked = {name: [value["id"] for prop in ("P1420", "P566") for value in claim_values(entity, prop)]
+              for name, entity in known.items()}
+    found = entities(sorted({item for items in linked.values() for item in items}), fetch)
+    return {name: sorted({taxon for item in items for taxon in claim_values(found[item], "P225")} - {name})
+            for name, items in linked.items()}
 
 
 def species_names(sightings: dict, fetch: Fetch, today: str) -> tuple[dict, list[str]]:
@@ -357,7 +368,9 @@ def species_names(sightings: dict, fetch: Fetch, today: str) -> tuple[dict, list
             for rank, key in ((GENUS_RANK, "genus"), (FAMILY_RANK, "family")):
                 if rank in ranks:
                     ancestors[name][key] = {"item": entity["id"], **names_of(entity)}
-    entries = {name: {"item": items[name], **names_of(known[items[name]]), **ancestors[name]}
+    synonyms = synonym_names({name: known[item] for name, item in items.items()}, fetch)
+    entries = {name: {"item": items[name], **names_of(known[items[name]]), "synonyms": synonyms[name],
+                      **ancestors[name]}
                for name in scientific if name in items}
     payload = {"schema": NAMES_SCHEMA, "source": {"name": "Wikidata", "license": "CC0 1.0", "fetched": today},
                "species": entries}
