@@ -179,8 +179,7 @@
   let airportsPromise = null;
   function loadAirports() {
     if (!airportsPromise) {
-      // The list is below the first screen: it follows the rating.
-      airportsPromise = (window.DiveAtlasAfterRating?.() || Promise.resolve()).then(() => fetch(DATA_URL))
+      airportsPromise = fetch(DATA_URL)
         .then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
         .then(data => (Array.isArray(data?.airports) ? data.airports : []))
         .catch(error => { airportsPromise = null; throw error; });

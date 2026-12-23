@@ -108,12 +108,12 @@ def install_initial_header_appearance(markup: str) -> str:
     return markup
 
 
-SITE_AIRPORTS_SCRIPT = '<script src="/js/site-airports.js?v=3" defer></script>'
+SITE_AIRPORTS_SCRIPT = '<script src="/js/site-airports.js?v=2" defer></script>'
 
 
 def install_site_airports(markup: str) -> str:
     """Give dive site pages the "Nearest airports" section, generated pages included."""
-    markup = re.sub(r'(/js/site-airports\.js)\?v=\d+', r'\1?v=3', markup)
+    markup = re.sub(r'(/js/site-airports\.js)\?v=\d+', r'\1?v=2', markup)
     if 'class="detail-section facts-section"' not in markup or '/js/site-airports.js' in markup:
         return markup
     if re.search(r'</body\s*>', markup, flags=re.I):
