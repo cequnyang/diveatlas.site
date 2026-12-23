@@ -35,7 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MONTHLY_RATINGS = Path("datasets/dive-site-monthly-ratings.json.gz")
 MONTHLY_RATINGS_SCHEMA = "dive-site-monthly-ratings-v1"
-SEASON_STYLESHEET = "/assets/site-season.css?v=3"
+SEASON_STYLESHEET = "/assets/site-season.css?v=4"
 SEASON_MARKER = 'class="detail-section season-section"'
 MONTHS = ("January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December")

@@ -133,19 +133,11 @@
     return requests.get(name);
   }
 
-  // Resolves once the styles apply, so the section does not arrive unstyled.
+  // Requested when the script starts; the section waits until it applies.
   let styles = null;
   function ensureStyles() {
-    if (!styles) {
-      styles = new Promise(resolve => {
-        if (document.querySelector('link[rel="stylesheet"][href*="/assets/site-species.css"]')) { resolve(); return; }
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        link.href = STYLE_URL;
-        link.onload = link.onerror = () => resolve();
-        document.head.append(link);
-      });
-    }
+    styles ||= import('/js/info-popover.js?v=1')
+      .then(module => module.sectionStyles(STYLE_URL)).catch(() => {});
     return styles;
   }
 
@@ -224,6 +216,7 @@
   }
 
   function start() {
+    ensureStyles();
     let scheduled = false;
     const schedule = () => {
       if (scheduled) return;

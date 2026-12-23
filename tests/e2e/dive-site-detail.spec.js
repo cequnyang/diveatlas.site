@@ -1869,3 +1869,40 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('.info-button')).toHaveCount(0);
   });
 });
+
+for (const kind of ['static', 'live']) {
+  const open = async page => {
+    const id = '8384c222-a513-4b51-bd1b-48f33e8e5509';
+    await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record(id, 'South Kri') }));
+    await page.route('**/js/tides/runtime.js', route => route.fulfill({ contentType:'text/javascript', body:TIDE_RUNTIME_STUB }));
+    await page.goto(kind === 'static' ? '/dive-sites/south-kri/' : `/dive-site.html?id=${id}`);
+  };
+  for (const [name, selector] of [['site-tides', '.site-tides'], ['site-airports', '.site-airports'],
+    ['site-species', '.site-species'], ['info-popover', '.info-button']]) {
+    // A built page already holds its marine life; only the browser-built one is inserted.
+    test(`${name}.css is applied before ${selector} appears on the ${kind} page`, async ({ page }) => {
+      const held = [];
+      await page.route(`**/assets/${name}.css*`, route => { held.push(route); });
+      await open(page);
+      await expect.poll(() => held.length).toBeGreaterThan(0);
+      await page.waitForTimeout(1500);
+      await expect(page.locator(selector)).toHaveCount(0);
+      for (const route of held) await route.continue();
+      await expect(page.locator(selector).first()).toBeAttached();
+    });
+  }
+
+  test(`the ${kind} page stays readable when the tide and popover styles fail`, async ({ page }) => {
+    for (const name of ['site-tides', 'info-popover']) await page.route(`**/assets/${name}.css*`, route => route.abort());
+    await open(page);
+    const curve = page.locator('.site-tides__curve').first();
+    await expect(curve).toBeAttached();
+    await expect(curve).toHaveCSS('fill', 'none');
+    await expect(curve).not.toHaveCSS('stroke', 'none');
+    const text = page.locator('.site-tides__mark-time').first();
+    expect(await text.evaluate(node => getComputedStyle(node).fill === getComputedStyle(document.body).color)).toBe(true);
+    await expect(page.locator('.info-button')).toHaveCount(0);
+    await expect(page.locator('.site-tides__source')).toBeVisible();
+    await expect(page.locator('.record-evidence')).toBeVisible();
+  });
+}

@@ -154,7 +154,7 @@ function presentEvidence(section) {
 }
 
 export async function enhanceRecordedEvidence() {
-  watchInfoNotes();
+  await watchInfoNotes();
   const page = document.querySelector('main[data-site-id]');
   const facts = page?.querySelector('.fact-grid');
   if (!page || !facts) return;

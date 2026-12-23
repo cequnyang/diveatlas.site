@@ -171,13 +171,12 @@
     return true;
   }
 
+  // Requested when the script starts; the section waits until it applies.
+  let styles = null;
   function ensureStyles() {
-    if (document.querySelector('link[data-site-airports-css]')) return;
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = STYLE_URL;
-    link.dataset.siteAirportsCss = '';
-    document.head.append(link);
+    styles ||= import('/js/info-popover.js?v=1')
+      .then(module => module.sectionStyles(STYLE_URL)).catch(() => {});
+    return styles;
   }
 
   let airportsPromise = null;
@@ -201,11 +200,11 @@
     rendering = key;
     try {
       const airports = nearestAirports(await loadAirports(), site.lat, site.lon);
+      await ensureStyles();
       const current = siteCoordinates();
       if (!current || `${current.lat},${current.lon}` !== key) return;
       document.querySelector('.site-airports')?.remove();
       if (airports.length) {
-        ensureStyles();
         const section = buildSection(airports, site);
         section.dataset.airports = JSON.stringify(airports.map(({ iata, km }) => [iata, km]));
         insertSection(section);
@@ -236,6 +235,7 @@
   }
 
   function start() {
+    ensureStyles();
     let scheduled = false;
     const schedule = () => {
       if (scheduled) return;

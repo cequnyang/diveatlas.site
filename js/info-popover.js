@@ -4,6 +4,8 @@
 //
 // Markup: <div data-info="About these records" data-info-after="h2">…</div>
 // adds a button after the section's heading; the value is the button's name.
+import { loadStylesheet } from './section-styles.js?v=1';
+
 const STYLE_URL = '/assets/info-popover.css?v=1';
 const GAP = 8;
 const HOVER_GRACE_MS = 200;
@@ -14,13 +16,14 @@ let serial = 0;
 const hovers = () => matchMedia('(hover: hover)').matches;
 const FOCUSABLE = 'a[href], button:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 
-function loadStyles() {
-  if (document.querySelector(`link[href="${STYLE_URL}"]`)) return;
-  const link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = STYLE_URL;
-  document.head.append(link);
-}
+// Requested as soon as the page needs popovers. Without it, notes stay as
+// readable text in the page and get no button.
+let unstyled = false;
+const styles = loadStylesheet(STYLE_URL).then(loaded => {
+  unstyled = !loaded;
+  document.documentElement.classList.toggle('info-notes-plain', unstyled);
+  return loaded;
+});
 
 function createButton(className = 'info-button') {
   const button = document.createElement('button');
@@ -59,7 +62,7 @@ function place({ button, content }) {
 
 /** Make `button` open `content`; `tooltip` is for plain text without links. */
 export function attachInfoPopover(button, content, { tooltip = false } = {}) {
-  loadStyles();
+  if (unstyled && !tooltip) { button.hidden = true; return null; }
   if (!content.id) content.id = `info-popover-${++serial}`;
   content.classList.add('info-popover');
   content.classList.toggle('info-popover--wide', !tooltip);
@@ -221,10 +224,17 @@ function enhance(content) {
   nameButtons();
 }
 
+let watching = null;
 /** Give every marked note on the page its button, including ones added later. */
 export function watchInfoNotes() {
-  if (document.documentElement.dataset.infoNotes) return;
-  document.documentElement.dataset.infoNotes = 'watching';
+  watching ||= styles.then(loaded => { if (loaded) watch(); return loaded; });
+  return watching;
+}
+
+/** What a section built in the browser waits for before it is inserted. */
+export const sectionStyles = href => Promise.all([loadStylesheet(href), watchInfoNotes()]);
+
+function watch() {
   const scan = () => document.querySelectorAll('main [data-info]:not(.info-popover)').forEach(enhance);
   new MutationObserver(() => {
     if (current && !current.content.isConnected) current = null;
