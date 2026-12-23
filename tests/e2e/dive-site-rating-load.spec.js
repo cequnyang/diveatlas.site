@@ -165,3 +165,63 @@ for (const order of ['score first', 'cards first']) {
     await expect(page.locator('[data-recommendation-rating-candidates] .site-recommendations__name')).toHaveText(['Nearby reef']);
   });
 }
+
+const RECORD_URL = '**/data/dive-site-details/v1/*.json';
+const live = `/dive-site.html?id=${SITE}`;
+
+test('live page asks for no scoring data or search tables until the record has arrived', async ({ page }) => {
+  const recordHeld = gate(), scoreHeld = gate();
+  const requests = await setUp(page, { manifest:async route => {
+    await scoreHeld.opened;
+    await route.fulfill({ json:{ score:82, label:'Excellent' } });
+  } });
+  await page.route(RECORD_URL, async route => {
+    await recordHeld.opened;
+    await route.fulfill({ json:record });
+  });
+  await page.goto(live, { waitUntil:'domcontentloaded' });
+  await page.waitForTimeout(1500);
+  const early = () => requests.all.filter(url => /outlook\/.*manifest|land-mask|area-search-aliases|name-translations/.test(url));
+  expect(early()).toEqual([]);
+  recordHeld.open();
+  // The record renders although the scoring responses are still held back.
+  await expect(page.locator('h1')).toHaveText('Example reef');
+  await expect.poll(() => requests.manifest).toBe(1);
+  await expect(score(page)).toHaveText('Loading rating…');
+  expect(requests.all.filter(url => url.includes('area-search-aliases'))).toEqual([]);
+  scoreHeld.open();
+  await expect(score(page)).toContainText('82/100');
+});
+
+for (const [failure, fail] of [['a server error', route => route.fulfill({ status:503, body:'busy' })],
+  ['a dropped connection', route => route.abort()]]) {
+  test(`live page asks for the record once more after ${failure}`, async ({ page }) => {
+    await setUp(page);
+    let attempts = 0;
+    await page.route(RECORD_URL, route => ++attempts === 1 ? fail(route) : route.fulfill({ json:record }));
+    await page.goto(live, { waitUntil:'domcontentloaded' });
+    await expect(page.locator('h1')).toHaveText('Example reef');
+    await expect(score(page)).toContainText('82/100');
+  });
+}
+
+test('live page shows the error with a retry button only after the record fails twice', async ({ page }) => {
+  const requests = await setUp(page);
+  let attempts = 0;
+  await page.route(RECORD_URL, route => { attempts++; return route.fulfill({ status:503, body:'busy' }); });
+  await page.goto(live, { waitUntil:'domcontentloaded' });
+  await expect(page.locator('h1')).toHaveText('Unable to load this dive site');
+  await expect(page.getByRole('button', { name:'Try again' })).toBeVisible();
+  expect(attempts).toBe(2);
+  expect(requests.manifest).toBe(0);
+});
+
+test('live page does not ask again for a record that does not exist', async ({ page }) => {
+  await setUp(page);
+  let attempts = 0;
+  await page.route(RECORD_URL, route => { attempts++; return route.fulfill({ status:404, body:'none' }); });
+  await page.goto(live, { waitUntil:'domcontentloaded' });
+  await expect(page.locator('h1')).toHaveText('Dive site unavailable');
+  await page.waitForTimeout(2600);
+  expect(attempts).toBe(1);
+});
