@@ -232,7 +232,7 @@
   const titleCase = text => String(text || '').split(' ')
     .map((word, index) => (index && SMALL_WORDS.has(word) ? word : word.charAt(0).toUpperCase() + word.slice(1))).join(' ');
 
-  function attach({ map, L, visible, lang, obstaclePanes = [], basemap, createPopup, openPopup }) {
+  function attach({ map, L, visible, lang, obstaclePanes = [], basemap, createPopup, openPopup, sourceLabel = () => 'Source' }) {
     const destinations = root.DiveAtlasDestinations;
     const document = root.document;
     const pane = map.getPane(PANE) || map.createPane(PANE);
@@ -256,6 +256,7 @@
     let active = null; // the open popup: { key, item, group, touch, selected, language }
     let pointed = null;
     let focused = null;
+    let linked = null; // the destination a site popup's link points at
     let outline = null;
     let popup = null;
     const previewed = new Set();
@@ -477,10 +478,11 @@
       const entry = item.entry;
       const href = `/regions/${esc(entry.p)}/`;
       const meta = [countryName(entry, language), count(copy.count, entry.s, language)].filter(Boolean).join(' · ');
-      const rows = destinations.propertyRows(entry, { lang: language, speciesAction: 'species_from_label' });
+      const rows = destinations.propertyRows(entry, { lang: language });
       return `<div class="bio-popup destination-popup">`
         + `<div class="bio-popup-title"><a class="dive-popup-detail-link" href="${href}" data-ui-action="destination_from_label">${esc(item.name)}</a></div>`
         + `<div class="dive-popup-location">${esc(meta)}</div>`
+        + (entry.sp?.length ? `<div class="dive-popup-species" hidden></div>` : '')
         + (rows ? `<div class="dive-popup-properties">${rows}</div>` : '')
         + `</div>`;
     }
@@ -608,10 +610,21 @@
       }
     }
     function refreshOutline() {
-      const item = pointed || focused || (active && rowsOf(active).find(row => row.id === active.selected));
+      const item = pointed || focused || linked || (active && rowsOf(active).find(row => row.id === active.selected));
       if (item) drawOutline(item);
       else clearOutline();
       markActive();
+    }
+    // A dive-site popup's destination link outlines that destination while pointed at or focused.
+    function showArea(entry, lng) {
+      const shift = 360 * Math.round((lng - entry.x) / 360);
+      linked = { entry, lat: entry.y, lng: entry.x + shift };
+      refreshOutline();
+    }
+    function hideArea() {
+      if (!linked) return;
+      linked = null;
+      refreshOutline();
     }
     function showPopup(item, group, touch) {
       // The same label again leaves its popup as it is, as a dive-site marker does.
@@ -627,6 +640,7 @@
       pointed = focused = null;
       refreshOutline();
       bindPopupElement();
+      mountSpecies(preview);
       // Managed placement may still pan the map: place the card against the chrome now and again shortly.
       root.requestAnimationFrame?.(clearChrome);
       setTimeout(clearChrome, 450);
@@ -634,6 +648,23 @@
         previewed.add(item.id);
         root.DiveAtlasAnalytics?.track('ui_action', { kind: 'destination_label_preview', surface: touch ? 'touch' : 'click' });
       }
+    }
+    // The destination's species as the same photo block a dive site has, without a month line.
+    function mountSpecies(preview) {
+      const species = root.DiveAtlasPopupSpecies;
+      const slugs = preview.group.length ? null : preview.item.entry.sp;
+      if (!species) return;
+      if (!slugs?.length) { popup._diveAtlasSpecies = null; return; }
+      const language = lang();
+      species.mount(popup, {
+        key: `${preview.key}|${language}`,
+        peek: () => species.peekSlugs(slugs),
+        load: () => species.loadSlugs(slugs),
+        lang: language,
+        month: new Date().getMonth() + 1,
+        action: 'species_from_label',
+        sourceLabel: sourceLabel()
+      });
     }
     function hidePreview() {
       if (popup && map.hasLayer(popup)) map.closePopup(popup);
@@ -808,7 +839,7 @@
     }, true);
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && active) hidePreview(); });
 
-    return { sync, hide, hidePreview, obstacles };
+    return { sync, hide, hidePreview, obstacles, showArea, hideArea };
   }
 
   const api = { attach, placeLabels, attachUnplaced, layoutLabels, decodeHull, smooth, kmBetween, shortName, titleCase,

@@ -57,26 +57,19 @@
     }
     return parts.join(', ');
   }
-  // The destination row of a site popup: the rating row's linked anatomy, "Destination  <name> >".
-  function popupRow(entry, { lang }) {
+  // The destination in a site popup's location line: its name and the project chevron, linking to the guide.
+  function locationLink(entry, { lang }) {
     const t = text(lang);
-    const name = escapeHtml(entry.n);
-    return `<a class="dive-popup-rating" href="${escapeHtml(entry.href)}" data-ui-action="destination_from_popup" aria-label="${escapeHtml(t.open.replace('{name}', entry.n))}">`
-      + `<span class="dive-popup-property__label">${escapeHtml(t.destination)}</span><span class="dive-popup-rating__value">${name}</span></a>`;
+    return `<a class="dive-popup-location__destination" href="${escapeHtml(entry.href)}" data-ui-action="destination_from_popup" aria-label="${escapeHtml(t.open.replace('{name}', entry.n))}">`
+      + `<span>${escapeHtml(entry.n)}</span></a>`;
   }
-  // Best months and nearby species as property rows (same markup as "Depth recorded", "Environment").
-  // Each row appears only when its data exists; species are plain links, two at most, then "+N".
-  function propertyRows(entry, { lang, maxSpecies = 2, speciesAction = 'species_from_popup' }) {
-    const t = text(lang);
-    const row = (label, value) => `<div class="dive-popup-property"><span class="dive-popup-property__label">${escapeHtml(label)}</span><span class="dive-popup-property__value">${value}</span></div>`;
-    const all = entry.sp || [];
-    const species = all.slice(0, maxSpecies);
-    const more = all.length - species.length;
-    const links = species.map(slug => `<a href="/species/${escapeHtml(slug)}/" data-ui-action="${speciesAction}">${escapeHtml(speciesName(slug))}</a>`).join(' · ');
-    return (entry.m ? row(t.best, escapeHtml(monthRanges(entry.m, lang))) : '')
-      + (species.length ? row(t.species, `${links}${more > 0 ? ` <span class="dive-popup-property__label">+${more}</span>` : ''}`) : '');
+  // Best months as a property row of the destination's own popup, when known.
+  function propertyRows(entry, { lang }) {
+    if (!entry.m) return '';
+    return `<div class="dive-popup-property"><span class="dive-popup-property__label">${escapeHtml(text(lang).best)}</span>`
+      + `<span class="dive-popup-property__value">${escapeHtml(monthRanges(entry.m, lang))}</span></div>`;
   }
-  const api = { load, find, keyOf, normalize, text, monthRanges, popupRow, propertyRows, speciesName, escapeHtml };
+  const api = { load, find, keyOf, normalize, text, monthRanges, locationLink, propertyRows, escapeHtml };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.DiveAtlasDestinations = api;
 })(typeof window === 'object' ? window : globalThis);
