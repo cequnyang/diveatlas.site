@@ -132,3 +132,38 @@ test('a card link resolves its hero through the slug and site pieces', async () 
   assert.equal(await fresh.loadLink(`/dive-site.html?id=x-${sample.siteId}`, origin), photo);
   assert.equal(await fresh.loadLink('https://example.com/dive-sites/x/', origin), null);
 });
+
+test('per-site entry files hold exactly what the hero credit reads from the assignment list', () => {
+  buildReviewedPhotoData();
+  const assignments = JSON.parse(fs.readFileSync(path.join(root, 'assets/dive-sites/assignments.json'), 'utf8'));
+  const fields = ['role', 'label', 'creator', 'creator_links', 'source_page', 'licence', 'licence_url', 'alt', 'name', 'credit_context'];
+  const expected = new Map();
+  for (const entry of assignments) {
+    if (!expected.has(entry.site_id)) {
+      expected.set(entry.site_id, Object.fromEntries(fields.filter(key => key in entry).map(key => [key, entry[key]])));
+    }
+  }
+  const directory = path.join(root, 'assets/reviewed-photos/entry');
+  let count = 0;
+  for (const file of fs.readdirSync(directory)) {
+    const bytes = fs.readFileSync(path.join(directory, file));
+    assert.ok(require('node:zlib').gzipSync(bytes).length <= 40 * 1024, `${file} is over 40 KB gzipped`);
+    for (const [siteId, entry] of Object.entries(JSON.parse(bytes))) {
+      assert.equal(siteId.slice(0, 2), file.slice(0, 2), siteId);
+      assert.deepEqual(entry, expected.get(siteId), siteId);
+      count++;
+    }
+  }
+  assert.equal(count, expected.size);
+  // The hero component reads nothing from an entry that the files leave out.
+  const component = fs.readFileSync(path.join(root, 'js/dive-site-reviewed-images.js'), 'utf8');
+  for (const [, field] of component.matchAll(/\bentry\.([a-z_]+)/g)) assert.ok(fields.includes(field), field);
+});
+
+test('no browser script fetches the whole assignment list', () => {
+  for (const file of fs.readdirSync(path.join(root, 'js'), {recursive: true})) {
+    if (!String(file).endsWith('.js')) continue;
+    const text = fs.readFileSync(path.join(root, 'js', String(file)), 'utf8');
+    assert.ok(!/assignments\.json['"`?]/.test(text), String(file));
+  }
+});

@@ -60,7 +60,7 @@ test('Dolphins Reef shared pilot renders its exported photo without an assignmen
   await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({json:exported}));
   // Disable the old post-render enhancement: initial photo and linked credit
   // must come entirely from the record, even when assignments are unavailable.
-  await page.route('**/assets/dive-sites/assignments.json*', route => route.abort());
+  await page.route('**/assets/reviewed-photos/entry/*.json*', route => route.abort());
   await page.goto(`/dive-site.html?id=dolphins-reef-${id}`);
   const image = page.locator('.site-photo-gallery-main img');
   await expect(image).toHaveAttribute('src', exported.photo.src);
@@ -75,7 +75,7 @@ test('the hero photo credit uses the shared attribution pill and keeps its licen
   const photos = photoMetadata([id]);
   const exported = {...record(id, 'Dolphins Reef'), photo:photos[id]};
   await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({json:exported}));
-  await page.route('**/assets/dive-sites/assignments.json*', route => route.abort());
+  await page.route('**/assets/reviewed-photos/entry/*.json*', route => route.abort());
   await page.goto(`/dive-site.html?id=dolphins-reef-${id}`);
   const caption = page.locator('.site-photo-gallery-main figcaption.attribution-pill-host');
   const pill = caption.locator(':scope > details.attribution-pill');
@@ -104,7 +104,7 @@ test('catalog photos render initially on shared and static detail pages', async 
   const samples = [assignments[0], assignments.find(entry => entry.hide_context_label),
     assignments.find(entry => !entry.alt), assignments.find(entry => (entry.creator_links || []).length)];
   const photos = photoMetadata(samples.map(entry => entry.site_id));
-  await page.route('**/assets/dive-sites/assignments.json*', route => route.abort());
+  await page.route('**/assets/reviewed-photos/entry/*.json*', route => route.abort());
   const noScripts = await browser.newContext({javaScriptEnabled:false, viewport:page.viewportSize()});
   const staticPage = await noScripts.newPage();
   // Like the scripted page (see beforeEach): no remote requests except the
@@ -174,6 +174,8 @@ test('detail scrollbar starts below the header without reserving a header gutter
   await page.goto(`/dive-site.html?id=${FIRST}`);
   await expect(page.locator('.shared-site-header')).toBeVisible();
   await expect(page.locator('.detail-scroll-rail')).toBeAttached();
+  // Recommendations follow the rating; the page is measured once they are in.
+  await page.waitForFunction(() => window.DiveAtlasRecommendationsReady);
   // Ensure both a narrow and a wide viewport have real overflow to exercise.
   await page.locator('#detailPage').evaluate(node => { node.style.minHeight = '2400px'; });
   for (const width of [390, 1280]) {
@@ -470,6 +472,8 @@ test('Malpelo cinematic pilot opens a full-page explorer with the thumbnail card
   const panel = page.locator('#cinematicRecommendations');
   const trigger = page.getByRole('button', { name:/^Keep exploring/ });
   await expect(panel).not.toBeVisible();
+  // The explorer is built once the recommendations arrive, after the rating.
+  await expect(trigger.locator('.cinematic-pilot__stack > *')).toHaveCount(3);
   const previews = await trigger.locator('.cinematic-pilot__stack img').evaluateAll(images => images.map(image => image.getAttribute('src')));
   await trigger.click();
   await expect(panel).toBeVisible();
