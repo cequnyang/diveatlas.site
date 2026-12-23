@@ -1796,6 +1796,13 @@ for (const kind of ['static', 'live']) {
   test(`source notes open from the (i) button on the ${kind} page`, async ({ page, isMobile }) => {
     const id = '8384c222-a513-4b51-bd1b-48f33e8e5509';
     await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record(id, 'South Kri') }));
+    // The build adds these two scripts to the committed pages.
+    if (kind === 'static') await page.route('**/dive-sites/south-kri/', async route => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body:(await response.text()).replace('</body>',
+        '<script src="/js/site-tides.js" defer></script><script src="/js/site-airports.js" defer></script></body>') });
+    });
+    await page.route('**/js/tides/runtime.js', route => route.fulfill({ contentType:'text/javascript', body:TIDE_RUNTIME_STUB }));
     await page.goto(kind === 'static' ? '/dive-sites/south-kri/' : `/dive-site.html?id=${id}`);
     const button = speciesSection(page).locator('h2 + .info-button');
     const note = speciesSection(page).locator('.site-species-sources');
@@ -1803,6 +1810,26 @@ for (const kind of ['static', 'live']) {
     const body = page.locator('.record-evidence-body');
     await expect(button).toHaveAttribute('aria-label', 'About these marine life records');
     await expect(note).toBeHidden();
+    // Each button is centred on the last line of its heading, wrapped or not.
+    await expect(page.locator('.site-airports h2 + .info-button')).toBeVisible();
+    const offCentre = () => page.evaluate(() => [...document.querySelectorAll('main :is(h2, h3) + .info-button')]
+      .filter(node => node.getClientRects().length).map(node => {
+        const range = document.createRange();
+        range.selectNodeContents(node.previousElementSibling);
+        const line = [...range.getClientRects()].filter(rect => rect.width).pop(), own = node.getBoundingClientRect();
+        return [node.previousElementSibling.textContent, Math.abs(own.top + own.height / 2 - line.top - line.height / 2) <= 1,
+          own.left >= line.right && own.right <= document.documentElement.clientWidth];
+      }).filter(([, centred, beside]) => !centred || !beside));
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height:900 });
+      for (const language of ['de', 'zh', 'en']) {
+        await changeLanguage(page, language);
+        await expect.poll(offCentre).toEqual([]);
+      }
+    }
+    await page.addStyleTag({ content:'main h2 { max-width: 130px; }' });
+    await expect.poll(offCentre).toEqual([]);
+    await page.reload();
     await expect(speciesSection(page).locator('.site-species-note')).toBeVisible();
 
     await button.click();
@@ -1916,5 +1943,18 @@ for (const kind of ['static', 'live']) {
     await expect(page.locator('.info-button')).toHaveCount(0);
     await expect(page.locator('.site-tides__source')).toBeVisible();
     await expect(page.locator('.record-evidence')).toBeVisible();
+  });
+}
+
+for (const kind of ['static', 'live']) {
+  test(`the ${kind} page keeps its source notes readable without the popover module`, async ({ page }) => {
+    const id = '8384c222-a513-4b51-bd1b-48f33e8e5509';
+    await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record(id, 'South Kri') }));
+    await page.route('**/js/info-popover.js*', route => route.abort());
+    await page.goto(kind === 'static' ? '/dive-sites/south-kri/' : `/dive-site.html?id=${id}`);
+    await expect(page.locator('html')).toHaveClass(/info-notes-plain/);
+    await expect(speciesSection(page).locator('.site-species-sources')).toBeVisible();
+    await expect(page.locator('.source-section')).toBeVisible();
+    await expect(page.locator('.info-button')).toHaveCount(0);
   });
 }

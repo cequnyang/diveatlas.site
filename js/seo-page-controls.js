@@ -582,7 +582,9 @@ reviewedPhotos.then(({reviewedPhoto}) => {
 })();
 
 // Shared detail pages load these controls after DOMContentLoaded.
-const refreshRecordEvidence = () => import('/js/dive-site-record-evidence.js?v=6').then(module => module.enhanceRecordedEvidence());
+const refreshRecordEvidence = () => import('/js/dive-site-record-evidence.js?v=6').then(module => module.enhanceRecordedEvidence())
+  // Without it, or the popover module it loads, every note stays readable.
+  .catch(() => document.documentElement.classList.add('info-notes-plain'));
 if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', refreshRecordEvidence, { once:true });
 else refreshRecordEvidence();
 

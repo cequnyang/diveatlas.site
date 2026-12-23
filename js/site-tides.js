@@ -380,8 +380,12 @@
   // Requested when the script starts; the section waits until it applies.
   let styles = null;
   function ensureStyles() {
-    styles ||= import('/js/info-popover.js?v=1')
-      .then(module => module.sectionStyles(STYLE_URL)).catch(() => {});
+    // Without the popover module the source notes stay as text in the page.
+    styles ||= Promise.all([
+      import('/js/section-styles.js?v=1').then(module => module.loadStylesheet(STYLE_URL)).catch(() => {}),
+      import('/js/info-popover.js?v=1').then(module => module.watchInfoNotes())
+        .catch(() => document.documentElement.classList.add('info-notes-plain'))
+    ]);
     return styles;
   }
 

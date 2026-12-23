@@ -196,18 +196,39 @@ function nameButtons(event) {
   });
 }
 
-// A disclosure's button stays outside its summary, on the label's line.
-function beside(button, label) {
-  if (!label) return;
+// The button is placed out of flow, so the heading keeps its own box: centred
+// on the heading's last line of text, or beside a disclosure's summary.
+const ROOM = 30;
+function beside(button, label, lines) {
   const set = () => {
-    button.style.left = `${label.offsetLeft + label.offsetWidth}px`;
-    button.style.top = `${label.offsetTop + (label.offsetHeight - button.offsetHeight) / 2}px`;
+    const parent = button.offsetParent;
+    if (!parent) return;
+    const measure = () => {
+      if (!lines) return label.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      return [...range.getClientRects()].filter(rect => rect.width).pop();
+    };
+    if (lines) label.style.paddingInlineEnd = '';
+    let line = measure();
+    if (!line) return;
+    // A line that fills its row wraps sooner to leave room for the button.
+    const around = button.parentElement;
+    const edge = around.getBoundingClientRect().right - parseFloat(getComputedStyle(around).paddingRight);
+    if (lines && line.right + ROOM > edge) {
+      label.style.paddingInlineEnd = `${ROOM}px`;
+      line = measure();
+    }
+    const origin = parent.getBoundingClientRect();
+    button.style.left = `${line.right - origin.left - parent.clientLeft + 6}px`;
+    button.style.top = `${line.top + line.height / 2 - origin.top - parent.clientTop - button.offsetHeight / 2}px`;
   };
   if ('ResizeObserver' in window) {
     const observer = new ResizeObserver(set);
-    observer.observe(label);
-    observer.observe(label.closest('section'));
+    for (const node of [label, button.parentElement, button.closest('section')]) observer.observe(node);
   }
+  new MutationObserver(set).observe(label, { childList:true, characterData:true, subtree:true });
+  document.fonts?.ready.then(set);
   set();
 }
 
@@ -220,7 +241,8 @@ function enhance(content) {
   button.dataset.infoName = content.dataset.info;
   button.setAttribute('data-i18n-ignore', '');
   anchor.after(button);
-  if (content.dataset.infoBeside) beside(button, section.querySelector(content.dataset.infoBeside));
+  const summary = content.dataset.infoBeside && section.querySelector(content.dataset.infoBeside);
+  beside(button, summary || anchor, !summary);
   attachInfoPopover(button, content);
   nameButtons();
 }
@@ -231,9 +253,6 @@ export function watchInfoNotes() {
   watching ||= styles.then(loaded => { if (loaded) watch(); return loaded; });
   return watching;
 }
-
-/** What a section built in the browser waits for before it is inserted. */
-export const sectionStyles = href => Promise.all([loadStylesheet(href), watchInfoNotes()]);
 
 function watch() {
   const scan = () => document.querySelectorAll('main [data-info]:not(.info-popover)').forEach(enhance);
