@@ -99,7 +99,7 @@ reviewedPhotos.then(({reviewedPhoto}) => {
   if (document.body.classList.contains('seo-site-detail-layout') && !window.DiveAtlasSiteSpecies
       && !document.querySelector('script[src*="/js/site-species.js"]')) {
     const script = document.createElement('script');
-    script.src = '/js/site-species.js?v=5';
+    script.src = '/js/site-species.js?v=6';
     document.head.append(script);
   }
   const originalName = document.querySelector('[data-seo-site-name]')?.textContent || '';
@@ -582,7 +582,7 @@ reviewedPhotos.then(({reviewedPhoto}) => {
 })();
 
 // Shared detail pages load these controls after DOMContentLoaded.
-const refreshRecordEvidence = () => import('/js/dive-site-record-evidence.js?v=6').then(module => module.enhanceRecordedEvidence())
+const refreshRecordEvidence = () => import('/js/dive-site-record-evidence.js?v=7').then(module => module.enhanceRecordedEvidence())
   // Without it, or the popover module it loads, every note stays readable.
   .catch(() => document.documentElement.classList.add('info-notes-plain'));
 if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', refreshRecordEvidence, { once:true });
