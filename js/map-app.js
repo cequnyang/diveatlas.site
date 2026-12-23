@@ -16301,7 +16301,7 @@ function closeShareDialog() {
     destinationLabelsRequested = true;
     // Wait for an idle moment so the first map data is not kept waiting.
     const idle = window.requestIdleCallback?.bind(window) || (callback => setTimeout(callback, 1200));
-    new Promise(resolve => idle(resolve, { timeout: 3000 })).then(() => import('./destination-labels.js?v=19')).then(() => {
+    new Promise(resolve => idle(resolve, { timeout: 3000 })).then(() => import('./destination-labels.js?v=20')).then(() => {
       destinationLabels = window.DiveAtlasDestinationLabels.attach({
         map, L,
         visible: () => layerVisibility.dive && map.hasLayer(diveSiteLayer),
@@ -19456,6 +19456,8 @@ function closeShareDialog() {
       return environmentalViewController.activeView === 'currents' && layerVisibility.currents;
     }
     if (layerKey === 'depthInspection') return true;
+    // A destination label's popup belongs to the dive-site layer the labels come with.
+    if (layerKey === 'destination') return layerVisibility.dive;
     if (!layerKey || !(layerKey in layerVisibility)) return false;
     if (!layerVisibility[layerKey]) return false;
 

@@ -17,8 +17,17 @@ const setView = (page, lat, lng, zoom) =>
 const labels = page => page.locator('.destination-map-label__text');
 // The destination's popup: the dive-site popup's container (a bottom sheet on phones).
 const card = page => page.locator('.leaflet-popup.destination-popup-container');
-// Its guide button (one destination) or its first row's guide link (a list).
-const guideButton = (page, href) => card(page).locator(`.destination-popup-open[href="${href}"], .destination-popup-row__link[href="${href}"]`).first();
+// The link to the guide: the name in a destination's popup, or its row in a list.
+const guideLink = (page, href) => card(page).locator(`.dive-popup-detail-link[href="${href}"], .destination-popup-row__link[href="${href}"]`).first();
+const labelLink = (page, href) => page.locator(`.destination-map-label__text[href="${href}"]`);
+const urlEnd = href => new RegExp(`${href.replace(/\//g, '\\/')}$`);
+// Records what the labels report to analytics through its public track().
+const recordAnalytics = page => page.evaluate(() => {
+  window.__events = [];
+  const real = window.DiveAtlasAnalytics;
+  window.DiveAtlasAnalytics = { ...real, track: (name, props) => window.__events.push(props.kind) };
+});
+const events = page => page.evaluate(() => window.__events);
 const sitePopups = page => page.locator('.leaflet-popup:not(.destination-popup-container)');
 const outline = page => page.locator('.destination-area-outline');
 // Wait for the popup (on phones, a sheet that slides in) to stop moving.
@@ -89,7 +98,10 @@ test('a label is a dot on its destination and a small name beside it, clear of m
   const label = await target(page);
   const link = labels(page).nth(label.index);
   await expect(link.locator('.destination-map-label__name')).toHaveText(label.name);
-  await expect(link).toHaveAttribute('data-ui-action', 'destination_from_label');
+  // A label opens a popup: it is announced as its name, and a plain click is not counted as a visit.
+  await expect(link).toHaveAttribute('aria-haspopup', 'dialog');
+  await expect(link).not.toHaveAttribute('aria-label', /.*/);
+  await expect(link).not.toHaveAttribute('data-ui-action', /.*/);
   // The name is one line (11px on phones, 12px otherwise), well under a cluster marker (37px+), in a hit area of 24px or more.
   const nameBox = await link.locator('.destination-map-label__name').boundingBox();
   expect(nameBox.height).toBeLessThanOrEqual(isMobile ? 11.5 : 12.5);
@@ -155,73 +167,206 @@ test('a dot sits on its destination: the label icon is a point at the destinatio
   expect(before.width).toBeLessThanOrEqual(7.5);
 });
 
-test('a label opens its destination guide (on touch, with a second tap)', async ({ page, isMobile }) => {
+test('a click or tap on a label opens its popup without navigating; the name in it opens the guide', async ({ page, isMobile }) => {
   await openMap(page, VIEW);
   const label = await target(page, { plain:true });
-  if (isMobile) {
-    await page.touchscreen.tap(label.x, label.y);
-    await expect(card(page)).toBeVisible();
-    // The sheet moves the map: the same label, wherever it is now (a second tap on it opens the guide).
-    await cardSettled(page);
-    await page.locator(`.destination-map-label__text[href="${label.href}"]`).tap({ force:true });
-  } else {
-    await page.locator(`.destination-map-label__text[href="${label.href}"]`).click();
-  }
-  await expect(page).toHaveURL(new RegExp(`${label.href.replace(/\//g, '\\/')}$`));
-});
-
-test('hovering or focusing a label outlines its area and shows a preview card', { tag:'@desktop-only' }, async ({ page }) => {
-  await openMap(page, VIEW);
-  const label = await target(page, { plain:true });
-  const link = labels(page).nth(label.index);
-  await page.locator(`.destination-map-label__text[href="${label.href}"]`).hover();
-  await expect(outline(page)).toHaveCount(1);
-  await expect(card(page)).toBeVisible();
-  await expect(card(page)).toContainText(label.name);
-  await expect(card(page)).toHaveClass(/dive-site-popup/);
-  await expect(guideButton(page, label.href)).toBeVisible();
-  // At most one label is marked selected (the popup can pan the map, and a label that no longer fits then goes).
-  expect(await page.locator('.destination-map-label.is-active').count()).toBeLessThanOrEqual(1);
-  // The card is hoverable: moving onto it keeps it open.
-  await card(page).hover();
-  await page.waitForTimeout(500);
-  await expect(card(page)).toBeVisible();
-  // Leaving both hides them after a short delay.
-  await page.mouse.move(700, 790);
-  await expect(card(page)).toBeHidden();
-  await expect(outline(page)).toHaveCount(0);
-  // Keyboard focus shows the same preview, and Esc closes it.
-  await link.focus();
-  await page.keyboard.press('Shift+Tab');
-  await page.keyboard.press('Tab');
-  await expect(card(page)).toBeVisible();
-  await expect(outline(page)).toHaveCount(1);
-  await page.keyboard.press('Escape');
-  await expect(card(page)).toBeHidden();
-  await expect(outline(page)).toHaveCount(0);
-});
-
-test('a first tap previews without navigating; a map tap dismisses; the card button opens the guide', { tag:'@mobile-only' }, async ({ page }) => {
-  await openMap(page, VIEW);
-  const label = await target(page, { plain:true });
-  await page.touchscreen.tap(label.x, label.y);
+  await recordAnalytics(page);
+  if (isMobile) await page.touchscreen.tap(label.x, label.y);
+  else await page.mouse.click(label.x, label.y);
   await expect(card(page)).toBeVisible();
   await expect(outline(page)).toHaveCount(1);
   await expect(sitePopups(page)).toHaveCount(0);
   expect(new URL(page.url()).pathname).toBe('/');
-  // A tap on open map dismisses it.
+  expect(await events(page)).toEqual(['destination_label_preview']);
   await cardSettled(page);
+  // The same label again leaves the popup as it is, as a dive-site marker does.
+  const again = labelLink(page, label.href);
+  if (await again.count()) {
+    if (isMobile) await again.tap({ force:true });
+    else await again.click({ force:true });
+    await page.waitForTimeout(500);
+    await expect(card(page)).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe('/');
+  }
+  // No separate button, divider or space after it: the popup ends with its rows.
+  await expect(card(page).locator('.destination-popup-open')).toHaveCount(0);
+  await expect(card(page)).not.toContainText('Open guide');
+  expect(await card(page).evaluate(element => element.querySelector('.destination-popup').lastElementChild.className)).toMatch(/dive-popup-(properties|location)/);
+  const name = card(page).locator('.bio-popup-title .dive-popup-detail-link');
+  await expect(name).toHaveAttribute('href', label.href);
+  await expect(name).toHaveAttribute('data-ui-action', 'destination_from_label');
+  await expect(name).not.toHaveAttribute('target', /.*/);
+  if (isMobile) {
+    // A touch target of at least 44px, which takes no room in the layout.
+    const reach = await name.evaluate(element => {
+      const box = element.getBoundingClientRect();
+      const x = box.left + box.width / 2, middle = box.top + box.height / 2;
+      return { height:box.height, hits:[-21, 21].map(dy => document.elementFromPoint(x, middle + dy) === element) };
+    });
+    expect(reach.height).toBeLessThan(40);
+    expect(reach.hits).toEqual([true, true]);
+    await name.tap();
+  } else await name.click();
+  await expect(page).toHaveURL(urlEnd(label.href));
+});
+
+test('hovering a label only outlines its area', { tag:'@desktop-only' }, async ({ page }) => {
+  await openMap(page, VIEW);
+  const label = await target(page, { plain:true });
+  await recordAnalytics(page);
+  await page.mouse.move(label.x, label.y);
+  await expect(outline(page)).toHaveCount(1);
+  await expect(page.locator('.destination-map-label.is-active')).toHaveCount(1);
+  await page.waitForTimeout(700);
+  await expect(card(page)).toHaveCount(0);
+  expect(await events(page)).toEqual([]);
+  await page.mouse.move(700, 790);
+  await expect(outline(page)).toHaveCount(0);
+  await expect(page.locator('.destination-map-label.is-active')).toHaveCount(0);
+});
+
+test('keyboard focus only outlines; Enter opens the popup and Escape closes it', { tag:'@desktop-only' }, async ({ page }) => {
+  await openMap(page, VIEW);
+  const label = await target(page, { plain:true });
+  const link = labelLink(page, label.href);
+  await link.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(outline(page)).toHaveCount(1);
+  await expect(card(page)).toHaveCount(0);
+  await page.keyboard.press('Enter');
+  await expect(card(page)).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe('/');
+  await page.keyboard.press('Escape');
+  await expect(card(page)).toBeHidden();
+});
+
+test('the popup stays until its close button, Escape, a map click or another popup', { tag:'@desktop-only' }, async ({ page }) => {
+  await openMap(page, VIEW);
+  const label = await target(page, { plain:true });
+  const open = async () => {
+    await page.mouse.move(700, 790);
+    const found = await target(page, { plain:true });
+    await page.mouse.click(found.x, found.y);
+    await expect(card(page)).toBeVisible();
+    await cardSettled(page);
+  };
+  await open();
+  // Leaving the label and the card, and dragging the map a little, keep it and its outline.
+  await page.mouse.move(700, 790);
+  await page.waitForTimeout(800);
+  await expect(card(page)).toBeVisible();
+  await expect(outline(page)).toHaveCount(1);
   const empty = await emptyMapPoint(page);
-  await page.touchscreen.tap(empty.x, empty.y);
+  await page.mouse.move(empty.x, empty.y);
+  await page.mouse.down();
+  await page.mouse.move(empty.x + 30, empty.y - 10, { steps:5 });
+  await page.mouse.up();
+  await page.waitForTimeout(800);
+  await expect(card(page)).toBeVisible();
+  await card(page).locator('.leaflet-popup-close-button').click();
   await expect(card(page)).toBeHidden();
   await expect(outline(page)).toHaveCount(0);
-  // The sheet and its map pan are done: show it again and open the guide from the card.
-  const again = await target(page, { plain:true });
-  await page.touchscreen.tap(again.x, again.y);
-  await expect(card(page)).toBeVisible();
-  await guideButton(page, again.href).tap();
-  await expect(page).toHaveURL(new RegExp(`${again.href.replace(/\//g, '\\/')}$`));
+  await open();
+  await page.keyboard.press('Escape');
+  await expect(card(page)).toBeHidden();
+  await expect(outline(page)).toHaveCount(0);
+  await open();
+  const spot = await emptyMapPoint(page);
+  await page.mouse.click(spot.x, spot.y);
+  await expect(card(page)).toBeHidden();
+  await expect(outline(page)).toHaveCount(0);
+  await open();
+  await page.evaluate(() => {
+    const { map, addDiveSite } = window.__DIVEATLAS_TEST__;
+    const centre = map.getCenter();
+    addDiveSite(centre.lat, centre.lng, 'another-popup').openPopup();
+  });
+  await expect(card(page)).toBeHidden();
+  await expect(sitePopups(page).first()).toBeVisible();
+  expect(label.href).toBeTruthy();
 });
+
+test('with a popup open, hovering another label shows its outline for the moment', { tag:'@desktop-only' }, async ({ page }) => {
+  await openMap(page, VIEW);
+  const first = await target(page, { plain:true });
+  await page.mouse.click(first.x, first.y);
+  await expect(card(page)).toBeVisible();
+  await cardSettled(page);
+  const shape = () => outline(page).evaluate(element => element.getAttribute('d'));
+  const own = await shape();
+  const title = await card(page).locator('.bio-popup-title').textContent();
+  // Another label nothing covers.
+  const other = await page.evaluate(href => [...document.querySelectorAll('.destination-map-label__text')].map(a => {
+    const box = a.getBoundingClientRect();
+    return { href:a.getAttribute('href'), x:box.left + box.width / 2, y:box.top + box.height / 2, a };
+  }).filter(l => l.href !== href && document.elementFromPoint(l.x, l.y)?.closest('a') === l.a).map(({ x, y }) => ({ x, y }))[0], first.href);
+  expect(other).toBeTruthy();
+  await page.mouse.move(other.x, other.y);
+  await expect.poll(shape).not.toBe(own);
+  await expect(outline(page)).toHaveCount(1);
+  await expect(card(page).locator('.bio-popup-title')).toHaveText(title);
+  await page.mouse.move(700, 790);
+  await expect.poll(shape).toBe(own);
+});
+
+test('modified clicks keep the label a real link; a drag from it opens nothing', { tag:'@desktop-only' }, async ({ page, context }) => {
+  await openMap(page, VIEW);
+  const label = await target(page, { plain:true });
+  await recordAnalytics(page);
+  const before = await page.evaluate(() => window.__DIVEATLAS_TEST__.map.getCenter().lng);
+  await page.mouse.move(label.x, label.y);
+  await page.mouse.down();
+  await page.mouse.move(label.x + 90, label.y + 20, { steps:8 });
+  await page.mouse.up();
+  await expect.poll(() => page.evaluate(() => window.__DIVEATLAS_TEST__.map.getCenter().lng)).not.toBe(before);
+  await page.waitForTimeout(500);
+  await expect(card(page)).toHaveCount(0);
+  expect(new URL(page.url()).pathname).toBe('/');
+  const moved = await target(page, { plain:true });
+  const opened = context.waitForEvent('page');
+  await labelLink(page, moved.href).click({ modifiers:['ControlOrMeta'] });
+  const tab = await opened;
+  await expect(tab).toHaveURL(urlEnd(moved.href));
+  await tab.close();
+  await expect(card(page)).toHaveCount(0);
+  expect(await events(page)).toEqual(['destination_from_label']);
+});
+
+for (const theme of ['light', 'dark']) {
+  test(`the popup name looks and reacts like a dive-site popup's title link (${theme})`, async ({ page, isMobile }) => {
+    await openMap(page, VIEW);
+    await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+    const label = await target(page, { plain:true });
+    if (isMobile) await page.touchscreen.tap(label.x, label.y);
+    else await page.mouse.click(label.x, label.y);
+    await expect(card(page)).toBeVisible();
+    await cardSettled(page);
+    const style = async (popup) => {
+      const link = popup.locator('.bio-popup-title .dive-popup-detail-link');
+      const read = () => link.evaluate(element => {
+        const css = getComputedStyle(element);
+        return [css.color, css.fontFamily, css.fontSize, css.fontWeight, css.letterSpacing, css.textDecorationLine, css.outlineStyle, css.outlineWidth];
+      });
+      if (!isMobile) await link.hover();
+      const hover = await read();
+      if (!isMobile) await page.keyboard.press('Shift');
+      await link.evaluate(element => element.focus({ focusVisible:true }));
+      return { hover, focus:await read(), wrapper:await popup.locator('.leaflet-popup-content').evaluate(element => getComputedStyle(element).marginBottom) };
+    };
+    const destination = await style(card(page));
+    await page.evaluate(() => {
+      const { map, addDiveSite } = window.__DIVEATLAS_TEST__;
+      map.closePopup();
+      const centre = map.getCenter();
+      addDiveSite(centre.lat, centre.lng, 'title-link').openPopup();
+    });
+    const site = sitePopups(page).last();
+    await expect(site.locator('.bio-popup-title .dive-popup-detail-link')).toBeVisible();
+    await page.waitForTimeout(1500);
+    expect(await style(site)).toEqual(destination);
+  });
+}
 
 test('site markers and clusters still take taps while a preview is open', async ({ page, isMobile }) => {
   await openMap(page, VIEW);
@@ -237,7 +382,7 @@ test('site markers and clusters still take taps while a preview is open', async 
   }, { intervals:[1000], timeout:20_000 }).toBe(true);
   const label = await target(page, { plain:true });
   if (isMobile) await page.touchscreen.tap(label.x, label.y);
-  else await page.mouse.move(label.x, label.y);
+  else await page.mouse.click(label.x, label.y);
   await expect(card(page)).toBeVisible();
   await cardSettled(page);
   // A marker the card does not cover, then a real tap on it (Playwright checks the marker itself takes it).
@@ -256,9 +401,10 @@ test('site markers and clusters still take taps while a preview is open', async 
   const zoom = await page.evaluate(() => window.__DIVEATLAS_TEST__.map.getZoom());
   if (isMobile) await marker.tap();
   else await marker.click();
-  await expect(card(page)).toBeHidden();
+  // The marker takes the tap: it zooms in, or its own popup replaces the destination's.
   await expect.poll(async () => page.evaluate(start => window.__DIVEATLAS_TEST__.map.getZoom() !== start
     || Boolean(document.querySelector('.leaflet-popup:not(.destination-popup-container)')), zoom)).toBe(true);
+  if (await sitePopups(page).count()) await expect(card(page)).toBeHidden();
 });
 
 test('labels follow the dive-site layer toggle', { tag:'@desktop-only' }, async ({ page }) => {
@@ -282,7 +428,7 @@ test('in a dense view a label gathers its neighbours as "+N" and lists them', as
   expect(Number((await label.locator('.destination-map-label__more').textContent()).replace(/\D/g, ''))).toBeGreaterThan(0);
   const href = found.href;
   if (isMobile) await page.touchscreen.tap(found.x, found.y);
-  else await page.mouse.move(found.x, found.y);
+  else await page.mouse.click(found.x, found.y);
   const rows = card(page).locator('.destination-popup-row');
   // The list holds the label's own destination and each gathered one: N + 1 rows for "+N".
   await expect(rows.first()).toBeVisible();
@@ -352,55 +498,27 @@ test('a destination under a cluster has no dot: its name stands 4px outside the 
   expect(await labels(page).count()).toBeLessThanOrEqual(isMobile ? 5 : 10);
 });
 
-// The welcome card holds buttons the preview card (a sheet, stacked above it) would cover: while the
-// card shows, pointing at a label opens no preview; a preview open from hover closes when the card appears.
+// The welcome card holds buttons a popup could cover: hovering opens none, and a clicked
+// label's card keeps clear of it.
 const welcome = page => page.locator('#mapWelcome');
-const showWelcome = page => page.evaluate(() => document.getElementById('bioLegendWelcome').click());
-// Move the mouse onto a label that nothing covers, again if the labels were laid out anew meanwhile.
-async function pointAtLabel(page) {
-  await expect.poll(async () => {
-    const found = await target(page);
-    await page.mouse.move(found.x - 40, found.y - 40);
-    await page.mouse.move(found.x, found.y, { steps:6 });
-    return page.evaluate(() => [...document.querySelectorAll('.destination-map-label__text')].some(element => element.matches(':hover')));
-  }, { timeout:20_000 }).toBe(true);
-}
 
-test('while the welcome card shows, pointing at a label opens no preview; it works again once the card closes', async ({ page }) => {
+test('while the welcome card shows, a clicked label\'s popup does not cover it', { tag:'@desktop-only' }, async ({ page }) => {
   // A first visit: the welcome card is up over the map, which starts where the visitor's IP is (Washington state here).
   await page.route(/https:\/\/ipwho\.is\//, route => route.fulfill({ json:{ success:true, latitude:47.23, longitude:-119.85, country_code:'US' } }));
   await page.route(/https:\/\/ipinfo\.io\//, route => route.abort());
   await page.goto('/?__diveatlas_test=1');
   await expect(welcome(page)).toBeVisible();
   await expect(labels(page).first()).toBeVisible({ timeout:20_000 });
-  // A preview card that is only open for an instant (a phone's sheet closes as the pointer leaves the label) still counts.
-  await page.evaluate(() => {
-    window.__previewSeen = false;
-    new MutationObserver(() => { if (document.querySelector('.destination-popup-container')) window.__previewSeen = true; }).observe(document.body, { childList:true, subtree:true });
-  });
-  await pointAtLabel(page);
-  // Well past the hover delay.
-  await page.waitForTimeout(700);
-  expect(await page.evaluate(() => window.__previewSeen)).toBe(false);
+  const label = await target(page);
+  await page.mouse.move(label.x, label.y);
+  await expect(outline(page)).toHaveCount(1);
   await expect(card(page)).toHaveCount(0);
-  await expect(outline(page)).toHaveCount(0);
-  // Closing the card brings hover back, without a reload.
-  // (Closing it by its button also reopens the Layers panel over a phone's map: hide it as the app does.)
-  await page.evaluate(() => { document.getElementById('mapWelcome').hidden = true; });
-  await expect(welcome(page)).toBeHidden();
-  await expect.poll(async () => {
-    await pointAtLabel(page);
-    return card(page).isVisible();
-  }, { timeout:20_000 }).toBe(true);
-});
-
-test('a hover preview that is open closes when the welcome card appears', async ({ page }) => {
-  await openMap(page, VIEW);
-  await expect(labels(page).first()).toBeVisible({ timeout:20_000 });
-  await pointAtLabel(page);
+  await page.mouse.click(label.x, label.y);
   await expect(card(page)).toBeVisible();
-  await showWelcome(page);
-  await expect(welcome(page)).toBeVisible();
-  await expect(card(page)).toHaveCount(0);
-  await expect(outline(page)).toHaveCount(0);
+  await cardSettled(page);
+  await expect.poll(() => page.evaluate(() => {
+    const a = document.querySelector('.leaflet-popup.destination-popup-container').getBoundingClientRect();
+    const b = document.getElementById('mapWelcome').getBoundingClientRect();
+    return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  })).toBe(false);
 });
