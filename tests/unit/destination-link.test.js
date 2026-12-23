@@ -79,7 +79,9 @@ test('popup row is the linked rating row; property rows list months and at most 
 test('all page languages have every string', () => {
   for (const lang of ['en', 'zh', 'zh-TW', 'ja', 'fr', 'de', 'es', 'it', 'pt', 'ru', 'ko', 'nl', 'sv', 'no', 'id']) {
     const t = links.text(lang);
-    for (const key of ['guide', 'open', 'destination', 'species', 'best', 'labelLine', 'count', 'openGuide', 'places']) assert.ok(t[key], `${lang}.${key}`);
+    for (const key of ['guide', 'open', 'destination', 'species', 'best', 'labelLine', 'count', 'places']) assert.ok(t[key], `${lang}.${key}`);
+    // The destination popup links to the guide by its name: there is no separate button text.
+    assert.equal(t.openGuide, undefined, lang);
     assert.ok(t.open.includes('{name}'), lang);
     assert.ok(t.labelLine.includes('{count}') && t.count.includes('{count}'), lang);
     assert.notEqual(links.text('xx'), undefined);

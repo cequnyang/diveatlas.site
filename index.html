@@ -1621,10 +1621,10 @@
     }
     .dive-popup-location { position:relative; margin:0 0 4px; color:var(--muted); font-size:10px; line-height:1.2; }
     .dive-popup-rating { display:flex; box-sizing:border-box; width:100%; min-height:44px; align-items:center; justify-content:space-between; gap:10px; margin:0 0 5px; padding:5px 8px; border:0; border-top:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft); border-radius:6px; background:transparent; color:var(--muted); font:inherit; font-size:10px; line-height:1.25; text-align:left; cursor:pointer; transition:background-color .12s ease; }
-    .dive-popup-rating::after, .dive-search-result-guide::after, .destination-popup-row__link::after, .destination-popup-open::after, .map-welcome-guide::after { content:''; flex:0 0 7px; width:7px; height:7px; margin-left:2px; border-top:2px solid var(--muted); border-right:2px solid var(--muted); transform:rotate(45deg); }
+    .dive-popup-rating::after, .dive-search-result-guide::after, .destination-popup-row__link::after, .map-welcome-guide::after { content:''; flex:0 0 7px; width:7px; height:7px; margin-left:2px; border-top:2px solid var(--muted); border-right:2px solid var(--muted); transform:rotate(45deg); }
     .dive-popup-rating:hover, .dive-popup-rating:active { background:var(--panel-soft); }
     .dive-popup-rating:focus-visible { outline:2px solid var(--layers-focus-ring); outline-offset:2px; }
-    [dir="rtl"] .dive-search-result-guide::after, [dir="rtl"] .destination-popup-row__link::after, [dir="rtl"] .destination-popup-open::after, [dir="rtl"] .map-welcome-guide::after, [dir="rtl"] .dive-popup-rating::after, [dir="rtl"] .dive-experience-metric-row--linked::after { transform:rotate(225deg); }
+    [dir="rtl"] .dive-search-result-guide::after, [dir="rtl"] .destination-popup-row__link::after, [dir="rtl"] .map-welcome-guide::after, [dir="rtl"] .dive-popup-rating::after, [dir="rtl"] .dive-experience-metric-row--linked::after { transform:rotate(225deg); }
     .dive-popup-rating__label { display:inline-flex; align-items:center; min-width:0; color:var(--text); font-size:14px; font-weight:750; white-space:nowrap; vertical-align: 0.3em;}
     .dive-popup-rating__label .dive-brand-rating-logo { height:1.573em; width:auto; margin:0; }
     .dive-popup-rating__value { margin-left:auto; color:var(--text); font-size:11px; font-weight:700; text-align:right; white-space:nowrap; }
@@ -1681,8 +1681,14 @@
        It has no site to share or save, so the popup share button stays off. */
     .destination-popup-container .diveatlas-sheet-share-button { display:none !important; }
     .destination-popup .dive-popup-location { margin:0 0 6px; }
-    .destination-popup-open { display:flex; box-sizing:border-box; width:100%; min-height:40px; align-items:center; justify-content:space-between; gap:10px; margin:2px 0 0; padding:5px 8px; border-top:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft); border-radius:6px; color:var(--text); font-size:12px; font-weight:600; line-height:1.25; text-decoration:none; transition:background-color .12s ease; }
-    .destination-popup-open:focus-visible { outline:2px solid var(--layers-focus-ring, var(--primary)); outline-offset:2px; }
+    .destination-popup .dive-popup-location:last-child { margin-bottom:0; }
+    /* The linked name is the way to the guide: a 44px touch target that takes no room. */
+    .destination-popup .dive-popup-detail-link { position:relative; }
+    /* Above the location line, whose own layer would take the lower part of the target. */
+    .destination-popup:not(.destination-popup--list) .bio-popup-title { position:relative; z-index:3; }
+    @media (pointer:coarse) {
+      .destination-popup .dive-popup-detail-link::after { content:''; position:absolute; left:0; right:0; top:50%; height:44px; transform:translateY(-50%); }
+    }
     .destination-popup-list { margin:0; padding:0; list-style:none; }
     .destination-popup-row { border-bottom:1px solid var(--line-soft); }
     .destination-popup-row:last-child { border-bottom:0; }
@@ -1695,7 +1701,6 @@
     .diveatlas-mobile-sheet .destination-popup .bio-popup-title, .diveatlas-mobile-sheet.destination-popup-container .bio-popup-title .dive-popup-detail-link { font-size:18px; font-weight:700; }
     .diveatlas-mobile-sheet .destination-popup-row__name { font-size:14px; }
     .diveatlas-mobile-sheet .destination-popup-row__meta { font-size:12px; }
-    .diveatlas-mobile-sheet .destination-popup-open { min-height:44px; font-size:14px; }
     .dive-site-popup .dive-popup-rating { position: relative; z-index: 1; }
     .dive-site-popup .dive-popup-location + .dive-popup-summary {
       padding-top: 4px;
@@ -7315,7 +7320,7 @@
   <link rel="stylesheet" href="/assets/site-contributions.css?v=3">
   <link rel="stylesheet" href="/assets/saved-trips.css?v=25">
   <link rel="stylesheet" href="/assets/dive-log.css?v=5">
-<link rel="stylesheet" href="assets/liquid-glass.css?v=80">
+<link rel="stylesheet" href="assets/liquid-glass.css?v=81">
 <link rel="stylesheet" href="/assets/site-header.css?v=16">
 <link rel="stylesheet" href="assets/map-welcome.css?v=8">
 <script src="/js/site-header.js?v=24" defer></script>
@@ -8292,7 +8297,7 @@ ZSD·2016–2025</span></span>
 <script id="embeddedObisData" type="application/octet-stream" data-encoding="gzip-base64"></script>
     <script>window.DiveAtlasAreaSearchOnDemand = true;</script>
     <script src="js/area-search.js?v=42"></script>
-    <script src="js/destination-link.js?v=7"></script>
+    <script src="js/destination-link.js?v=8"></script>
     <script src="js/mobile-sheet-motion.js?v=2"></script>
     <script src="js/search-results-menu.js?v=21"></script>
     <script src="js/recent-dive-sites.js?v=1"></script>
