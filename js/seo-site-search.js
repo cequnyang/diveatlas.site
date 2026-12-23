@@ -22,14 +22,15 @@
   if (!slot || !section || !searchBox || !input || !results || !resultsScroll || !filterControls) return;
   if (!window.DiveAtlasAreaSearch) await import('/js/area-search.js?v=42');
   // The alias and name tables are megabytes: on a dive-site page they wait for
-  // the rating, unless search is opened first (or 8 seconds pass). The controls
+  // the rating, unless search is opened first. The controls
   // below work meanwhile; results follow once the tables are in.
   const tablesReady = new Promise(resolve => {
     if (!document.querySelector('.site-photo-gallery-rating, main.detail-page[aria-busy="true"]')
         || window.DiveAtlasRatingSettled) { resolve(); return; }
     const listeners = new AbortController();
     const go = () => { clearTimeout(timer); listeners.abort(); resolve(); };
-    const timer = setTimeout(go, 8000);
+    // The long limit only covers a rating that never settles.
+    const timer = setTimeout(go, 20000);
     const onSearch = event => { if (event.target?.closest?.('#seoSiteSearchSlot')) go(); };
     window.addEventListener('diveatlas:rating-settled', go, { signal:listeners.signal });
     window.addEventListener('diveatlas:detail-error', go, { signal:listeners.signal });
