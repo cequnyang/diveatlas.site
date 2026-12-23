@@ -533,7 +533,10 @@
       const listeners = new AbortController();
       const options = { signal:listeners.signal, passive:true };
       const go = () => { clearTimeout(timer); listeners.abort(); resolve(); };
-      const timer = setTimeout(go, 8000);
+      // Counted from the score's last progress, so a slow link is not split
+      // while the score is still arriving.
+      let timer = setTimeout(go, 20000);
+      window.addEventListener('diveatlas:rating-progress', () => { clearTimeout(timer); timer = setTimeout(go, 20000); }, options);
       const onSearch = event => { if (event.target?.closest?.('#seoSiteSearchSlot')) go(); };
       window.addEventListener('diveatlas:rating-settled', go, options);
       document.addEventListener('focusin', onSearch, options);
@@ -553,35 +556,29 @@
     }
   }
 
-  // The scoring data is the same for every site, so ask for it while the record
-  // loads. The rating card takes these requests over and retries what fails.
-  function requestRatingData() {
-    const early = new Map();
-    const get = url => {
-      const request = fetch(url, { cache:'force-cache', signal:AbortSignal.timeout(30000) }).then(async response => {
-        if (!response.ok) throw new Error(`Rating data HTTP ${response.status}`);
-        return new Response(await response.arrayBuffer(), { status:response.status, headers:response.headers });
-      });
-      request.catch(() => {});
-      early.set(url, request);
-      return request;
-    };
-    try {
-      const path = 'data/dive-experience-outlook/v3/manifest.json';
-      const manifestUrl = window.DiveAtlasDataAssets?.external
-        ? window.DiveAtlasDataAssets.url(path) : new URL(`/${path}`, location.origin).href;
-      get(new URL('/datasets/dive-experience-land-mask-v1.bin.gz', location.origin).href);
-      get(manifestUrl).then(response => response.clone().json()).then(manifest => {
-        const baseUrl = new URL('./', manifestUrl).href;
-        for (const file of [manifest.oceanMask.file, manifest.encoding.staticSupport.file,
-          manifest.months[new Date().getMonth()].asset]) get(`${baseUrl}${file}`);
-      }).catch(() => {});
-    } catch (_) { /* The rating card requests the data itself. */ }
-    window.DiveAtlasRatingRequests = early;
+  // The page's content comes first, so its record has the link to itself: the
+  // scoring data is asked for only after it. A record that stalls, drops or
+  // meets a server error is asked for once more before the error page shows.
+  async function fetchRecord() {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const response = await fetch(window.DiveAtlasDataAssets.url(`data/dive-site-details/v1/${siteId}.json`),
+          // The second try allows a slow link longer.
+          { priority:'high', signal:AbortSignal.timeout(attempt === 1 ? 15000 : 30000) });
+        if (response.status === 404) return null;
+        if (response.status >= 500) throw new Error(`Detail HTTP ${response.status}`);
+        if (!response.ok) return { failed:response.status };
+        return { body:await response.json() };
+      } catch (error) {
+        if (attempt === 2) throw error;
+        console.warn('Dive-site details failed once; trying again.', error);
+        await new Promise(resolve => setTimeout(resolve, 2000));
+      }
+    }
   }
 
   async function loadRatingCard() {
-    const src = '/js/dive-site-rating-card.js?v=30';
+    const src = '/js/dive-site-rating-card.js?v=31';
     try { await loadScript(src); return; }
     catch (_) { await new Promise(resolve => setTimeout(resolve, 2000)); }
     try { await loadScript(src); }
@@ -600,23 +597,19 @@
       showError('Choose a dive site', 'This link needs a valid dive-site ID. Open a dive site from the map.');
       return;
     }
-    requestRatingData();
-    let response;
     let record;
     try {
       // Published detail JSON can predate the R2 migration. Resolve legacy image
       // paths before rendering so removed Git payloads are never requested.
       photoAssets = await import('/js/dive-site-photo-asset-urls.js');
       ({ photoAssetUrl } = photoAssets);
-      // A finite deadline gives people a retry action if the cloud request stalls.
-      response = await fetch(window.DiveAtlasDataAssets.url(`data/dive-site-details/v1/${siteId}.json`),
-        { signal:AbortSignal.timeout(15000) });
-      if (response.status === 404) {
+      const result = await fetchRecord();
+      if (!result) {
         showError('Dive site unavailable', 'This dive site is not available in the published data. You can still explore the map.');
         return;
       }
-      if (!response.ok) throw new Error(`Detail HTTP ${response.status}`);
-      record = validate(await response.json());
+      if (result.failed) throw new Error(`Detail HTTP ${result.failed}`);
+      record = validate(result.body);
       await preloadPhotos([record.photo?.src, ...(record.related || []).map(other => other.photo?.src)]);
       render(record);
     } catch (error) {
