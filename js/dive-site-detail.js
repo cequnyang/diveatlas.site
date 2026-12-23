@@ -522,7 +522,76 @@
     rail.classList.add('cinematic-pilot__rail');
     (page.querySelector('.intro-details') || page.querySelector('.facts-section')).before(rail);
     page.setAttribute('aria-busy', 'false');
-    return renderRecommendations(site);
+  }
+
+  // The recommendation catalog is several megabytes. Fetch it once the rating
+  // is shown or has failed, after 8 seconds, or as soon as the visitor opens
+  // search or scrolls down to where the recommendations go.
+  function ratingSettledOrWanted() {
+    return new Promise(resolve => {
+      if (window.DiveAtlasRatingSettled) { resolve(); return; }
+      const listeners = new AbortController();
+      const options = { signal:listeners.signal, passive:true };
+      const go = () => { clearTimeout(timer); listeners.abort(); resolve(); };
+      const timer = setTimeout(go, 8000);
+      const onSearch = event => { if (event.target?.closest?.('#seoSiteSearchSlot')) go(); };
+      window.addEventListener('diveatlas:rating-settled', go, options);
+      document.addEventListener('focusin', onSearch, options);
+      document.addEventListener('pointerdown', onSearch, options);
+      window.addEventListener('scroll', () => {
+        if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 600) go();
+      }, options);
+      if (document.activeElement?.closest?.('#seoSiteSearchSlot')) go();
+    });
+  }
+
+  // Module URLs: a classic script that failed to load can be requested again.
+  async function loadScripts(sources) {
+    for (const src of sources) {
+      try { await loadScript(src); }
+      catch (_) { console.warn(`Optional dive-site feature could not load: ${src}`); }
+    }
+  }
+
+  // The scoring data is the same for every site, so ask for it while the record
+  // loads. The rating card takes these requests over and retries what fails.
+  function requestRatingData() {
+    const early = new Map();
+    const get = url => {
+      const request = fetch(url, { cache:'force-cache', signal:AbortSignal.timeout(30000) }).then(async response => {
+        if (!response.ok) throw new Error(`Rating data HTTP ${response.status}`);
+        return new Response(await response.arrayBuffer(), { status:response.status, headers:response.headers });
+      });
+      request.catch(() => {});
+      early.set(url, request);
+      return request;
+    };
+    try {
+      const path = 'data/dive-experience-outlook/v3/manifest.json';
+      const manifestUrl = window.DiveAtlasDataAssets?.external
+        ? window.DiveAtlasDataAssets.url(path) : new URL(`/${path}`, location.origin).href;
+      get(new URL('/datasets/dive-experience-land-mask-v1.bin.gz', location.origin).href);
+      get(manifestUrl).then(response => response.clone().json()).then(manifest => {
+        const baseUrl = new URL('./', manifestUrl).href;
+        for (const file of [manifest.oceanMask.file, manifest.encoding.staticSupport.file,
+          manifest.months[new Date().getMonth()].asset]) get(`${baseUrl}${file}`);
+      }).catch(() => {});
+    } catch (_) { /* The rating card requests the data itself. */ }
+    window.DiveAtlasRatingRequests = early;
+  }
+
+  async function loadRatingCard() {
+    const src = '/js/dive-site-rating-card.js?v=30';
+    try { await loadScript(src); return; }
+    catch (_) { await new Promise(resolve => setTimeout(resolve, 2000)); }
+    try { await loadScript(src); }
+    catch (_) {
+      console.warn('Dive-site rating card could not be loaded.');
+      const score = page.querySelector('.site-photo-gallery-rating__score');
+      if (score) { score.textContent = 'Rating unavailable'; score.dataset.status = 'unavailable'; }
+      window.DiveAtlasRatingSettled = true;
+      window.dispatchEvent(new CustomEvent('diveatlas:rating-settled'));
+    }
   }
 
   async function start() {
@@ -531,7 +600,9 @@
       showError('Choose a dive site', 'This link needs a valid dive-site ID. Open a dive site from the map.');
       return;
     }
+    requestRatingData();
     let response;
+    let record;
     try {
       // Published detail JSON can predate the R2 migration. Resolve legacy image
       // paths before rendering so removed Git payloads are never requested.
@@ -545,27 +616,49 @@
         return;
       }
       if (!response.ok) throw new Error(`Detail HTTP ${response.status}`);
-      const record = validate(await response.json());
+      record = validate(await response.json());
       await preloadPhotos([record.photo?.src, ...(record.related || []).map(other => other.photo?.src)]);
-      await render(record);
+      render(record);
     } catch (error) {
       console.warn('Dive-site details could not be loaded.', error);
       showError('Unable to load this dive site', 'Please check your connection and try again.', true);
       return;
     }
-    // Apply appearance before the chart and recommendation modules bind.
-    try { await loadScript('/js/dive-site-cinematic-pilot.js?v=65'); }
+    // Apply appearance first: the rating card reads the layout it applies.
+    try { await loadScript('/js/dive-site-cinematic-pilot.js?v=66'); }
     catch (_) { console.warn('Detail appearance could not load.'); }
+    // The rating needs only the rendered record and that layout.
+    void loadRatingCard();
     // Existing page modules inspect the DOM once at startup. Load them only
     // after the record is rendered so they bind to the correct site and title.
-    for (const src of ['/datasets/dive-site-name-translations.js?v=4',
-      '/js/dive-site-name-localization.js?v=2', '/js/dive-site-summary-translations.js?v=2',
-      '/js/dive-photo-preview.js?v=5', '/js/seo-page-controls.js?v=52',
-      '/js/dive-conditions-chart.js?v=66', '/js/site-recommendations.js?v=20',
-      '/js/dive-site-rating-card.js?v=28']) {
-      try { await loadScript(src); }
-      catch (_) { console.warn(`Optional dive-site feature could not load: ${src}`); }
-    }
+    // The page controls use the names, summaries and preview loaded before
+    // them; the chart reads the language the controls set.
+    // English shows the recorded names, so the 1 MB name list can follow the
+    // rating there; apply it again if the language changed meanwhile.
+    const names = () => loadScripts(['/datasets/dive-site-name-translations.js?v=4']);
+    let language = 'en';
+    try { language = localStorage.getItem('global-coral-map-lang') || 'en'; } catch (_) {}
+    if (language === 'en') void ratingSettledOrWanted().then(names).then(() => {
+      if (document.documentElement.lang !== 'en') {
+        window.dispatchEvent(new CustomEvent('diveatlas:site-names-ready'));
+        window.dispatchEvent(new CustomEvent('diveatlas:language-change', { detail:{ language:document.documentElement.lang } }));
+      }
+    });
+    void (async () => {
+      await Promise.all([
+        language === 'en' ? null : names(),
+        loadScripts(['/js/dive-site-name-localization.js?v=2']),
+        loadScripts(['/js/dive-site-summary-translations.js?v=2']),
+        loadScripts(['/js/dive-photo-preview.js?v=5'])
+      ]);
+      await loadScripts(['/js/seo-page-controls.js?v=53', '/js/dive-conditions-chart.js?v=66']);
+    })();
+    await ratingSettledOrWanted();
+    await renderRecommendations(record);
+    // The tabs, explorer and rating list bind to the cards that now exist.
+    await loadScripts(['/js/site-recommendations.js?v=20']);
+    window.DiveAtlasRecommendationsReady = true;
+    window.dispatchEvent(new CustomEvent('diveatlas:recommendations-ready'));
   }
   start();
 })();

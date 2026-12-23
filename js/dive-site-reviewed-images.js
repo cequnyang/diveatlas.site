@@ -2,6 +2,16 @@
 // source captions support a surface/context label, not underwater verification.
 const page = document.querySelector('main.detail-page');
 import {reviewedPhoto} from './dive-site-reviewed-thumbnails.js';
+import dataVersion from './reviewed-photos-version.js';
+
+// This site's assignment fields, from the small file that holds its ID prefix
+// (tools/reviewed_photo_browser_data.py), never the whole assignment list.
+async function loadEntry(siteId) {
+  const url = new URL(`../assets/reviewed-photos/entry/${siteId.slice(0, 2)}.json?v=${dataVersion}`, import.meta.url);
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Reviewed image assignment: HTTP ${response.status}`);
+  return (await response.json())[siteId];
+}
 
 async function apply() {
   // The reviewed-photo index lists exactly the assigned sites, with the hero
@@ -10,11 +20,9 @@ async function apply() {
   if (!indexed || page.dataset.reviewedImages) return;
   // Preserve the historical opt-in preview's own composition and review panel.
   if (new URL(location.href).searchParams.get('imageReview') === 'three') return;
-  const response = await fetch('/assets/dive-sites/assignments.json?v=3');
-  if (!response.ok) throw new Error(`Reviewed image assignments: HTTP ${response.status}`);
-  const assignments = await response.json();
-  const entry = assignments.find(item => item.site_id === page.dataset.siteId);
-  if (!entry || page.dataset.siteId !== entry.site_id) return;
+  const siteId = page.dataset.siteId;
+  const entry = await loadEntry(siteId);
+  if (!entry || page.dataset.siteId !== siteId) return;
   const hero = page.querySelector('.site-hero');
   const main = hero?.querySelector('.site-photo-gallery-main');
   if (!hero || !main) return;
@@ -75,7 +83,7 @@ async function apply() {
   // The shared attribution pill (a classic script; importing it also defines
   // window.DiveAtlasAttribution on pages that did not load it).
   await Promise.all([image.decode(), stylesReady, import('/js/attribution.js?v=1')]);
-  if (!page.isConnected || page.dataset.siteId !== entry.site_id) return;
+  if (!page.isConnected || page.dataset.siteId !== siteId) return;
   if (entry.role === 'main') {
     // Replace only the photo content. The ordinary hero owns frame height,
     // title placement, gradients, action rail and responsive cover behaviour.
@@ -97,7 +105,7 @@ async function apply() {
   page.dataset.reviewedImages = entry.role;
   page.dataset.imagePublicationStatus = 'not-authorized';
   const openPreview = () => {
-    const reviewed = window.DiveAtlasReviewedPhotos?.get(entry.site_id);
+    const reviewed = window.DiveAtlasReviewedPhotos?.get(siteId);
     if (reviewed && window.DiveAtlasReviewedPhotos.openPreview(reviewed)) return;
     const content = credit(true);
     // This enlarges the authored derivative; originals remain in the review

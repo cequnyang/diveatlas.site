@@ -23,6 +23,10 @@ Outputs (ignored; rebuilt by tools/prepare_pages.py and the test server):
       Per-site attribution detail, supporting photos and preview-only options,
       sharded by the first two hex digits of the site UUID. Fetched when a
       preview opens (or up front on that site's detail page).
+  assets/reviewed-photos/entry/<xx>.json
+      The assignment fields that the detail-page hero credit shows, keyed by
+      site UUID and sharded like details/. The browser never downloads
+      assignments.json itself.
 
 The index records the source hashes, so an up-to-date build is a no-op.
 """
@@ -61,6 +65,9 @@ UUID = re.compile(r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}')
 # Preview-only fields the browser reads; review bookkeeping stays in the source.
 ADDITIONAL_BROWSER_FIELDS = ('src', 'alt', 'label', 'credit', 'creditLinks', 'creditSuffix',
                              'attributionDetail', 'originalSha256')
+# What js/dive-site-reviewed-images.js reads from an assignment.
+ENTRY_FIELDS = ('role', 'label', 'creator', 'creator_links', 'source_page', 'licence',
+                'licence_url', 'alt', 'name', 'credit_context')
 
 
 def catalog_record(root: Path, entry: dict) -> dict:
@@ -189,6 +196,17 @@ def encode(root: Path, assignments: list[dict], additional: list[dict]) -> tuple
         'photos': rows,
     }
     return index, shards
+
+
+def entry_files(assignments: list[dict]) -> dict[str, bytes]:
+    """{relative path: bytes} of the per-site assignment fields, by UUID prefix."""
+    groups: dict[str, dict] = {}
+    for entry in assignments:
+        site_id = entry['site_id']
+        # The first assignment of a site wins, as in the full list.
+        groups.setdefault(shard_key(site_id), {}).setdefault(
+            site_id, {key: entry[key] for key in ENTRY_FIELDS if key in entry})
+    return {f'entry/{key}.json': dumps(dict(sorted(value.items()))) for key, value in sorted(groups.items())}
 
 
 def area_key(lat: float, lng: float) -> str:
@@ -327,6 +345,8 @@ def build_outputs(root: Path = ROOT, *, force: bool = False) -> dict:
     for key, payload in shard_bytes.items():
         digest.update(key.encode() + b'\0' + payload)
     index, pieces = split_index(full_index, site_coordinates(root))
+    entries = entry_files(assignments)
+    pieces.update(entries)
     pieces_digest = hashlib.sha256()
     for key, payload in pieces.items():
         pieces_digest.update(key.encode() + b'\0' + payload)
@@ -369,6 +389,9 @@ def build_outputs(root: Path = ROOT, *, force: bool = False) -> dict:
         'detail_shards': len(shard_bytes),
         'detail_bytes': sum(len(payload) for payload in shard_bytes.values()),
         'largest_shard_bytes': max(map(len, shard_bytes.values()), default=0),
+        'entry_shards': len(entries),
+        'entry_bytes': sum(map(len, entries.values())),
+        'largest_entry_bytes': max(map(len, entries.values()), default=0),
     }
 
 
