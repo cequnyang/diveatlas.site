@@ -319,15 +319,19 @@ test('species that arrive late are inserted without moving the popup\'s anchor',
   if (before !== null) expect(Math.abs(await top(tip) - before)).toBeLessThanOrEqual(1);
 });
 
-test('share text reads as it did with label and value rows', async ({ page }) => {
-  await prepare(page);
-  const popup = await openSite(page, MIKES);
-  await popup.locator('.diveatlas-sheet-share-button').click();
-  const items = page.locator('#sharePreviewPopupData li');
-  await expect(items.filter({ hasText: /^Indonesia · Asia$/ })).toHaveCount(1);
-  await expect(items.filter({ hasText: /^Recorded depth: 24 m$/ })).toHaveCount(1);
-  await expect(items.filter({ hasText: /^Difficulty: Advanced · Expert$/ })).toHaveCount(1);
-});
+// The whole list, in order. A site's written summary is not part of it: the share card has never
+// carried one (main removes the linked summary with the popup's other links).
+for (const [name, id, lines] of [
+  ['a site', MIKES, ['Indonesia · Asia', 'Recorded depth: 24 m', 'Difficulty: Advanced · Expert']],
+  ['a site with a written summary', DESCRIBED, ['Egypt · Africa', 'Recorded depth: 31 m', 'Difficulty: Advanced · Beginner · Expert']]
+]) {
+  test(`share text for ${name} reads as it did with label and value rows`, async ({ page }) => {
+    await prepare(page);
+    const popup = await openSite(page, id);
+    await popup.locator('.diveatlas-sheet-share-button').click();
+    await expect(page.locator('#sharePreviewPopupData li')).toHaveText(lines);
+  });
+}
 
 for (const language of ['en', 'zh', 'de', 'ru']) {
   test(`${language}: one left edge, and nothing leaves a 320px screen`, async ({ page }) => {
