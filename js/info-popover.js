@@ -192,6 +192,21 @@ function nameButtons() {
   });
 }
 
+// A disclosure's button stays outside its summary, on the label's line.
+function beside(button, label) {
+  if (!label) return;
+  const set = () => {
+    button.style.left = `${label.offsetLeft + label.offsetWidth}px`;
+    button.style.top = `${label.offsetTop + (label.offsetHeight - button.offsetHeight) / 2}px`;
+  };
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(set);
+    observer.observe(label);
+    observer.observe(label.closest('section'));
+  }
+  set();
+}
+
 function enhance(content) {
   if (content.classList.contains('info-popover')) return;
   const section = content.closest('section');
@@ -201,6 +216,7 @@ function enhance(content) {
   button.dataset.infoName = content.dataset.info;
   button.setAttribute('data-i18n-ignore', '');
   anchor.after(button);
+  if (content.dataset.infoBeside) beside(button, section.querySelector(content.dataset.infoBeside));
   attachInfoPopover(button, content);
   nameButtons();
 }

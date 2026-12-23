@@ -1760,6 +1760,9 @@
     ['About these suit suggestions', [
       '关于这些潜水服建议', 'Acerca de estas sugerencias de traje', 'Über diese Anzugempfehlungen', 'À propos de ces conseils de combinaison', 'このスーツの目安について', 'Sobre estas sugestões de fato', 'Informazioni su questi consigli sulla muta', 'Об этих рекомендациях по костюму', '이 슈트 추천 안내', 'Over dit pakadvies', 'Tentang saran pakaian selam ini', 'Om dessa förslag på dräkt', 'Om disse draktforslagene'
     ]],
+    ['About these scores', [
+      '关于这些评分', 'Acerca de estas puntuaciones', 'Über diese Bewertungen', 'À propos de ces notes', 'この評価について', 'Sobre estas pontuações', 'Informazioni su questi punteggi', 'Об этих оценках', '이 점수 안내', 'Over deze scores', 'Tentang skor ini', 'Om dessa betyg', 'Om disse poengene'
+    ]],
     ['About these tides', [
       '关于这些潮汐数据', 'Acerca de estas mareas', 'Über diese Gezeitenangaben', 'À propos de ces marées', 'この潮汐情報について', 'Sobre estas marés', 'Informazioni su queste maree', 'Об этих данных о приливах', '이 조석 정보 안내', 'Over deze getijden', 'Tentang pasang surut ini', 'Om dessa tidvatten', 'Om disse tidevannsdataene'
     ]],

@@ -155,10 +155,12 @@ def season_section(scores: list[int | None], thresholds: dict[str, int]) -> str:
         '<summary><h2 id="season-heading">DiveAtlas Rating by month</h2></summary>'
         f'<p class="season-summary">{season_summary(scores, thresholds)}</p>'
         f'<ol class="season-months" aria-label="DiveAtlas rating by month, out of 100">{"".join(cells)}</ol>'
+        '</details>'
+        '<div class="season-source" data-info="About these scores" data-info-after=".season-disclosure" data-info-beside="summary">'
         '<p class="season-note">Scores out of 100 for a typical month, modelled from water clarity, current, waves and '
         'water temperature, plus reef habitat, fish and heat-stress records. A planning guide, not a forecast: '
         'check local conditions before you dive.</p>'
-        '</details></section>'
+        '</div></section>'
     )
 
 

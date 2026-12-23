@@ -7,6 +7,9 @@
 main :is(h2, h3):has(+ .info-button) { display: inline-block; vertical-align: middle; }
 main :is(h2, h3) + .info-button + * { margin-top: 0; }
 main .site-tides__head > .info-button { margin-inline: -8px auto; }
+/* js/info-popover.js places a disclosure's button beside its label. */
+main .season-section { position: relative; }
+main .season-section > .info-button { position: absolute; margin: 0 0 0 6px; }
 @media (pointer: coarse) {
   .info-button::after, .depth-info-button::after { content: ''; position: absolute; inset: -10px; }
   .depth-info-button { position: relative; }
