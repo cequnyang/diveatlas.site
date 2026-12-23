@@ -25,7 +25,7 @@
   if (document.querySelector('.site-photo-gallery-rating, main.detail-page[aria-busy="true"]')) {
     window.DiveAtlasAreaSearchOnDemand = true;
   }
-  if (!window.DiveAtlasAreaSearch) await import('/js/area-search.js?v=43');
+  if (!window.DiveAtlasAreaSearch) await import('/js/area-search.js?v=44');
   // The alias and name tables are megabytes: on a dive-site page they wait for
   // the rating, unless search is opened first (js/dive-site-rating-first.js).
   // The controls below work meanwhile; results follow once the tables are in.
