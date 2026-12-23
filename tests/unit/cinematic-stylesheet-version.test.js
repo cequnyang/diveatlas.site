@@ -21,3 +21,8 @@ test('every reference to the dive-site page stylesheet has one version', () => {
   }
   assert.equal(versions.size, 1, JSON.stringify([...versions]));
 });
+
+test('seo.css imports the liquid glass the map loads', () => {
+  const version = file => fs.readFileSync(path.join(root, file), 'utf8').match(/liquid-glass\.css\?v=(\d+)/)[1];
+  assert.equal(version('assets/seo.css'), version('index.html'));
+});

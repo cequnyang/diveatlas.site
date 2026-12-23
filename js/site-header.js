@@ -162,7 +162,7 @@
     if (current?.dataset.sharedHeaderReady) return current;
     const detail = document.body.classList.contains('seo-site-detail-layout');
     if (!detail) document.body.classList.add('seo-browse-layout', 'shared-header-document');
-    if (!document.querySelector('link[href*="/assets/seo.css"]')) stylesheet('/assets/seo.css?v=223');
+    if (!document.querySelector('link[href*="/assets/seo.css"]')) stylesheet('/assets/seo.css?v=224');
     stylesheet('/assets/seo-site-search.css?v=13');
     stylesheet('/assets/search-results-menu.css?v=36');
     const fallback = current;

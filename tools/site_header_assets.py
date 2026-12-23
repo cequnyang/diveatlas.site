@@ -163,7 +163,7 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = re.sub(r'<script\b[^>]*src=["\']/js/seo-browse-header\.js[^"\']*["\'][^>]*>\s*</script>\s*', '', markup)
     markup = install_theme_boot(markup)
     markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=50', markup)
-    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=223', markup)
+    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=224', markup)
     markup = re.sub(r'(/assets/region-browse\.css)\?v=\d+', r'\1?v=36', markup)
     # Destination pages: monthly DiveAtlas Rating strip and its copy.
     markup = re.sub(r'(/js/seo-list-card-ratings\.js)\?v=\d+', r'\1?v=2', markup)
