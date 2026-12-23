@@ -1598,10 +1598,14 @@ test('a static page asks the data base for its conditions', async ({ page }) => 
 });
 
 // The page sets <html lang> and then announces the change; see js/seo-page-controls.js.
-const changeLanguage = (page, language) => page.evaluate(value => {
-  document.documentElement.lang = value;
-  window.dispatchEvent(new CustomEvent('diveatlas:language-change', { detail:{ language:value } }));
-}, language);
+// The dictionary sets the saved language when it loads, so wait for it first.
+const changeLanguage = async (page, language) => {
+  await page.waitForFunction(() => window.DiveAtlasSiteDetailI18n);
+  await page.evaluate(value => {
+    document.documentElement.lang = value;
+    window.dispatchEvent(new CustomEvent('diveatlas:language-change', { detail:{ language:value } }));
+  }, language);
+};
 
 for (const kind of ['static', 'live']) {
   test(`species names follow the language on the ${kind} page`, async ({ page }) => {
@@ -1639,7 +1643,9 @@ test('the source evidence block is worded in the page language', async ({ page }
   await expect(block.locator('.source-section h2')).toHaveText('Quellen');
   const metadata = block.locator('.record-evidence-metadata > summary');
   await expect(metadata).toHaveText('Originaleinträge und Unsicherheiten');
-  // The page's chevron, flush with the text above it.
+  // The page's chevron, flush with the text above it. Its line width follows
+  // the screen density, so it is compared with the block's own chevron.
+  const line = await block.locator('.record-evidence-action').evaluate(node => getComputedStyle(node, '::after').borderRightWidth);
   const look = () => metadata.evaluate(node => {
     const after = getComputedStyle(node, '::after'), own = getComputedStyle(node);
     const range = document.createRange(); range.selectNodeContents(node);
@@ -1647,7 +1653,7 @@ test('the source evidence block is worded in the page language', async ({ page }
     return [own.listStyleType, after.borderRightWidth, own.columnGap, own.fontSize, own.fontWeight,
       Math.round(range.getBoundingClientRect().left - above)];
   });
-  expect(await look()).toEqual(['none', '1.5px', '8px', '13px', '600', 0]);
+  expect(await look()).toEqual(['none', line, '8px', '13px', '600', 0]);
   await changeLanguage(page, 'en');
   await expect(metadata).toHaveText('Original records and uncertainties');
 });
