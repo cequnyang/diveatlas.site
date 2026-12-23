@@ -533,8 +533,10 @@
       const listeners = new AbortController();
       const options = { signal:listeners.signal, passive:true };
       const go = () => { clearTimeout(timer); listeners.abort(); resolve(); };
-      // Long, so a slow link is not split before the score arrives.
-      const timer = setTimeout(go, 20000);
+      // Counted from the score's last progress, so a slow link is not split
+      // while the score is still arriving.
+      let timer = setTimeout(go, 20000);
+      window.addEventListener('diveatlas:rating-progress', () => { clearTimeout(timer); timer = setTimeout(go, 20000); }, options);
       const onSearch = event => { if (event.target?.closest?.('#seoSiteSearchSlot')) go(); };
       window.addEventListener('diveatlas:rating-settled', go, options);
       document.addEventListener('focusin', onSearch, options);

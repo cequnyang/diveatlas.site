@@ -47,6 +47,12 @@
       });
       rendered.observe(main, { attributes:true, attributeFilter:['aria-busy'] });
     } else arm();
+    // While the score is arriving, the limit starts again.
+    window.addEventListener('diveatlas:rating-progress', () => {
+      if (!timer) return;
+      clearTimeout(timer);
+      arm();
+    }, { signal:listeners.signal });
     const onSearch = event => { if (event.target?.closest?.('#seoSiteSearchSlot')) go(); };
     window.addEventListener('diveatlas:rating-settled', go, { signal:listeners.signal });
     window.addEventListener('diveatlas:detail-error', go, { signal:listeners.signal });
