@@ -640,7 +640,8 @@
     try { language = localStorage.getItem('global-coral-map-lang') || 'en'; } catch (_) {}
     if (language === 'en') void ratingSettledOrWanted().then(names).then(() => {
       if (document.documentElement.lang !== 'en') {
-        document.getElementById('seoLanguageSelect')?.dispatchEvent(new Event('change'));
+        window.dispatchEvent(new CustomEvent('diveatlas:site-names-ready'));
+        window.dispatchEvent(new CustomEvent('diveatlas:language-change', { detail:{ language:document.documentElement.lang } }));
       }
     });
     void (async () => {
@@ -656,6 +657,7 @@
     await renderRecommendations(record);
     // The tabs, explorer and rating list bind to the cards that now exist.
     await loadScripts(['/js/site-recommendations.js?v=20']);
+    window.DiveAtlasRecommendationsReady = true;
     window.dispatchEvent(new CustomEvent('diveatlas:recommendations-ready'));
   }
   start();

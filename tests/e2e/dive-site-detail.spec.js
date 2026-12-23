@@ -174,6 +174,8 @@ test('detail scrollbar starts below the header without reserving a header gutter
   await page.goto(`/dive-site.html?id=${FIRST}`);
   await expect(page.locator('.shared-site-header')).toBeVisible();
   await expect(page.locator('.detail-scroll-rail')).toBeAttached();
+  // Recommendations follow the rating; the page is measured once they are in.
+  await page.waitForFunction(() => window.DiveAtlasRecommendationsReady);
   // Ensure both a narrow and a wide viewport have real overflow to exercise.
   await page.locator('#detailPage').evaluate(node => { node.style.minHeight = '2400px'; });
   for (const width of [390, 1280]) {
