@@ -93,8 +93,16 @@
   new MutationObserver(updateSharedShadow).observe(page, { childList: true, subtree: true });
   updateSharedShadow();
 
-  const recommendations = document.getElementById('relatedSites') || document.querySelector('.site-recommendations');
-  if (!recommendations || recommendations.hidden) return;
+  // The live detail page fills its recommendations after the rating, so build
+  // the explorer then; generated pages already have theirs.
+  const found = document.getElementById('relatedSites') || document.querySelector('.site-recommendations');
+  if (found && !found.hidden) setupExplorer(found);
+  else window.addEventListener('diveatlas:recommendations-ready', () => {
+    const ready = document.getElementById('relatedSites');
+    if (ready && !ready.hidden) setupExplorer(ready);
+  }, { once:true });
+
+  function setupExplorer(recommendations) {
   if (!recommendations.id) recommendations.id = 'relatedSites';
   const trigger = document.createElement('button');
   trigger.type = 'button';
@@ -459,4 +467,5 @@
     event.preventDefault();
     setExpanded(false);
   });
+  }
 })();

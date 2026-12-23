@@ -44,7 +44,7 @@ class SharedHeaderAssetsTests(unittest.TestCase):
             with self.subTest(document=document):
                 result = install_shared_header_assets(document, '1.2.3')
                 self.assertEqual(install_shared_header_assets(result, '1.2.3'), result)
-                self.assertEqual(result.count('/js/site-header.js?v=22'), 1)
+                self.assertEqual(result.count('/js/site-header.js?v=23'), 1)
                 self.assertEqual(result.count('/assets/site-header.css?v=16'), 1)
                 self.assertEqual(result.count('/assets/search-results-menu.css?v=36'), 1)
                 upgraded = install_shared_header_assets(result, '2.0.0')
@@ -70,10 +70,10 @@ class SharedHeaderAssetsTests(unittest.TestCase):
                      'site-directory-page', 'destination-directory-page']:
             with self.subTest(kind=kind):
                 result = page_shell('Test', 'Description', 'https://diveatlas.site/test/', '<main>Body</main>', kind)
-                self.assertIn('/js/site-header.js?v=22', result)
+                self.assertIn('/js/site-header.js?v=23', result)
                 self.assertIn('/assets/site-header.css?v=16', result)
                 if kind != 'seo-site-detail-layout':
-                    self.assertIn('/js/seo-page-controls.js?v=51', result)
+                    self.assertIn('/js/seo-page-controls.js?v=52', result)
 
     def test_cached_generated_pages_upgrade_controller_contract(self):
         old = ('<html><head><link rel="stylesheet" href="/assets/seo-site-search.css?v=11">'
@@ -83,12 +83,12 @@ class SharedHeaderAssetsTests(unittest.TestCase):
                '<script src="/js/seo-site-search.js?v=11" defer></script></body></html>')
         result = install_shared_header_assets(old, '1.2.3')
         self.assertNotIn('seo-browse-header.js', result)
-        self.assertIn('seo-page-controls.js?v=51', result)
+        self.assertIn('seo-page-controls.js?v=52', result)
         self.assertIn('seo-site-search.js?v=51', result)
         self.assertIn('seo-site-search.css?v=13', result)
         self.assertEqual(result.count('/assets/search-results-menu.css?v=36'), 1)
         self.assertNotIn('search-results-menu.css?v=0', result)
-        self.assertEqual(result.count('/js/site-header.js?v=22'), 1)
+        self.assertEqual(result.count('/js/site-header.js?v=23'), 1)
 
     def test_cached_detail_pages_upgrade_glass_and_chart_assets(self):
         old = ('<html><head><link rel="stylesheet" href="/assets/seo.css?v=200"></head>'
@@ -164,7 +164,7 @@ class SearchNameAssetVersionTests(unittest.TestCase):
         result = install_shared_header_assets(old, 'test')
         self.assertIn('/datasets/dive-site-name-translations.js?v=4', result)
         self.assertNotIn('/datasets/dive-site-name-translations.js?v=1', result)
-        self.assertIn('/js/seo-search-catalog-loader.js?v=2', result)
+        self.assertIn('/js/seo-search-catalog-loader.js?v=3', result)
         self.assertNotIn('/js/seo-search-catalog-loader.js?v=1', result)
 
     def test_cached_pages_upgrade_site_name_localization(self):
