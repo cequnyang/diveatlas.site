@@ -643,6 +643,10 @@
       clearOutline();
       markActive();
     }
+    // While the welcome card is showing, pointing at or focusing a label opens no preview (it would cover
+    // the card's buttons); a deliberate click or tap on a label still does.
+    const welcomeCard = root.document?.getElementById('mapWelcome');
+    const welcomeOpen = () => Boolean(welcomeCard && !welcomeCard.hidden);
     function scheduleHide() {
       clearTimeout(showTimer);
       clearTimeout(hideTimer);
@@ -689,7 +693,7 @@
         clearTimeout(hideTimer);
         if (active?.key === item.id) return;
         clearTimeout(showTimer);
-        showTimer = setTimeout(() => showPreview(item, group, 'hover'), HOVER_DELAY);
+        showTimer = setTimeout(() => { if (!welcomeOpen()) showPreview(item, group, 'hover'); }, HOVER_DELAY);
       });
       link.addEventListener('pointerleave', event => {
         if (event.pointerType === 'touch') return;
@@ -698,7 +702,7 @@
       });
       if (!isMain) return;
       link.addEventListener('focus', () => {
-        if (link.matches(':focus-visible')) showPreview(item, group, 'hover');
+        if (link.matches(':focus-visible') && !welcomeOpen()) showPreview(item, group, 'hover');
       });
       link.addEventListener('blur', event => {
         if (active?.key === item.id && active.mode === 'hover' && !popup?.getElement()?.contains(event.relatedTarget)) scheduleHide();
@@ -796,6 +800,10 @@
       hidePreview();
     }, true);
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && active) hidePreview(); });
+    // A hover preview that is open when the welcome card appears closes; hovering works again once it closes.
+    if (welcomeCard && root.MutationObserver) {
+      new root.MutationObserver(() => { if (active?.mode === 'hover' && welcomeOpen()) hidePreview(); }).observe(welcomeCard, { attributes: true, attributeFilter: ['hidden'] });
+    }
 
     return { sync, hide, hidePreview, obstacles };
   }
