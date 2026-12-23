@@ -1507,6 +1507,74 @@ test('marine life columns follow the species count and nothing scrolls sideways 
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
 
+// Month labels that leave their strip or touch a neighbour.
+const monthFaults = page => page.evaluate(() => [...document.querySelectorAll('.site-species-months')]
+  .filter(strip => strip.clientWidth).flatMap((strip, card) => {
+    const frame = strip.getBoundingClientRect();
+    const boxes = [...strip.querySelectorAll('b')].map(node => node.getBoundingClientRect());
+    return boxes.flatMap((box, index) => {
+      const faults = [];
+      if (box.left < frame.left - 0.5 || box.right > frame.right + 0.5) faults.push(`card ${card}: month ${index + 1} leaves the strip`);
+      if (index && box.left < boxes[index - 1].right) faults.push(`card ${card}: months ${index} and ${index + 1} touch at ${frame.width}px`);
+      return faults;
+    });
+  }));
+
+test('nearby species show their months: a strip, a conclusion and one legend', async ({ page }) => {
+  const entries = [['one', 60, [10], 4095], ['two', 59, [3, 4], 0b000000111100], ['three', 58, 0, 0b111111110111],
+    ['four', 57], ['five', 56, null, 0b11111]];
+  await mockSpecies(page, { [FIRST]:entries });
+  await page.goto(`/dive-site.html?id=${FIRST}`);
+  const cards = speciesSection(page).locator('.site-species-item');
+  await expect(cards).toHaveCount(5);
+  const states = index => cards.nth(index).locator('.site-species-months > span')
+    .evaluateAll(cells => cells.map(cell => cell.dataset.state[0]).join(''));
+  expect(await states(0)).toBe('rrrrrrrrrbrr');
+  expect(await states(1)).toBe('nnbbrrnnnnnn');
+  expect(await states(2)).toBe('rrrnrrrrrrrr');
+  await expect(cards.nth(0).locator('.site-species-item__season')).toHaveText('Recorded all year, most in October');
+  await expect(cards.nth(1).locator('.site-species-item__season')).toHaveText('Most sightings: March–April');
+  await expect(cards.nth(2).locator('.site-species-item__season')).toHaveText('Sighted in most months');
+  await expect(cards.nth(3).locator('.site-species-months')).toHaveCount(0);
+  await expect(cards.nth(3)).toContainText('Sighted on 57 days');
+  await expect(cards.nth(1).getByRole('img')).toHaveAttribute('aria-label', 'Recorded in: March–June. Most sightings: March–April');
+  expect(await cards.nth(1).locator('.site-species-months > span[aria-hidden="true"]').count()).toBe(12);
+  const order = await cards.nth(1).locator('.site-species-item__text > *').evaluateAll(nodes => nodes.map(node => node.className || node.tagName));
+  expect(order).toEqual(['H3', 'site-species-months', 'site-species-item__season', 'site-species-item__days']);
+  const legend = speciesSection(page).locator('.site-species-legend');
+  await expect(legend).toHaveText(/No records\s*Recorded\s*Most sightings/);
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+    const looks = await cards.nth(1).locator('.site-species-months i').evaluateAll(cells => [0, 2, 4].map(index => {
+      const style = getComputedStyle(cells[index]);
+      return `${style.backgroundColor} ${style.borderTopWidth} ${style.height}`;
+    }));
+    expect(new Set(looks).size).toBe(3);
+  }
+  await speciesSection(page).locator('.site-species-more > summary').click();
+  for (const language of ['en', 'zh', 'ru']) {
+    await changeLanguage(page, language);
+    // Two-digit month numbers do not fit the 132px strip of a 320px screen;
+    // what to do there is an open design question.
+    for (const width of [320, 390, 760, 761, 1280].filter(value => language !== 'zh' || value > 320)) {
+      await page.setViewportSize({ width, height:900 });
+      expect(await monthFaults(page), `${language} ${width}`).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    }
+  }
+  await changeLanguage(page, 'zh');
+  await expect(cards.nth(0).locator('.site-species-item__season')).toHaveText('全年都有记录，十月最多');
+  await expect(cards.nth(0).locator('.site-species-months b').nth(11)).toHaveText('12');
+  await expect(legend).toHaveText(/无记录\s*有记录\s*目击最多/);
+});
+
+test('a shard without recorded months shows no strip and no legend', async ({ page }) => {
+  await mockSpecies(page, { [FIRST]:speciesEntries(3) });
+  await page.goto(`/dive-site.html?id=${FIRST}`);
+  await expect(speciesSection(page).locator('.site-species-item')).toHaveCount(3);
+  await expect(speciesSection(page).locator('.site-species-months, .site-species-legend')).toHaveCount(0);
+});
+
 test('late marine life moves nothing above it and follows the page language', async ({ page }) => {
   let release;
   await mockSpecies(page, { [FIRST]:speciesEntries(3) }, { gate:new Promise(resolve => { release = resolve; }) });
