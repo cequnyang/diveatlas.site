@@ -63,7 +63,7 @@ REVIEWED = {
     ("Tursiops truncatus", "sv"): ("öresvin", "everyday name, though also the genus's"),
 }
 # Words that keep their capitals when a name is put in sentence case.
-PROPER = ("Afrique du Sud", "Amerika Utara", "California", "Californie", "Caraibi", "Galapagos", "Galápagos", "Napoleon",
+PROPER = ("Afrique du Sud", "Amerika Utara", "California", "Californie", "Caraibi", "Karibia", "Galapagos", "Galápagos", "Napoleon",
           "Napoléon", "Pacifique", "Pacífico", "Pasifik")
 # Characters written differently in simplified Chinese, as far as animal names use them.
 # 魟 and 鯙 are left out: mainland text normally keeps them, their simplified forms

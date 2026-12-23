@@ -1012,18 +1012,19 @@ test('record evidence preserves multiple levels and unknown depths on shared pag
   await depthInfo.focus();
   await page.keyboard.press('Escape');
   await expect(depthNote).toBeHidden();
-  const disclosure = page.locator('.record-evidence > details');
+  const disclosure = page.locator('.record-evidence-body');
+  const trigger = page.locator('.record-evidence-trigger');
   await expect(disclosure).toHaveCount(1);
   await expect(page.locator('.data-note')).toHaveCount(0);
-  await expect(disclosure.locator(':scope > summary')).toHaveText('Sources and notes · unresolved records');
+  await expect(trigger).toHaveText('Sources and notes · unresolved records');
   await expect(disclosure.locator('.record-evidence-summary')).toContainText('Check local guidance before diving.');
   await expect(disclosure.locator('.record-evidence-summary')).toBeHidden();
-  await expect(disclosure).not.toHaveAttribute('open', '');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('.record-evidence-summary')).toContainText('kept separate');
   await expect(disclosure.locator('.record-evidence-notes')).toBeHidden();
   await expect(disclosure.locator('.source-section')).toHaveCount(1);
   await expect(disclosure.locator('.source-list')).toBeHidden();
-  await disclosure.locator(':scope > summary').click();
+  await trigger.click();
   await expect(disclosure.locator('.record-evidence-notes')).toBeHidden();
   await disclosure.locator('.record-evidence-metadata > summary').click();
   await expect(disclosure.locator('.record-evidence-notes')).toBeVisible();
@@ -1031,7 +1032,7 @@ test('record evidence preserves multiple levels and unknown depths on shared pag
   await expect(disclosure.locator('.source-list a')).toHaveAttribute('href', 'https://example.com/source');
   await expect(disclosure.locator('.record-evidence-summary')).toBeVisible();
   await page.evaluate(() => document.documentElement.lang = 'zh');
-  await expect(disclosure.locator(':scope > summary')).toContainText('查看来源');
+  await expect(trigger).toContainText('查看来源');
   await expect(disclosure.locator('.record-evidence-notes')).toContainText('经验等级来自来源记录');
   await expect(disclosure.locator('.record-evidence-notes')).toContainText('2026-06-22');
   await expect(disclosure.locator('.record-evidence-notes')).not.toContainText('Recorded experience labels are source reports');
@@ -1469,7 +1470,7 @@ test('marine life sits directly after the facts with four species, the rest and 
   await expect(section.locator('li').first()).toContainText('Sighted on 60 days');
   await section.locator('.site-species-more > summary').click();
   await expect(section.locator('.site-species-more li').first()).toBeVisible();
-  await section.locator('.site-species-sources > summary').click();
+  await section.locator('h2 + .info-button').click();
   await expect(section.locator('.site-species-credits li')).toHaveCount(6);
   await expect(section.locator('.site-species-credits li').first()).toContainText('one photo · A diver · Wikimedia Commons · CC BY 4.0');
   // The failed photo leaves the plain block at the same size.
@@ -1503,7 +1504,7 @@ test('marine life columns follow the species count and nothing scrolls sideways 
     }
   }
   await page.setViewportSize({ width:320, height:800 });
-  await speciesSection(page).locator('.site-species-sources > summary').click();
+  await speciesSection(page).locator('h2 + .info-button').click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
 
@@ -1641,7 +1642,7 @@ test('late marine life moves nothing above it and follows the page language', as
   expect(await top()).toBeCloseTo(before, 0);
   await page.evaluate(() => window.dispatchEvent(new CustomEvent('diveatlas:language-change', { detail:{ language:'zh' } })));
   await expect(speciesSection(page).locator('h2')).toHaveText('附近记录到的海洋生物');
-  await expect(speciesSection(page).locator('.site-species-sources > summary')).toHaveText('来源与图片署名');
+  await expect(speciesSection(page).locator('h2 + .info-button')).toHaveAttribute('aria-label', '关于这些海洋生物记录');
 });
 
 test('a site with no recorded species has no marine life section', async ({ page }) => {
@@ -1665,7 +1666,7 @@ test('a static page keeps its server marine life and an unbuilt one renders it',
   const committed = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../dive-sites/south-kri/index.html'), 'utf8')
     .replace(/(<section class="detail-section facts-section"[\s\S]*?<\/section>)/, facts => `${facts}${markup.replace(/ data-site-species-for="[^"]*"/, '')}`);
   await page.route('**/dive-sites/south-kri/', route => route.fulfill({ contentType:'text/html; charset=utf-8',
-    body:committed.replace('</body>', '<script src="/js/site-species.js?v=4" defer></script></body>') }));
+    body:committed.replace('</body>', '<script src="/js/site-species.js?v=5" defer></script></body>') }));
   let shardRequests = 0;
   page.on('request', request => { if (request.url().includes('/datasets/site-species/')) shardRequests += 1; });
   await page.reload({ waitUntil:'networkidle' });
@@ -1685,16 +1686,10 @@ test('a translated map link stays in the facts and sources share the chevron', a
     await expect.poll(() => link.evaluate(node => Math.max(node.getBoundingClientRect().right, node.querySelector('span').getBoundingClientRect().right) -
       Math.min(node.closest('.fact').getBoundingClientRect().right, node.closest('.fact-grid').getBoundingClientRect().right))).toBeLessThanOrEqual(0.5);
   }
-  const details = page.locator('main > .record-evidence > details');
-  // The chevron's outline and turn: 45° points along the line, 135° points down.
-  const marker = () => details.locator('.record-evidence-action').evaluate(node => {
-    const style = getComputedStyle(node, '::after');
-    const [cos, sin] = style.transform.replace(/^matrix\(|\)$/g, '').split(',').map(Number);
-    return [style.content, style.borderLeftWidth, Math.round(Math.atan2(sin, cos) * 180 / Math.PI)];
-  });
-  await expect.poll(marker).toEqual(['""', '0px', 45]);
-  await details.locator(':scope > summary').click();
-  await expect.poll(marker).toEqual(['""', '0px', 135]);
+  // The sources row is an (i) button, so it has no chevron.
+  const trigger = page.locator('main > .record-evidence > .record-evidence-trigger');
+  await expect(trigger.locator('.note-icon')).toBeVisible();
+  expect(await trigger.locator('.record-evidence-action').evaluate(node => getComputedStyle(node, '::after').content)).toBe('none');
 });
 
 test('the page keeps the one stylesheet version its HTML asks for', async ({ page }) => {
@@ -1766,18 +1761,20 @@ for (const kind of ['static', 'live']) {
 test('the source evidence block is worded in the page language', async ({ page }) => {
   await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record() }));
   await page.goto(`/dive-site.html?id=${FIRST}`);
-  const block = page.locator('main > .record-evidence > details');
-  await expect(block.locator('.record-evidence-action')).toHaveText('Sources and notes');
+  const trigger = page.locator('main > .record-evidence > .record-evidence-trigger');
+  const block = page.locator('main > .record-evidence > .record-evidence-body');
+  await expect(trigger).toHaveText('Sources and notes');
   await changeLanguage(page, 'de');
-  await expect(block.locator('.record-evidence-action')).toHaveText('Quellen und Hinweise');
-  await block.locator(':scope > summary').click();
+  await expect(trigger).toHaveText('Quellen und Hinweise');
+  await trigger.click();
   await expect(block.locator('.record-evidence-summary')).toContainText('Informiere dich vor dem Tauchen');
   await expect(block.locator('.source-section h2')).toHaveText('Quellen');
   const metadata = block.locator('.record-evidence-metadata > summary');
   await expect(metadata).toHaveText('Originaleinträge und Unsicherheiten');
   // The page's chevron, flush with the text above it. Its line width follows
   // the screen density, so it is compared with the block's own chevron.
-  const line = await block.locator('.record-evidence-action').evaluate(node => getComputedStyle(node, '::after').borderRightWidth);
+  const line = await metadata.evaluate(node => getComputedStyle(node, '::after').borderRightWidth);
+  expect(parseFloat(line)).toBeGreaterThan(0);
   const look = () => metadata.evaluate(node => {
     const after = getComputedStyle(node, '::after'), own = getComputedStyle(node);
     const range = document.createRange(); range.selectNodeContents(node);
@@ -1788,4 +1785,87 @@ test('the source evidence block is worded in the page language', async ({ page }
   expect(await look()).toEqual(['none', line, '8px', '13px', '600', 0]);
   await changeLanguage(page, 'en');
   await expect(metadata).toHaveText('Original records and uncertainties');
+});
+
+for (const kind of ['static', 'live']) {
+  test(`source notes open from the (i) button on the ${kind} page`, async ({ page, isMobile }) => {
+    const id = '8384c222-a513-4b51-bd1b-48f33e8e5509';
+    await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record(id, 'South Kri') }));
+    await page.goto(kind === 'static' ? '/dive-sites/south-kri/' : `/dive-site.html?id=${id}`);
+    const button = speciesSection(page).locator('h2 + .info-button');
+    const note = speciesSection(page).locator('.site-species-sources');
+    const sources = page.locator('.record-evidence-trigger');
+    const body = page.locator('.record-evidence-body');
+    await expect(button).toHaveAttribute('aria-label', 'About these marine life records');
+    await expect(note).toBeHidden();
+    await expect(speciesSection(page).locator('.site-species-note')).toBeVisible();
+
+    await button.click();
+    await expect(note).toBeVisible();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(button).toHaveAttribute('aria-controls', await note.getAttribute('id'));
+    await expect(note).toHaveAttribute('role', 'dialog');
+    const box = await note.boundingBox(), view = page.viewportSize();
+    expect(box.x).toBeGreaterThanOrEqual(8);
+    expect(box.x + box.width).toBeLessThanOrEqual(view.width - 8);
+    expect(box.width).toBeLessThanOrEqual(420);
+    expect(box.height).toBeLessThanOrEqual(view.height * 0.6 + 1);
+    // Scrolling inside keeps it open, scrolling the page closes it.
+    await note.evaluate(node => { node.scrollTop = 40; node.dispatchEvent(new Event('scroll')); });
+    await expect(note).toBeVisible();
+    await page.mouse.click(4, 200);
+    await expect(note).toBeHidden();
+    await button.click();
+    await page.evaluate(() => {
+      for (const node of [document.scrollingElement, document.querySelector('#detailPage')]) node.scrollTop += 120;
+    });
+    await expect(note).toBeHidden();
+
+    // Keyboard: focus opens, Tab walks the links, Escape returns to the button.
+    await button.focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(note).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(note.locator('a').first()).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(note).toBeHidden();
+    await expect(button).toBeFocused();
+
+    // Only one is open at a time.
+    await button.click();
+    await sources.scrollIntoViewIfNeeded();
+    await sources.click();
+    await expect(body).toBeVisible();
+    await expect(note).toBeHidden();
+    await expect(body.locator('.record-evidence-summary')).toBeVisible();
+
+    if (!isMobile) {
+      await page.keyboard.press('Escape');
+      await page.mouse.move(2, 2);
+      await button.scrollIntoViewIfNeeded();
+      await button.hover();
+      await expect(note).toBeVisible();
+      await note.locator('a').first().hover();
+      await page.waitForTimeout(400);
+      await expect(note).toBeVisible();
+      await page.mouse.move(2, 2);
+      await expect(note).toBeHidden();
+    } else {
+      const reach = await button.evaluate(node => {
+        const own = node.getBoundingClientRect(), around = getComputedStyle(node, '::after');
+        return own.width - parseFloat(around.left) - parseFloat(around.right);
+      });
+      expect(reach).toBeGreaterThanOrEqual(44);
+    }
+  });
+}
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled:false });
+  test('a built page keeps every source note readable', async ({ page }) => {
+    await page.goto('/dive-sites/south-kri/');
+    await expect(page.locator('.record-evidence')).toBeVisible();
+    await expect(page.locator('.info-button')).toHaveCount(0);
+  });
 });

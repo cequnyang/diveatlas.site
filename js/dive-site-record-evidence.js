@@ -1,5 +1,7 @@
 // Refresh old indexed pages from additive evidence, retaining SSR evidence when
 // a release is unavailable. Identity changes must also update old page links.
+import { attachInfoPopover, watchInfoNotes } from './info-popover.js?v=1';
+
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const safeUrl = value => {
   if (typeof value !== 'string' || !/^https?:\/\//i.test(value)) return '';
@@ -26,7 +28,9 @@ function presentDepthNotes(page) {
       node.replaceWith(fragment);
     }
   });
-  const zh = document.documentElement.lang.startsWith('zh');
+  const language = document.documentElement.lang || 'en';
+  const zh = language.startsWith('zh');
+  const say = (english, chinese) => zh ? chinese : window.DiveAtlasSiteDetailI18n?.translate(english, language) || english;
   page.querySelectorAll('.depth-meaning-unknown').forEach(note => {
 
     let button = note.previousElementSibling;
@@ -36,45 +40,14 @@ function presentDepthNotes(page) {
       const icon = document.createElement('span'); icon.className = 'note-icon';
       icon.setAttribute('aria-hidden', 'true'); button.append(icon);
       note.id = `depth-explanation-${page.querySelectorAll('.depth-info-button').length + 1}`;
-      note.hidden = true;
-      button.setAttribute('aria-controls', note.id);
-      button.setAttribute('aria-expanded', 'false');
-      note.setAttribute('role', 'tooltip');
-      button.setAttribute('aria-describedby', note.id);
-      const show = visible => {
-        note.hidden = !visible;
-        button.setAttribute('aria-expanded', String(visible));
-        if (!visible) return;
-        // Fixed positioning keeps the fact grid unchanged and fits narrow screens.
-        const anchor = button.getBoundingClientRect();
-        const box = note.getBoundingClientRect();
-        const left = Math.max(8, Math.min(anchor.left, innerWidth - box.width - 8));
-        const top = anchor.bottom + box.height + 8 <= innerHeight ? anchor.bottom + 8 : Math.max(8, anchor.top - box.height - 8);
-        note.style.left = `${left}px`;
-        note.style.top = `${top}px`;
-        // The mobile pull gesture gives #detailPage a translate, making it a
-        // containing block for fixed descendants even at translate: 0 0.
-        // Correct against the rendered viewport position so scrolling is not
-        // subtracted twice. This also leaves normal desktop positioning intact.
-        const positioned = note.getBoundingClientRect();
-        note.style.left = `${left + left - positioned.left}px`;
-        note.style.top = `${top + top - positioned.top}px`;
-      };
-      button.addEventListener('click', event => show(event.detail > 0 && matchMedia('(hover: hover)').matches ? true : note.hidden));
-      button.addEventListener('mouseenter', () => { if (matchMedia('(hover: hover)').matches) show(true); });
-      button.addEventListener('mouseleave', () => show(false));
-      button.addEventListener('focus', () => { if (button.matches(':focus-visible')) show(true); });
-      button.addEventListener('blur', () => show(false));
-      button.addEventListener('keydown', event => { if (event.key === 'Escape') { show(false); event.preventDefault(); } });
-      document.addEventListener('click', event => { if (!button.contains(event.target) && !note.contains(event.target)) show(false); });
-      window.addEventListener('scroll', () => show(false), { passive:true });
-      window.addEventListener('resize', () => show(false));
       note.before(button);
+      attachInfoPopover(button, note, { tooltip:true });
     }
-    button.setAttribute('aria-label', zh ? '深度说明' : 'About this depth');
-    note.textContent = zh
-      ? '来源未说明这是最大深度，还是通常的潜水深度。'
-      : 'The source does not say whether this is the maximum depth or the usual dive depth.';
+    button.setAttribute('aria-label', say('About this depth', '深度说明'));
+    button.setAttribute('data-i18n-ignore', '');
+    note.setAttribute('data-i18n-ignore', '');
+    note.textContent = say('The source does not say whether this is the maximum depth or the usual dive depth.',
+      '来源未说明这是最大深度，还是通常的潜水深度。');
   });
 }
 
@@ -118,23 +91,26 @@ function presentEvidence(section) {
   const list = section.querySelector('.record-evidence-notes') || section.querySelector(':scope > ul');
   if (!list) return;
   list.classList.add('record-evidence-notes');
-  let details = section.querySelector('details');
-  if (!details) {
+  let body = section.querySelector(':scope > .record-evidence-body');
+  if (!body) {
     section.querySelector('h2')?.remove();
     const warning = document.createElement('p');
     warning.className = 'record-evidence-summary';
-    details = document.createElement('details');
-    const summary = document.createElement('summary');
+    body = document.createElement('div');
+    body.className = 'record-evidence-body';
+    const trigger = document.createElement('button');
+    trigger.type = 'button'; trigger.className = 'record-evidence-trigger';
     const icon = document.createElement('span'); icon.className = 'note-icon';
     icon.setAttribute('aria-hidden', 'true');
     const action = document.createElement('span'); action.className = 'record-evidence-action';
-    summary.append(icon, action);
+    trigger.append(icon, action);
     const metadata = document.createElement('details');
     metadata.className = 'record-evidence-metadata';
     const metadataLabel = document.createElement('summary');
     metadata.append(metadataLabel, list);
-    details.append(summary, warning, metadata);
-    section.append(details);
+    body.append(warning, metadata);
+    section.append(trigger, body);
+    const popover = attachInfoPopover(trigger, body);
     // The shared notice is now part of this disclosure, rather than a second footer.
     section.closest('main')?.querySelector('.data-note')?.remove();
     const update = () => {
@@ -154,6 +130,7 @@ function presentEvidence(section) {
       const unresolved = /remain separate|identity.*unresolved|identity has not been established/i.test(originals);
       const conflict = originals.includes('Source observations disagree');
       action.textContent = translated('Sources and notes' + (conflict || unresolved ? ' · unresolved records' : ''));
+      body.setAttribute('aria-label', action.textContent);
       warning.textContent = [
         'Source records may not reflect current conditions or verify suitability for your experience level. Check local guidance before diving.',
         conflict && 'Sources disagree on recorded depths or experience labels; this remains unresolved.',
@@ -168,7 +145,7 @@ function presentEvidence(section) {
   // Keep publisher links in the same disclosure as their provenance notes,
   // including SSR links when the optional evidence request is unavailable.
   const sources = section.closest('main')?.querySelector('.source-section');
-  if (sources && sources.parentElement !== details) details.insertBefore(sources, details.querySelector('.record-evidence-metadata'));
+  if (sources && sources.parentElement !== body) body.insertBefore(sources, body.querySelector('.record-evidence-metadata'));
   section._updateEvidenceSummary?.();
   // Indexed pages and the live shell initialize in different orders. Keep the
   // disclosure last in main; the conditions module inserts after the facts.
@@ -177,6 +154,7 @@ function presentEvidence(section) {
 }
 
 export async function enhanceRecordedEvidence() {
+  watchInfoNotes();
   const page = document.querySelector('main[data-site-id]');
   const facts = page?.querySelector('.fact-grid');
   if (!page || !facts) return;

@@ -333,7 +333,7 @@
       if (!window.DiveAtlasDataAssets) {
         await loadScript('/js/data-assets-config.js'); await loadScript('/js/data-assets.js');
       }
-      await loadScript('/js/seo-page-controls.js?v=52');
+      await loadScript('/js/seo-page-controls.js?v=53');
       if (!document.querySelector('script[src*="seo-site-search.js"]')) await loadScript('/js/seo-site-search.js?v=51');
       await loadScript('/js/seo-search-catalog-loader.js?v=2');
     })().catch(error => console.error('Shared header could not initialize.', error));

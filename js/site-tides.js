@@ -341,9 +341,14 @@
     credit.target = '_blank';
     credit.rel = 'noopener noreferrer';
     note.append(el('span', '', 'Local time'), document.createTextNode(': '), zone, document.createTextNode(' · '),
-      el('span', '', 'Model estimate relative to mean sea level. Reefs, channels and harbours can differ; check local tide tables before diving.'),
+      el('span', '', 'Check local tide tables before diving.'));
+    const source = el('div', 'site-tides__source');
+    source.dataset.info = 'About these tides';
+    const method = el('p', '');
+    method.append(el('span', '', 'Model estimate relative to mean sea level. Reefs, channels and harbours can differ.'),
       document.createTextNode(' '), credit);
-    section.append(head, dayChart(forecast, 0, translate('Tides'), unit, language), more, note);
+    source.append(method);
+    section.append(head, dayChart(forecast, 0, translate('Tides'), unit, language), more, note, source);
     return section;
   }
 

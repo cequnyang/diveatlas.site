@@ -125,20 +125,24 @@
       (index < SHOWN ? list : rest).append(item);
     });
     const note = el('p', 'site-airports__note');
-    const noteText = el('span', '', 'Straight-line distances to airports with scheduled flights. Check transfers and boat access locally.');
+    note.append(el('span', '', 'Check transfers and boat access locally.'));
+    const source = el('div', 'site-airports__source');
+    source.dataset.info = 'About these distances';
+    const method = el('p', '');
     const credit = el('a', 'site-airports__credit', 'OurAirports');
     credit.href = 'https://ourairports.com/data/';
     credit.target = '_blank';
     credit.rel = 'noopener noreferrer';
     credit.setAttribute('data-i18n-ignore', '');
-    note.append(noteText, document.createTextNode(' '), credit);
+    method.append(el('span', '', 'Straight-line distances to airports with scheduled flights.'), document.createTextNode(' '), credit);
+    source.append(method);
     section.append(heading, list);
     if (rest.children.length) {
       const more = el('details', 'site-disclosure site-airports__more');
       more.append(el('summary', '', 'More airports'), rest);
       section.append(more);
     }
-    section.append(note);
+    section.append(note, source);
     return section;
   }
 

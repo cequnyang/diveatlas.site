@@ -1,0 +1,41 @@
+/* The (i) button and popover of js/info-popover.js. */
+.info-button { position: relative; display: inline-flex; flex: none; width: 24px; height: 24px; align-items: center; justify-content: center; margin: -4px 0 -4px 6px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font: inherit; cursor: pointer; vertical-align: middle; }
+.info-button:hover { color: var(--primary); background: transparent; }
+.info-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.info-button .note-icon { display: inline-flex; margin: 0; }
+/* The button shares the heading's line without changing the heading's spacing. */
+main :is(h2, h3):has(+ .info-button) { display: inline-block; vertical-align: middle; }
+main :is(h2, h3) + .info-button + * { margin-top: 0; }
+main .site-tides__head > .info-button { margin-inline: -8px auto; }
+@media (pointer: coarse) {
+  .info-button::after, .depth-info-button::after { content: ''; position: absolute; inset: -10px; }
+  .depth-info-button { position: relative; }
+  .depth-info-button::after { inset: -7px; }
+}
+
+/* The surface the depth note has always used; :where keeps sections' text styles. */
+main .info-popover.info-popover--wide {
+  position: fixed; z-index: 1000; inset: auto; box-sizing: border-box; width: max-content; height: auto;
+  max-width: min(420px, calc(100vw - 16px)); max-height: 60vh; margin: 0; padding: 10px 12px; overflow: auto; overscroll-behavior: contain;
+  border: 1px solid var(--glass-border, var(--line)); border-radius: 8px;
+  background: var(--lg-sheen, none), var(--popup-glass-tint, var(--panel-solid)); color: var(--text); box-shadow: var(--glass-shadow, var(--shadow));
+  -webkit-backdrop-filter: var(--lg-filter, none); backdrop-filter: var(--lg-filter, none);
+  font-size: 12px; font-weight: 400; line-height: 1.5; text-align: start;
+}
+main .info-popover.info-popover--wide[hidden] { display: none; }
+main .info-popover--wide > :first-child { margin-top: 0; }
+main .info-popover--wide > :last-child { margin-bottom: 0; }
+main .info-popover--wide p { max-width: none; margin: 0 0 8px; font-size: 12px; }
+
+/* "Sources and notes" at the foot of the page: the row itself is the button. */
+main .record-evidence-trigger { display: inline-flex; min-height: 24px; align-items: center; gap: .6rem; padding: .25rem 0; border: 0; background: transparent; color: var(--muted); font: inherit; cursor: pointer; text-align: start; }
+main .record-evidence-trigger:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+main .record-evidence-trigger .note-icon { display: inline-flex; margin: 0; }
+main .record-evidence-trigger:hover, main .record-evidence-trigger:hover :is(.note-icon, .record-evidence-action) { color: var(--primary); }
+main .record-evidence-trigger .record-evidence-action::after { content: none; }
+main .record-evidence-body .record-evidence-summary { margin: 0 0 .75rem; color: var(--muted); }
+.detail-page:has(> .record-evidence:last-child > .record-evidence-body[hidden]) { padding-bottom: 11px; }
+@media (pointer: coarse) {
+  main .record-evidence-trigger { position: relative; }
+  main .record-evidence-trigger::after { content: ''; position: absolute; inset: -8px 0; }
+}
