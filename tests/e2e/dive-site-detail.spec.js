@@ -1268,7 +1268,7 @@ test('getting there lists two airports, the rest tucked away, with directions', 
   await expect(major.locator('.site-airports__major')).toHaveText('Major airport');
   await expect(items.first().getByRole('link', { name:'Directions' })).toHaveAttribute('href',
     /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&origin=-0\.4\d+%2C130\.7\d+&destination=-0\.55%2C130\.7$/);
-  await expect(section.getByRole('link', { name:'OurAirports' })).toHaveAttribute('href', 'https://ourairports.com/data/');
+  await expect(section.locator('.site-airports__source a')).toHaveAttribute('href', 'https://ourairports.com/data/');
   expect(await section.evaluate(node => node.parentElement.matches('main > .site-plan') &&
     node.parentElement.nextElementSibling?.matches('.record-evidence, .source-section, .data-note'))).toBe(true);
   expect(await page.locator('.site-airports').count()).toBe(1);
@@ -1388,7 +1388,7 @@ test('tides draw today and tuck the next two days away', async ({ page }) => {
   const after = await chart.boundingBox();
   expect([after.width, after.height]).toEqual([before.width, before.height]);
   await expect(section.locator('.site-tides__zone')).toHaveText('UTC+09:00');
-  await expect(section.getByRole('link', { name:'EOT20' })).toHaveAttribute('href', 'https://doi.org/10.17882/79489');
+  await expect(section.locator('.site-tides__source a')).toHaveAttribute('href', 'https://doi.org/10.17882/79489');
   // One row with Getting there, above the evidence, in either load order.
   await expect(page.locator('main > .site-plan > section')).toHaveClass([/site-tides/, /site-airports/]);
   expect(await page.locator('.site-tides').count()).toBe(1);
@@ -1479,6 +1479,7 @@ test('marine life sits directly after the facts with four species, the rest and 
   await expect(blocks.nth(1).locator('img')).toHaveCount(0);
   const [first, failed] = [await blocks.nth(0).boundingBox(), await blocks.nth(1).boundingBox()];
   expect(Math.abs(first.height - failed.height)).toBeLessThan(1);
+  await page.keyboard.press('Escape');
   // The whole item is the link.
   await page.route('**/species/one/', route => route.fulfill({ contentType:'text/html', body:'<h1>One</h1>' }));
   await section.locator('li').first().locator('.site-species-item__photo').click({ force:true });  // the stretched link covers it
@@ -1813,7 +1814,7 @@ for (const kind of ['static', 'live']) {
     // Scrolling inside keeps it open, scrolling the page closes it.
     await note.evaluate(node => { node.scrollTop = 40; node.dispatchEvent(new Event('scroll')); });
     await expect(note).toBeVisible();
-    await page.mouse.click(4, 200);
+    await speciesSection(page).locator('.site-species-note').click();
     await expect(note).toBeHidden();
     await button.click();
     await page.evaluate(() => {
@@ -1865,7 +1866,7 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled:false });
   test('a built page keeps every source note readable', async ({ page }) => {
     await page.goto('/dive-sites/south-kri/');
-    await expect(page.locator('.record-evidence')).toBeVisible();
+    await expect(page.locator('.source-section')).toBeVisible();
     await expect(page.locator('.info-button')).toHaveCount(0);
   });
 });
@@ -1875,7 +1876,14 @@ for (const kind of ['static', 'live']) {
     const id = '8384c222-a513-4b51-bd1b-48f33e8e5509';
     await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record(id, 'South Kri') }));
     await page.route('**/js/tides/runtime.js', route => route.fulfill({ contentType:'text/javascript', body:TIDE_RUNTIME_STUB }));
-    await page.goto(kind === 'static' ? '/dive-sites/south-kri/' : `/dive-site.html?id=${id}`);
+    // The build adds these two scripts to the committed pages.
+    if (kind === 'static') await page.route('**/dive-sites/south-kri/', async route => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body:(await response.text()).replace('</body>',
+        '<script src="/js/site-tides.js" defer></script><script src="/js/site-airports.js" defer></script></body>') });
+    });
+    // A held stylesheet may delay the load event.
+    await page.goto(kind === 'static' ? '/dive-sites/south-kri/' : `/dive-site.html?id=${id}`, { waitUntil:'commit' });
   };
   for (const [name, selector] of [['site-tides', '.site-tides'], ['site-airports', '.site-airports'],
     ['site-species', '.site-species'], ['info-popover', '.info-button']]) {
@@ -1900,7 +1908,7 @@ for (const kind of ['static', 'live']) {
     await expect(curve).toHaveCSS('fill', 'none');
     await expect(curve).not.toHaveCSS('stroke', 'none');
     const text = page.locator('.site-tides__mark-time').first();
-    expect(await text.evaluate(node => getComputedStyle(node).fill === getComputedStyle(document.body).color)).toBe(true);
+    expect(await text.evaluate(node => getComputedStyle(node).fill === getComputedStyle(node.closest('.site-tides')).color)).toBe(true);
     await expect(page.locator('.info-button')).toHaveCount(0);
     await expect(page.locator('.site-tides__source')).toBeVisible();
     await expect(page.locator('.record-evidence')).toBeVisible();

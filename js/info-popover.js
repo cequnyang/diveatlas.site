@@ -186,8 +186,9 @@ document.addEventListener('scroll', event => {
 }, { capture: true, passive: true });
 window.addEventListener('resize', () => current?.hide());
 
-const translated = label => window.DiveAtlasSiteDetailI18n?.translate(label, document.documentElement.lang || 'en') || label;
-function nameButtons() {
+function nameButtons(event) {
+  const language = event?.detail?.language || document.documentElement.lang || 'en';
+  const translated = label => window.DiveAtlasSiteDetailI18n?.translate(label, language) || label;
   document.querySelectorAll('.info-button[data-info-name]').forEach(button => {
     button.setAttribute('aria-label', translated(button.dataset.infoName));
     const content = document.getElementById(button.getAttribute('aria-controls'));
@@ -240,6 +241,7 @@ function watch() {
     if (current && !current.content.isConnected) current = null;
     scan();
   }).observe(document.body, { childList: true, subtree: true });
-  new MutationObserver(nameButtons).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  window.addEventListener('diveatlas:language-change', nameButtons);
+  new MutationObserver(() => nameButtons()).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   scan();
 }
