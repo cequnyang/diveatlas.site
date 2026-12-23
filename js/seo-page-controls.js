@@ -89,7 +89,7 @@ reviewedPhotos.then(({reviewedPhoto}) => {
     }
     return new Promise(resolve => {
       const script = document.createElement('script');
-      script.src = '/js/dive-site-detail-i18n.js?v=19';
+      script.src = '/js/dive-site-detail-i18n.js?v=20';
       script.onload = resolve;
       script.onerror = resolve;
       document.head.append(script);
@@ -99,7 +99,7 @@ reviewedPhotos.then(({reviewedPhoto}) => {
   if (document.body.classList.contains('seo-site-detail-layout') && !window.DiveAtlasSiteSpecies
       && !document.querySelector('script[src*="/js/site-species.js"]')) {
     const script = document.createElement('script');
-    script.src = '/js/site-species.js?v=3';
+    script.src = '/js/site-species.js?v=4';
     document.head.append(script);
   }
   const originalName = document.querySelector('[data-seo-site-name]')?.textContent || '';
@@ -590,7 +590,7 @@ else refreshRecordEvidence();
 // the module guard prevents duplicate setup when both entry points run.
 if (document.querySelector('main.detail-page[data-site-id]:not([data-appearance-initialized])')) {
   const appearance = document.createElement('script');
-  appearance.src = '/js/dive-site-cinematic-pilot.js?v=64';
+  appearance.src = '/js/dive-site-cinematic-pilot.js?v=65';
   document.head.append(appearance);
 }
 // Offline support (sw.js, offline notice) loads after the page has loaded. The

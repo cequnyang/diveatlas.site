@@ -14,7 +14,7 @@
   'use strict';
 
   const RUNTIME_URL = '/js/tides/runtime.js';
-  const STYLE_URL = '/assets/site-tides.css?v=2';
+  const STYLE_URL = '/assets/site-tides.css?v=3';
   const STEP_MS = 10 * 60 * 1000;
   const HOUR_MS = 60 * 60 * 1000;
   const DAYS = 3;
@@ -85,6 +85,20 @@
       start = localDayStart(start + 26 * HOUR_MS, timezone);
     }
     return days;
+  }
+
+  // Each of the `count` local days from `fromUtc` with its samples, midnight to midnight.
+  function daySpans(series, timezone, fromUtc, count = DAYS) {
+    const ordered = [...new Map(series.filter(point => Number.isFinite(point.level_m))
+      .map(point => [point.time_utc, point])).values()].sort((a, b) => a.time_utc - b.time_utc);
+    const spans = [];
+    let start = localDayStart(fromUtc, timezone);
+    for (let index = 0; index < count; index += 1) {
+      const end = localDayStart(start + 26 * HOUR_MS, timezone);
+      spans.push({ start, end, series: ordered.filter(point => point.time_utc >= start && point.time_utc <= end) });
+      start = end;
+    }
+    return spans;
   }
 
   function formatHeight(meters, unit, language) {
@@ -189,24 +203,43 @@
     return window.DiveAtlasSiteDetailI18n?.translate(text) || text;
   }
 
-  // Today's water level, drawn at the chart's real width so 12px text stays 12px.
-  function drawToday(svg, width, forecast, unit, language) {
-    const { today, timezone } = forecast;
-    const levels = [0, ...today.series.map(point => point.level_m)];
-    const top = Math.max(...levels), bottom = Math.min(...levels);
-    const x = time => (time - today.start) / (today.end - today.start) * width;
-    const y = level => LABEL_ROOM + (top - level) / ((top - bottom) || 1) * (CHART_HEIGHT - 2 * LABEL_ROOM);
-    svg.setAttribute('viewBox', `0 0 ${width} ${CHART_HEIGHT}`);
+  // The lowest and highest water a day's chart shows, mean sea level included.
+  function levelRange(series) {
+    const levels = [0, ...series.map(point => point.level_m)];
+    return { top: Math.max(...levels), bottom: Math.min(...levels) };
+  }
+
+  // Heights of one day's chart. Today's is CHART_HEIGHT; the other days use its
+  // pixels per metre, so a larger range looks larger, and are only as tall as
+  // their curve and labels need.
+  function chartScale(day, turns, todaySeries) {
+    const today = levelRange(todaySeries);
+    const perMetre = (CHART_HEIGHT - 2 * LABEL_ROOM) / ((today.top - today.bottom) || 1);
+    const { top, bottom } = levelRange(day.series);
+    const room = (kind, edge) => Math.max(3, ...turns.filter(turn => turn.kind === kind)
+      .map(turn => LABEL_ROOM - Math.abs(edge - turn.level_m) * perMetre));
+    const above = day.series === todaySeries ? LABEL_ROOM : room('high', top);
+    const below = day.series === todaySeries ? LABEL_ROOM : room('low', bottom);
+    return { top, perMetre, above, height: day.series === todaySeries
+      ? CHART_HEIGHT : Math.ceil(above + (top - bottom) * perMetre + below) };
+  }
+
+  // A day's water level, drawn at the chart's real width so 12px text stays 12px.
+  function drawDay(svg, width, day, unit, language) {
+    const { span, turns, scale, timezone, now } = day;
+    const x = time => (time - span.start) / (span.end - span.start) * width;
+    const y = level => scale.above + (scale.top - level) * scale.perMetre;
+    svg.setAttribute('viewBox', `0 0 ${width} ${scale.height}`);
     svg.replaceChildren();
     svgNode(svg, 'line', { class: 'site-tides__sea-level', x1: 0, x2: width, y1: y(0), y2: y(0) });
-    svgNode(svg, 'path', { class: 'site-tides__curve', d: today.series.map((point, index) =>
+    svgNode(svg, 'path', { class: 'site-tides__curve', d: span.series.map((point, index) =>
       `${index ? 'L' : 'M'}${x(point.time_utc).toFixed(1)} ${y(point.level_m).toFixed(1)}`).join('') });
-    if (forecast.now >= today.start && forecast.now <= today.end) {
-      svgNode(svg, 'circle', { class: 'site-tides__dot', cx: x(forecast.now), cy: y(forecast.level_m), r: 4 });
+    if (now && now.time >= span.start && now.time <= span.end) {
+      svgNode(svg, 'circle', { class: 'site-tides__dot', cx: x(now.time), cy: y(now.level), r: 4 });
     }
     for (const kind of ['high', 'low']) {
       // The text is measured once it is in the chart: fonts differ too much to guess.
-      const labels = forecast.days[0].turns.filter(turn => turn.kind === kind).map(turn => {
+      const labels = turns.filter(turn => turn.kind === kind).map(turn => {
         const base = kind === 'high' ? y(turn.level_m) - 22 : y(turn.level_m) + 17;
         const group = svgNode(svg, 'g', { class: 'site-tides__mark', 'data-kind': kind });
         const label = { turn, texts: [
@@ -230,11 +263,18 @@
     }
   }
 
-  function todayChart(forecast, unit, language) {
+  // The chart of forecast.days[index]; `title` names the day for screen readers.
+  function dayChart(forecast, index, title, unit, language) {
+    const { timezone } = forecast;
+    const span = forecast.spans[index];
+    const { turns } = forecast.days[index];
+    const day = { span, turns, timezone, scale: chartScale(span, turns, forecast.spans[0].series),
+      now: index ? null : { time: forecast.now, level: forecast.level_m } };
     const box = el('div', 'site-tides__chart');
+    box.style.height = `${day.scale.height}px`;
     const svg = svgNode(box, 'svg', { role: 'img', 'data-i18n-ignore': '' });
-    svg.setAttribute('aria-label', `${translate('Tides')}: ${forecast.days[0].turns.map(turn =>
-      `${translate(turn.kind === 'high' ? 'High tide' : 'Low tide')} ${clock(turn.time_utc, forecast.timezone, language)} ${
+    svg.setAttribute('aria-label', `${title}: ${turns.map(turn =>
+      `${translate(turn.kind === 'high' ? 'High tide' : 'Low tide')} ${clock(turn.time_utc, timezone, language)} ${
         formatHeight(turn.level_m, unit, language)}`).join(', ')}`);
     let drawn = 0;
     let awaitingFonts = Boolean(document.fonts);
@@ -242,7 +282,7 @@
       const width = Math.round(box.clientWidth);
       if (!width || width === drawn) return;
       drawn = width;
-      drawToday(svg, width, forecast, unit, language);
+      drawDay(svg, width, day, unit, language);
       if (!awaitingFonts) return;
       awaitingFonts = false;
       // A web font that arrives after this changes the labels' widths.
@@ -256,7 +296,7 @@
     return box;
   }
 
-  // forecast: {now, level_m, rising, timezone, days, today: {start, end, series}}
+  // forecast: {now, level_m, rising, timezone, days, spans: [{start, end, series}] per day}
   function buildSection(forecast, site) {
     const language = pageLanguage();
     const unit = lengthUnit();
@@ -286,19 +326,10 @@
       const item = el('li', 'site-tides__day');
       item.dataset.date = day.key;
       const title = el('h3', 'site-tides__day-title');
-      title.append(plain('span', 'site-tides__day-name', dayLabel(index, day.noon_utc, timezone, language)),
-        plain('span', 'site-tides__day-date', dayDate(day.noon_utc, timezone, language)));
-      const turns = el('ul', 'site-tides__turns');
-      for (const turn of day.turns) {
-        const row = el('li', 'site-tides__turn');
-        row.dataset.kind = turn.kind;
-        const time = plain('time', 'site-tides__time', clock(turn.time_utc, timezone, language));
-        time.dateTime = new Date(turn.time_utc).toISOString();
-        row.append(el('span', 'site-tides__kind', turn.kind === 'high' ? 'High tide' : 'Low tide'), time,
-          plain('span', 'site-tides__height', formatHeight(turn.level_m, unit, language)));
-        turns.append(row);
-      }
-      item.append(title, turns);
+      const name = dayLabel(index, day.noon_utc, timezone, language);
+      const date = dayDate(day.noon_utc, timezone, language);
+      title.append(plain('span', 'site-tides__day-name', name), plain('span', 'site-tides__day-date', date));
+      item.append(title, dayChart(forecast, index, `${name}, ${date}`, unit, language));
       list.append(item);
     });
     more.append(list);
@@ -312,7 +343,7 @@
     note.append(el('span', '', 'Local time'), document.createTextNode(': '), zone, document.createTextNode(' · '),
       el('span', '', 'Model estimate relative to mean sea level. Reefs, channels and harbours can differ; check local tide tables before diving.'),
       document.createTextNode(' '), credit);
-    section.append(head, todayChart(forecast, unit, language), more, note);
+    section.append(head, dayChart(forecast, 0, translate('Tides'), unit, language), more, note);
     return section;
   }
 
@@ -364,12 +395,8 @@
     if (!first || !second) return null;
     const days = tideDays([...first, ...second], timezone, now);
     if (!days.some(day => day.turns.length)) return null;
-    const dayStart = localDayStart(now, timezone);
-    const dayEnd = localDayStart(dayStart + 26 * HOUR_MS, timezone);
-    const today = { start: dayStart, end: dayEnd,
-      series: [...first, ...second].filter(point => Number.isFinite(point.level_m) &&
-        point.time_utc >= dayStart && point.time_utc <= dayEnd).sort((a, b) => a.time_utc - b.time_utc) };
-    return { now, level_m: current.level_m, rising: current.rising, timezone, days, today };
+    return { now, level_m: current.level_m, rising: current.rising, timezone, days,
+      spans: daySpans([...first, ...second], timezone, now) };
   }
 
   let shown = null;          // {key, forecast}
@@ -447,5 +474,5 @@
     else begin();
   }
 
-  return Object.freeze({ localDayKey, localDayStart, utcOffsetLabel, turningPoints, tideDays, formatHeight, dayLabel, labelCentres, start });
+  return Object.freeze({ localDayKey, localDayStart, utcOffsetLabel, turningPoints, tideDays, daySpans, chartScale, formatHeight, dayLabel, labelCentres, start });
 });

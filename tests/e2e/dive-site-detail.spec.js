@@ -1344,7 +1344,10 @@ test('tide labels stay inside the chart and apart in a wide font', async ({ page
   await page.route('**/js/tides/runtime.js', route => route.fulfill({ contentType:'text/javascript', body:TIDE_RUNTIME_STUB }));
   await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record() }));
   await page.goto(`/dive-site.html?id=${FIRST}`);
-  await expectTidyLabels(page, page.locator('.site-tides__chart > svg'));
+  await page.getByText('Next 2 days').click();
+  const charts = page.locator('.site-tides__chart > svg');
+  await expect(charts).toHaveCount(3);
+  for (const index of [0, 1, 2]) await expectTidyLabels(page, charts.nth(index));
 });
 
 test('tides draw today and tuck the next two days away', async ({ page }) => {
@@ -1365,14 +1368,24 @@ test('tides draw today and tuck the next two days away', async ({ page }) => {
   const days = section.locator('.site-tides__day');
   await expect(days).toHaveCount(2);
   await expect(days.first()).toBeHidden();
+  const before = await chart.boundingBox();
   await section.getByText('Next 2 days').click();
   await expect(days.nth(0).locator('.site-tides__day-name')).toHaveText('Tomorrow');
   for (let index = 0; index < 2; index += 1) {
-    const turns = days.nth(index).locator('.site-tides__turn');
-    expect(await turns.count()).toBeGreaterThanOrEqual(3);
-    await expect(turns.first().locator('.site-tides__kind')).toHaveText(/^(High|Low) tide$/);
-    await expect(turns.first().locator('.site-tides__height')).toHaveText(/^[+-]0\.\d\d m$/);
+    const day = days.nth(index).getByRole('img', { name:/: (High|Low) tide \d\d:\d\d.* [+-]0\.\d\d m/ });
+    await expect(day.locator('.site-tides__curve')).toHaveCount(1);
+    await expect(day.locator('.site-tides__sea-level')).toHaveCount(1);
+    await expect(day.locator('.site-tides__dot')).toHaveCount(0);
+    await expect.poll(() => day.locator('.site-tides__mark').count()).toBeGreaterThanOrEqual(3);
+    const look = await day.locator('.site-tides__curve').evaluate(path => [getComputedStyle(path).strokeWidth,
+      getComputedStyle(path).strokeDasharray]);
+    expect(look).toEqual(['1.5px', 'none']);
+    // One time width for all three days.
+    expect(Math.abs((await day.boundingBox()).width - before.width)).toBeLessThanOrEqual(1);
   }
+  // Today stays where and as it was.
+  const after = await chart.boundingBox();
+  expect([after.width, after.height]).toEqual([before.width, before.height]);
   await expect(section.locator('.site-tides__zone')).toHaveText('UTC+09:00');
   await expect(section.getByRole('link', { name:'EOT20' })).toHaveAttribute('href', 'https://doi.org/10.17882/79489');
   // One row with Getting there, above the evidence, in either load order.
@@ -1396,8 +1409,8 @@ test('tides draw today and tuck the next two days away', async ({ page }) => {
   await page.locator('#seoLanguageSelect').selectOption('ja', { force:true });
   await expect(section.locator('h2')).toHaveText('潮汐');
   await expect(section.locator('.site-tides__more summary')).toHaveText('今後2日間');
-  await expect(days.nth(0).locator('.site-tides__kind').first()).toHaveText(/^(満潮|干潮)$/);
-  await expect(section.locator('.site-tides__chart > svg')).toHaveAttribute('aria-label', /^潮汐: (満潮|干潮)/);
+  await expect(days.nth(0).locator('svg')).toHaveAttribute('aria-label', /: (満潮|干潮) /);
+  await expect(section.locator(':scope > .site-tides__chart > svg')).toHaveAttribute('aria-label', /^潮汐: (満潮|干潮)/);
   await expect(section.locator('.site-tides__note')).toContainText('現地時間');
   // The disclosure stays open across the redraw.
   await expect(days.first()).toBeVisible();
@@ -1494,6 +1507,125 @@ test('marine life columns follow the species count and nothing scrolls sideways 
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
 
+// Month labels that leave their strip or touch a neighbour.
+const monthFaults = page => page.evaluate(() => [...document.querySelectorAll('.site-species-months')]
+  .filter(strip => strip.clientWidth).flatMap((strip, card) => {
+    const frame = strip.getBoundingClientRect();
+    const shown = [...strip.querySelectorAll('b')].filter(node => getComputedStyle(node).visibility === 'visible');
+    const boxes = shown.map(node => node.getBoundingClientRect());
+    return boxes.flatMap((box, index) => {
+      const faults = [];
+      if (box.left < frame.left - 0.5 || box.right > frame.right + 0.5) faults.push(`card ${card}: month ${index + 1} leaves the strip`);
+      if (index && box.left < boxes[index - 1].right) faults.push(`card ${card}: months ${index} and ${index + 1} touch at ${frame.width}px`);
+      return faults;
+    });
+  }));
+
+test('nearby species show their months: a strip, a conclusion and one legend', async ({ page }) => {
+  const entries = [['one', 60, [10], 4095], ['two', 59, [3, 4], 0b000000111100], ['three', 58, 0, 0b111111110111],
+    ['four', 57], ['five', 56, null, 0b11111]];
+  await mockSpecies(page, { [FIRST]:entries });
+  await page.goto(`/dive-site.html?id=${FIRST}`);
+  const cards = speciesSection(page).locator('.site-species-item');
+  await expect(cards).toHaveCount(5);
+  const states = index => cards.nth(index).locator('.site-species-months > span')
+    .evaluateAll(cells => cells.map(cell => cell.dataset.state[0]).join(''));
+  expect(await states(0)).toBe('rrrrrrrrrbrr');
+  expect(await states(1)).toBe('nnbbrrnnnnnn');
+  expect(await states(2)).toBe('rrrnrrrrrrrr');
+  await expect(cards.nth(0).locator('.site-species-item__season')).toHaveText('Recorded all year, most in October');
+  await expect(cards.nth(1).locator('.site-species-item__season')).toHaveText('Most sightings: March–April');
+  await expect(cards.nth(2).locator('.site-species-item__season')).toHaveText('Sighted in most months');
+  await expect(cards.nth(3).locator('.site-species-months')).toHaveCount(0);
+  await expect(cards.nth(3)).toContainText('Sighted on 57 days');
+  await expect(cards.nth(1).getByRole('img')).toHaveAttribute('aria-label', 'Recorded in: March–June. Most sightings: March–April');
+  expect(await cards.nth(1).locator('.site-species-months > span[aria-hidden="true"]').count()).toBe(12);
+  const order = await cards.nth(1).locator('.site-species-item__text > *').evaluateAll(nodes => nodes.map(node => node.className || node.tagName));
+  expect(order).toEqual(['H3', 'site-species-months', 'site-species-item__season', 'site-species-item__days']);
+  const legend = speciesSection(page).locator('.site-species-legend');
+  await expect(legend).toHaveText(/No records\s*Recorded\s*Most sightings/);
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+    const looks = await cards.nth(1).locator('.site-species-months i').evaluateAll(cells => [0, 2, 4].map(index => {
+      const style = getComputedStyle(cells[index]);
+      return `${style.backgroundColor} ${style.borderTopWidth} ${style.height}`;
+    }));
+    expect(new Set(looks).size).toBe(3);
+  }
+  await speciesSection(page).locator('.site-species-more > summary').click();
+  for (const language of ['en', 'zh', 'ru']) {
+    await changeLanguage(page, language);
+    for (const width of [320, 390, 760, 761, 1280]) {
+      await page.setViewportSize({ width, height:900 });
+      expect(await monthFaults(page), `${language} ${width}`).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    }
+  }
+  // A narrow strip numbers the odd months only, in a wider font too; the
+  // letters and the text for screen readers stay complete.
+  const numbered = () => cards.nth(0).locator('.site-species-months b').evaluateAll(nodes =>
+    nodes.filter(node => getComputedStyle(node).visibility === 'visible').map(node => node.textContent).join(' '));
+  await changeLanguage(page, 'zh');
+  await page.addStyleTag({ content:'.site-species-months b { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
+  await page.setViewportSize({ width:320, height:900 });
+  expect(await numbered()).toBe('1 3 5 7 9 11');
+  expect(await monthFaults(page)).toEqual([]);
+  await expect(cards.nth(0).getByRole('img')).toHaveAttribute('aria-label', /一月–十二月|全年/);
+  await changeLanguage(page, 'en');
+  expect(await numbered()).toBe('J F M A M J J A S O N D');
+  await changeLanguage(page, 'zh');
+  await page.setViewportSize({ width:1280, height:900 });
+  expect(await numbered()).toBe('1 2 3 4 5 6 7 8 9 10 11 12');
+  await expect(cards.nth(0).locator('.site-species-item__season')).toHaveText('全年都有记录，十月最多');
+  await expect(cards.nth(0).locator('.site-species-months b').nth(11)).toHaveText('12');
+  await expect(legend).toHaveText(/无记录\s*有记录\s*目击最多/);
+});
+
+test('the description and the marine life note fill their card', async ({ page }) => {
+  await mockSpecies(page, { [FIRST]:speciesEntries(3) });
+  await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:{ ...record(),
+    summary:'A long description of the reef, its walls and its channels. '.repeat(12) } }));
+  await page.route('https://upload.wikimedia.org/**', route => route.fulfill({ contentType:'image/png', body:PIXEL }));
+  await page.route('https://thumb.wikimedia.org/**', route => route.fulfill({ contentType:'image/png', body:PIXEL }));
+  for (const url of [`/dive-site.html?id=${FIRST}`, '/dive-sites/south-kri/']) {
+    // The committed page uses the real species list.
+    if (url.startsWith('/dive-sites/')) await page.unroute('**/datasets/site-species/index.json*');
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height:900 });
+      await page.goto(url);
+      await expect(speciesSection(page).locator('.site-species-note')).toBeVisible();
+      // How far each stops short of its card's content box, and past it.
+      const short = await page.evaluate(() => {
+        const inner = node => {
+          const box = node.getBoundingClientRect(), style = getComputedStyle(node);
+          return { left:box.left + parseFloat(style.paddingLeft), right:box.right - parseFloat(style.paddingRight) };
+        };
+        const facts = inner(document.querySelector('main > .facts-section'));
+        const intro = document.querySelector('main > .intro-details, main > .site-intro-detail');
+        const summary = intro.querySelector('[data-seo-summary]');
+        const card = inner(document.querySelector('.site-species'));
+        const note = document.querySelector('.site-species-note').getBoundingClientRect();
+        return { intro:inner(intro).right - facts.right, note:note.right - card.right,
+          text:summary.getBoundingClientRect().right - facts.right,
+          overflow:document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      });
+      expect(Math.abs(short.intro), `${url} ${width}`).toBeLessThanOrEqual(1);
+      expect(Math.abs(short.note), `${url} ${width}`).toBeLessThanOrEqual(1);
+      // The text wraps within a word of the edge.
+      expect(short.text, `${url} ${width}`).toBeLessThanOrEqual(1);
+      expect(short.text, `${url} ${width}`).toBeGreaterThan(-90);
+      expect(short.overflow).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
+test('a shard without recorded months shows no strip and no legend', async ({ page }) => {
+  await mockSpecies(page, { [FIRST]:speciesEntries(3) });
+  await page.goto(`/dive-site.html?id=${FIRST}`);
+  await expect(speciesSection(page).locator('.site-species-item')).toHaveCount(3);
+  await expect(speciesSection(page).locator('.site-species-months, .site-species-legend')).toHaveCount(0);
+});
+
 test('late marine life moves nothing above it and follows the page language', async ({ page }) => {
   let release;
   await mockSpecies(page, { [FIRST]:speciesEntries(3) }, { gate:new Promise(resolve => { release = resolve; }) });
@@ -1533,7 +1665,7 @@ test('a static page keeps its server marine life and an unbuilt one renders it',
   const committed = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../dive-sites/south-kri/index.html'), 'utf8')
     .replace(/(<section class="detail-section facts-section"[\s\S]*?<\/section>)/, facts => `${facts}${markup.replace(/ data-site-species-for="[^"]*"/, '')}`);
   await page.route('**/dive-sites/south-kri/', route => route.fulfill({ contentType:'text/html; charset=utf-8',
-    body:committed.replace('</body>', '<script src="/js/site-species.js?v=3" defer></script></body>') }));
+    body:committed.replace('</body>', '<script src="/js/site-species.js?v=4" defer></script></body>') }));
   let shardRequests = 0;
   page.on('request', request => { if (request.url().includes('/datasets/site-species/')) shardRequests += 1; });
   await page.reload({ waitUntil:'networkidle' });

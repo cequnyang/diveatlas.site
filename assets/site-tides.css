@@ -6,24 +6,21 @@
 .site-tides__level { color: var(--text); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .site-tides__arrow { align-self: center; color: var(--primary); }
 .site-tides__trend { color: var(--primary); font-weight: 600; }
-.site-tides__chart { height: 156px; direction: ltr; }
+.site-tides__chart { direction: ltr; }
 .site-tides__chart > svg { display: block; width: 100%; height: 100%; }
 .site-tides__curve { fill: none; stroke: var(--primary); stroke-width: 2; stroke-linejoin: round; }
 .site-tides__sea-level { stroke: var(--line); stroke-width: 1; }
 .site-tides__dot { fill: var(--text); }
+.site-tides__day .site-tides__curve { stroke: var(--muted); stroke-width: 1.5; }
 .site-tides__mark text { font-size: 12px; font-variant-numeric: tabular-nums; text-anchor: middle; }
 .site-tides__mark-time { fill: var(--text); font-weight: 600; }
 .site-tides__mark-height { fill: var(--muted); }
 .site-tides__more { margin-top: 10px; }
-.site-tides__days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; margin: 10px 0 0; padding: 0; list-style: none; }
-.site-tides__day { min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.site-tides__days { margin: 10px 0 0; padding: 0; list-style: none; }
+.site-tides__day { min-width: 0; }
+.site-tides__day + .site-tides__day { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .site-tides__day-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 6px; font-size: 14px; }
 .site-tides__day-date { color: var(--muted); font-size: 12px; font-weight: 500; white-space: nowrap; }
-.site-tides__turns { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.site-tides__turn { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 8px; font-size: 13px; }
-.site-tides__kind { overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
-.site-tides__time { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
-.site-tides__height { min-width: 5.5ch; color: var(--muted); text-align: end; font-variant-numeric: tabular-nums; }
 .site-tides__note { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
 .site-tides__credit { color: inherit; }
 

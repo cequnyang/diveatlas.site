@@ -429,9 +429,6 @@ body.cinematic-pilot > .site-detail-footer { margin-top: 8px; }
 .cinematic-pilot #detailPage > :is(.intro-details, .site-intro-detail) {
   line-height: 1.7; overflow-wrap: anywhere;
 }
-.cinematic-pilot #detailPage > :is(.intro-details, .site-intro-detail) > [data-seo-summary] {
-  display: inline-block; max-width: 80ch;
-}
 
 @media (max-width: 720px) {
   /* The rating may wrap into two rows; do not stretch the map with that row. */

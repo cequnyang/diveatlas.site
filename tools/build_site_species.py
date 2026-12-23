@@ -19,7 +19,10 @@ datasets/site-species/ from it without the cache: index.json (source and, per
 species with a published page, its name, photo, and the names in other languages
 that tools/species_names.py accepts from datasets/species-common-names.json) and one <xx>.json per first
 two hex digits of the live site id:
-  sites: {site id: [[species slug, days] + optionally 0 ("most months") or [busy months 1-12], ...]}
+  sites: {site id: [[species slug, days], ...]}
+A species with monthly counts has two more values: the season (0 "most months",
+[busy months 1-12], or null when neither is clear) and the months with a record
+as a 12-bit number, January the lowest bit.
 """
 from __future__ import annotations
 
@@ -209,10 +212,8 @@ def shard_entry(payload: dict, index: dict, entry: list) -> list | None:
     compact = [slug, entry[1]]
     if len(entry) > 2:
         kind, peaks = season(entry[2])
-        if kind == "peak":
-            compact.append([month + 1 for month in peaks])
-        elif kind == "spread":
-            compact.append(0)
+        busy = [month + 1 for month in peaks] if kind == "peak" else 0 if kind == "spread" else None
+        compact += [busy, sum(1 << month for month, count in enumerate(entry[2]) if count)]
     return compact
 
 

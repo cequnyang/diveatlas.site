@@ -1802,6 +1802,11 @@
     ["Wildlife that people have logged near this site. These are records from the surrounding area, not a promise you will see them on your dive.", ["人们在这个潜点附近记录到的野生动物。这些是周边区域的记录，并不保证你下水时一定能看到它们。", "Fauna que la gente ha registrado cerca de este sitio. Son registros de la zona circundante, no una promesa de que la verás en tu inmersión.", "Tiere, die Menschen in der Nähe dieses Platzes gemeldet haben. Das sind Funde aus der Umgebung, keine Garantie, dass du sie bei deinem Tauchgang siehst.", "Animaux signalés près de ce site. Ce sont des observations de la zone environnante, pas une promesse de les voir pendant votre plongée.", "このスポットの近くで記録された野生生物です。周辺エリアの記録であり、潜ったときに必ず会えることを約束するものではありません。", "Fauna que as pessoas registaram perto deste local. São registos da zona envolvente, não uma garantia de que os verá no seu mergulho.", "Fauna segnalata vicino a questo sito. Sono registrazioni dell’area circostante, non la promessa di vederla durante l’immersione.", "Животные, которых отмечали рядом с этим местом. Это данные по окрестностям, а не гарантия, что вы увидите их при погружении.", "이 포인트 근처에서 사람들이 기록한 야생 생물입니다. 주변 지역의 기록이며, 다이빙 중 반드시 볼 수 있다는 뜻은 아닙니다.", "Dieren die mensen in de buurt van deze plek hebben vastgelegd. Dit zijn waarnemingen uit de omgeving, geen garantie dat je ze tijdens je duik ziet.", "Satwa yang dicatat orang di dekat lokasi ini. Ini catatan dari area sekitar, bukan janji bahwa Anda akan melihatnya saat menyelam.", "Djur som människor har registrerat nära den här platsen. Det är fynd från omgivningen, inget löfte om att du ser dem under ditt dyk.", "Dyr som folk har registrert i nærheten av dette stedet. Dette er funn fra området rundt, ikke et løfte om at du ser dem på dykket ditt."]],
     ["Sighted on {count} days", ["有 {count} 天记录到目击", "Avistado en {count} días", "An {count} Tagen gesichtet", "Observé {count} jours", "{count} 日の目撃記録", "Avistado em {count} dias", "Avvistato in {count} giorni", "Замечен в {count} дн.", "{count}일 관찰 기록", "Op {count} dagen gezien", "Terlihat pada {count} hari", "Sett {count} dagar", "Sett {count} dager"]],
     ["Most sightings: {months}", ["目击最多：{months}", "Más avistamientos: {months}", "Die meisten Sichtungen: {months}", "Plus d’observations : {months}", "目撃が多い月：{months}", "Mais avistamentos: {months}", "Più avvistamenti: {months}", "Чаще всего: {months}", "가장 많이 관찰: {months}", "Meeste waarnemingen: {months}", "Paling sering terlihat: {months}", "Flest observationer: {months}", "Flest observasjoner: {months}"]],
+    ["Recorded all year, most in {months}", ["全年都有记录，{months}最多", "Registrado todo el año, sobre todo en {months}", "Das ganze Jahr erfasst, am häufigsten im {months}", "Observé toute l’année, surtout en {months}", "一年を通して記録あり、最多は{months}", "Registado todo o ano, sobretudo em {months}", "Registrato tutto l’anno, soprattutto a {months}", "Отмечается круглый год, чаще всего: {months}", "연중 기록, {months}에 가장 많음", "Het hele jaar gemeld, het meest in {months}", "Tercatat sepanjang tahun, paling sering pada {months}", "Registrerat hela året, mest i {months}", "Registrert hele året, mest i {months}"]],
+    ["Recorded in: {months}", ["有记录的月份：{months}", "Registrado en: {months}", "Erfasst in: {months}", "Observé en : {months}", "記録がある月：{months}", "Registado em: {months}", "Registrato in: {months}", "Есть записи: {months}", "기록이 있는 달: {months}", "Gemeld in: {months}", "Tercatat pada: {months}", "Registrerat i: {months}", "Registrert i: {months}"]],
+    ["No records", ["无记录", "Sin registros", "Keine Einträge", "Aucun relevé", "記録なし", "Sem registos", "Nessun dato", "Нет записей", "기록 없음", "Geen meldingen", "Tidak ada catatan", "Inga uppgifter", "Ingen oppføringer"]],
+    ["Recorded", ["有记录", "Con registros", "Erfasst", "Observé", "記録あり", "Com registos", "Registrato", "Есть записи", "기록 있음", "Gemeld", "Tercatat", "Registrerat", "Registrert"]],
+    ["Most sightings", ["目击最多", "Más avistamientos", "Meiste Sichtungen", "Plus d’observations", "目撃が最多", "Mais avistamentos", "Più avvistamenti", "Чаще всего", "가장 많이 관찰", "Meeste waarnemingen", "Paling sering terlihat", "Flest observationer", "Flest observasjoner"]],
     ["Sighted in most months", ["大多数月份都有目击", "Avistado en la mayoría de los meses", "In den meisten Monaten gesichtet", "Observé la plupart des mois", "ほとんどの月で目撃", "Avistado na maioria dos meses", "Avvistato nella maggior parte dei mesi", "Встречается в большинстве месяцев", "대부분의 달에 관찰", "In de meeste maanden gezien", "Terlihat hampir setiap bulan", "Sett under de flesta månader", "Sett i de fleste måneder"]],
     ["Days with a sighting, by month: {months}", ["按月统计的目击天数：{months}", "Días con avistamiento por mes: {months}", "Tage mit Sichtung nach Monat: {months}", "Jours avec observation, par mois : {months}", "月別の目撃日数：{months}", "Dias com avistamento, por mês: {months}", "Giorni con avvistamenti, per mese: {months}", "Дни с наблюдениями по месяцам: {months}", "월별 관찰 일수: {months}", "Dagen met een waarneming, per maand: {months}", "Hari dengan pengamatan, per bulan: {months}", "Dagar med observation per månad: {months}", "Dager med observasjon per måned: {months}"]],
     ["Occurrence records from", ["目击记录来自", "Registros de presencia de", "Fundmeldungen von", "Données d’occurrence de", "出現記録の出典：", "Registos de ocorrência de", "Dati di presenza da", "Данные о находках:", "출현 기록 출처:", "Waarnemingsgegevens van", "Catatan kemunculan dari", "Fynddata från", "Funndata fra"]],
@@ -1990,6 +1995,7 @@
 
   // "Marine life recorded nearby" (tools/detail_page_extras.py, js/site-species.js)
   // is written in English; its counts, months and source note are worded here.
+  const monthList = value => String(value || '').split(',').map(Number).filter(month => month >= 1 && month <= 12);
   function renderSiteSpecies() {
     const section = document.querySelector('.site-species');
     if (!section) return;
@@ -2007,11 +2013,29 @@
       if (days) days.textContent = fill(translate('Sighted on {count} days'), { count: Number(days.dataset.count).toLocaleString(languageKey(currentLanguage)) });
       const season = item.querySelector('.site-species-item__season');
       if (season?.dataset.siteSpeciesPeak) {
-        const months = season.dataset.siteSpeciesPeak.split(',').map(Number).filter(month => month >= 1 && month <= 12);
-        season.textContent = fill(translate('Most sightings: {months}'), { months: seasonRanges(months) });
+        const template = season.hasAttribute('data-site-species-all-year')
+          ? 'Recorded all year, most in {months}' : 'Most sightings: {months}';
+        season.textContent = fill(translate(template), { months: seasonRanges(monthList(season.dataset.siteSpeciesPeak)) });
       } else if (season) {
         season.textContent = translate('Sighted in most months');
       }
+    });
+    section.querySelectorAll('.site-species-months').forEach(strip => {
+      const recorded = monthList(strip.dataset.siteSpeciesMonths);
+      const busiest = monthList(strip.dataset.siteSpeciesBusiest);
+      const parts = [fill(translate('Recorded in: {months}'), { months: seasonRanges(recorded) })];
+      if (busiest.length) parts.push(fill(translate('Most sightings: {months}'), { months: seasonRanges(busiest) }));
+      strip.setAttribute('aria-label', parts.join(['zh', 'ja'].includes(languageKey(currentLanguage)) ? '。' : '. '));
+      // Chinese, Japanese and Korean month names are numbers with a suffix; the numbers alone fit.
+      const numbered = ['zh', 'ja', 'ko'].includes(languageKey(currentLanguage));
+      strip.toggleAttribute('data-numbered', numbered);
+      strip.querySelectorAll('b').forEach((cell, index) => {
+        cell.textContent = numbered ? String(index + 1) : seasonMonth(index + 1, 'narrow');
+      });
+    });
+    section.querySelectorAll('.site-species-legend [data-state] > span').forEach(node => {
+      const label = { none: 'No records', recorded: 'Recorded', busiest: 'Most sightings' }[node.parentElement.dataset.state];
+      node.textContent = translate(label);
     });
     for (const [selector, label] of [['.site-species-more > summary', 'More species'],
       ['.site-species-sources > summary', 'Sources and photo credits']]) {

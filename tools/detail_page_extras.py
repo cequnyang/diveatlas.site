@@ -314,7 +314,7 @@ def card_link(candidate: dict) -> str:
 SITE_SPECIES = Path("datasets/site-species.json")
 SITE_SPECIES_SCHEMA = "site-species-v1"
 SITE_SPECIES_INDEX = Path("datasets/site-species/index.json")
-SITE_SPECIES_STYLESHEET = "/assets/site-species.css?v=3"
+SITE_SPECIES_STYLESHEET = "/assets/site-species.css?v=4"
 SITE_SPECIES_MARKER = 'class="detail-section site-species"'
 FACTS_SECTION = re.compile(r'<section class="detail-section facts-section"[^>]*>.*?</section>', re.S)
 # depth, difficulty, features, setting, access; other facts follow, then the map link.
@@ -329,19 +329,44 @@ SHORT_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 # js/site-species.js writes the same markup for the live page; tests/unit/site-species.test.js compares them.
 
 
-def _species_item(slug: str, species: dict, days: int, season: list[int] | int | None) -> str:
+def _month_strip(recorded: list[int], busiest: list[int]) -> str:
+    """Twelve cells, January first: no records, recorded, or one of the busiest months."""
+    label = f"Recorded in: {month_ranges(recorded)}"
+    if busiest:
+        label += f". Most sightings: {month_ranges(busiest)}"
+    cells = "".join(
+        f'<span data-state="{"busiest" if month in busiest else "recorded" if month in recorded else "none"}" '
+        f'aria-hidden="true"><i></i><b>{name[0]}</b></span>'
+        for month, name in enumerate(SHORT_MONTHS, 1))
+    return (f'<div class="site-species-months" role="img" aria-label="{_text(label)}" '
+            f'data-site-species-months="{",".join(map(str, recorded))}" '
+            f'data-site-species-busiest="{",".join(map(str, busiest))}">{cells}</div>')
+
+
+MONTH_LEGEND = ('<p class="monthly-conditions-legend site-species-legend">' + "".join(
+    f'<span class="monthly-conditions-legend-item" data-kind="bar" data-state="{state}"><i aria-hidden="true"></i>'
+    f'<span>{label}</span></span>'
+    for state, label in (("none", "No records"), ("recorded", "Recorded"), ("busiest", "Most sightings"))) + "</p>")
+
+
+def _species_item(slug: str, species: dict, days: int, season: list[int] | int | None,
+                  months: list[int] | None = None) -> str:
     photo = species.get("photo")
     image = (f'<img src="{_text(photo["src"])}" width="{_text(photo["width"])}" height="{_text(photo["height"])}" '
              'alt="" loading="lazy" decoding="async">') if photo else ""
+    strip = _month_strip(months, season or []) if months else ""
     season_line = ""
     if season == 0:
         season_line = '<p class="site-species-item__season" data-site-species-spread>Sighted in most months</p>'
+    elif season and months and len(months) == 12:
+        season_line = (f'<p class="site-species-item__season" data-site-species-peak="{",".join(map(str, season))}" '
+                       f'data-site-species-all-year>Recorded all year, most in {month_ranges(season)}</p>')
     elif season:
         season_line = (f'<p class="site-species-item__season" data-site-species-peak="{",".join(map(str, season))}">'
                        f'Most sightings: {month_ranges(season)}</p>')
     return (f'<li class="site-species-item"><span class="site-species-item__photo">{image}</span>'
             f'<div class="site-species-item__text"><h3><a href="/species/{_text(slug)}/" data-site-species-link="{_text(slug)}">'
-            f'{_text(species["name"])}</a></h3>{season_line}'
+            f'{_text(species["name"])}</a></h3>{strip}{season_line}'
             f'<p class="site-species-item__days" data-count="{days}">Sighted on {days:,} days</p></div></li>')
 
 
@@ -357,9 +382,9 @@ def _photo_credit(photo: dict) -> str:
 
 
 def species_section(source: dict, items: list[tuple]) -> str:
-    """items: (slug, species, days, season) in the order shown; source: the shard index's source."""
+    """items: (slug, species, days, season, recorded months) in the order shown; source: the shard index's source."""
     cards = [_species_item(*item) for item in items]
-    credits = "".join(_photo_credit(species["photo"]) for _, species, _, _ in items if species.get("photo"))
+    credits = "".join(_photo_credit(species["photo"]) for _, species, *_ in items if species.get("photo"))
     year, km, fetched = source["year"], source["radius_km"], source["fetched"]
     year_f, month_f, day_f = (int(part) for part in fetched.split("-"))
     label = f"{SHORT_MONTHS[month_f - 1]} {day_f}, {year_f}"
@@ -367,6 +392,7 @@ def species_section(source: dict, items: list[tuple]) -> str:
     if len(cards) > SPECIES_SHOWN:
         more = ('<details class="site-disclosure site-species-more"><summary>More species</summary>'
                 f'<ul class="site-species-list">{"".join(cards[SPECIES_SHOWN:])}</ul></details>')
+    legend = MONTH_LEGEND if any(item[4:] and item[4] for item in items) else ""
     credit_list = f'<ul class="site-species-credits">{credits}</ul>' if credits else ""
     return (
         f'<section {SITE_SPECIES_MARKER} id="site-species" aria-labelledby="site-species-heading" data-i18n-ignore '
@@ -375,7 +401,7 @@ def species_section(source: dict, items: list[tuple]) -> str:
         '<h2 id="site-species-heading">Marine life recorded nearby</h2>'
         '<p class="site-species-note">Wildlife that people have logged near this site. These are records from the surrounding area, '
         'not a promise you will see them on your dive.</p>'
-        f'<ul class="site-species-list">{"".join(cards[:SPECIES_SHOWN])}</ul>{more}'
+        f'<ul class="site-species-list">{"".join(cards[:SPECIES_SHOWN])}</ul>{more}{legend}'
         '<details class="site-disclosure site-species-sources"><summary>Sources and photo credits</summary>'
         '<p class="site-species-source"><span class="site-species-source__intro">Occurrence records from</span> <a href="https://www.gbif.org/" target="_blank" rel="noopener noreferrer">GBIF.org</a><span class="site-species-source__tail">, '
         f'downloaded {label}: days with at least one sighting since {_text(year)} within {_text(km)} km of this site. '
@@ -413,11 +439,12 @@ class SiteSpecies:
             species = self.index["species"].get(species_slug)
             if species is None or species_slug not in self.published:
                 continue
-            busy = None
+            busy = months = None
             if len(entry) > 2:
+                months = [month for month, count in enumerate(entry[2], 1) if count]
                 kind, peaks = season(entry[2])
                 busy = [month + 1 for month in peaks] if kind == "peak" else 0 if kind == "spread" else None
-            items.append((species_slug, species, entry[1], busy))
+            items.append((species_slug, species, entry[1], busy, months))
         return species_section(self.index["source"], items) if items else ""
 
     def install(self, relative: Path, markup: str) -> str:
