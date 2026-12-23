@@ -49,13 +49,15 @@
   }
 
   // On a dive-site page the rating comes first: fetch the catalog once it is
-  // shown or has failed, after 8 seconds, or as soon as search is opened.
+  // shown or has failed, after 20 seconds without progress, or as soon as search is opened.
   function afterRating() {
     return new Promise(resolve => {
       if (!document.querySelector('.site-photo-gallery-rating') || window.DiveAtlasRatingSettled) { resolve(); return; }
       const listeners = new AbortController();
       const go = () => { clearTimeout(timer); listeners.abort(); resolve(); };
-      const timer = setTimeout(go, 8000);
+      let timer = setTimeout(go, 20000);
+      window.addEventListener('diveatlas:rating-progress', () => { clearTimeout(timer); timer = setTimeout(go, 20000); },
+        { signal:listeners.signal });
       const onSearch = event => { if (event.target?.closest?.('#seoSiteSearchSlot')) go(); };
       window.addEventListener('diveatlas:rating-settled', go, { signal:listeners.signal });
       document.addEventListener('focusin', onSearch, { signal:listeners.signal });
