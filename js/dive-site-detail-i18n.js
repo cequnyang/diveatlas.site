@@ -39,20 +39,11 @@
       'ルート', 'Rotas', 'Indicazioni', 'Маршрут',
       '경로', 'Route', 'Rute', 'Vägbeskrivning', 'Veibeskrivelse'
     ]],
-    ['Straight-line distances to airports with scheduled flights. Check transfers and boat access locally.', [
-      '到有定期航班机场的直线距离。请向当地确认接驳和乘船安排。',
-      'Distancias en línea recta a aeropuertos con vuelos regulares. Consulta localmente los traslados y el acceso en barco.',
-      'Luftlinie zu Flughäfen mit Linienflügen. Transfers und Bootszugang vor Ort klären.',
-      'Distances à vol d’oiseau jusqu’aux aéroports desservis par des vols réguliers. Renseignez-vous sur place pour les transferts et l’accès en bateau.',
-      '定期便のある空港までの直線距離です。送迎やボートでのアクセスは現地で確認してください。',
-      'Distâncias em linha reta até aeroportos com voos regulares. Confirme localmente os traslados e o acesso de barco.',
-      'Distanze in linea d’aria dagli aeroporti con voli di linea. Verifica sul posto trasferimenti e accesso in barca.',
-      'Расстояния по прямой до аэропортов с регулярными рейсами. Трансфер и доступ на лодке уточняйте на месте.',
-      '정기 항공편이 있는 공항까지의 직선거리입니다. 이동편과 보트 접근은 현지에서 확인하세요.',
-      'Afstanden hemelsbreed tot luchthavens met lijnvluchten. Vraag ter plaatse naar transfers en boottoegang.',
-      'Jarak garis lurus ke bandara dengan penerbangan terjadwal. Pastikan transfer dan akses kapal di lokasi.',
-      'Fågelvägen till flygplatser med reguljärflyg. Kontrollera transfer och båtresor på plats.',
-      'Avstand i luftlinje til flyplasser med rutefly. Sjekk transport og båttilgang lokalt.'
+    ['Straight-line distances to airports with scheduled flights.', [
+      '到有定期航班机场的直线距离。', 'Distancias en línea recta a aeropuertos con vuelos regulares.', 'Luftlinie zu Flughäfen mit Linienflügen.', 'Distances à vol d’oiseau jusqu’aux aéroports desservis par des vols réguliers.', '定期便のある空港までの直線距離です。', 'Distâncias em linha reta até aeroportos com voos regulares.', 'Distanze in linea d’aria dagli aeroporti con voli di linea.', 'Расстояния по прямой до аэропортов с регулярными рейсами.', '정기 항공편이 있는 공항까지의 직선거리입니다.', 'Afstanden hemelsbreed tot luchthavens met lijnvluchten.', 'Jarak garis lurus ke bandara dengan penerbangan terjadwal.', 'Fågelvägen till flygplatser med reguljärflyg.', 'Avstand i luftlinje til flyplasser med rutefly.'
+    ]],
+    ['Check transfers and boat access locally.', [
+      '请向当地确认接驳和乘船安排。', 'Consulta localmente los traslados y el acceso en barco.', 'Transfers und Bootszugang vor Ort klären.', 'Renseignez-vous sur place pour les transferts et l’accès en bateau.', '送迎やボートでのアクセスは現地で確認してください。', 'Confirme localmente os traslados e o acesso de barco.', 'Verifica sul posto trasferimenti e accesso in barca.', 'Трансфер и доступ на лодке уточняйте на месте.', '이동편과 보트 접근은 현지에서 확인하세요.', 'Vraag ter plaatse naar transfers en boottoegang.', 'Pastikan transfer dan akses kapal di lokasi.', 'Kontrollera transfer och båtresor på plats.', 'Sjekk transport og båttilgang lokalt.'
     ]],
     ['Representative image · not this dive site', [
       '示意图片 · 非该潜点实景', 'Imagen ilustrativa · no es de este sitio',
@@ -1760,20 +1751,26 @@
       '当地时间', 'Hora local', 'Ortszeit', 'Heure locale', '現地時間', 'Hora local', 'Ora locale', 'Местное время',
       '현지 시간', 'Lokale tijd', 'Waktu setempat', 'Lokal tid', 'Lokal tid'
     ]],
-    ['Model estimate relative to mean sea level. Reefs, channels and harbours can differ; check local tide tables before diving.', [
-      '相对平均海平面的模型估算。礁区、水道和港口可能不同；下水前请查看当地潮汐表。',
-      'Estimación del modelo respecto al nivel medio del mar. En arrecifes, canales y puertos puede variar; consulta las tablas de mareas locales antes de bucear.',
-      'Modellschätzung relativ zum mittleren Meeresspiegel. An Riffen, in Kanälen und Häfen kann es abweichen; vor dem Tauchen lokale Gezeitentafeln prüfen.',
-      'Estimation du modèle par rapport au niveau moyen de la mer. Récifs, chenaux et ports peuvent différer ; consultez les tables de marée locales avant de plonger.',
-      '平均海面を基準としたモデル推定です。礁、水路、港では異なる場合があります。潜る前に現地の潮汐表を確認してください。',
-      'Estimativa do modelo em relação ao nível médio do mar. Recifes, canais e portos podem diferir; consulte as tábuas de maré locais antes de mergulhar.',
-      'Stima del modello rispetto al livello medio del mare. Su reef, canali e porti può variare; consulta le tavole di marea locali prima di immergerti.',
-      'Модельная оценка относительно среднего уровня моря. У рифов, в проливах и гаванях может отличаться; перед погружением сверьтесь с местными таблицами приливов.',
-      '평균 해수면 기준 모델 추정치입니다. 암초, 수로, 항구에서는 다를 수 있으니 다이빙 전에 현지 조석표를 확인하세요.',
-      'Modelschatting ten opzichte van gemiddeld zeeniveau. Bij riffen, geulen en havens kan het afwijken; raadpleeg voor het duiken lokale getijdentabellen.',
-      'Perkiraan model terhadap permukaan laut rata-rata. Di terumbu, kanal, dan pelabuhan bisa berbeda; periksa tabel pasang surut setempat sebelum menyelam.',
-      'Modelluppskattning i förhållande till medelvattenytan. Vid rev, kanaler och hamnar kan det skilja sig; kontrollera lokala tidvattentabeller före dyket.',
-      'Modellestimat i forhold til middelvann. Ved rev, kanaler og havner kan det avvike; sjekk lokale tidevannstabeller før du dykker.'
+    ['Model estimate relative to mean sea level. Reefs, channels and harbours can differ.', [
+      '相对平均海平面的模型估算。礁区、水道和港口可能不同。', 'Estimación del modelo respecto al nivel medio del mar. En arrecifes, canales y puertos puede variar.', 'Modellschätzung relativ zum mittleren Meeresspiegel. An Riffen, in Kanälen und Häfen kann es abweichen.', 'Estimation du modèle par rapport au niveau moyen de la mer. Récifs, chenaux et ports peuvent différer.', '平均海面を基準としたモデル推定です。礁、水路、港では異なる場合があります。', 'Estimativa do modelo em relação ao nível médio do mar. Recifes, canais e portos podem diferir.', 'Stima del modello rispetto al livello medio del mare. Su reef, canali e porti può variare.', 'Модельная оценка относительно среднего уровня моря. У рифов, в проливах и гаванях может отличаться.', '평균 해수면 기준 모델 추정치입니다.', 'Modelschatting ten opzichte van gemiddeld zeeniveau. Bij riffen, geulen en havens kan het afwijken.', 'Perkiraan model terhadap permukaan laut rata-rata. Di terumbu, kanal, dan pelabuhan bisa berbeda.', 'Modelluppskattning i förhållande till medelvattenytan. Vid rev, kanaler och hamnar kan det skilja sig.', 'Modellestimat i forhold til middelvann. Ved rev, kanaler og havner kan det avvike.'
+    ]],
+    ['About these marine life records', [
+      '关于这些海洋生物记录', 'Acerca de estos registros de vida marina', 'Über diese Meerestier-Nachweise', 'À propos de ces observations marines', 'この海の生き物の記録について', 'Sobre estes registos de vida marinha', 'Informazioni su queste segnalazioni di fauna marina', 'Об этих наблюдениях морских обитателей', '이 해양 생물 기록 안내', 'Over deze waarnemingen van zeeleven', 'Tentang catatan biota laut ini', 'Om dessa observationer av marint liv', 'Om disse observasjonene av livet i havet'
+    ]],
+    ['About these suit suggestions', [
+      '关于这些潜水服建议', 'Acerca de estas sugerencias de traje', 'Über diese Anzugempfehlungen', 'À propos de ces conseils de combinaison', 'このスーツの目安について', 'Sobre estas sugestões de fato', 'Informazioni su questi consigli sulla muta', 'Об этих рекомендациях по костюму', '이 슈트 추천 안내', 'Over dit pakadvies', 'Tentang saran pakaian selam ini', 'Om dessa förslag på dräkt', 'Om disse draktforslagene'
+    ]],
+    ['About these scores', [
+      '关于这些评分', 'Acerca de estas puntuaciones', 'Über diese Bewertungen', 'À propos de ces notes', 'この評価について', 'Sobre estas pontuações', 'Informazioni su questi punteggi', 'Об этих оценках', '이 점수 안내', 'Over deze scores', 'Tentang skor ini', 'Om dessa betyg', 'Om disse poengene'
+    ]],
+    ['About these tides', [
+      '关于这些潮汐数据', 'Acerca de estas mareas', 'Über diese Gezeitenangaben', 'À propos de ces marées', 'この潮汐情報について', 'Sobre estas marés', 'Informazioni su queste maree', 'Об этих данных о приливах', '이 조석 정보 안내', 'Over deze getijden', 'Tentang pasang surut ini', 'Om dessa tidvatten', 'Om disse tidevannsdataene'
+    ]],
+    ['About these distances', [
+      '关于这些距离', 'Acerca de estas distancias', 'Über diese Entfernungen', 'À propos de ces distances', 'この距離について', 'Sobre estas distâncias', 'Informazioni su queste distanze', 'Об этих расстояниях', '이 거리 안내', 'Over deze afstanden', 'Tentang jarak ini', 'Om dessa avstånd', 'Om disse avstandene'
+    ]],
+    ['Check local tide tables before diving.', [
+      '下水前请查看当地潮汐表。', 'Consulta las tablas de mareas locales antes de bucear.', 'Vor dem Tauchen lokale Gezeitentafeln prüfen.', 'Consultez les tables de marée locales avant de plonger.', '潜る前に現地の潮汐表を確認してください。', 'Consulte as tábuas de maré locais antes de mergulhar.', 'Consulta le tavole di marea locali prima di immergerti.', 'Перед погружением сверьтесь с местными таблицами приливов.', '암초, 수로, 항구에서는 다를 수 있으니 다이빙 전에 현지 조석표를 확인하세요.', 'Raadpleeg voor het duiken lokale getijdentabellen.', 'Periksa tabel pasang surut setempat sebelum menyelam.', 'Kontrollera lokala tidvattentabeller före dyket.', 'Sjekk lokale tidevannstabeller før du dykker.'
     ]],
     ["all year", [
       "全年",
@@ -1792,6 +1789,12 @@
     ]],
     // The source evidence block (js/dive-site-record-evidence.js).
     ['Original records and uncertainties', ['原始记录与未核实信息', 'Registros originales e incertidumbres', 'Originaleinträge und Unsicherheiten', 'Relevés d’origine et incertitudes', '元の記録と未確認事項', 'Registos originais e incertezas', 'Dati originali e incertezze', 'Исходные записи и неопределённости', '원본 기록과 불확실한 사항', 'Oorspronkelijke records en onzekerheden', 'Catatan asli dan ketidakpastian', 'Ursprungliga uppgifter och osäkerheter', 'Opprinnelige oppføringer og usikkerheter']],
+    ['About this depth', [
+      '深度说明', 'Acerca de esta profundidad', 'Über diese Tiefenangabe', 'À propos de cette profondeur', 'この水深について', 'Sobre esta profundidade', 'Informazioni su questa profondità', 'Об этой глубине', '이 수심 안내', 'Over deze diepte', 'Tentang kedalaman ini', 'Om detta djup', 'Om denne dybden'
+    ]],
+    ['The source does not say whether this is the maximum depth or the usual dive depth.', [
+      '来源未说明这是最大深度，还是通常的潜水深度。', 'La fuente no indica si es la profundidad máxima o la habitual de buceo.', 'Die Quelle sagt nicht, ob dies die maximale oder die übliche Tauchtiefe ist.', 'La source ne précise pas s’il s’agit de la profondeur maximale ou de la profondeur habituelle de plongée.', '出典には、これが最大水深か通常の潜水深度かが示されていません。', 'A fonte não indica se é a profundidade máxima ou a habitual de mergulho.', 'La fonte non specifica se è la profondità massima o quella abituale di immersione.', 'Источник не уточняет, максимальная это глубина или обычная глубина погружения.', '출처에는 이 값이 최대 수심인지 일반적인 다이빙 수심인지 나와 있지 않습니다.', 'De bron vermeldt niet of dit de maximale of de gebruikelijke duikdiepte is.', 'Sumber tidak menyebutkan apakah ini kedalaman maksimum atau kedalaman selam biasanya.', 'Källan anger inte om detta är maxdjupet eller det vanliga dykdjupet.', 'Kilden sier ikke om dette er maksdybden eller vanlig dykkedybde.'
+    ]],
     ['Sources and notes', ['查看来源与说明', 'Fuentes y notas', 'Quellen und Hinweise', 'Sources et remarques', '出典と注記', 'Fontes e notas', 'Fonti e note', 'Источники и примечания', '출처 및 참고 사항', 'Bronnen en toelichting', 'Sumber dan catatan', 'Källor och anmärkningar', 'Kilder og merknader']],
     ['unresolved records', ['有待核实', 'registros sin resolver', 'ungeklärte Einträge', 'relevés non résolus', '未解決の記録あり', 'registos por esclarecer', 'dati non risolti', 'есть неразрешённые записи', '확인되지 않은 기록', 'onopgeloste records', 'ada catatan yang belum terselesaikan', 'olösta uppgifter', 'uavklarte oppføringer']],
     ['Source records may not reflect current conditions or verify suitability for your experience level. Check local guidance before diving.', ['资料来自外部记录，可能与当前状况不同，也未核实是否适合你的经验水平。潜水前请查看当地指引。', 'Los registros de las fuentes pueden no reflejar las condiciones actuales ni confirmar que el sitio sea adecuado para tu nivel de experiencia. Consulta las indicaciones locales antes de bucear.', 'Die Angaben der Quellen entsprechen möglicherweise nicht den aktuellen Bedingungen und bestätigen nicht, dass der Platz für deine Erfahrungsstufe geeignet ist. Informiere dich vor dem Tauchen vor Ort.', 'Les données des sources peuvent ne pas refléter les conditions actuelles et ne garantissent pas que le site convienne à votre niveau. Renseignez-vous sur place avant de plonger.', '出典の記録は現在の状況を反映していない場合があり、あなたの経験レベルに適しているかを確認したものではありません。潜る前に現地の案内を確認してください。', 'Os registos das fontes podem não refletir as condições atuais nem confirmam que o local é adequado ao seu nível de experiência. Consulte as orientações locais antes de mergulhar.', 'I dati delle fonti potrebbero non rispecchiare le condizioni attuali e non confermano che il sito sia adatto al tuo livello di esperienza. Controlla le indicazioni locali prima di immergerti.', 'Записи источников могут не отражать текущие условия и не подтверждают, что место подходит для вашего уровня подготовки. Перед погружением уточните местные рекомендации.', '출처의 기록은 현재 상황을 반영하지 않을 수 있으며, 여러분의 경험 수준에 적합한지 확인한 것이 아닙니다. 다이빙 전에 현지 안내를 확인하세요.', 'De gegevens uit de bronnen geven mogelijk niet de huidige omstandigheden weer en bevestigen niet dat de stek bij je ervaringsniveau past. Raadpleeg de lokale aanwijzingen voor je gaat duiken.', 'Catatan sumber mungkin tidak mencerminkan kondisi saat ini dan tidak memastikan kesesuaian dengan tingkat pengalaman Anda. Periksa panduan setempat sebelum menyelam.', 'Källornas uppgifter speglar kanske inte aktuella förhållanden och bekräftar inte att platsen passar din erfarenhetsnivå. Kontrollera lokala råd innan du dyker.', 'Opplysningene fra kildene gjenspeiler kanskje ikke dagens forhold og bekrefter ikke at stedet passer ditt erfaringsnivå. Sjekk lokale råd før du dykker.']],
@@ -2037,8 +2040,7 @@
       const label = { none: 'No records', recorded: 'Recorded', busiest: 'Most sightings' }[node.parentElement.dataset.state];
       node.textContent = translate(label);
     });
-    for (const [selector, label] of [['.site-species-more > summary', 'More species'],
-      ['.site-species-sources > summary', 'Sources and photo credits']]) {
+    for (const [selector, label] of [['.site-species-more > summary', 'More species']]) {
       const summary = section.querySelector(selector);
       if (summary) summary.textContent = translate(label);
     }

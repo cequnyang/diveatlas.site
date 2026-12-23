@@ -140,7 +140,7 @@ class PageTests(unittest.TestCase):
         self.assertIn('data-species-columns="1"', out)
         self.assertIn("/500px-Shark.jpg", out)
         self.assertIn('width="500" height="250"', out)
-        self.assertIn("Sources and photo credits", out)
+        self.assertIn('data-info="About these marine life records"', out)
         self.assertNotIn("Rhincodon", out)
         self.assertNotIn("More species", out)
         self.assertIn("/assets/site-species.css", out)

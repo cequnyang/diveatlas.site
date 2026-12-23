@@ -52,7 +52,9 @@
     <div class="monthly-exposure-suit" hidden>
       <h3 class="monthly-exposure-suit-heading">What to wear</h3>
       <ul class="monthly-exposure-suit-list"></ul>
-      <p class="monthly-exposure-suit-note">Suggested from typical water temperature at 5 m. Deeper water is often colder, and cold tolerance varies: ask local dive shops.</p>
+      <div class="monthly-exposure-suit-source" data-info="About these suit suggestions" data-info-after=".monthly-exposure-suit-heading">
+        <p class="monthly-exposure-suit-note">Suggested from typical water temperature at 5 m. Deeper water is often colder, and cold tolerance varies: ask local dive shops.</p>
+      </div>
     </div>`;
   // After the facts, and after the marine life where it arrived first.
   (page.querySelector(':scope > .site-species') || details).after(chart);

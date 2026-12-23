@@ -26,7 +26,7 @@
 .site-species-months > span { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 2px; }
 .site-species-months i { box-sizing: border-box; width: 100%; height: 8px; border-radius: 2px; }
 .site-species-months b { color: var(--muted); font-size: 10px; font-weight: 400; line-height: 1.2; white-space: nowrap; }
-.site-species-months [data-state="none"] i, .site-species-legend [data-state="none"] i { box-sizing: border-box; border: 1px solid var(--line); background: transparent; }
+.site-species-months [data-state="none"] i, .site-species-legend [data-state="none"] i { box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--muted) 60%, transparent); background: transparent; }
 .site-species-months [data-state="recorded"] i, .site-species-legend [data-state="recorded"] i { background: color-mix(in srgb, var(--primary) 40%, transparent); }
 .site-species-months [data-state="busiest"] i, .site-species-legend [data-state="busiest"] i { background: var(--primary); }
 .site-species-legend { margin: 12px 0 0; }
@@ -37,3 +37,5 @@
   .site-species:is([data-species-columns="3"], [data-species-columns="4"]) .site-species-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .site-species:is([data-species-columns="1"], [data-species-columns="2"]) .site-species-list { grid-template-columns: minmax(0, 1fr); }
 }
+/* Notes wait for their (i) button (js/info-popover.js) rather than flash. */
+@media (scripting: enabled) { html:not(.info-notes-plain) main [data-info]:not(.info-popover) { display: none; } }

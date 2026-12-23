@@ -98,6 +98,7 @@ async function apply() {
     const figure = element('figure', 'reviewed-figure');
     const caption = element('figcaption');
     caption.append(credit());
+    window.DiveAtlasAttribution.inner(caption);
     figure.append(button, caption);
     section.append(element('h2', '', 'Supporting photo · Thistlegorm winch'), figure);
     (page.querySelector('.site-intro-detail') || hero).after(section);

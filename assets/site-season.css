@@ -43,3 +43,5 @@
   .season-month__score { font-size: 10px; }
   .season-month__name { font-size: 10px; }
 }
+/* Notes wait for their (i) button (js/info-popover.js) rather than flash. */
+@media (scripting: enabled) { html:not(.info-notes-plain) main [data-info]:not(.info-popover) { display: none; } }

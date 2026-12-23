@@ -763,7 +763,6 @@
     };
     const store = outlook.createDataStore({ baseUrl, landMaskUrl, fetchImpl });
     ratingStore = store;
-    refreshAllCardRatings(store);
     const sample = await store.sample(location, currentMonth);
     if (card.matches(':hover')) void loadRatingTrend(store);
 
@@ -793,7 +792,8 @@
     window.dispatchEvent(new CustomEvent('diveatlas:rating-settled'));
   }
 
-  loadRating().catch(error => {
+  // Card ratings are below the first screen: they follow the site's own score.
+  loadRating().then(() => refreshAllCardRatings(ratingStore)).catch(error => {
     console.warn('Dive-site rating card could not be loaded:', error);
     score.textContent = 'Rating unavailable';
     score.dataset.status = 'unavailable';
