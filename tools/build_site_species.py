@@ -16,7 +16,8 @@ Dataset layout, kept small because every published site has an entry:
 
 The browser (js/site-species.js) cannot load that file whole, so --shards derives
 datasets/site-species/ from it without the cache: index.json (source and, per
-species with a published page, its name and photo) and one <xx>.json per first
+species with a published page, its name, photo, and the names in other languages
+that tools/species_names.py accepts from datasets/species-common-names.json) and one <xx>.json per first
 two hex digits of the live site id:
   sites: {site id: [[species slug, days] + optionally 0 ("most months") or [busy months 1-12], ...]}
 """
@@ -33,10 +34,12 @@ from pathlib import Path
 try:
     from . import build_species_sightings as sightings
     from . import generate_seo_pages as seo
+    from . import species_names
     from .destination_species import season
 except ImportError:  # run as a script from tools/
     import build_species_sightings as sightings
     import generate_seo_pages as seo
+    import species_names
     from destination_species import season
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,6 +48,7 @@ SCHEMA = "site-species-v1"
 SHARDS = Path("datasets/site-species")
 SHARD_SCHEMA = "site-species-shards-v1"
 PROFILES = Path("datasets/species-profiles.json")
+NAMES = Path("datasets/species-common-names.json")
 THUMBNAIL_WIDTH = 500      # every photo was checked to load at this width on 2026-12-22
 PHOTO_FIELDS = ("src", "width", "height", "title", "creator", "source_page", "license", "license_url")
 RADIUS_KM = 10
@@ -181,12 +185,16 @@ def species_index(payload: dict, root: Path = ROOT) -> dict:
     """Species that have a published page, with the photo from their profile."""
     profiles_path = root / PROFILES
     profiles = json.loads(profiles_path.read_text(encoding="utf-8"))["species"] if profiles_path.is_file() else {}
+    names_path = root / NAMES
+    common = json.loads(names_path.read_text(encoding="utf-8"))["species"] if names_path.is_file() else {}
     species = {}
     for slug, name, scientific in payload["species"]:
         if not (root / "species" / slug / "index.html").is_file():
             continue
         photo = profiles.get(scientific, {}).get("photo")
-        species[slug] = {"name": name, **({"photo": thumbnail(photo)} if photo else {})}
+        names = species_names.names_for(scientific, name, common.get(scientific))
+        species[slug] = {"name": name, **({"names": names} if names else {}),
+                         **({"photo": thumbnail(photo)} if photo else {})}
     source = payload["source"]
     return {"schema": SHARD_SCHEMA,
             "source": {"fetched": source["fetched"], "year": str(source["filters"]["year"]).split(",")[0],

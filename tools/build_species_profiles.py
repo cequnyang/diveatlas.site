@@ -18,6 +18,11 @@ next time this runs. For each species the script reads, over the network:
 What is already in the dataset wins: a description stays as written, a photo
 stays until --refresh-photos, and "photo_file" pins the Commons file to use
 instead of Wikidata's image. tools/species_pages.py renders the result.
+
+--names instead writes datasets/species-common-names.json: for every species,
+looked up by scientific name, the Wikidata item with its labels and taxon common
+names (P1843, CC0) in the site's languages, and the same for its genus and
+family. tools/species_names.py decides which of them the site shows.
 """
 from __future__ import annotations
 
@@ -36,6 +41,12 @@ ROOT = Path(__file__).resolve().parents[1]
 SIGHTINGS = ROOT / "datasets" / "species-sightings.json"
 OUTPUT = ROOT / "datasets" / "species-profiles.json"
 SCHEMA = "species-profiles-v1"
+NAMES_OUTPUT = ROOT / "datasets" / "species-common-names.json"
+NAMES_SCHEMA = "species-common-names-v1"
+# Wikidata language codes wanted for the site's languages (tools/species_names.py orders them).
+NAME_LANGUAGES = ("en", "zh-hans", "zh-cn", "zh", "es", "de", "fr", "ja", "pt", "pt-br", "it", "ru", "ko",
+                  "nl", "id", "sv", "nb", "no")
+GENUS_RANK, FAMILY_RANK = "Q34740", "Q35409"
 USER_AGENT = "DiveAtlasSpeciesProfiles/0.1 (+https://diveatlas.site)"
 THUMB_WIDTH = 960
 MIN_WIDTH = 800
@@ -287,11 +298,83 @@ def update_profiles(sightings: dict, profiles: dict, fetch: Fetch, today: str,
     return payload, log
 
 
+def name_items(scientific: list[str], fetch: Fetch) -> dict[str, str]:
+    """Scientific name -> Wikidata item; of several items with that name, the one with most sitelinks."""
+    values = " ".join(json.dumps(name) for name in scientific)
+    query = ("SELECT ?n ?x ?links WHERE { VALUES ?n { " + values + " } ?x wdt:P225 ?n; wikibase:sitelinks ?links. }")
+    payload = fetch("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(query))
+    best: dict[str, tuple[int, str]] = {}
+    for row in payload["results"]["bindings"]:
+        name, item = row["n"]["value"], row["x"]["value"].rsplit("/", 1)[-1]
+        rank = (int(row["links"]["value"]), item)
+        if name not in best or rank > best[name]:
+            best[name] = rank
+    return {name: item for name, (_, item) in best.items()}
+
+
+def entities(ids: list[str], fetch: Fetch) -> dict[str, dict]:
+    found: dict[str, dict] = {}
+    for start in range(0, len(ids), 50):
+        found.update(fetch("https://www.wikidata.org/w/api.php?" + urllib.parse.urlencode({
+            "action": "wbgetentities", "format": "json", "ids": "|".join(ids[start:start + 50]),
+            "props": "labels|claims", "languages": "|".join(NAME_LANGUAGES)}))["entities"])
+    return found
+
+
+def claim_values(entity: dict, prop: str) -> list:
+    """Values of one property: preferred statements first, deprecated ones left out."""
+    claims = [c for c in entity.get("claims", {}).get(prop, []) if c.get("rank") != "deprecated"
+              and "datavalue" in c["mainsnak"]]
+    claims.sort(key=lambda c: c.get("rank") != "preferred")
+    return [c["mainsnak"]["datavalue"]["value"] for c in claims]
+
+
+def names_of(entity: dict) -> dict:
+    common: dict[str, list[str]] = {}
+    for value in claim_values(entity, "P1843"):
+        if value["language"] in NAME_LANGUAGES:
+            common.setdefault(value["language"], []).append(value["text"])
+    return {"labels": {code: label["value"] for code, label in sorted(entity.get("labels", {}).items())},
+            "common": dict(sorted(common.items()))}
+
+
+def species_names(sightings: dict, fetch: Fetch, today: str) -> tuple[dict, list[str]]:
+    scientific = sorted(s["scientific"] for s in sightings["species"])
+    items = name_items(scientific, fetch)
+    known = entities(sorted(items.values()), fetch)
+    # Walk up the parent taxa (P171) as far as the family.
+    ancestors: dict[str, dict] = {name: {} for name in items}
+    at = {name: known[item] for name, item in items.items()}
+    for _ in range(10):
+        parents = {name: claim_values(entity, "P171")[0]["id"] for name, entity in at.items()
+                   if "family" not in ancestors[name] and claim_values(entity, "P171")}
+        if not parents:
+            break
+        found = entities(sorted(set(parents.values())), fetch)
+        at = {name: found[parent] for name, parent in parents.items()}
+        for name, entity in at.items():
+            ranks = [value["id"] for value in claim_values(entity, "P105")]
+            for rank, key in ((GENUS_RANK, "genus"), (FAMILY_RANK, "family")):
+                if rank in ranks:
+                    ancestors[name][key] = {"item": entity["id"], **names_of(entity)}
+    entries = {name: {"item": items[name], **names_of(known[items[name]]), **ancestors[name]}
+               for name in scientific if name in items}
+    payload = {"schema": NAMES_SCHEMA, "source": {"name": "Wikidata", "license": "CC0 1.0", "fetched": today},
+               "species": entries}
+    return payload, [f"{name}: no Wikidata item" for name in scientific if name not in items]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--refresh-photos", action="store_true", help="look up every photo again, not only missing ones")
+    parser.add_argument("--names", action="store_true", help="only fetch the common names in the site's languages")
     args = parser.parse_args()
     sightings = json.loads(SIGHTINGS.read_text(encoding="utf-8"))
+    if args.names:
+        payload, log = species_names(sightings, http_json, dt.date.today().isoformat())
+        NAMES_OUTPUT.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+        print(json.dumps({"species": len(payload["species"]), "missing": log}, ensure_ascii=False))
+        return
     profiles = json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else {}
     if profiles and profiles.get("schema") != SCHEMA:
         raise ValueError("Unsupported species profiles dataset")

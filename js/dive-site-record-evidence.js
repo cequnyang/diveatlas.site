@@ -138,8 +138,12 @@ function presentEvidence(section) {
     // The shared notice is now part of this disclosure, rather than a second footer.
     section.closest('main')?.querySelector('.data-note')?.remove();
     const update = () => {
-      const zh = document.documentElement.lang.startsWith('zh');
-      metadataLabel.textContent = zh ? '原始记录与未核实信息' : 'Original records and uncertainties';
+      const language = document.documentElement.lang || 'en';
+      const zh = language.startsWith('zh');
+      // js/dive-site-detail-i18n.js holds the other languages; it may load later,
+      // and sets the page language when it does.
+      const translated = text => window.DiveAtlasSiteDetailI18n?.translate(text, language) || text;
+      metadataLabel.textContent = translated('Original records and uncertainties');
       const originals = [...list.children].map(item => {
         if (!evidenceOriginals.has(item)) evidenceOriginals.set(item, item.textContent);
         const original = evidenceOriginals.get(item);
@@ -149,21 +153,23 @@ function presentEvidence(section) {
       }).join(' ');
       const unresolved = /remain separate|identity.*unresolved|identity has not been established/i.test(originals);
       const conflict = originals.includes('Source observations disagree');
-      action.textContent = zh
-        ? '查看来源与说明' + (conflict || unresolved ? ' · 有待核实' : '')
-        : 'Sources and notes' + (conflict || unresolved ? ' · unresolved records' : '');
-      warning.textContent = zh
-        ? '资料来自外部记录，可能与当前状况不同，也未核实是否适合你的经验水平。潜水前请查看当地指引。' + (conflict ? '来源对深度或经验等级的记录存在分歧，尚待核实。' : '') + (unresolved ? '发现可能相关的潜点，但尚未确认是否为同一地点；目前仍分别展示。' : '')
-        : 'Source records may not reflect current conditions or verify suitability for your experience level. Check local guidance before diving.' + (conflict ? ' Sources disagree on recorded depths or experience labels; this remains unresolved.' : '') + (unresolved ? ' A possibly related site remains unconfirmed; the records are kept separate.' : '');
+      action.textContent = translated('Sources and notes' + (conflict || unresolved ? ' · unresolved records' : ''));
+      warning.textContent = [
+        'Source records may not reflect current conditions or verify suitability for your experience level. Check local guidance before diving.',
+        conflict && 'Sources disagree on recorded depths or experience labels; this remains unresolved.',
+        unresolved && 'A possibly related site remains unconfirmed; the records are kept separate.'
+      ].filter(Boolean).map(translated).join(/^(zh|ja)/.test(language) ? '' : ' ');
+      const heading = section.querySelector('.source-section h2');
+      if (heading) heading.textContent = translated('Sources');
     };
     section._updateEvidenceSummary = update;
     new MutationObserver(update).observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
   }
-  section._updateEvidenceSummary?.();
   // Keep publisher links in the same disclosure as their provenance notes,
   // including SSR links when the optional evidence request is unavailable.
   const sources = section.closest('main')?.querySelector('.source-section');
   if (sources && sources.parentElement !== details) details.insertBefore(sources, details.querySelector('.record-evidence-metadata'));
+  section._updateEvidenceSummary?.();
   // Indexed pages and the live shell initialize in different orders. Keep the
   // disclosure last in main; the conditions module inserts after the facts.
   const page = section.closest('main');
