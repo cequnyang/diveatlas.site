@@ -21,6 +21,11 @@ ONLY_IN_GENUS = {"Caretta caretta", "Chelonia mydas", "Dugong dugon", "Eretmoche
 # is one of the species' Wikidata labels, P1843 names or aliases, as written
 # there; None keeps the English name.
 REVIEWED = {
+    ("Carcharhinus perezii", "es"): ("Tiburón Coralino", "Cabeza Dura means hard head"),
+    ("Carcharhinus perezii", "fr"): (None, "Requin de recif is any reef shark"),
+    ("Carcharhinus longimanus", "es"): ("Tiburón oceánico de puntas blancas", "the listed label lacks its accent"),
+    ("Carcharhinus melanopterus", "ru"): ("Черноперая рифовая акула", "the label names another shark"),
+    ("Triaenodon obesus", "ru"): ("Белопёрая рифовая акула", "Рифовая акула is any reef shark"),
     ("Synchiropus splendidus", "zh"): ("花斑连鳍䲗", "老鼠 means mouse"),
     ("Epinephelus itajara", "es"): ("Mero Guasa", "Cherna is a general word"),
     ("Arctocephalus pusillus", "es"): (None, "australiano is one subspecies; sudafricano is not on Wikidata"),
@@ -58,7 +63,7 @@ REVIEWED = {
     ("Tursiops truncatus", "sv"): ("öresvin", "everyday name, though also the genus's"),
 }
 # Words that keep their capitals when a name is put in sentence case.
-PROPER = ("Afrique du Sud", "Amerika Utara", "California", "Californie", "Galapagos", "Galápagos", "Napoleon",
+PROPER = ("Afrique du Sud", "Amerika Utara", "California", "Californie", "Caraibi", "Galapagos", "Galápagos", "Napoleon",
           "Napoléon", "Pacifique", "Pacífico", "Pasifik")
 # Characters written differently in simplified Chinese, as far as animal names use them.
 # 魟 and 鯙 are left out: mainland text normally keeps them, their simplified forms
