@@ -1309,6 +1309,16 @@ export async function getTideSeries(lat, lon, start, hours) {
   return series;
 }`;
 
+// Headings whose (i) is not beside, and centred on, their last line of text.
+const offCentreInfoButtons = page => page.evaluate(() => [...document.querySelectorAll('main :is(h2, h3) + .info-button')]
+  .filter(node => node.getClientRects().length).map(node => {
+    const range = document.createRange();
+    range.selectNodeContents(node.previousElementSibling);
+    const line = [...range.getClientRects()].filter(rect => rect.width).pop(), own = node.getBoundingClientRect();
+    return [node.previousElementSibling.textContent, Math.abs(own.top + own.height / 2 - line.top - line.height / 2) <= 1,
+      own.left >= line.right && own.right <= document.documentElement.clientWidth];
+  }).filter(([, centred, beside]) => !centred || !beside));
+
 // 07:25 on 23 December in Raja Ampat: the day's first high is at 00:30, hard
 // against the chart's left edge.
 const TIDE_NOW = new Date('2026-12-22T22:25:00Z');
@@ -1671,7 +1681,7 @@ test('a static page keeps its server marine life and an unbuilt one renders it',
   const committed = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../dive-sites/south-kri/index.html'), 'utf8')
     .replace(/(<section class="detail-section facts-section"[\s\S]*?<\/section>)/, facts => `${facts}${markup.replace(/ data-site-species-for="[^"]*"/, '')}`);
   await page.route('**/dive-sites/south-kri/', route => route.fulfill({ contentType:'text/html; charset=utf-8',
-    body:committed.replace('</body>', '<script src="/js/site-species.js?v=5" defer></script></body>') }));
+    body:committed.replace('</body>', '<script src="/js/site-species.js?v=6" defer></script></body>') }));
   let shardRequests = 0;
   page.on('request', request => { if (request.url().includes('/datasets/site-species/')) shardRequests += 1; });
   await page.reload({ waitUntil:'networkidle' });
@@ -1812,14 +1822,7 @@ for (const kind of ['static', 'live']) {
     await expect(note).toBeHidden();
     // Each button is centred on the last line of its heading, wrapped or not.
     await expect(page.locator('.site-airports h2 + .info-button')).toBeVisible();
-    const offCentre = () => page.evaluate(() => [...document.querySelectorAll('main :is(h2, h3) + .info-button')]
-      .filter(node => node.getClientRects().length).map(node => {
-        const range = document.createRange();
-        range.selectNodeContents(node.previousElementSibling);
-        const line = [...range.getClientRects()].filter(rect => rect.width).pop(), own = node.getBoundingClientRect();
-        return [node.previousElementSibling.textContent, Math.abs(own.top + own.height / 2 - line.top - line.height / 2) <= 1,
-          own.left >= line.right && own.right <= document.documentElement.clientWidth];
-      }).filter(([, centred, beside]) => !centred || !beside));
+    const offCentre = () => offCentreInfoButtons(page);
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height:900 });
       for (const language of ['de', 'zh', 'en']) {
@@ -1956,5 +1959,62 @@ for (const kind of ['static', 'live']) {
     await expect(speciesSection(page).locator('.site-species-sources')).toBeVisible();
     await expect(page.locator('.source-section')).toBeVisible();
     await expect(page.locator('.info-button')).toHaveCount(0);
+  });
+}
+
+for (const kind of ['static', 'live']) for (const late of ['tides', 'airports']) {
+  test(`the ${kind} page keeps (i) buttons centred when ${late} arrives last`, async ({ page }) => {
+    const id = '8384c222-a513-4b51-bd1b-48f33e8e5509';
+    await page.clock.setFixedTime(TIDE_NOW);
+    await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:record(id, 'South Kri') }));
+    // The build adds these two scripts to the committed pages.
+    if (kind === 'static') await page.route('**/dive-sites/south-kri/', async route => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body:(await response.text()).replace('</body>',
+        '<script src="/js/site-tides.js" defer></script><script src="/js/site-airports.js" defer></script></body>') });
+    });
+    let release, held;
+    // Hold each section's data, not a script: a held script also holds the
+    // page's load, and what runs then would put the buttons right by itself.
+    const stub = TIDE_RUNTIME_STUB.replace(/export async function getTideSeries\(([^)]*)\) *\{/,
+      match => `${match} await fetch('/tide-gate');`);
+    expect(stub).not.toBe(TIDE_RUNTIME_STUB);
+    await page.route('**/js/tides/runtime.js', route => route.fulfill({ contentType:'text/javascript', body:stub }));
+    await page.route('**/tide-gate', async route => {
+      if (late === 'tides') await held;
+      await route.fulfill({ body:'' });
+    });
+    await page.route('**/datasets/airports.json*', async route => {
+      if (late === 'airports') await held;
+      await route.continue();
+    });
+    const first = late === 'tides' ? '.site-airports' : '.site-tides';
+    for (const width of [390, 1280]) {
+      held = new Promise(resolve => { release = resolve; });
+      await page.setViewportSize({ width, height:900 });
+      await page.goto(kind === 'static' ? '/dive-sites/south-kri/' : `/dive-site.html?id=${id}`, { waitUntil:'commit' });
+      await expect(page.locator(`${first} h2 + .info-button`)).toBeVisible();
+      await expect.poll(() => offCentreInfoButtons(page)).toEqual([]);
+      // Past the first observations, so that only the late section can move it.
+      await page.waitForLoadState('load');
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(500);
+      await expect(page.locator(`.site-${late}`)).toHaveCount(0);
+      release();
+      await expect(page.locator(`.site-${late} h2 + .info-button`)).toBeVisible();
+      await expect.poll(() => offCentreInfoButtons(page)).toEqual([]);
+    }
+    // Spacing that changes around any heading, and content put above it.
+    for (const content of ['main section { min-height: 900px; }', 'main section { padding-top: 40px !important; }',
+      'main section { border-top: 9px solid transparent !important; }']) {
+      await page.addStyleTag({ content });
+      await expect.poll(() => offCentreInfoButtons(page)).toEqual([]);
+    }
+    await page.evaluate(() => document.querySelectorAll('main :is(h2, h3) + .info-button').forEach(button => {
+      const block = document.createElement('div');
+      block.style.height = '30px';
+      button.parentElement.prepend(block);
+    }));
+    await expect.poll(() => offCentreInfoButtons(page)).toEqual([]);
   });
 }

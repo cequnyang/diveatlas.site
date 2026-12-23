@@ -383,7 +383,7 @@
     // Without the popover module the source notes stay as text in the page.
     styles ||= Promise.all([
       import('/js/section-styles.js?v=1').then(module => module.loadStylesheet(STYLE_URL)).catch(() => {}),
-      import('/js/info-popover.js?v=1').then(module => module.watchInfoNotes())
+      import('/js/info-popover.js?v=2').then(module => module.watchInfoNotes())
         .catch(() => document.documentElement.classList.add('info-notes-plain'))
     ]);
     return styles;

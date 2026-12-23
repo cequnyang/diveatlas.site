@@ -223,11 +223,18 @@ function beside(button, label, lines) {
     button.style.left = `${line.right - origin.left - parent.clientLeft + 6}px`;
     button.style.top = `${line.top + line.height / 2 - origin.top - parent.clientTop - button.offsetHeight / 2}px`;
   };
+  // Spacing added around a heading changes only one of the two boxes: the
+  // border box where the height is free, the content box where it is stretched.
   if ('ResizeObserver' in window) {
-    const observer = new ResizeObserver(set);
-    for (const node of [label, button.parentElement, button.closest('section')]) observer.observe(node);
+    for (const box of ['border-box', 'content-box']) {
+      const observer = new ResizeObserver(set);
+      for (const node of [label, button.parentElement, button.closest('section')]) observer.observe(node, { box });
+    }
   }
-  new MutationObserver(set).observe(label, { childList:true, characterData:true, subtree:true });
+  const changes = new MutationObserver(set);
+  changes.observe(label, { childList:true, characterData:true, subtree:true });
+  // Something put above the heading moves it even where no box changes size.
+  changes.observe(button.parentElement, { childList:true });
   document.fonts?.ready.then(set);
   set();
 }
