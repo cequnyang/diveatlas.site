@@ -1511,7 +1511,8 @@ test('marine life columns follow the species count and nothing scrolls sideways 
 const monthFaults = page => page.evaluate(() => [...document.querySelectorAll('.site-species-months')]
   .filter(strip => strip.clientWidth).flatMap((strip, card) => {
     const frame = strip.getBoundingClientRect();
-    const boxes = [...strip.querySelectorAll('b')].map(node => node.getBoundingClientRect());
+    const shown = [...strip.querySelectorAll('b')].filter(node => getComputedStyle(node).visibility === 'visible');
+    const boxes = shown.map(node => node.getBoundingClientRect());
     return boxes.flatMap((box, index) => {
       const faults = [];
       if (box.left < frame.left - 0.5 || box.right > frame.right + 0.5) faults.push(`card ${card}: month ${index + 1} leaves the strip`);
@@ -1554,18 +1555,66 @@ test('nearby species show their months: a strip, a conclusion and one legend', a
   await speciesSection(page).locator('.site-species-more > summary').click();
   for (const language of ['en', 'zh', 'ru']) {
     await changeLanguage(page, language);
-    // Two-digit month numbers do not fit the 132px strip of a 320px screen;
-    // what to do there is an open design question.
-    for (const width of [320, 390, 760, 761, 1280].filter(value => language !== 'zh' || value > 320)) {
+    for (const width of [320, 390, 760, 761, 1280]) {
       await page.setViewportSize({ width, height:900 });
       expect(await monthFaults(page), `${language} ${width}`).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     }
   }
+  // A narrow strip numbers the odd months only, in a wider font too; the
+  // letters and the text for screen readers stay complete.
+  const numbered = () => cards.nth(0).locator('.site-species-months b').evaluateAll(nodes =>
+    nodes.filter(node => getComputedStyle(node).visibility === 'visible').map(node => node.textContent).join(' '));
   await changeLanguage(page, 'zh');
+  await page.addStyleTag({ content:'.site-species-months b { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
+  await page.setViewportSize({ width:320, height:900 });
+  expect(await numbered()).toBe('1 3 5 7 9 11');
+  expect(await monthFaults(page)).toEqual([]);
+  await expect(cards.nth(0).getByRole('img')).toHaveAttribute('aria-label', /一月–十二月|全年/);
+  await changeLanguage(page, 'en');
+  expect(await numbered()).toBe('J F M A M J J A S O N D');
+  await changeLanguage(page, 'zh');
+  await page.setViewportSize({ width:1280, height:900 });
+  expect(await numbered()).toBe('1 2 3 4 5 6 7 8 9 10 11 12');
   await expect(cards.nth(0).locator('.site-species-item__season')).toHaveText('全年都有记录，十月最多');
   await expect(cards.nth(0).locator('.site-species-months b').nth(11)).toHaveText('12');
   await expect(legend).toHaveText(/无记录\s*有记录\s*目击最多/);
+});
+
+test('the description and the marine life note fill their card', async ({ page }) => {
+  await mockSpecies(page, { [FIRST]:speciesEntries(3) });
+  await page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:{ ...record(),
+    summary:'A long description of the reef, its walls and its channels. '.repeat(12) } }));
+  await page.route('https://upload.wikimedia.org/**', route => route.fulfill({ contentType:'image/png', body:PIXEL }));
+  await page.route('https://thumb.wikimedia.org/**', route => route.fulfill({ contentType:'image/png', body:PIXEL }));
+  for (const url of [`/dive-site.html?id=${FIRST}`, '/dive-sites/south-kri/']) {
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height:900 });
+      await page.goto(url);
+      await expect(speciesSection(page).locator('.site-species-note')).toBeVisible();
+      // How far each stops short of its card's content box, and past it.
+      const short = await page.evaluate(() => {
+        const inner = node => {
+          const box = node.getBoundingClientRect(), style = getComputedStyle(node);
+          return { left:box.left + parseFloat(style.paddingLeft), right:box.right - parseFloat(style.paddingRight) };
+        };
+        const facts = inner(document.querySelector('main > .facts-section'));
+        const intro = document.querySelector('main > .intro-details, main > .site-intro-detail');
+        const summary = intro.querySelector('[data-seo-summary]');
+        const card = inner(document.querySelector('.site-species'));
+        const note = document.querySelector('.site-species-note').getBoundingClientRect();
+        return { intro:inner(intro).right - facts.right, note:note.right - card.right,
+          text:summary.getBoundingClientRect().right - facts.right,
+          overflow:document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      });
+      expect(Math.abs(short.intro), `${url} ${width}`).toBeLessThanOrEqual(1);
+      expect(Math.abs(short.note), `${url} ${width}`).toBeLessThanOrEqual(1);
+      // The text wraps within a word of the edge.
+      expect(short.text, `${url} ${width}`).toBeLessThanOrEqual(1);
+      expect(short.text, `${url} ${width}`).toBeGreaterThan(-90);
+      expect(short.overflow).toBeLessThanOrEqual(0);
+    }
+  }
 });
 
 test('a shard without recorded months shows no strip and no legend', async ({ page }) => {

@@ -2028,6 +2028,7 @@
       strip.setAttribute('aria-label', parts.join(['zh', 'ja'].includes(languageKey(currentLanguage)) ? '。' : '. '));
       // Chinese, Japanese and Korean month names are numbers with a suffix; the numbers alone fit.
       const numbered = ['zh', 'ja', 'ko'].includes(languageKey(currentLanguage));
+      strip.toggleAttribute('data-numbered', numbered);
       strip.querySelectorAll('b').forEach((cell, index) => {
         cell.textContent = numbered ? String(index + 1) : seasonMonth(index + 1, 'narrow');
       });
