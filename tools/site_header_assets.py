@@ -21,7 +21,7 @@ def shared_header_assets(version: str | None = None) -> str:
     # Same version site-header.js asks for, so the runtime does not refetch it.
     return ('<link rel="stylesheet" href="/assets/site-header.css?v=16">\n'
             '<link rel="stylesheet" href="/assets/search-results-menu.css?v=36">\n'
-            f'<script src="/js/site-header.js?v=27"{release} defer></script>\n')
+            f'<script src="/js/site-header.js?v=28"{release} defer></script>\n')
 
 
 # Every page picks its first-paint theme the same way: the visitor's own toggle
@@ -108,12 +108,12 @@ def install_initial_header_appearance(markup: str) -> str:
     return markup
 
 
-SITE_AIRPORTS_SCRIPT = '<script src="/js/site-airports.js?v=3" defer></script>'
+SITE_AIRPORTS_SCRIPT = '<script src="/js/site-airports.js?v=4" defer></script>'
 
 
 def install_site_airports(markup: str) -> str:
     """Give dive site pages the "Nearest airports" section, generated pages included."""
-    markup = re.sub(r'(/js/site-airports\.js)\?v=\d+', r'\1?v=3', markup)
+    markup = re.sub(r'(/js/site-airports\.js)\?v=\d+', r'\1?v=4', markup)
     if 'class="detail-section facts-section"' not in markup or '/js/site-airports.js' in markup:
         return markup
     if re.search(r'</body\s*>', markup, flags=re.I):
@@ -121,12 +121,12 @@ def install_site_airports(markup: str) -> str:
     return markup + SITE_AIRPORTS_SCRIPT
 
 
-SITE_SPECIES_SCRIPT = '<script src="/js/site-species.js?v=5" defer></script>'
+SITE_SPECIES_SCRIPT = '<script src="/js/site-species.js?v=6" defer></script>'
 
 
 def install_site_species(markup: str) -> str:
     """Give dive site pages the "Marine life recorded nearby" script, generated pages included."""
-    markup = re.sub(r'(/js/site-species\.js)\?v=\d+', r'\1?v=5', markup)
+    markup = re.sub(r'(/js/site-species\.js)\?v=\d+', r'\1?v=6', markup)
     if 'class="detail-section facts-section"' not in markup or '/js/site-species.js' in markup:
         return markup
     if re.search(r'</body\s*>', markup, flags=re.I):
@@ -134,12 +134,12 @@ def install_site_species(markup: str) -> str:
     return markup + SITE_SPECIES_SCRIPT
 
 
-SITE_TIDES_SCRIPT = '<script src="/js/site-tides.js?v=5" defer></script>'
+SITE_TIDES_SCRIPT = '<script src="/js/site-tides.js?v=6" defer></script>'
 
 
 def install_site_tides(markup: str) -> str:
     """Give dive site pages the "Tides" section, generated pages included."""
-    markup = re.sub(r'(/js/site-tides\.js)\?v=\d+', r'\1?v=5', markup)
+    markup = re.sub(r'(/js/site-tides\.js)\?v=\d+', r'\1?v=6', markup)
     if 'class="detail-section facts-section"' not in markup or '/js/site-tides.js' in markup:
         return markup
     if re.search(r'</body\s*>', markup, flags=re.I):
@@ -205,7 +205,7 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = re.sub(r'<script\b[^>]*src=["\']/js/seo-browse-header\.js[^"\']*["\'][^>]*>\s*</script>\s*', '', markup)
     markup = install_theme_boot(markup)
     markup = install_rating_first(markup)
-    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=56', markup)
+    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=57', markup)
     markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=224', markup)
     markup = re.sub(r'(/assets/region-browse\.css)\?v=\d+', r'\1?v=36', markup)
     # Destination pages: monthly DiveAtlas Rating strip and its copy.

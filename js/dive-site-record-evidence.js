@@ -1,6 +1,6 @@
 // Refresh old indexed pages from additive evidence, retaining SSR evidence when
 // a release is unavailable. Identity changes must also update old page links.
-import { attachInfoPopover, watchInfoNotes } from './info-popover.js?v=1';
+import { attachInfoPopover, watchInfoNotes } from './info-popover.js?v=2';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const safeUrl = value => {
