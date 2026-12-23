@@ -1662,7 +1662,7 @@
     .dive-popup-species__photo { display:block; width:100%; height:58px; overflow:hidden; border-radius:6px; background:linear-gradient(145deg, var(--primary-soft), var(--panel-soft) 65%, var(--line-soft)); }
     .dive-popup-species__photo img { display:block; width:100%; height:100%; object-fit:cover; }
     .dive-popup-species__text { display:block; min-width:0; }
-    .dive-popup-species__name { display:-webkit-box; margin-top:3px; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:3; line-clamp:3; font-size:11px; line-height:1.25; overflow-wrap:anywhere; hyphens:auto; }
+    .dive-popup-species__name { display:-webkit-box; margin-top:3px; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:3; line-clamp:3; font-size:11px; line-height:1.25; overflow-wrap:anywhere; hyphens:auto; hyphenate-limit-chars:12 4 4; }
     .dive-popup-species__peak { display:block; margin-top:1px; color:var(--primary-hover); font-size:10px; line-height:1.25; }
     .dive-popup-species__list--single { display:block; }
     .dive-popup-species__list--single .dive-popup-species__link { display:flex; align-items:center; gap:8px; }
@@ -1686,7 +1686,7 @@
     /* A depth is not squeezed until its unit drops to the next line; a long range still wraps. */
     .dive-popup-facts__column[data-fact="depth"] { flex-shrink:0; max-width:45%; }
     .dive-popup-facts__label { display:block; color:var(--muted); font-size:11px; line-height:1.3; }
-    .dive-popup-facts__spoken { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    .dive-popup-facts__spoken, .dive-popup-species__spoken { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
     .dive-popup-facts__value { display:block; font-size:12px; font-weight:650; line-height:1.3; overflow-wrap:anywhere; }
     .dive-popup-facts__features { display:block; margin-top:3px; color:var(--muted); font-size:11px; line-height:1.3; overflow-wrap:anywhere; }
     .dive-popup-facts__columns[hidden] + .dive-popup-facts__features { margin-top:0; }
@@ -8341,7 +8341,7 @@ ZSD·2016–2025</span></span>
     <script>window.DiveAtlasAreaSearchOnDemand = true;</script>
     <script src="js/area-search.js?v=43"></script>
     <script src="js/destination-link.js?v=9"></script>
-    <script src="js/popup-species.js?v=1"></script>
+    <script src="js/popup-species.js?v=2"></script>
     <script src="js/mobile-sheet-motion.js?v=2"></script>
     <script src="js/search-results-menu.js?v=21"></script>
     <script src="js/recent-dive-sites.js?v=1"></script>

@@ -93,15 +93,19 @@
     if (!list?.length) return '';
     const t = text(lang);
     const single = list.length === 1;
-    // Chinese writes the month as a number (12月), as the rest of the popup does.
-    const monthName = new Intl.DateTimeFormat(lang || 'en', { month: base(lang) === 'zh' ? 'short' : 'long', timeZone: 'UTC' }).format(Date.UTC(2024, month - 1, 1));
+    // The line shows the short month, as the rating row does; screen readers get the full one.
+    const monthName = width => new Intl.DateTimeFormat(lang || 'en', { month: width, timeZone: 'UTC' }).format(Date.UTC(2024, month - 1, 1));
+    const shortPeak = t.peak.replace('{month}', monthName('short'));
+    const fullPeak = t.peak.replace('{month}', monthName('long'));
+    const peakLine = shortPeak === fullPeak
+      ? `<span class="dive-popup-species__peak">${escapeHtml(shortPeak)}</span>`
+      : `<span class="dive-popup-species__peak" aria-hidden="true">${escapeHtml(shortPeak)}</span><span class="dive-popup-species__spoken">${escapeHtml(fullPeak)}</span>`;
     const cards = list.map(({ slug, species, season }) => {
       const { name, fallback } = localName(species, lang);
       const image = species.photo
         ? `<img src="${escapeHtml(thumbnail(species.photo, single ? 90 : 64))}" alt="" loading="lazy" decoding="async">`
         : '';
-      const peak = season.includes(month)
-        ? `<span class="dive-popup-species__peak">${escapeHtml(t.peak.replace('{month}', monthName))}</span>` : '';
+      const peak = season.includes(month) ? peakLine : '';
       return `<li><a class="dive-popup-species__link" href="/species/${escapeHtml(slug)}/" data-ui-action="${escapeHtml(action)}">`
         + `<span class="dive-popup-species__photo">${image}</span><span class="dive-popup-species__text">`
         + `<span class="dive-popup-species__name"${fallback ? ' lang="en"' : ''}>${escapeHtml(name)}</span>${peak}</span></a></li>`;

@@ -39,7 +39,10 @@ test('the popup shows the site\'s own species, facts and merged location in orde
     ['Humphead wrasse', 'Peacock mantis shrimp', 'Whitetip reef shark', 'Bluespotted ribbontail ray']);
   await expect(cards.first()).toHaveAttribute('href', '/species/humphead-wrasse/');
   await expect(cards.first()).toHaveAttribute('data-ui-action', 'species_from_popup');
-  await expect(popup.locator('.dive-popup-species__peak')).toHaveText(['Most in December']);
+  await expect(popup.locator('.dive-popup-species__peak')).toHaveText(['Most in Dec']);
+  await expect(popup.getByRole('link', { name: /Peacock mantis shrimp.*Most in December/ })).toHaveCount(1);
+  expect(await popup.locator('.dive-popup-species__peak').evaluate(element =>
+    element.getBoundingClientRect().height / parseFloat(getComputedStyle(element).lineHeight))).toBeLessThan(1.5);
   await expect.poll(() => photos.length).toBeGreaterThan(0);
   expect(photos.every(url => /\/(120|250|330)px-/.test(url))).toBe(true);
 

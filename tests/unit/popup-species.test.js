@@ -27,6 +27,7 @@ test('names follow the page language with English as fallback, and the month lin
   assert.match(december, /loading="lazy"/);
   assert.doesNotMatch(popup.markup(items(), { lang: 'en', month: 6 }), /Most in/);
   assert.match(popup.markup(items(), { lang: 'de', month: 12 }), /Meist im Dezember/);
+  assert.match(december, /aria-hidden="true">Most in Dec<\/span>/);
   assert.match(popup.markup(items(), { lang: 'zh', month: 12 }), /12月最多/);
   const unnamed = [{ slug: 'x', species: { name: 'Xfish' }, season: [] }];
   assert.match(popup.markup(unnamed, { lang: 'de', month: 1 }), /lang="en">Xfish</);
