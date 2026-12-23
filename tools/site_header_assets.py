@@ -171,7 +171,7 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = re.sub(r'(/assets/destination-overview\.css)\?v=\d+', r'\1?v=90', markup)
     markup = re.sub(r'(/js/region-browse\.js)\?v=\d+', r'\1?v=35', markup)
     markup = re.sub(r'(/js/dive-conditions-chart\.js)\?v=\d+', r'\1?v=66', markup)
-    markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=51', markup)
+    markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=52', markup)
     markup = re.sub(r'(/js/seo-search-catalog-loader\.js)\?v=\d+', r'\1?v=3', markup)
     markup = re.sub(r'(/assets/seo-site-search\.css)\?v=\d+', r'\1?v=13', markup)
     markup = re.sub(r'(/datasets/dive-site-name-translations\.js)\?v=\d+', r'\1?v=4', markup)

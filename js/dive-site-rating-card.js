@@ -659,8 +659,8 @@
     }
   }
 
-  async function fetchRatingData(url, options) {
-    try { return await fetchOnce(url, options); }
+  async function fetchRatingData(url, options, early) {
+    try { return await (early || fetchOnce(url, options)); }
     catch (error) {
       if (options?.signal?.aborted) throw error;
       await wait(retryDelayMs);
@@ -693,13 +693,17 @@
       : new URL('/data/dive-experience-outlook/v3/manifest.json', window.location.origin).href;
     const baseUrl = new URL('./', manifestUrl).href;
     const landMaskUrl = new URL('/datasets/dive-experience-land-mask-v1.bin.gz', window.location.origin).href;
-    // The land mask does not wait for the manifest that names the other files.
-    const early = new Map([[landMaskUrl, fetchRatingData(landMaskUrl, { cache:'force-cache' })]]);
-    early.get(landMaskUrl).catch(() => {});
+    // Live pages asked for these files already (js/dive-site-detail.js).
+    const early = window.DiveAtlasRatingRequests;
+    // Calls that overlap share one download.
+    const pending = new Map();
     const fetchImpl = (url, options) => {
-      const started = early.get(url);
-      early.delete(url);
-      return started || fetchRatingData(url, options);
+      if (!pending.has(url)) {
+        const started = early?.get(url);
+        early?.delete(url);
+        pending.set(url, fetchRatingData(url, options, started).finally(() => pending.delete(url)));
+      }
+      return pending.get(url).then(response => response.clone());
     };
     const store = outlook.createDataStore({ baseUrl, landMaskUrl, fetchImpl });
     ratingStore = store;

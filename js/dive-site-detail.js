@@ -553,6 +553,33 @@
     }
   }
 
+  // The scoring data is the same for every site, so ask for it while the record
+  // loads. The rating card takes these requests over and retries what fails.
+  function requestRatingData() {
+    const early = new Map();
+    const get = url => {
+      const request = fetch(url, { cache:'force-cache', signal:AbortSignal.timeout(30000) }).then(async response => {
+        if (!response.ok) throw new Error(`Rating data HTTP ${response.status}`);
+        return new Response(await response.arrayBuffer(), { status:response.status, headers:response.headers });
+      });
+      request.catch(() => {});
+      early.set(url, request);
+      return request;
+    };
+    try {
+      const path = 'data/dive-experience-outlook/v3/manifest.json';
+      const manifestUrl = window.DiveAtlasDataAssets?.external
+        ? window.DiveAtlasDataAssets.url(path) : new URL(`/${path}`, location.origin).href;
+      get(new URL('/datasets/dive-experience-land-mask-v1.bin.gz', location.origin).href);
+      get(manifestUrl).then(response => response.clone().json()).then(manifest => {
+        const baseUrl = new URL('./', manifestUrl).href;
+        for (const file of [manifest.oceanMask.file, manifest.encoding.staticSupport.file,
+          manifest.months[new Date().getMonth()].asset]) get(`${baseUrl}${file}`);
+      }).catch(() => {});
+    } catch (_) { /* The rating card requests the data itself. */ }
+    window.DiveAtlasRatingRequests = early;
+  }
+
   async function loadRatingCard() {
     const src = '/js/dive-site-rating-card.js?v=30';
     try { await loadScript(src); return; }
@@ -573,6 +600,7 @@
       showError('Choose a dive site', 'This link needs a valid dive-site ID. Open a dive site from the map.');
       return;
     }
+    requestRatingData();
     let response;
     let record;
     try {
@@ -605,9 +633,19 @@
     // after the record is rendered so they bind to the correct site and title.
     // The page controls use the names, summaries and preview loaded before
     // them; the chart reads the language the controls set.
+    // English shows the recorded names, so the 1 MB name list can follow the
+    // rating there; apply it again if the language changed meanwhile.
+    const names = () => loadScripts(['/datasets/dive-site-name-translations.js?v=4']);
+    let language = 'en';
+    try { language = localStorage.getItem('global-coral-map-lang') || 'en'; } catch (_) {}
+    if (language === 'en') void ratingSettledOrWanted().then(names).then(() => {
+      if (document.documentElement.lang !== 'en') {
+        document.getElementById('seoLanguageSelect')?.dispatchEvent(new Event('change'));
+      }
+    });
     void (async () => {
       await Promise.all([
-        loadScripts(['/datasets/dive-site-name-translations.js?v=4']),
+        language === 'en' ? null : names(),
         loadScripts(['/js/dive-site-name-localization.js?v=2']),
         loadScripts(['/js/dive-site-summary-translations.js?v=2']),
         loadScripts(['/js/dive-photo-preview.js?v=5'])

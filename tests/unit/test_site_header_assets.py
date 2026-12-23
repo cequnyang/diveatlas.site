@@ -84,7 +84,7 @@ class SharedHeaderAssetsTests(unittest.TestCase):
         result = install_shared_header_assets(old, '1.2.3')
         self.assertNotIn('seo-browse-header.js', result)
         self.assertIn('seo-page-controls.js?v=52', result)
-        self.assertIn('seo-site-search.js?v=51', result)
+        self.assertIn('seo-site-search.js?v=52', result)
         self.assertIn('seo-site-search.css?v=13', result)
         self.assertEqual(result.count('/assets/search-results-menu.css?v=36'), 1)
         self.assertNotIn('search-results-menu.css?v=0', result)
