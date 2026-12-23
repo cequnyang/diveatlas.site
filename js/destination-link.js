@@ -57,19 +57,18 @@
     }
     return parts.join(', ');
   }
-  // The destination in a site popup's location line: its name and the project chevron, linking to the guide.
+  // The destination in a site popup's location line: its name, linking to the guide.
   function locationLink(entry, { lang }) {
     const t = text(lang);
     return `<a class="dive-popup-location__destination" href="${escapeHtml(entry.href)}" data-ui-action="destination_from_popup" aria-label="${escapeHtml(t.open.replace('{name}', entry.n))}">`
       + `<span>${escapeHtml(entry.n)}</span></a>`;
   }
-  // Best months as a property row of the destination's own popup, when known.
-  function propertyRows(entry, { lang }) {
+  // Best months in the destination popup, as a line like its location: `short` is the visible wording.
+  function bestLine(entry, { lang, short }) {
     if (!entry.m) return '';
-    return `<div class="dive-popup-property"><span class="dive-popup-property__label">${escapeHtml(text(lang).best)}</span>`
-      + `<span class="dive-popup-property__value">${escapeHtml(monthRanges(entry.m, lang))}</span></div>`;
+    return `<div class="dive-popup-location dive-popup-best" data-share="${escapeHtml(`${text(lang).best}: ${monthRanges(entry.m, lang)}`)}">${escapeHtml(short)}</div>`;
   }
-  const api = { load, find, keyOf, normalize, text, monthRanges, locationLink, propertyRows, escapeHtml };
+  const api = { load, find, keyOf, normalize, text, monthRanges, locationLink, bestLine, escapeHtml };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.DiveAtlasDestinations = api;
 })(typeof window === 'object' ? window : globalThis);

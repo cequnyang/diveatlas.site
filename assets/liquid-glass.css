@@ -306,7 +306,8 @@ body #bioLegend::before {
 }
 /* Highlight interactive sheet rows without replacing the sheet's sampled
    backdrop with a solid panel-soft fill. The outer sheet owns the 8px blur. */
-body .leaflet-popup :is(.dive-popup-rating, a.dive-popup-facts, .dive-experience-metric-row--linked, .destination-popup-row__link):is(:hover, :active, :focus-visible),
+body .leaflet-popup .dive-popup-head:has(.dive-popup-title-link:is(:hover, :active, :focus-visible)),
+body .leaflet-popup :is(.dive-popup-rating, .dive-experience-metric-row--linked, .destination-popup-row__link):is(:hover, :active, :focus-visible),
 body .leaflet-popup .destination-popup-row.is-selected .destination-popup-row__link {
   background: color-mix(in srgb, var(--primary) 9%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 18%, transparent);

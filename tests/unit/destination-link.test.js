@@ -61,11 +61,10 @@ test('the location link names the destination; the property row lists its best m
   const entry = { n: 'Region', href: '/regions/c/r/', sp: ['a-b', 'c', 'd'], m: 0b100000000011 };
   const link = links.locationLink(entry, { lang: 'en' });
   assert.match(link, /^<a class="dive-popup-location__destination" href="\/regions\/c\/r\/" data-ui-action="destination_from_popup" aria-label="Open Region guide"><span>Region<\/span><\/a>$/);
-  const rows = links.propertyRows(entry, { lang: 'en' });
-  assert.equal((rows.match(/class="dive-popup-property"/g) || []).length, 1);
-  assert.match(rows, /Best months<[^]*Dec–Feb/);
-  assert.doesNotMatch(rows, /species/i);
-  assert.equal(links.propertyRows({ n: 'R', href: '/regions/c/r/' }, { lang: 'en' }), '');
+  // The visible wording is the popup's short one; Share keeps the full label.
+  assert.equal(links.bestLine(entry, { lang: 'en', short: 'Best Dec–Feb' }),
+    '<div class="dive-popup-location dive-popup-best" data-share="Best months: Dec–Feb">Best Dec–Feb</div>');
+  assert.equal(links.bestLine({ n: 'R', href: '/regions/c/r/' }, { lang: 'en', short: '' }), '');
 });
 
 test('all page languages have every string', () => {

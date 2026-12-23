@@ -6,9 +6,9 @@
   'use strict';
   const DATA_ROOT = '/datasets/site-species/';
   const DATA_VERSION = '?v=3';
-  const SHOWN = 4;
+  const SHOWN = 3;
   const THUMBNAILS = [120, 250, 330, 500]; // Wikimedia's standard widths up to the stored 500px
-  const PHOTO_HEIGHT = 58;
+  const PHOTO_HEIGHT = 72;
   const copy = {
     en: { heading: 'Recorded nearby', peak: 'Most in {month}' },
     zh: { heading: '附近有记录', peak: '{month}最多' },
@@ -46,10 +46,12 @@
 
   // entries: [[slug, days, season?, months?]]; season is the list of busiest months.
   function items(index, entries) {
-    return (entries || []).filter(entry => index.species[entry[0]]).slice(0, SHOWN)
+    return (entries || []).filter(entry => index.species[entry[0]])
       .map(([slug, , season]) => ({ slug, species: index.species[slug], season: Array.isArray(season) ? season : [] }));
   }
 
+  // The ones shown: those in a busiest month come first, otherwise the recorded order.
+  const shown = (list, month) => [...(list || [])].sort((a, b) => b.season.includes(month) - a.season.includes(month)).slice(0, SHOWN);
   // What is already loaded: an array (empty when the site has no species), or null when unknown.
   function peekSite(siteId) {
     const shard = files.get(shardName(siteId));
@@ -103,7 +105,7 @@
     const cards = list.map(({ slug, species, season }) => {
       const { name, fallback } = localName(species, lang);
       const image = species.photo
-        ? `<img src="${escapeHtml(thumbnail(species.photo, single ? 90 : 64))}" alt="" loading="lazy" decoding="async">`
+        ? `<img src="${escapeHtml(thumbnail(species.photo, single ? 90 : 120))}" alt="" loading="lazy" decoding="async">`
         : '';
       const peak = season.includes(month) ? peakLine : '';
       return `<li><a class="dive-popup-species__link" href="/species/${escapeHtml(slug)}/" data-ui-action="${escapeHtml(action)}">`
@@ -180,6 +182,7 @@
     const element = popup.getElement();
     const slot = element?.querySelector('.dive-popup-species');
     if (!slot || slot.dataset.key === options.key) return;
+    list = shown(list, options.month);
     slot.dataset.key = options.key;
     slot.dataset.count = String(list.length);
     slot.innerHTML = markup(list, options);
@@ -199,7 +202,7 @@
     }
   }
 
-  const api = { text, items, peekSite, loadSite, peekSlugs, loadSlugs, thumbnail, markup, credits, mount };
+  const api = { text, items, shown, peekSite, loadSite, peekSlugs, loadSlugs, thumbnail, markup, credits, mount };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.DiveAtlasPopupSpecies = api;
 })(typeof window === 'object' ? window : globalThis);
