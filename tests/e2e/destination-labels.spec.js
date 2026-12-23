@@ -193,7 +193,7 @@ test('a click or tap on a label opens its popup without navigating; the name in 
   // No separate button, divider or space after it: the popup ends with its rows.
   await expect(card(page).locator('.destination-popup-open')).toHaveCount(0);
   await expect(card(page)).not.toContainText('Open guide');
-  expect(await card(page).evaluate(element => element.querySelector('.destination-popup').lastElementChild.className)).toMatch(/dive-popup-(properties|location)/);
+  expect(await card(page).evaluate(element => element.querySelector('.destination-popup').lastElementChild.className)).toMatch(/dive-popup-(properties|location|species|footer)/);
   const name = card(page).locator('.bio-popup-title .dive-popup-detail-link');
   await expect(name).toHaveAttribute('href', label.href);
   await expect(name).toHaveAttribute('data-ui-action', 'destination_from_label');

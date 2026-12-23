@@ -57,23 +57,15 @@ test('area search regions resolve through the same key', () => {
   assert.equal(links.keyOf(region.country, region.name) in index.destinations, true);
 });
 
-test('popup row is the linked rating row; property rows list months and at most two species', () => {
+test('the location link names the destination; the property row lists its best months only', () => {
   const entry = { n: 'Region', href: '/regions/c/r/', sp: ['a-b', 'c', 'd'], m: 0b100000000011 };
-  const row = links.popupRow(entry, { lang: 'en' });
-  assert.match(row, /^<a class="dive-popup-rating" href="\/regions\/c\/r\/" data-ui-action="destination_from_popup"/);
-  assert.doesNotMatch(row, /<svg|guide →|📍/);
-  assert.match(row, /dive-popup-property__label">Destination</);
-  assert.match(row, /dive-popup-rating__value">Region</);
+  const link = links.locationLink(entry, { lang: 'en' });
+  assert.match(link, /^<a class="dive-popup-location__destination" href="\/regions\/c\/r\/" data-ui-action="destination_from_popup" aria-label="Open Region guide"><span>Region<\/span><\/a>$/);
   const rows = links.propertyRows(entry, { lang: 'en' });
-  assert.equal((rows.match(/class="dive-popup-property"/g) || []).length, 2);
+  assert.equal((rows.match(/class="dive-popup-property"/g) || []).length, 1);
   assert.match(rows, /Best months<[^]*Dec–Feb/);
-  assert.match(rows, /Nearby species/);
-  assert.equal((rows.match(/href="\/species\//g) || []).length, 2);
-  assert.match(rows, /data-ui-action="species_from_popup"/);
-  assert.match(rows, /dive-popup-property__label">\+1</);
-  assert.doesNotMatch(rows, /chip|border/);
+  assert.doesNotMatch(rows, /species/i);
   assert.equal(links.propertyRows({ n: 'R', href: '/regions/c/r/' }, { lang: 'en' }), '');
-  assert.doesNotMatch(links.propertyRows({ n: 'R', sp: ['x'] }, { lang: 'en' }), /Best months/);
 });
 
 test('all page languages have every string', () => {
