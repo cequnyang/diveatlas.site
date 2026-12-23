@@ -2660,6 +2660,11 @@
       .dive-site-popup--with-photo .bio-popup-title--share .diveatlas-sheet-share-button svg { width:22px; height:22px; }
       .diveatlas-mobile-sheet .dive-popup-head .bio-popup-title--share { align-items:flex-start; }
       .diveatlas-mobile-sheet .dive-popup-head .bio-popup-title--share > :not(button) { margin-block:calc((44px - 1lh) / 2); }
+      .diveatlas-mobile-sheet .dive-popup-head .dive-popup-title-link { min-width:0; overflow-wrap:anywhere; }
+      /* The narrowest phones: the three icons close up, into the sheet's side padding. */
+      @media (max-width:360px) {
+        .diveatlas-mobile-sheet .dive-popup-head .bio-popup-title--share { gap:0; margin-inline-end:-10px; }
+      }
       .leaflet-popup:not(.diveatlas-mobile-sheet):not(.dive-conditions-rating-sheet) .diveatlas-sheet-share-button { display:none; }
       .dive-conditions-rating-sheet:has(#diveExperienceMonthComparison:not([hidden])) {
         --dive-conditions-rating-sheet-max-height:min(820px, calc(100dvh - max(150px, env(safe-area-inset-top, 0px) + 120px)));
