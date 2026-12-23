@@ -201,7 +201,7 @@ test('a click or tap on a label opens its popup without navigating; the name in 
     const reach = await name.evaluate(element => {
       const box = element.getBoundingClientRect();
       const x = box.left + box.width / 2, middle = box.top + box.height / 2;
-      return { height:box.height, hits:[-21, 21].map(dy => document.elementFromPoint(x, middle + dy) === element) };
+      return { height:box.height, hits:[-21, 21].map(dy => { const hit = document.elementFromPoint(x, middle + dy); return hit === element || `${hit?.tagName}.${hit?.className}`; }) };
     });
     expect(reach.height).toBeLessThan(40);
     expect(reach.hits).toEqual([true, true]);
@@ -260,12 +260,14 @@ test('the popup stays until its close button, Escape, a map click or another pop
   const empty = await emptyMapPoint(page);
   await page.mouse.move(empty.x, empty.y);
   await page.mouse.down();
-  await page.mouse.move(empty.x + 30, empty.y - 10, { steps:5 });
+  await page.mouse.move(empty.x + 10, empty.y - 6, { steps:5 });
   await page.mouse.up();
   await page.waitForTimeout(800);
   await expect(card(page)).toBeVisible();
   await card(page).locator('.leaflet-popup-close-button').click();
   await expect(card(page)).toBeHidden();
+  // The pointer may now rest on a label the card covered: move it off.
+  await page.mouse.move(700, 790);
   await expect(outline(page)).toHaveCount(0);
   await open();
   await page.keyboard.press('Escape');
@@ -335,6 +337,7 @@ test('modified clicks keep the label a real link; a drag from it opens nothing',
 
 for (const theme of ['light', 'dark']) {
   test(`the popup name looks and reacts like a dive-site popup's title link (${theme})`, async ({ page, isMobile }) => {
+    test.setTimeout(90_000);
     await openMap(page, VIEW);
     await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
     const label = await target(page, { plain:true });
@@ -346,7 +349,9 @@ for (const theme of ['light', 'dark']) {
       const link = popup.locator('.bio-popup-title .dive-popup-detail-link');
       const read = () => link.evaluate(element => {
         const css = getComputedStyle(element);
-        return [css.color, css.fontFamily, css.fontSize, css.fontWeight, css.letterSpacing, css.textDecorationLine, css.outlineStyle, css.outlineWidth];
+        // The sheet title is 18px by an existing rule, smaller than a dive site's: size is compared on the card only.
+        return [css.color, css.fontFamily, css.fontWeight, css.textDecorationLine, css.outlineStyle, css.outlineWidth,
+          ...(innerWidth > 720 ? [css.fontSize, css.letterSpacing] : [])];
       });
       if (!isMobile) await link.hover();
       const hover = await read();
@@ -355,12 +360,14 @@ for (const theme of ['light', 'dark']) {
       return { hover, focus:await read(), wrapper:await popup.locator('.leaflet-popup-content').evaluate(element => getComputedStyle(element).marginBottom) };
     };
     const destination = await style(card(page));
-    await page.evaluate(() => {
-      const { map, addDiveSite } = window.__DIVEATLAS_TEST__;
-      map.closePopup();
-      const centre = map.getCenter();
-      addDiveSite(centre.lat, centre.lng, 'title-link').openPopup();
-    });
+    // A real dive site (Bonaire): only those have a title link.
+    await openMap(page, '&lat=12.16&lng=-68.24&z=15');
+    await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+    const marker = page.locator('.leaflet-diveSite-pane .leaflet-interactive, .leaflet-diveSite-pane .leaflet-marker-icon').first();
+    await expect(marker).toBeVisible({ timeout:40_000 });
+    await page.waitForTimeout(1500);
+    if (isMobile) await marker.tap({ force:true });
+    else await marker.click({ force:true });
     const site = sitePopups(page).last();
     await expect(site.locator('.bio-popup-title .dive-popup-detail-link')).toBeVisible();
     await page.waitForTimeout(1500);

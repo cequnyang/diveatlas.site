@@ -1684,6 +1684,8 @@
     .destination-popup .dive-popup-location:last-child { margin-bottom:0; }
     /* The linked name is the way to the guide: a 44px touch target that takes no room. */
     .destination-popup .dive-popup-detail-link { position:relative; }
+    /* Above the location line, whose own layer would take the lower part of the target. */
+    .destination-popup:not(.destination-popup--list) .bio-popup-title { position:relative; z-index:3; }
     @media (pointer:coarse) {
       .destination-popup .dive-popup-detail-link::after { content:''; position:absolute; left:0; right:0; top:50%; height:44px; transform:translateY(-50%); }
     }
