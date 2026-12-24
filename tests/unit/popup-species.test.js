@@ -27,7 +27,7 @@ test('a site shows all of its own records, those in a busiest month first', () =
 
 test('names follow the page language with English as fallback, and the month line only in a busy month', () => {
   const december = popup.markup(items(), { lang: 'en', month: 12 });
-  assert.match(december, /Recorded nearby/);
+  assert.match(december, /Seen nearby/);
   assert.equal((december.match(/Most in December/g) || []).length, 1);
   assert.equal((december.match(/href="\/species\//g) || []).length, 4);
   assert.match(december, /data-ui-action="species_from_popup"/);

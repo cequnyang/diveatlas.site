@@ -49,3 +49,13 @@ test('description files hold each site once, in its own shard, for every languag
   assert.ok(english.length > 1000);
   for (const lang of fs.readdirSync(root)) assert.deepEqual(ids(lang).sort(), english, lang);
 });
+
+test('the two link labels exist in every language', () => {
+  for (const lang of ['en', 'zh', 'zh-TW', 'ja', 'fr', 'de', 'es', 'it', 'pt', 'ru', 'ko', 'nl', 'sv', 'no', 'id']) {
+    const { details, allMonths } = header.moreText(lang);
+    assert.ok(details && allMonths, lang);
+    if (lang !== 'en') assert.notEqual(allMonths, header.moreText('en').allMonths, lang);
+  }
+  assert.equal(header.moreText('de-AT').allMonths, 'Alle Monate');
+  assert.equal(header.moreMarkup('<b>'), '&lt;b&gt;<i class="dive-popup-chevron" aria-hidden="true"></i>');
+});

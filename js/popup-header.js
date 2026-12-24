@@ -43,10 +43,34 @@
     no: 'Vurdering utilgjengelig',
     id: 'Penilaian tidak tersedia'
   };
+  // The popup's two "open this" links: the dive site page and the monthly rating.
+  const more = {
+    en: ['Details', 'All months'],
+    zh: ['详情', '全部月份'],
+    'zh-TW': ['詳情', '全部月份'],
+    ja: ['詳細', '全月'],
+    fr: ['Détails', 'Tous les mois'],
+    de: ['Details', 'Alle Monate'],
+    es: ['Detalles', 'Todos los meses'],
+    it: ['Dettagli', 'Tutti i mesi'],
+    pt: ['Detalhes', 'Todos os meses'],
+    ru: ['Подробнее', 'Все месяцы'],
+    ko: ['자세히', '전체 월'],
+    nl: ['Details', 'Alle maanden'],
+    sv: ['Detaljer', 'Alla månader'],
+    no: ['Detaljer', 'Alle måneder'],
+    id: ['Detail', 'Semua bulan']
+  };
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g,
     ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const base = lang => String(lang || 'en').split('-')[0];
   const text = lang => copy[lang] || copy[base(lang)] || copy.en;
+  const moreText = lang => {
+    const [details, allMonths] = more[lang] || more[base(lang)] || more.en;
+    return { details, allMonths };
+  };
+  // Blue words that say where they lead, then the chevron for "open".
+  const moreMarkup = label => `${escapeHtml(label)}<i class="dive-popup-chevron" aria-hidden="true"></i>`;
 
   // The name with the project chevron kept on the same line as its last word (or
   // last two characters, for names without spaces).
@@ -150,7 +174,7 @@
     }
   }
 
-  const api = { text, titleMarkup, levels, list, listSeparator, ratingText, bestText, unavailableText, peekDescription, loadDescription, mountDescription };
+  const api = { text, moreText, moreMarkup, titleMarkup, levels, list, listSeparator, ratingText, bestText, unavailableText, peekDescription, loadDescription, mountDescription };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.DiveAtlasPopupHeader = api;
 })(typeof window === 'object' ? window : globalThis);

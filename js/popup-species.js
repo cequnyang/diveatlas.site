@@ -1,4 +1,4 @@
-// "Recorded nearby": species photos in the map's dive-site and destination popups.
+// "Seen nearby": species photos in the map's dive-site and destination popups.
 // A site's species are its own records from datasets/site-species/ (the same data
 // as the dive site page); a destination's are the slugs in its index entry.
 // Nothing is requested until a popup opens.
@@ -12,15 +12,15 @@
   const THUMBNAILS = [120, 250, 330, 500]; // Wikimedia's standard widths up to the stored 500px
   const PHOTO_HEIGHT = 72;
   const copy = {
-    en: { heading: 'Recorded nearby', peak: 'Most in {month}' },
+    en: { heading: 'Seen nearby', peak: 'Most in {month}' },
     zh: { heading: '附近有记录', peak: '{month}最多' },
     'zh-TW': { heading: '附近有紀錄', peak: '{month}最多' },
     ja: { heading: '周辺での記録', peak: '{month}に最多' },
     fr: { heading: 'Signalé à proximité', peak: 'Surtout en {month}' },
     de: { heading: 'In der Nähe erfasst', peak: 'Meist im {month}' },
-    es: { heading: 'Registrado en los alrededores', peak: 'Más en {month}' },
+    es: { heading: 'Visto cerca', peak: 'Más en {month}' },
     it: { heading: 'Segnalato nei dintorni', peak: 'Picco: {month}' },
-    pt: { heading: 'Registrado nas proximidades', peak: 'Mais em {month}' },
+    pt: { heading: 'Visto por perto', peak: 'Mais em {month}' },
     ru: { heading: 'Отмечены поблизости', peak: 'Пик: {month}' },
     ko: { heading: '주변 기록', peak: '{month}에 가장 많음' },
     nl: { heading: 'In de buurt waargenomen', peak: 'Meest in {month}' },
@@ -33,6 +33,7 @@
   const base = lang => String(lang || 'en').split('-')[0];
   const text = lang => copy[lang] || copy[base(lang)] || copy.en;
 
+  let labels = 0;
   const files = new Map();  // name -> parsed JSON
   const requests = new Map();
   function loadJson(name) {
@@ -135,12 +136,15 @@
         + `<span class="dive-popup-species__photo">${image}</span><span class="dive-popup-species__text">`
         + `<span class="dive-popup-species__name"${fallback ? ' lang="en"' : ''}>${escapeHtml(name)}</span>${peak}</span></a></li>`;
     }).join('');
-    const heading = `<div class="dive-popup-species__heading">${escapeHtml(t.heading)}</div>`;
+    // A divider that names the list; it stays put while the photos scroll.
+    const labelId = `dive-popup-species-label-${++labels}`;
+    const heading = `<div class="dive-popup-species__heading" id="${labelId}">${escapeHtml(t.heading)}</div>`;
     const [previous, next] = arrowNames[lang] || arrowNames[base(lang)] || arrowNames.en;
-    const arrow = (step, name) => `<button type="button" class="dive-popup-species__arrow" data-species-step="${step}" aria-label="${escapeHtml(name)}"></button>`;
+    const arrow = (step, name) => `<button type="button" class="dive-popup-species__arrow glass-surface" data-species-step="${step}" aria-label="${escapeHtml(name)}" hidden></button>`;
     const variant = single ? ' dive-popup-species__list--single' : scrolls ? ' dive-popup-species__list--scroll' : '';
-    return (scrolls ? `<div class="dive-popup-species__top">${heading}<div class="dive-popup-species__nav">${arrow(-1, previous)}${arrow(1, next)}</div></div>` : heading)
-      + `<ul class="dive-popup-species__list${variant}">${cards}</ul>`;
+    const row = `<ul class="dive-popup-species__list${variant}" aria-labelledby="${labelId}">${cards}</ul>`;
+    // The buttons lie over the photos; they come first so Tab reaches them before the cards.
+    return heading + (scrolls ? `<div class="dive-popup-species__row">${arrow(-1, previous)}${arrow(1, next)}${row}</div>` : row);
   }
 
   // What makes the row usable once it is in the page: arrows, keyboard focus, held-back
@@ -160,8 +164,15 @@
     const mark = () => {
       const position = Math.abs(row.scrollLeft);
       const end = row.scrollWidth - row.clientWidth;
-      arrows.forEach(button => button.setAttribute('aria-disabled',
-        String(Number(button.dataset.speciesStep) < 0 ? position <= 1 : position >= end - 1)));
+      // An end that is reached has no button. Show before hiding, so focus has somewhere to go.
+      const spent = button => Number(button.dataset.speciesStep) < 0 ? position <= 1 : position >= end - 1;
+      arrows.filter(button => !spent(button)).forEach(button => { button.hidden = false; });
+      arrows.filter(spent).forEach(button => {
+        if (root.document.activeElement === button) {
+          (arrows.find(other => other !== button && !other.hidden) || items[0].firstElementChild).focus({ preventScroll: true });
+        }
+        button.hidden = true;
+      });
     };
     const saved = popup._diveAtlasSpeciesPosition;
     popup._diveAtlasSpeciesRow = { row, signature };
@@ -186,7 +197,6 @@
       row.scrollLeft = direction() * stride() * (before ? index : Math.max(0, index - (FIT - 1)));
     });
     arrows.forEach(button => button.addEventListener('click', () => {
-      if (button.getAttribute('aria-disabled') === 'true') return;
       hydrate();
       row.scrollBy({
         left: Number(button.dataset.speciesStep) * direction() * stride() * FIT,

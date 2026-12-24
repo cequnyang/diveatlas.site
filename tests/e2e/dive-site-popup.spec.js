@@ -38,7 +38,7 @@ test('the popup reads header, rating, species, source', async ({ page }) => {
   expect(photos).toEqual([]);
   const popup = await openSite(page, MIKES);
   const cards = popup.locator('.dive-popup-species__link');
-  await expect(popup.locator('.dive-popup-species__heading')).toHaveText('Recorded nearby');
+  await expect(popup.locator('.dive-popup-species__heading')).toHaveText('Seen nearby');
   // The species in its busiest month leads; then the recorded order.
   await expect(popup.locator('.dive-popup-species__name')).toHaveText(['Peacock mantis shrimp', 'Humphead wrasse', 'Whitetip reef shark', 'Bluespotted ribbontail ray']);
   await expect(cards.nth(1)).toHaveAttribute('href', '/species/humphead-wrasse/');
@@ -50,7 +50,7 @@ test('the popup reads header, rating, species, source', async ({ page }) => {
 
   await expect(popup.locator('.dive-popup-location__destination')).toHaveText('Raja Ampat');
   await expect(popup.locator('.dive-popup-location__region')).toHaveText('Indonesia');
-  await expect(popup.locator('.dive-popup-facts [aria-hidden]')).toHaveText('24 m · Advanced–Expert · Reef, wall');
+  await expect(popup.locator('.dive-popup-facts__words > [aria-hidden]')).toHaveText('24 m · Advanced–Expert · Reef, wall');
   await expect(popup.locator('.dive-popup-facts .dive-popup-spoken')).toHaveText('Recorded depth: 24 m, Difficulty: Advanced · Expert, Features: Reef, Wall');
   await expect(popup.locator('.dive-popup-description')).toBeHidden();
   await expect(popup.locator('.dive-popup-summary')).toHaveCount(0);
@@ -271,7 +271,7 @@ test('one species is a single row; none leaves no block; a lake names its settin
   await expect(popup.locator('.dive-popup-species__list--single .dive-popup-species__name')).toHaveText('Southern stingray');
   const [photo, name] = await Promise.all([popup.locator('.dive-popup-species__photo').boundingBox(), popup.locator('.dive-popup-species__name').boundingBox()]);
   expect(name.x).toBeGreaterThanOrEqual(photo.x + photo.width);
-  await expect(popup.locator('.dive-popup-facts [aria-hidden]')).toHaveText('9 m · Beginner–Expert · Cavern · Boat');
+  await expect(popup.locator('.dive-popup-facts__words > [aria-hidden]')).toHaveText('9 m · Beginner–Expert · Cavern · Boat');
 
   popup = await openSite(page, NONE);
   await expect(popup.locator('.dive-popup-location__destination')).toBeVisible();
@@ -280,7 +280,7 @@ test('one species is a single row; none leaves no block; a lake names its settin
   await expect(popup.locator('.dive-popup-description')).toBeHidden();
 
   popup = await openSite(page, LAKE);
-  await expect(popup.locator('.dive-popup-facts [aria-hidden]')).toContainText('· Lake · Wreck');
+  await expect(popup.locator('.dive-popup-facts__words > [aria-hidden]')).toContainText('· Lake · Wreck');
 });
 
 test('a site without a destination keeps the full location line', async ({ page }) => {
@@ -534,7 +534,7 @@ for (const language of ['en', 'zh', 'de', 'ru']) {
     await expect(popup.locator('.dive-popup-species__link')).toHaveCount(3);
     await expect(popup.locator('.dive-popup-description')).toBeVisible();
     await expect(popup.locator('.dive-popup-rating__score')).toBeVisible({ timeout: 30_000 });
-    const lefts = await popup.evaluate(root => ['.bio-popup-title', '.dive-popup-description', '.dive-popup-facts [aria-hidden]',
+    const lefts = await popup.evaluate(root => ['.bio-popup-title', '.dive-popup-description', '.dive-popup-facts__words > [aria-hidden]',
       '.dive-popup-rating__label .dive-brand-rating-logo', '.dive-popup-rating__score', '.dive-popup-species__heading', '.dive-popup-species__photo']
       .map(selector => root.querySelector(selector).getBoundingClientRect().left));
     expect(Math.max(...lefts) - Math.min(...lefts)).toBeLessThanOrEqual(1);
@@ -547,6 +547,21 @@ for (const language of ['en', 'zh', 'de', 'ru']) {
         .map(element => element.className);
     });
     expect(overflowing).toEqual([]);
+    // The two link labels stay on one line, and no text runs under them or the title's buttons.
+    const collisions = await popup.locator('.bio-popup').evaluate(root => {
+      const found = [];
+      const overlap = (a, b) => a.right > b.left + 1 && b.right > a.left + 1 && a.bottom > b.top + 1 && b.bottom > a.top + 1;
+      for (const [label, words] of [['.dive-popup-facts .dive-popup-more', '.dive-popup-facts__words'], ['.dive-popup-rating .dive-popup-more', '.dive-popup-rating__value']]) {
+        const more = root.querySelector(label);
+        if (more.getClientRects().length !== 1 || more.scrollWidth > more.clientWidth + 1 && more.clientWidth) found.push(`${label} wraps`);
+        if (overlap(more.getBoundingClientRect(), root.querySelector(words).getBoundingClientRect())) found.push(`${label} overlaps`);
+        for (const button of root.querySelectorAll('.bio-popup-title button, .bio-popup-title--share button')) {
+          if (overlap(more.getBoundingClientRect(), button.getBoundingClientRect())) found.push(`${label} under ${button.className}`);
+        }
+      }
+      return found;
+    });
+    expect(collisions).toEqual([]);
   });
 }
 
@@ -572,7 +587,7 @@ for (const [unit, depth] of [['m', /^5 m – 30 m · /], ['ft', /^16(,4)? ft –
     await prepare(page, { language: 'de' });
     await page.addInitScript(unit => localStorage.setItem('diveatlas-length-unit', unit), unit);
     const popup = await openSite(page, 'b5fd1427-a364-4964-b3aa-e827d6469c72'); // El Cabron
-    await expect(popup.locator('.dive-popup-facts [aria-hidden]')).toHaveText(depth);
+    await expect(popup.locator('.dive-popup-facts__words > [aria-hidden]')).toHaveText(depth);
   });
 }
 
@@ -642,9 +657,9 @@ for (const [id, count] of [[FOUR, 4], [SIX, 6]]) {
   });
 }
 
-test('the arrows move a page, dim at the ends and leave the heading its height @desktop-only', async ({ page }) => {
+test('the buttons over the photos move a page and leave at the ends @desktop-only', async ({ page }) => {
   await prepare(page);
-  const gap = popup => row(popup).evaluate(element => element.getBoundingClientRect().top - element.parentElement.getBoundingClientRect().top);
+  const gap = popup => row(popup).evaluate(element => element.getBoundingClientRect().top - element.closest('.dive-popup-species').getBoundingClientRect().top);
   let popup = await openSite(page, THREE);
   await expect(popup.locator('.dive-popup-species__link')).toHaveCount(3);
   const plain = await gap(popup);
@@ -653,15 +668,95 @@ test('the arrows move a page, dim at the ends and leave the heading its height @
   expect(Math.abs(await gap(popup) - plain)).toBeLessThanOrEqual(0.5);
   const previous = popup.getByRole('button', { name: 'Previous species' });
   const next = popup.getByRole('button', { name: 'Next species' });
-  await expect(previous).toHaveAttribute('aria-disabled', 'true');
-  await expect(next).toHaveAttribute('aria-disabled', 'false');
+  await expect(previous).toBeHidden();
+  await expect(next).toBeVisible();
+  // Round, blurred glass, centred on the photo and 8px inside the popup's edge.
+  const [button, photo, edge] = await Promise.all([next.boundingBox(), popup.locator('.dive-popup-species__photo').first().boundingBox(),
+    popup.locator('.leaflet-popup-content-wrapper').boundingBox()]);
+  expect(Math.abs(button.y + button.height / 2 - photo.y - photo.height / 2)).toBeLessThanOrEqual(1);
+  expect(Math.abs(edge.x + edge.width - button.x - button.width - 8)).toBeLessThanOrEqual(1.5);
+  await expect(next).toHaveCSS('border-radius', '50%');
+  await expect(next).toHaveCSS('backdrop-filter', /blur/);
   await next.click();
   await expect.poll(async () => (await visibility(popup))[5]).toBeGreaterThan(0.99);
-  await expect(next).toHaveAttribute('aria-disabled', 'true');
-  await expect(previous).toHaveAttribute('aria-disabled', 'false');
+  await expect(next).toBeHidden();
+  await expect(previous).toBeVisible();
   await previous.click();
   await expect.poll(() => offset(popup)).toBe(0);
+  await expect(previous).toBeHidden();
   expect(page.url()).not.toContain('/species/');
+});
+
+test('a scroll button that leaves hands its keyboard focus on @desktop-only', async ({ page }) => {
+  await prepare(page);
+  const popup = await openSite(page, SIX);
+  const previous = popup.getByRole('button', { name: 'Previous species' });
+  const next = popup.getByRole('button', { name: 'Next species' });
+  await next.focus();
+  await page.keyboard.press('Enter');
+  await expect(next).toBeHidden();
+  await expect(previous).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(previous).toBeHidden();
+  await expect(next).toBeFocused();
+});
+
+test('species names are link blue, the busiest month is not @desktop-only', async ({ page }) => {
+  await prepare(page);
+  const popup = await openSite(page, MIKES);
+  const color = selector => popup.locator(selector).first().evaluate(element => getComputedStyle(element).color);
+  const blue = await color('.dive-popup-location__destination');
+  for (const selector of ['.dive-popup-species__name', '.dive-popup-facts .dive-popup-more', '.dive-popup-rating .dive-popup-more']) {
+    expect(await color(selector), selector).toBe(blue);
+  }
+  expect(await color('.dive-popup-species__peak')).not.toBe(blue);
+  await expect(popup.locator('.dive-popup-title-link .dive-popup-chevron')).toHaveCount(0);
+});
+
+test('"Details" is part of the header link and "All months" of the rating button', async ({ page }) => {
+  await prepare(page);
+  const popup = await openSite(page, MIKES);
+  const details = popup.locator('.dive-popup-facts .dive-popup-more');
+  await expect(details).toHaveText('Details');
+  await expect(details).toHaveAttribute('aria-hidden', 'true');
+  await expect(popup.locator('.dive-popup-head a[href*="dive-site"]')).toHaveCount(1);
+  expect(await reaches(details)).toBe('site');
+  const rating = popup.getByRole('button', { name: /DiveAtlas Rating: \d+.*All months/ });
+  await expect(rating).toHaveCount(1);
+  expect(await reaches(rating.locator('.dive-popup-more'))).toContain('dive-popup-rating');
+  await rating.locator('.dive-popup-more').click();
+  const monthly = page.locator('.dive-conditions-popup');
+  const link = monthly.getByRole('link', { name: 'Details: Mike’s Point' });
+  await expect(link).toHaveText('Details');
+  await expect(link).toHaveAttribute('href', /dive-site\.html\?id=/);
+  // On the heading line, adding no row.
+  const heights = await monthly.locator('.dive-conditions-popup-subtitle').evaluate(element => {
+    const link = element.querySelector('a');
+    const withLink = element.getBoundingClientRect().height;
+    link.hidden = true;
+    const without = element.getBoundingClientRect().height;
+    link.hidden = false;
+    return [withLink, without];
+  });
+  expect(heights[0] - heights[1]).toBeLessThanOrEqual(1);
+  const same = await link.evaluate(anchor => anchor.getAttribute('target'));
+  expect(same).toBe('_blank');
+  const opened = page.context().waitForEvent('page');
+  await link.click();
+  await expect.poll(async () => (await opened).url()).toContain('/dive-site.html?id=');
+});
+
+test('a monthly popup opened from the map has no "Details" @desktop-only', async ({ page }) => {
+  await prepare(page);
+  await openSite(page, MIKES);
+  await page.evaluate(() => {
+    const map = window.__DIVEATLAS_TEST__.map;
+    map.closePopup();
+    map.fire('click', { latlng: map.getCenter(), containerPoint: map.getSize().divideBy(2), originalEvent: new MouseEvent('click') });
+  });
+  const monthly = page.locator('.dive-conditions-popup');
+  await expect(monthly.locator('.dive-conditions-popup-subtitle')).toBeVisible({ timeout: 30_000 });
+  await expect(monthly.locator('.dive-popup-more')).toHaveCount(0);
 });
 
 test('tabbing to a species brings its card into view @desktop-only', async ({ page }) => {
