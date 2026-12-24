@@ -16430,7 +16430,7 @@ function closeShareDialog() {
     destinationLabelsRequested = true;
     // Wait for an idle moment so the first map data is not kept waiting.
     const idle = window.requestIdleCallback?.bind(window) || (callback => setTimeout(callback, 1200));
-    new Promise(resolve => idle(resolve, { timeout: 3000 })).then(() => import('./destination-labels.js?v=24')).then(() => {
+    new Promise(resolve => idle(resolve, { timeout: 3000 })).then(() => import('./destination-labels.js?v=25')).then(() => {
       destinationLabels = window.DiveAtlasDestinationLabels.attach({
         map, L,
         visible: () => layerVisibility.dive && map.hasLayer(diveSiteLayer),
@@ -16442,7 +16442,8 @@ function closeShareDialog() {
         createPopup: options => createMapInfoPopup(options),
         sourceLabel: () => t('diveSource'),
         siteInfo: destinationSiteInfo,
-        sitesReady: () => diveSiteDataReady,
+        namesReady: () => currentLang === 'en' || hasDiveSiteNames(currentLang),
+        loadNames: () => ensureDiveSiteNameTranslations(),
         loadSites: () => ensureDiveSiteData(),
         // As choosing the site in search does, once the whole catalog is in.
         openSite: id => ensureDiveSiteData().then(() => {
@@ -19864,19 +19865,29 @@ function closeShareDialog() {
     };
   }
 
-  // What a destination popup's row says of a site: its translated name, if the map has
-  // one (else the row keeps the guide page's short name), and up to four facts.
-  function destinationSiteInfo(id) {
-    if (!diveSiteDataReady) return null;
-    const site = DIVE_SITES.find(candidate => getDiveSiteStableId(candidate) === id);
-    if (!site) return null;
+  // A destination popup row's facts line, up to four facts, from a catalog row.
+  function destinationFactsLine(site) {
     const headerText = window.DiveAtlasPopupHeader;
     const { depthShown, levelText, shownSetting, featureTypes } = diveSiteFactParts(site);
     const features = [shownSetting, ...featureTypes].filter(Boolean).slice(0, 2).map(diveCategoryLabel);
-    const name = getDiveSiteDisplayName(site);
+    return [depthShown, escapeHtml(levelText), escapeHtml(headerText.list(features, currentLang))].filter(Boolean).join(' · ');
+  }
+
+  // What a destination popup's row says of a site: its translated name, if the map has
+  // one (else the row keeps the guide page's short name), and its facts. Both come from
+  // the destination's own data file (tools/destination_popups.py), not the catalog.
+  function destinationSiteInfo({ id, name: shortName, full, facts = {} }) {
+    const row = [];
+    [row[3], row[4], row[5]] = facts.depth || [];
+    row[6] = facts.level;
+    row[7] = facts.types;
+    row[14] = facts.setting;
+    row[16] = facts.features;
+    row[17] = facts.reviewed ? { status: 'reviewed' } : null;
+    const name = getDiveSiteDisplayName({ id, name: full || shortName });
     return {
       name: currentLang !== 'en' && name.isLocalized ? name.displayName : '',
-      facts: [depthShown, escapeHtml(levelText), escapeHtml(headerText.list(features, currentLang))].filter(Boolean).join(' · ')
+      facts: destinationFactsLine(row)
     };
   }
 
@@ -24985,6 +24996,10 @@ function closeShareDialog() {
       // on its own (the dive layer is off or the view needs no sites).
       // The boxes the destination labels keep clear of (markers, page chrome, basemap text).
       destinationLabelObstacles: () => destinationLabels?.obstacles?.() || [],
+      destinationFactsFromCatalog: id => {
+        const site = DIVE_SITES.find(candidate => getDiveSiteStableId(candidate) === id);
+        return site ? destinationFactsLine(site) : null;
+      },
       diveCatalogSettled: () => diveSiteDataReady || (!diveSiteDataPromise && !loadDiveSiteCatalogWhenIdle.armed),
       openFixturePopup: id => {
         const marker = testFixtures.get(id);

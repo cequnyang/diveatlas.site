@@ -771,16 +771,50 @@ test('a destination whose sites are all listed has no way to "all"; a site witho
   await expect(siteRows(popup).first().locator('img')).toHaveCount(0);
 });
 
-test('rows drawn before the map has its site records gain their facts', async ({ page }) => {
-  let release;
-  const held = new Promise(resolve => { release = resolve; });
-  await page.route('**/data/dive-site-catalog/v1/all.json*', async route => { await held; await route.fallback(); });
-  const popup = await openRaja(page);
-  await expect(siteRows(popup)).toHaveCount(3);
-  await expect(popup.locator('.destination-popup-site .destination-popup-row__meta')).toHaveCount(0);
-  release();
-  await expect(siteRows(popup).first().locator('.destination-popup-row__meta')).toHaveText(/\d+ m · /);
+// The map also fetches its whole catalog by itself once the page is idle; take that idle
+// callback away, so that only the popup could ask for it.
+const noIdleCatalog = page => page.addInitScript(() => {
+  const idle = window.requestIdleCallback.bind(window);
+  window.requestIdleCallback = (callback, options) => String(callback).includes('ensureDiveSiteData') ? 0 : idle(callback, options);
 });
+
+test('opening a destination does not fetch the whole catalog; pointing at or focusing a site does', async ({ page }) => {
+  await noIdleCatalog(page);
+  const catalog = [];
+  page.on('request', request => { if (request.url().includes('/dive-site-catalog/v1/all.json')) catalog.push(request.url()); });
+  const popup = await openRaja(page);
+  await expect(siteRows(popup).first().locator('.destination-popup-row__meta')).toHaveText(/\d+ m · /);
+  await page.waitForTimeout(1500);
+  expect(catalog).toEqual([]);
+  await siteRows(popup).nth(1).focus();
+  await expect.poll(() => catalog.length).toBe(1);
+});
+
+for (const [language, unit] of [['en', 'm'], ['en', 'ft'], ['de', 'm'], ['de', 'ft']]) {
+  test(`the rows' facts read as the catalog's would, ${language} in ${unit}`, async ({ page }) => {
+    await page.addInitScript(([language, unit]) => {
+      localStorage.setItem('global-coral-map-lang', language);
+      localStorage.setItem('diveatlas-length-unit', unit);
+    }, [language, unit]);
+    await openMap(page, RAJA.slice(RAJA.indexOf('&')));
+    await page.locator('.destination-map-label__text[href="/regions/indonesia/raja-ampat/"]').first().click({ timeout: 45_000 });
+    const rows = siteRows(card(page));
+    await expect(rows).toHaveCount(3);
+    await rows.first().focus();
+    await page.waitForFunction(() => window.__DIVEATLAS_TEST__.diveCatalogSettled(), null, { timeout: 45_000 });
+    for (const row of await rows.all()) {
+      const id = await row.getAttribute('data-site-id');
+      await expect.poll(() => page.evaluate(id => window.__DIVEATLAS_TEST__.destinationFactsFromCatalog(id), id)).not.toBeNull();
+      const expected = await page.evaluate(id => {
+        const text = document.createElement('span');
+        text.innerHTML = window.__DIVEATLAS_TEST__.destinationFactsFromCatalog(id);
+        return text.textContent;
+      }, id);
+      expect(expected).toMatch(new RegExp(`\\d\\s?${unit === 'ft' ? 'ft' : 'm'} · `));
+      await expect(row.locator('.destination-popup-row__meta')).toHaveText(expected);
+    }
+  });
+}
 
 test('rows take a translated name when it arrives, and keep the keyboard\'s place', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('global-coral-map-lang', 'ja'));

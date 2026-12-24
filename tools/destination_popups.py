@@ -8,7 +8,9 @@
 datasets/destination-popups/<region--destination>.json holds what the popup shows
 beyond the index: the three "starting selection" sites of the guide page, read
 from the committed page under regions/ so the popup and the page agree, and the
-bounds of all the destination's sites. Each site's photo is shown from a small
+bounds of all the destination's sites. Each site also carries what its row's
+facts line is made of, as the map's catalog has it (datasets/dive-sites.js with
+the depth overrides the map applies), so a popup needs no catalog. Each site's photo is shown from a small
 crop under assets/destination-thumbs/, named by its content;
 datasets/destination-thumbs.json says which photo each was made from. The
 loader, js/destination-popups.js, carries the version of all the files, so its
@@ -48,6 +50,9 @@ VERSION_LINE = re.compile(r"const DATA_VERSION = '[0-9a-f]*';")
 CARD = re.compile(r'<a class="site-recommendations__card"[^>]*?href="/dive-sites/(?P<slug>[^"/]+)/">'
                   r'<img class="site-recommendations__image" src="(?P<src>[^"]+)"(?P<image>[^>]*)>.*?'
                   r'<span class="site-recommendations__name"[^>]*>(?P<name>.*?)</span>', re.S)
+# Applied over the catalog's depths, in this order, by applyDiveSiteDepthOverrides in js/map-app.js.
+DEPTH_OVERRIDES = (Path("datasets/dive-site-depth-overrides.js"), Path("datasets/dive-site-depth-range-supplement.js"))
+ASSIGNED = re.compile(r"window\.\w+\s*=\s*(\{.*\})\s*;\s*$", re.S)
 TITLE = re.compile(r'\btitle="([^"]*)"')
 
 
@@ -73,6 +78,35 @@ def cards(markup: str, site_ids: dict[str, str], links: dict[str, dict]) -> list
             entry["links"] = [[link["label"], link["url"]] for link in record["links"]]
         found.append(entry)
     return found
+
+
+def facts_of(row: list, override: dict | None = None) -> dict:
+    """The fields of a catalog row that diveSiteFactParts in js/map-app.js words."""
+    depth = ([override.get(key) for key in ("depthMinM", "depthMaxM", "depthMidM")] if override
+             else list(row[3:6]))
+    facts: dict = {"depth": depth} if any(value is not None for value in depth) else {}
+    if row[6]:
+        facts["level"] = row[6]
+    category = row[17] if len(row) > 17 else None
+    if isinstance(category, dict) and category.get("status") == "reviewed":
+        facts["reviewed"] = 1
+        if row[14]:
+            facts["setting"] = row[14]
+        if row[16]:
+            facts["features"] = row[16]
+    elif row[7]:
+        facts["types"] = row[7]
+    return facts
+
+
+def site_records(root: Path = ROOT) -> dict[str, tuple[str, dict]]:
+    """Every site's catalog name and facts, by id."""
+    from tools import generate_seo_pages as seo
+    overrides: dict[str, dict] = {}
+    for path in DEPTH_OVERRIDES:
+        overrides.update(json.loads(ASSIGNED.search((root / path).read_text(encoding="utf-8"))[1]))
+    return {str(row[12]): (str(row[0]).strip(), facts_of(row, overrides.get(str(row[12]))))
+            for row in seo.load_rows() if len(row) > 12 and row[12]}
 
 
 def photo_links(root: Path) -> dict[str, dict]:
@@ -193,9 +227,10 @@ def make_thumbnails(found: list, root: Path = ROOT) -> None:
             path.unlink()
 
 
-def build(root: Path = ROOT, found: list | None = None) -> dict[Path, str]:
+def build(root: Path = ROOT, found: list | None = None, records: dict | None = None) -> dict[Path, str]:
     """Every text file this script owns, keyed by its path in the repository."""
     manifest = read_manifest(root)
+    records = records if records is not None else site_records(root)
     files: dict[Path, str] = {}
     for path, shown, every in found if found is not None else destinations(root):
         sites = []
@@ -204,6 +239,12 @@ def build(root: Path = ROOT, found: list | None = None) -> dict[Path, str]:
             name = manifest.get(card["src"])
             if name and not forbids_derivatives(card):
                 entry["thumb"] = f"/{THUMBS.as_posix()}/{name}"
+            full, facts = records[card["id"]]
+            # The map's translated names are looked up by the catalog's name.
+            if full != card["name"]:
+                entry["full"] = full
+            if facts:
+                entry["facts"] = facts
             sites.append(entry)
         payload = {"bounds": unwrapped_bounds(every), "sites": sites}
         files[OUTPUT / file_name(path)] = json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"

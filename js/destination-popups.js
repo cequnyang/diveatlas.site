@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
   // Rewritten by tools/destination_popups.py: the version of all the files.
-  const DATA_VERSION = 'b202a52866adac87';
+  const DATA_VERSION = 'fb72ff64efeffe03';
   const files = new Map();
   const loading = new Map();
   const name = path => `${path.replace(/\//g, '--')}.json`;

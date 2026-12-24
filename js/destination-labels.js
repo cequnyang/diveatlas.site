@@ -234,7 +234,7 @@
     .map((word, index) => (index && SMALL_WORDS.has(word) ? word : word.charAt(0).toUpperCase() + word.slice(1))).join(' ');
 
   function attach({ map, L, visible, lang, obstaclePanes = [], basemap, createPopup, openPopup, sourceLabel = () => 'Source',
-    siteInfo = () => null, sitesReady = () => true, loadSites, openSite = async () => false, showSites = () => {} }) {
+    siteInfo = () => null, namesReady = () => true, loadNames, loadSites, openSite = async () => false, showSites = () => {} }) {
     const destinations = root.DiveAtlasDestinations;
     const document = root.document;
     const pane = map.getPane(PANE) || map.createPane(PANE);
@@ -512,8 +512,8 @@
         + `</div>`;
     }
     // Three sites from the guide page's starting selection, under the page's short names
-    // unless the map has a translated one. The facts come from the map's own record of
-    // the site, so they read in the user's language and units.
+    // unless the map has a translated one. The map words the facts from the
+    // destination's file, so they read in the user's language and units.
     function sitesMarkup(entry, own) {
       const esc = destinations.escapeHtml;
       const language = lang();
@@ -522,7 +522,7 @@
           return `<li class="destination-popup-row" aria-hidden="true"><span class="destination-popup-row__link">`
             + `<span class="destination-popup-thumb"></span></span></li>`;
         }
-        const known = siteInfo(site.id);
+        const known = siteInfo(site);
         const name = known?.name || site.name;
         return `<li class="destination-popup-row"><a class="destination-popup-row__link destination-popup-site" href="/dive-sites/${esc(site.slug)}/" data-site-id="${esc(site.id)}" title="${esc(name)}">`
           + (site.thumb ? `<img class="destination-popup-thumb" src="${esc(site.thumb)}" alt="" width="64" height="48" decoding="async">` : '')
@@ -549,7 +549,7 @@
         ? `<a class="bio-popup-source-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`
         : esc(text);
       return own.sites.filter(site => site.thumb).map(site =>
-        `<div>${esc(siteInfo(site.id)?.name || site.name)}: ${[[site.credit], ...(site.links || [])].map(part).join(' · ')}</div>`).join('');
+        `<div>${esc(siteInfo(site)?.name || site.name)}: ${[[site.credit], ...(site.links || [])].map(part).join(' · ')}</div>`).join('');
     }
     const rowsOf = preview => (preview.item ? [preview.item, ...preview.group] : []);
     const listTitle = preview => count(destinations.text(lang()).places, rowsOf(preview).length, lang());
@@ -615,6 +615,13 @@
       };
       element.addEventListener('pointerover', prefetch);
       element.addEventListener('focusin', prefetch);
+      // Only opening a site needs the map's whole catalog: start on it once a site's
+      // row is pointed at or focused.
+      const readySites = event => {
+        if (event.target instanceof root.Element && event.target.closest('.destination-popup-site')) loadSites?.().catch(() => {});
+      };
+      element.addEventListener('pointerover', readySites);
+      element.addEventListener('focusin', readySites);
       element.addEventListener('focusin', event => {
         if (event.target.matches?.(':focus-visible')) selectRow(rowOf(event.target)?.dataset.destinationKey);
       });
@@ -801,8 +808,8 @@
       fetchData(preview);
     }
     const shownRow = preview => (preview.group.length ? openedRow(preview) : preview.item);
-    // Draws again once the shown destination's file, or the map's own site records its
-    // rows read their facts from, have arrived, keeping the keyboard's place.
+    // Draws again once the shown destination's file, or the translated site names,
+    // have arrived, keeping the keyboard's place.
     function fetchData(preview) {
       const row = shownRow(preview);
       if (!row || !data()) return;
@@ -811,8 +818,8 @@
         if (active === preview && shownRow(active) === row && dataOf(row.entry) !== undefined) redrawKeepingFocus();
       };
       if (data().peek(row.entry.p) === undefined) data().load(row.entry.p).then(redrawShown);
-      // Without the records the rows stay as they are: names and pictures.
-      if (!sitesReady()) loadSites?.().then(redrawShown, () => {});
+      // Without the names file the rows keep the guide page's names.
+      if (!namesReady()) loadNames?.().then(redrawShown, () => {});
     }
     function redrawKeepingFocus() {
       const focused = root.document.activeElement;
