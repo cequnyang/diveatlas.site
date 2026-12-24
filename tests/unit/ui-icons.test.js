@@ -26,9 +26,30 @@ const ALLOWED = [
   /class="(month-chart|temperature-profile-chart|tide-popup-chart|coral-heat-stress-history-chart)/ // charts
 ];
 
+// The map page repeats the symbols of its first-paint icons inline.
+const HOLDER = /<svg class="icon-inline-symbols"[^>]*>([\s\S]*?)<\/svg>/;
+const shapes = markup => markup.replace(/>\s+</g, '><').trim();
+
+test('inline symbols are the sprite\'s own, and each one is used', () => {
+  const index = read('index.html');
+  const holder = index.match(HOLDER);
+  assert.ok(holder, 'index.html: no inline symbol holder');
+  const inline = [...holder[1].matchAll(/<symbol id="icon-([a-z0-9-]+)"[^>]*>[\s\S]*?<\/symbol>/g)];
+  assert.strictEqual(inline.length, (holder[1].match(/<symbol/g) || []).length, 'every inline symbol id starts with icon-');
+  const used = new Set([...index.matchAll(/<use href="#icon-([a-z0-9-]+)"/g)].map(match => match[1]));
+  for (const [markup, name] of inline) {
+    const own = sprite.match(new RegExp(`<symbol id="${name}" [\\s\\S]*?</symbol>`));
+    assert.ok(own, `assets/icons.svg has no icon ${name}`);
+    assert.strictEqual(shapes(markup.replace(`id="icon-${name}"`, `id="${name}"`)), shapes(own[0]), `index.html: copy ${name} from the sprite again`);
+    assert.ok(used.has(name), `index.html: nothing uses #icon-${name}`);
+    used.delete(name);
+  }
+  assert.deepStrictEqual([...used], [], 'index.html: #icon- references without an inline symbol');
+});
+
 test('covered files paste no inline icons', () => {
   for (const file of [...pages, ...scripts]) {
-    const found = [...read(file).matchAll(/<svg\b[^>]*>(?:\s*<(?:path|rect|circle)\b[^>]*>)?/g)]
+    const found = [...read(file).replace(HOLDER, '').matchAll(/<svg\b[^>]*>(?:\s*<(?:path|rect|circle)\b[^>]*>)?/g)]
       .map(match => match[0])
       .filter(tag => !/^<svg class="icon icon--/.test(tag) && !ALLOWED.some(allowed => allowed.test(tag)));
     assert.deepStrictEqual(found, [], `${file}: use assets/icons.svg (see js/icons.js)`);

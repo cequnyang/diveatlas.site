@@ -112,7 +112,6 @@
       } catch (_) {}
     })();
   </script>
-  <link rel="preload" href="/assets/icons.svg?v=5a48745e7d" as="image" type="image/svg+xml" fetchpriority="high">
   <link rel="stylesheet" href="/assets/map-detail-transition.css?v=1">
   <meta name="theme-color" content="#ffffff" />
   <title>DiveAtlas – Where &amp; When to Dive: 16,000+ Sites Rated</title>
@@ -7440,6 +7439,22 @@
 </head>
 
 <body class="has-shared-header">
+  <!-- Copies of assets/icons.svg for what shows at first paint: a <use> of the
+       sprite file is fetched late. tests/unit/ui-icons.test.js keeps them equal. -->
+  <svg class="icon-inline-symbols" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+    <symbol id="icon-search" viewBox="0 0 24 24"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></symbol>
+    <symbol id="icon-adjustments-horizontal" viewBox="0 0 24 24"><path d="M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 6l8 0"/><path d="M16 6l4 0"/><path d="M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 12l2 0"/><path d="M10 12l10 0"/><path d="M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 18l11 0"/><path d="M19 18l1 0"/></symbol>
+    <symbol id="icon-bookmark" viewBox="0 0 24 24"><path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4"/></symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 9l5 -5l5 5"/><path d="M12 4l0 12"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008"/></symbol>
+    <symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6l6 -6"/></symbol>
+    <symbol id="icon-world" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18"/><path d="M12.5 3a17 17 0 0 1 0 18"/></symbol>
+    <symbol id="icon-menu-2" viewBox="0 0 24 24"><path d="M4 6l16 0"/><path d="M4 12l16 0"/><path d="M4 18l16 0"/></symbol>
+    <symbol id="icon-stack-2" viewBox="0 0 24 24"><path d="M12 4l-8 4l8 4l8 -4l-8 -4"/><path d="M4 12l8 4l8 -4"/><path d="M4 16l8 4l8 -4"/></symbol>
+    <symbol id="icon-filter" viewBox="0 0 24 24"><path d="M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227"/></symbol>
+    <symbol id="icon-dots" viewBox="0 0 24 24"><path d="M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></symbol>
+  </svg>
 <div id="app">
   <div id="map"></div>
   <div class="map-boot-status" id="mapBootStatus" role="status" aria-live="polite"><span class="map-boot-status__spinner" aria-hidden="true"></span><span id="mapBootStatusText">Loading map…</span></div>
@@ -7459,7 +7474,7 @@
       <div class="search-float" id="diveSearchSection">
         <div class="dive-search">
           <div class="dive-search-box">
-            <button class="dive-search-icon" id="diveSearchToggle" type="button" aria-label="Search dive sites" title="Search dive sites" aria-controls="diveSearchInput" aria-expanded="false"><svg class="icon icon--16" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#search"/></svg><span class="dive-search-launcher-label" aria-hidden="true">Search</span></button>
+            <button class="dive-search-icon" id="diveSearchToggle" type="button" aria-label="Search dive sites" title="Search dive sites" aria-controls="diveSearchInput" aria-expanded="false"><svg class="icon icon--16" aria-hidden="true"><use href="#icon-search"/></svg><span class="dive-search-launcher-label" aria-hidden="true">Search</span></button>
             <input
               class="dive-search-input"
               id="diveSearchInput"
@@ -7480,7 +7495,7 @@
               title="Clear search"
               aria-label="Clear search"
             ><svg class="icon icon--16" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#x"/></svg></button>
-            <button class="dive-search-filter-toggle" id="diveSearchFilterToggle" type="button" aria-label="Search filters" title="Search filters" aria-controls="diveSearchFilterControls" aria-expanded="false"><svg class="icon icon--20" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#adjustments-horizontal"/></svg></button>
+            <button class="dive-search-filter-toggle" id="diveSearchFilterToggle" type="button" aria-label="Search filters" title="Search filters" aria-controls="diveSearchFilterControls" aria-expanded="false"><svg class="icon icon--20" aria-hidden="true"><use href="#icon-adjustments-horizontal"/></svg></button>
           </div>
           <div class="dive-search-results" id="diveSearchResults">
             <div class="dive-search-sheet-input" id="diveSearchSheetInput"></div>
@@ -7503,17 +7518,17 @@
 
     <div class="top-menu-controls seo-top-menu-controls" aria-label="Page settings">
       <button class="top-menu-share saved-trips-trigger" id="savedTripsButton" type="button" aria-label="My trips" title="My trips" aria-controls="savedTripsPanel" aria-expanded="false">
-        <svg class="icon icon--20" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#bookmark"/></svg>
+        <svg class="icon icon--20" aria-hidden="true"><use href="#icon-bookmark"/></svg>
       </button>
       <div class="top-menu-share-wrap">
         <button class="top-menu-share" id="shareMapButton" type="button" aria-label="Share map info" title="Share map info">
-          <svg class="icon icon--20" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#upload"/></svg>
+          <svg class="icon icon--20" aria-hidden="true"><use href="#icon-upload"/></svg>
           <span class="top-menu-share-label" data-i18n="shareMap">Share map</span>
         </button>
       </div>
       <button class="top-menu-theme" id="themeBtn" type="button" title="Toggle map style" aria-label="Toggle map style" aria-pressed="false">
-        <span class="theme-mode-icon" aria-hidden="true"><svg class="icon icon--20" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#sun"/></svg></span>
-        <span class="theme-mode-icon" aria-hidden="true"><svg class="icon icon--20" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#moon"/></svg></span>
+        <span class="theme-mode-icon" aria-hidden="true"><svg class="icon icon--20" aria-hidden="true"><use href="#icon-sun"/></svg></span>
+        <span class="theme-mode-icon" aria-hidden="true"><svg class="icon icon--20" aria-hidden="true"><use href="#icon-moon"/></svg></span>
       </button>
       <div class="unit-setting" aria-label="Length units">
         <div class="unit-segmented-control unit-segmented-control--compact" id="measurementUnitSwitch" data-unit-segmented data-indicator-ready="false" role="group" aria-label="Length units">
@@ -7528,8 +7543,8 @@
       <div class="top-menu-lang seo-language-menu" id="languageMenu">
         <button class="top-menu-menu-button top-menu-lang-trigger" id="languageMenuButton" type="button" aria-label="Language" aria-haspopup="menu" aria-expanded="false" aria-controls="languageDropdown">
           <span id="languageMenuLabel">EN</span>
-          <svg class="icon icon--16 language-chevron-icon" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#chevron-down"/></svg>
-          <svg class="icon icon--20 language-globe-icon" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#world"/></svg>
+          <svg class="icon icon--16 language-chevron-icon" aria-hidden="true"><use href="#icon-chevron-down"/></svg>
+          <svg class="icon icon--20 language-globe-icon" aria-hidden="true"><use href="#icon-world"/></svg>
         </button>
         <div class="top-menu-dropdown language-dropdown seo-language-dropdown" id="languageDropdown" role="menu" aria-label="Language" hidden>
           <div class="language-page-header">
@@ -7564,7 +7579,7 @@
           aria-label="Menu"
           aria-expanded="false"
           aria-controls="topMenuDropdown"
-        ><svg class="icon icon--20" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#menu-2"/></svg></button>
+        ><svg class="icon icon--20" aria-hidden="true"><use href="#icon-menu-2"/></svg></button>
         <div class="top-menu-dropdown seo-menu-dropdown" id="topMenuDropdown" hidden>
           <div class="top-menu-page-header">
             <span id="topMenuPageTitle">Menu</span>
@@ -7818,17 +7833,17 @@
 
 <div class="bio-legend is-collapsed" id="bioLegend">
   <div class="bio-legend-heading" id="bioLegendHeading">
-      <button class="bio-legend-title" id="bioLegendTitle" type="button" aria-expanded="true" aria-controls="bioLegendLayers" aria-label="Map layers"><svg class="icon icon--20 bio-legend-title-icon" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#stack-2"/></svg><span class="bio-legend-title-label">Layers</span><span class="bio-legend-collapsed-summary" id="bioLegendCollapsedSummary" aria-hidden="true">Map layers</span><svg class="icon icon--16 bio-legend-title-chevron" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#chevron-down"/></svg></button>
+      <button class="bio-legend-title" id="bioLegendTitle" type="button" aria-expanded="true" aria-controls="bioLegendLayers" aria-label="Map layers"><svg class="icon icon--20 bio-legend-title-icon" aria-hidden="true"><use href="#icon-stack-2"/></svg><span class="bio-legend-title-label">Layers</span><span class="bio-legend-collapsed-summary" id="bioLegendCollapsedSummary" aria-hidden="true">Map layers</span><svg class="icon icon--16 bio-legend-title-chevron" aria-hidden="true"><use href="#icon-chevron-down"/></svg></button>
       <button class="bio-legend-bulk-action" id="bioLegendBulkAction" type="button" aria-label="Show all layers">
-        <svg class="icon icon--16 layer-filter-icon" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#filter"/></svg>
+        <svg class="icon icon--16 layer-filter-icon" aria-hidden="true"><use href="#icon-filter"/></svg>
         <span class="bulk-action-state-icons" aria-hidden="true">
-          <svg class="icon icon--16 bulk-action-icon bulk-action-icon--all" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#stack-2"/></svg>
+          <svg class="icon icon--16 bulk-action-icon bulk-action-icon--all" aria-hidden="true"><use href="#icon-stack-2"/></svg>
           <svg class="icon icon--16 bulk-action-icon bulk-action-icon--default" aria-hidden="true" hidden><use href="/assets/icons.svg?v=5a48745e7d#rotate"/></svg>
         </span>
         <span class="bulk-action-label">All</span>
       </button>
       <details class="bio-legend-overflow" id="bioLegendOverflow">
-        <summary aria-label="More layer options" title="More layer options"><svg class="icon icon--20" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#dots"/></svg></summary>
+        <summary aria-label="More layer options" title="More layer options"><svg class="icon icon--20" aria-hidden="true"><use href="#icon-dots"/></svg></summary>
         <div class="bio-legend-overflow-menu">
           <button class="bio-legend-guide" id="bioLegendWelcome" type="button">
             <svg class="icon icon--16 bio-legend-guide-icon" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#compass"/></svg>
