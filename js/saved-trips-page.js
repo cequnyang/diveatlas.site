@@ -10,12 +10,12 @@
   // Same files and versions as index.html, so the browser cache is shared.
   const SCRIPTS = [
     ['DiveAtlasTripCopy', '/js/saved-trips-i18n.js?v=8'],
-    ['DiveAtlasSearchResultsMenu', '/js/search-results-menu.js?v=20'],
+    ['DiveAtlasSearchResultsMenu', '/js/search-results-menu.js?v=22'],
     ['DiveAtlasTripCloud', '/js/trip-cloud.js?v=2'],
     ['DiveAtlasTripReminder', '/js/trip-reminder.js?v=1'],
     ['DiveAtlasTripCard', '/js/trip-card.js?v=2'],
-    ['DiveAtlasShare', '/js/share-dialog.js?v=3'],
-    ['DiveAtlasSavedTrips', '/js/saved-trips.js?v=26']
+    ['DiveAtlasShare', '/js/share-dialog.js?v=4'],
+    ['DiveAtlasSavedTrips', '/js/saved-trips.js?v=27']
   ];
   const STYLES = ['/assets/map-welcome.css?v=8', '/assets/site-contributions.css?v=3', '/assets/share-dialog.css?v=3', '/assets/saved-trips.css?v=25', '/assets/saved-trips-page.css?v=1'];
 
@@ -198,7 +198,7 @@
   // On a dive site's page, "Save to trip" and "I dived here" sit beside the
   // title's share button, as bookmark and check-in sit beside share in the
   // map's site sheet.
-  const BOOKMARK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h12v17l-6-4-6 4Z" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg>';
+  const BOOKMARK = '<svg class="icon icon--20" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#bookmark"/></svg>';
   function installTitleActions() {
     const share = document.getElementById('siteTitleShareButton');
     if (!share || share.parentElement.classList.contains('site-title-actions')) return;
@@ -226,7 +226,7 @@
     // dive-log.js paints every check-in button, and binds their clicks, once loaded.
     addStyle('/assets/dive-log.css?v=5');
     loadScript('/js/dive-log-i18n.js?v=1')
-      .then(() => loadScript('/js/dive-log.js?v=7'))
+      .then(() => loadScript('/js/dive-log.js?v=8'))
       .then(() => { window.DiveAtlasDiveLog?.paint(dived); dived.hidden = false; })
       .catch(error => { dived.remove(); console.warn('The dive log is unavailable:', error); });
     // The trip panel keeps this state current once it has mounted.

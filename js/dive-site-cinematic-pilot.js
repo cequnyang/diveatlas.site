@@ -139,7 +139,7 @@
   title.textContent = 'Related dive sites';
   const close = document.createElement('button');
   close.type = 'button';
-  close.textContent = '×';
+  close.innerHTML = '<svg class="icon icon--24" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#x"/></svg>';
   close.setAttribute('aria-label', 'Close');
   close.className = 'cinematic-pilot__close';
   header.append(title);

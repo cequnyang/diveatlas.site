@@ -1,6 +1,6 @@
 (async () => {
   'use strict';
-  if (!window.DiveAtlasHeader) await import('/js/site-header.js?v=13');
+  if (!window.DiveAtlasHeader) await import('/js/site-header.js?v=29');
   window.DiveAtlasHeader.mount();
 
   const slot = document.getElementById('seoSiteSearchSlot');
@@ -35,7 +35,7 @@
       || import('/datasets/dive-site-name-translations.js?v=4'))
       .catch(error => console.warn('Verified search names unavailable:', error));
   });
-  if (!window.DiveAtlasSearchResultsMenu) await import('/js/search-results-menu.js?v=1');
+  if (!window.DiveAtlasSearchResultsMenu) await import('/js/search-results-menu.js?v=22');
   let areas = [];
   const areaText = () => window.DiveAtlasAreaSearch.text(document.documentElement.lang);
   const groupedText = () => window.DiveAtlasAreaSearch.resultsText(document.documentElement.lang);

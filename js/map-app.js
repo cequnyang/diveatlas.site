@@ -1853,7 +1853,7 @@
 
   const currentLocationButton = L.DomUtil.create('button', 'map-current-location', zoomControlContainer);
   currentLocationButton.type = 'button';
-  currentLocationButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>';
+  currentLocationButton.innerHTML = window.DiveAtlasIcon('current-location', 20);
   zoomControl.getContainer().prepend(currentLocationButton);
   let currentLocationMarker = null;
   currentLocationButton.addEventListener('click', () => {
@@ -5856,13 +5856,7 @@
       backButton.className = 'dive-conditions-popup-back';
       backButton.setAttribute('aria-label', 'Back to dive site');
       backButton.title = 'Back to dive site';
-      const backIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      backIcon.setAttribute('viewBox', '0 0 24 24');
-      backIcon.setAttribute('aria-hidden', 'true');
-      const backIconPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      backIconPath.setAttribute('d', 'M19 12H5m7 7-7-7 7-7');
-      backIcon.append(backIconPath);
-      backButton.append(backIcon);
+      backButton.innerHTML = window.DiveAtlasIcon('arrow-left', 20);
       backButton.addEventListener('click', event => {
         event.preventDefault();
         event.stopPropagation();
@@ -5899,13 +5893,7 @@
     closeButton.className = 'dive-conditions-popup-close';
     closeButton.setAttribute('aria-label', 'Close outlook popup');
     closeButton.title = 'Close';
-    const closeIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    closeIcon.setAttribute('viewBox', '0 0 24 24');
-    closeIcon.setAttribute('aria-hidden', 'true');
-    const closeIconPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    closeIconPath.setAttribute('d', 'M18 6 6 18M6 6l12 12');
-    closeIcon.append(closeIconPath);
-    closeButton.append(closeIcon);
+    closeButton.innerHTML = window.DiveAtlasIcon('x', 20);
     closeButton.addEventListener('click', event => {
       event.preventDefault();
       event.stopPropagation();
@@ -6418,13 +6406,7 @@
     button.className = 'dive-conditions-popup-back';
     button.setAttribute('aria-label', 'Back to DiveAtlas Rating');
     button.title = 'Back to DiveAtlas Rating';
-    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    icon.setAttribute('viewBox', '0 0 24 24');
-    icon.setAttribute('aria-hidden', 'true');
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', 'M19 12H5m7 7-7-7 7-7');
-    icon.append(path);
-    button.append(icon);
+    button.innerHTML = window.DiveAtlasIcon('arrow-left', 20);
     return button;
   }
   function bindDiveExperienceReturnButton(popup, returnTarget) {
@@ -19950,9 +19932,7 @@ function closeShareDialog() {
                 `aria-label="${escapeHtml(`${t('divePhotoUploadMobileCta')}: ${name}`)}">` +
                 `<span class="dive-popup-photo-label__rest">${escapeHtml(t('divePhotoIllustrative'))}</span>` +
                 `<span class="dive-popup-photo-label__action">${escapeHtml(t('divePhotoUploadHoverCta'))}</span>` +
-                `<span class="dive-popup-photo-label__touch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">` +
-                `<path d="M4 7.5h3l1.5-2h7l1.5 2h3A1.5 1.5 0 0 1 21.5 9v9A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/>` +
-                `<circle cx="12" cy="13" r="3.25"/></svg>${escapeHtml(t('divePhotoUploadMobileCta'))}</span></button>`
+                `<span class="dive-popup-photo-label__touch">${window.DiveAtlasIcon('camera', 16)}${escapeHtml(t('divePhotoUploadMobileCta'))}</span></button>`
               : '')
           : '') +
         `</div>`,
@@ -21546,7 +21526,7 @@ function closeShareDialog() {
       button = document.createElement('button');
       button.type = 'button';
       button.className = 'top-menu-share diveatlas-sheet-share-button';
-      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15V3m0 0L7 8m5-5 5 5M3 14v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"></path></svg>';
+      button.innerHTML = window.DiveAtlasIcon('upload', 20);
       button.addEventListener('click', event => {
         event.preventDefault();
         event.stopPropagation();
@@ -21587,7 +21567,7 @@ function closeShareDialog() {
         saveButton.dataset.saveTripSite = popup._diveAtlasSiteId;
         saveButton.setAttribute('aria-label', 'Save to trip');
         saveButton.title = 'Save to trip';
-        saveButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4Z" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg>';
+        saveButton.innerHTML = window.DiveAtlasIcon('bookmark', 20);
         L.DomEvent.disableClickPropagation(saveButton);
       }
       element.classList.add('has-trip-bookmark');
@@ -22565,10 +22545,10 @@ function closeShareDialog() {
     const zoomIn = document.querySelector('.leaflet-control-zoom-in');
     const zoomOut = document.querySelector('.leaflet-control-zoom-out');
     if (zoomIn) {
-      zoomIn.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.75a.75.75 0 0 1 .75.75v3.75h3.75a.75.75 0 0 1 0 1.5H8.75v3.75a.75.75 0 0 1-1.5 0V8.75H3.5a.75.75 0 0 1 0-1.5h3.75V3.5A.75.75 0 0 1 8 2.75Z"/></svg>';
+      zoomIn.innerHTML = window.DiveAtlasIcon('plus', 20);
     }
     if (zoomOut) {
-      zoomOut.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 7.25h9a.75.75 0 0 1 0 1.5h-9a.75.75 0 0 1 0-1.5Z"/></svg>';
+      zoomOut.innerHTML = window.DiveAtlasIcon('minus', 20);
     }
   }
 
@@ -25087,13 +25067,13 @@ function closeShareDialog() {
   mapViewLegendToggle.type = 'button';
   mapViewLegendToggle.setAttribute('aria-label', 'Collapse map legend');
   mapViewLegendToggle.title = 'Collapse map legend';
-  mapViewLegendToggle.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 6 5 5 5-5"/></svg>';
+  mapViewLegendToggle.innerHTML = window.DiveAtlasIcon('chevron-down', 16);
   const mapViewLegendCollapsedButton = L.DomUtil.create('button', 'map-view-legend-collapsed-button', mapViewLegendControlElement);
   mapViewLegendCollapsedButton.type = 'button';
   mapViewLegendCollapsedButton.hidden = true;
   mapViewLegendCollapsedButton.setAttribute('aria-label', 'Show map legend');
   mapViewLegendCollapsedButton.title = 'Show map legend';
-  mapViewLegendCollapsedButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="3" width="19" height="18" rx="2.5" fill="currentColor" stroke="none"/><path d="M6 7h1.5M11 7h7M6 12h1.5M11 12h7M6 17h1.5M11 17h7" fill="none" stroke="var(--panel-solid)" stroke-width="1.7" stroke-linecap="round"/></svg>';
+  mapViewLegendCollapsedButton.innerHTML = window.DiveAtlasIcon('list', 20);
   let mapViewLegendCollapsed = false;
   let mapViewLegendTransitionFrame = 0;
   let mapViewLegendTransitionTimer = 0;

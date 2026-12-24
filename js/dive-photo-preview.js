@@ -15,7 +15,7 @@
     const closeButton = document.createElement('button');
     closeButton.className = 'dive-photo-preview__close';
     closeButton.type = 'button';
-    closeButton.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/></svg>';
+    closeButton.innerHTML = '<svg class="icon icon--16" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#x"/></svg>';
     closeButton.setAttribute('aria-label', labels.close);
 
     const layout = document.createElement('div');

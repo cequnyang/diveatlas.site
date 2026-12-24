@@ -42,7 +42,7 @@
         'background:rgba(15,23,42,.94);color:#f8fafc;font:500 13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)';
       const close = document.createElement('button');
       close.type = 'button';
-      close.textContent = '×';
+      close.innerHTML = '<svg class="icon icon--20" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#x"/></svg>';
       close.setAttribute('aria-label', 'Close');
       close.style.cssText = 'position:absolute;top:4px;right:6px;width:28px;height:28px;border:0;background:none;color:inherit;font-size:20px;line-height:1;cursor:pointer';
       close.onclick = () => { notice.hidden = true; };

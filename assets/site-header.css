@@ -1,3 +1,13 @@
+/* UI icons (assets/icons.svg), on every page that has them. One 1.5px line at
+   three sizes; !important outranks the older per-button svg rules. A button that
+   needs another size on some screen sets --icon-size and --icon-stroke. */
+.icon--16 { --icon-size:16px; --icon-stroke:2.25; }
+.icon--20 { --icon-size:20px; --icon-stroke:1.8; }
+.icon--24 { --icon-size:24px; --icon-stroke:1.5; }
+svg.icon { width:var(--icon-size) !important; height:var(--icon-size) !important; flex:none !important; fill:none !important; stroke:currentColor !important; stroke-width:var(--icon-stroke) !important; stroke-linecap:round !important; stroke-linejoin:round !important; }
+.saved-trips-save.is-saved svg.icon { fill:currentColor !important; }
+.dive-log-toggle--icon.is-logged svg.icon { fill:currentColor !important; --icon-stripe:#fff; }
+
 /* One fixed rail for map, detail, directory and document pages. */
 body.shared-header-document { padding-top: 49px; }
 /* The detail page keeps window scrolling, but paints its native scrollbar in
@@ -204,7 +214,7 @@ body.has-shared-header .seo-menu-dropdown .top-menu-version { margin: 3px 6px 0;
   body.has-shared-header .seo-language-menu .language-chevron-icon { display: none; }
   body.has-shared-header .seo-language-menu .top-menu-lang-trigger svg.language-globe-icon { display: block; width: 21.6px; height: 21.6px; flex-basis: 21.6px; }
   body.has-shared-header .seo-menu-wrap { margin-left: .5px; }
-  body.has-shared-header .seo-menu-wrap .top-menu-menu-button svg { width: 24px; height: 24px; }
+  body.has-shared-header .seo-menu-wrap .top-menu-menu-button svg { --icon-size:24px; --icon-stroke:1.5; }
   body.has-shared-header .seo-language-dropdown,
   body.has-shared-header .seo-menu-dropdown {
     position: fixed;

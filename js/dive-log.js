@@ -179,16 +179,16 @@
     if (document.visibilityState === 'visible' && Date.now() - lastSync > 30000) void sync();
   });
 
-  const CHECK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const checkIcon = () => '<svg class="icon icon--16" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#check"/></svg>';
 
   // In a map popup's header the toggle is an icon beside bookmark and share:
   // a dive flag bound like a logbook along its left edge, outlined until the
   // site is in the log, then filled in the flag's red.
-  const LOGBOOK_FLAG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="14" height="16" rx="2"/><path d="M8.2 5.2 19.8 18.8" stroke-width="3.8"/><path d="M4.5 8h4M4.5 12h4M4.5 16h4"/></svg>';
-  const LOGBOOK_FLAG_ON_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="14" height="16" rx="2" fill="currentColor"/><path d="M8.6 5.6 19.4 18.4" stroke="#fff" stroke-width="5.2"/><path d="M4.5 8h4M4.5 12h4M4.5 16h4" stroke="var(--panel-solid, #fff)" stroke-width="3.6"/><path d="M4.5 8h4M4.5 12h4M4.5 16h4"/></svg>';
+  const flagIcon = () => '<svg class="icon icon--24" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#dive-log"/></svg>';
   function iconFor(button, on) {
-    if (!button.classList.contains('dive-log-toggle--icon')) return CHECK_ICON;
-    return on ? LOGBOOK_FLAG_ON_ICON : LOGBOOK_FLAG_ICON;
+    if (!button.classList.contains('dive-log-toggle--icon')) return checkIcon();
+    // Logged is the same symbol, filled by assets/site-header.css.
+    return flagIcon();
   }
   function paint(button) {
     const on = has(button.dataset.diveLogSite);
@@ -216,7 +216,7 @@
     const attributes = Object.entries(data)
       .map(([key, value]) => `data-dive-log-${key}="${escape(value)}"`).join(' ');
     return `<button type="button" class="dive-log-toggle${on ? ' is-logged' : ''}${className ? ` ${escape(className)}` : ''}" ` +
-      `aria-pressed="${on}" ${attributes}>${CHECK_ICON}<span>${escape(t(on ? 'on' : 'add'))}</span></button>`;
+      `aria-pressed="${on}" ${attributes}>${checkIcon()}<span>${escape(t(on ? 'on' : 'add'))}</span></button>`;
   }
 
   let feedbackTimer;
