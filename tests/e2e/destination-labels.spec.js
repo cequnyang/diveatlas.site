@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { test, expect } = require('@playwright/test');
+const { mockR2Images } = require('./photo-assets.cjs');
 
 // Destination name labels on the map (js/destination-labels.js), at every zoom while dive sites are shown.
 // A view with several destinations (the Caribbean).
@@ -798,6 +799,41 @@ test('rows take a translated name when it arrives, and keep the keyboard\'s plac
   await expect(row.locator('.destination-popup-row__name')).toHaveText('届いた名前');
   await expect(row).toHaveAttribute('title', '届いた名前');
   await expect(row).toBeFocused();
+});
+
+// js/dive-site-reviewed-thumbnails.js swaps the reviewed photo into preview cards that link
+// to a dive site. The popup's rows link to sites too, but keep their own small thumbnail.
+test('reviewed-photo previews leave the popup rows and the site popup opened from them alone', async ({ page }) => {
+  await mockR2Images(page);
+  const fullPhotos = [];
+  page.on('request', request => { if (request.url().includes('/site-photos/')) fullPhotos.push(request.url()); });
+  const popup = await openRaja(page);
+  await expect(siteRows(popup)).toHaveCount(3);
+  await page.waitForFunction(() => window.DiveAtlasReviewedPhotos, null, { timeout: 30_000 });
+  // The rows' sites do have reviewed photos, so there is something to swap in.
+  const reviewed = await popup.locator('a.destination-popup-site').evaluateAll(async links =>
+    (await Promise.all(links.map(link => window.DiveAtlasReviewedPhotos.loadLink(link.href)))).map(photo => photo?.src || null));
+  expect(reviewed.filter(Boolean).length).toBeGreaterThan(0);
+  // Time for the script to fetch and decode, had it taken the rows.
+  await page.waitForTimeout(1500);
+  expect(fullPhotos).toEqual([]);
+  for (const row of await siteRows(popup).all()) {
+    await expect(row.locator('img')).toHaveAttribute('src', /^\/assets\/destination-thumbs\//);
+    await expect(row).toHaveAttribute('title', await row.locator('.destination-popup-row__name').innerText());
+  }
+  // It is running: an ordinary preview card for the same site does get the photo.
+  const href = await siteRows(popup).nth(reviewed.findIndex(Boolean)).getAttribute('href');
+  await page.evaluate(href => {
+    const link = Object.assign(document.createElement('a'), { id: 'preview-probe', href });
+    link.append(document.createElement('img'));
+    document.body.append(link);
+  }, href);
+  await expect(page.locator('#preview-probe img[data-reviewed-thumbnail]')).toHaveCount(1);
+  await page.locator('#preview-probe').evaluate(link => link.remove());
+  await siteRows(popup).first().click();
+  const site = page.locator('.dive-site-popup');
+  await expect(site.locator('.dive-popup-title-link')).toContainText('Cape Kri', { timeout: 30_000 });
+  await expect(site.locator('a[href*="/dive-sites/"] img[data-reviewed-thumbnail]')).toHaveCount(0);
 });
 
 test('pointing at a list row fetches its file @desktop-only', async ({ page }) => {
