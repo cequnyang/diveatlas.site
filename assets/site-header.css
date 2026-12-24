@@ -7,8 +7,18 @@
 svg.icon { width:var(--icon-size) !important; height:var(--icon-size) !important; flex:none !important; fill:none !important; stroke:currentColor !important; stroke-width:var(--icon-stroke) !important; stroke-linecap:round !important; stroke-linejoin:round !important; }
 .saved-trips-save.is-saved svg.icon { fill:currentColor !important; }
 .dive-log-toggle--icon.is-logged svg.icon { fill:currentColor !important; --icon-stripe:#fff; }
-/* Forced colours keep an svg's own author colour; follow the button's instead. */
-@media (forced-colors: active) { .top-menu-share svg.icon { color:inherit !important; } }
+/* The popup sheet and trips panel share icons were always this grey; the other
+   header and popup icons take their button's colour. */
+.top-menu-share:is(.diveatlas-sheet-share-button, .saved-trips-share-button) svg.icon { color:#6b7280; }
+/* One size within each group: header buttons, and the actions beside a title. */
+@media (min-width: 721px) {
+  .leaflet-popup .dive-log-toggle--icon svg.icon, .site-title-actions .dive-log-toggle--icon svg.icon { --icon-size:20px; --icon-stroke:1.8; }
+}
+@media (max-width: 720px) {
+  #savedTripsButton svg.icon, #themeBtn svg.icon, #seoThemeButton svg.icon, svg.icon.language-globe-icon,
+  .leaflet-popup :is(.saved-trips-save, .diveatlas-sheet-share-button) svg.icon,
+  :is(.site-title-actions, .site-title-row) .site-title-share svg.icon { --icon-size:24px; --icon-stroke:1.5; }
+}
 
 /* One fixed rail for map, detail, directory and document pages. */
 body.shared-header-document { padding-top: 49px; }

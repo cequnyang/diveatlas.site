@@ -4216,7 +4216,7 @@
     .top-menu-share:hover,
     .top-menu-share:active { background:#f0f1f3; }
     .top-menu-share:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .top-menu-share svg { display:block; width:20px; height:20px; flex-shrink:0; fill:none; color:#6b7280; stroke-width:2; stroke-linecap: round; stroke-linejoin: round; }
+    .top-menu-share svg { display:block; width:20px; height:20px; flex-shrink:0; fill:none; stroke-width:2; stroke-linecap: round; stroke-linejoin: round; }
     .top-menu-share > svg {
       grid-area:1 / 1;
       transition:opacity .18s ease, transform .18s ease;
@@ -4745,7 +4745,7 @@
       }
       #topMenuMobileSettings .top-menu-share:hover,
       #topMenuMobileSettings .top-menu-share:active { background:#f0f1f3; }
-      #topMenuMobileSettings .top-menu-share > svg { --icon-size:24px; --icon-stroke:1.5; color:#6b7280; }
+      #topMenuMobileSettings .top-menu-share > svg { --icon-size:24px; --icon-stroke:1.5; }
       #topMenuMobileSettings .top-menu-theme .theme-mode-icon,
       #topMenuMobileSettings .top-menu-theme .theme-mode-icon svg { --icon-size:24px; --icon-stroke:1.5; }
       #topMenuMobileSettings .top-menu-theme .theme-mode-icon:first-child { color:#6b7280; }
@@ -7081,7 +7081,8 @@
     }
     @media (max-width: 720px) {
       .bio-legend { --layers-ui-scale: 1; }
-      .bio-legend-title .bio-legend-title-icon, .bio-legend-bulk-action .layer-filter-icon { --icon-size:20px; --icon-stroke:1.8; }
+      .bio-legend-title .bio-legend-title-icon { --icon-size:24px; --icon-stroke:1.5; }
+      .bio-legend-bulk-action .layer-filter-icon { --icon-size:20px; --icon-stroke:1.8; }
       .coral-heat-stress-popup { --layers-ui-scale:1; }
       .dive-conditions-popup-content.dive-experience-popup-content { --layers-ui-scale:1; }
     }
@@ -7551,7 +7552,7 @@
           aria-label="Menu"
           aria-expanded="false"
           aria-controls="topMenuDropdown"
-        ><svg class="icon icon--16" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#menu-2"/></svg></button>
+        ><svg class="icon icon--20" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#menu-2"/></svg></button>
         <div class="top-menu-dropdown seo-menu-dropdown" id="topMenuDropdown" hidden>
           <div class="top-menu-page-header">
             <span id="topMenuPageTitle">Menu</span>
@@ -7805,7 +7806,7 @@
 
 <div class="bio-legend is-collapsed" id="bioLegend">
   <div class="bio-legend-heading" id="bioLegendHeading">
-      <button class="bio-legend-title" id="bioLegendTitle" type="button" aria-expanded="true" aria-controls="bioLegendLayers" aria-label="Map layers"><svg class="icon icon--16 bio-legend-title-icon" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#stack-2"/></svg><span class="bio-legend-title-label">Layers</span><span class="bio-legend-collapsed-summary" id="bioLegendCollapsedSummary" aria-hidden="true">Map layers</span><svg class="icon icon--16 bio-legend-title-chevron" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#chevron-down"/></svg></button>
+      <button class="bio-legend-title" id="bioLegendTitle" type="button" aria-expanded="true" aria-controls="bioLegendLayers" aria-label="Map layers"><svg class="icon icon--20 bio-legend-title-icon" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#stack-2"/></svg><span class="bio-legend-title-label">Layers</span><span class="bio-legend-collapsed-summary" id="bioLegendCollapsedSummary" aria-hidden="true">Map layers</span><svg class="icon icon--16 bio-legend-title-chevron" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#chevron-down"/></svg></button>
       <button class="bio-legend-bulk-action" id="bioLegendBulkAction" type="button" aria-label="Show all layers">
         <svg class="icon icon--16 layer-filter-icon" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#filter"/></svg>
         <span class="bulk-action-state-icons" aria-hidden="true">
@@ -7815,7 +7816,7 @@
         <span class="bulk-action-label">All</span>
       </button>
       <details class="bio-legend-overflow" id="bioLegendOverflow">
-        <summary aria-label="More layer options" title="More layer options"><svg class="icon icon--16" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#dots"/></svg></summary>
+        <summary aria-label="More layer options" title="More layer options"><svg class="icon icon--20" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#dots"/></svg></summary>
         <div class="bio-legend-overflow-menu">
           <button class="bio-legend-guide" id="bioLegendWelcome" type="button">
             <svg class="icon icon--16 bio-legend-guide-icon" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#compass"/></svg>

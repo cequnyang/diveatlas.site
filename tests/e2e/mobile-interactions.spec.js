@@ -1410,7 +1410,9 @@ test('mobile search sheet tracks touch drags in both directions', async ({ page 
   await expect(launcherBox).toHaveCSS('border-top-width', '1px');
   const icon = launcher.locator('svg');
   const globe = page.locator('#languageMenuButton .language-globe-icon');
-  expect((await icon.boundingBox()).width).toBeCloseTo((await globe.boundingBox()).width, 1);
+  // The search icon sits in its pill at 20px; the header buttons' icons are 24px.
+  expect((await icon.boundingBox()).width).toBeCloseTo(20, 1);
+  expect((await globe.boundingBox()).width).toBeCloseTo(24, 1);
   await expect(icon).toHaveCSS('stroke-width', '1.8px');
   expect((await launcher.boundingBox()).width).toBeGreaterThanOrEqual(38);
   await launcher.click();
