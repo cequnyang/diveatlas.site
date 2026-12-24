@@ -14,6 +14,8 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -141,6 +143,8 @@ def main() -> None:
     SUMMARIES.write_bytes(gzip.compress(
         json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), compresslevel=9, mtime=0))
     print(counts)
+    # The popup's one-sentence descriptions are built from these summaries.
+    subprocess.run([sys.executable, str(ROOT / "tools" / "build_site_descriptions.py")], check=True)
 
 
 if __name__ == "__main__":

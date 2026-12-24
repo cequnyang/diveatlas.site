@@ -23,6 +23,7 @@ import hashlib
 import json
 import math
 import re
+import subprocess
 import sys
 import time
 import unicodedata
@@ -527,6 +528,8 @@ def apply() -> None:
     encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     SUMMARIES.write_bytes(gzip.compress(encoded, compresslevel=9, mtime=0))
     print(f"Applied {applied} Wikidata summaries; skipped {skipped}")
+    # The popup's one-sentence descriptions are built from these summaries.
+    subprocess.run([sys.executable, str(ROOT / "tools" / "build_site_descriptions.py")], check=True)
 
 
 if __name__ == "__main__":
