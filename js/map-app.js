@@ -16442,12 +16442,14 @@ function closeShareDialog() {
         createPopup: options => createMapInfoPopup(options),
         sourceLabel: () => t('diveSource'),
         siteInfo: destinationSiteInfo,
-        // As choosing the site in search does.
-        openSite: id => {
+        sitesReady: () => diveSiteDataReady,
+        loadSites: () => ensureDiveSiteData(),
+        // As choosing the site in search does, once the whole catalog is in.
+        openSite: id => ensureDiveSiteData().then(() => {
           const index = DIVE_SITES.findIndex(site => getDiveSiteStableId(site) === id);
           if (index >= 0) focusDiveSearchResult(index, { counted: false });
           return index >= 0;
-        },
+        }),
         // Every site of a destination, clear of the header, the layers panel and the phone's controls.
         showSites: bounds => {
           const phone = mobileSearchQuery.matches;
@@ -19862,15 +19864,18 @@ function closeShareDialog() {
     };
   }
 
-  // What a destination popup's row says of a site: its name and up to four facts.
+  // What a destination popup's row says of a site: its translated name, if the map has
+  // one (else the row keeps the guide page's short name), and up to four facts.
   function destinationSiteInfo(id) {
+    if (!diveSiteDataReady) return null;
     const site = DIVE_SITES.find(candidate => getDiveSiteStableId(candidate) === id);
     if (!site) return null;
     const headerText = window.DiveAtlasPopupHeader;
     const { depthShown, levelText, shownSetting, featureTypes } = diveSiteFactParts(site);
     const features = [shownSetting, ...featureTypes].filter(Boolean).slice(0, 2).map(diveCategoryLabel);
+    const name = getDiveSiteDisplayName(site);
     return {
-      name: getDiveSiteDisplayName(site).displayName,
+      name: currentLang !== 'en' && name.isLocalized ? name.displayName : '',
       facts: [depthShown, escapeHtml(levelText), escapeHtml(headerText.list(features, currentLang))].filter(Boolean).join(' · ')
     };
   }

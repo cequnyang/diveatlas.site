@@ -37,6 +37,8 @@ LOADER = Path("js/destination-popups.js")
 THUMBS = Path("assets/destination-thumbs")
 THUMB_MANIFEST = Path("datasets/destination-thumbs.json")
 THUMB_SIZE = (192, 144)
+# A row of dive sites need not say that each one is a dive site.
+NAME_ENDING = re.compile(r"\s+dive site\.?$", re.I)
 # A licence that forbids derivatives: the site is listed without a picture.
 NO_DERIVATIVES = re.compile(r"\bND\b|NoDeriv", re.I)
 VERSION_LINE = re.compile(r"const DATA_VERSION = '[0-9a-f]*';")
@@ -52,13 +54,18 @@ def file_name(path: str) -> str:
     return path.replace("/", "--") + ".json"
 
 
+def short_name(name: str) -> str:
+    """The guide page's name for a site, without a closing "dive site."."""
+    return NAME_ENDING.sub("", name)
+
+
 def cards(markup: str, site_ids: dict[str, str], links: dict[str, dict]) -> list[dict]:
     found = []
     for match in CARD.finditer(markup):
         slug, src = match["slug"], html.unescape(match["src"])
         title = TITLE.search(match["image"])
         record = links.get(slug)
-        entry = {"id": site_ids[slug], "slug": slug, "name": html.unescape(match["name"]), "src": src,
+        entry = {"id": site_ids[slug], "slug": slug, "name": short_name(html.unescape(match["name"])), "src": src,
                  "credit": html.unescape(title[1]) if title else ""}
         if record and record["src"] == src:
             entry["links"] = [[link["label"], link["url"]] for link in record["links"]]

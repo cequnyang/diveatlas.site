@@ -48,6 +48,11 @@ class BoundsTest(unittest.TestCase):
         sites = [{"lat": -17, "lon": 179}, {"lat": -16, "lon": -179}]
         self.assertEqual(popups.unwrapped_bounds(sites), [-17, 179, -16, 181])
 
+    def test_a_name_drops_its_closing_dive_site(self):
+        self.assertEqual(popups.short_name("Aquaventure Helicopter & Boat wreck dive site."),
+                         "Aquaventure Helicopter & Boat wreck")
+        self.assertEqual(popups.short_name("Dive Site Rock"), "Dive Site Rock")
+
     def test_a_licence_without_derivatives_gets_no_picture(self):
         self.assertTrue(popups.forbids_derivatives({"credit": "A", "links": [["CC BY-NC-ND 4.0", "x"]]}))
         self.assertFalse(popups.forbids_derivatives({"credit": "A · CC BY-SA", "links": []}))

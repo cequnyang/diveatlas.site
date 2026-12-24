@@ -690,10 +690,10 @@ const showAll = popup => popup.locator('button.destination-popup-all');
 test('the popup lists three sites with their facts, the way to all of them, species and credits', async ({ page }) => {
   const popup = await openRaja(page);
   await expect(popup.locator('.destination-popup-sites .dive-popup-species__heading span').first()).toHaveText('Dive sites');
-  await expect(siteRows(popup).locator('.destination-popup-row__name')).toContainText(['Cape Kri', 'Blue Magic', 'Arborek Jetty']);
+  await expect(siteRows(popup).locator('.destination-popup-row__name')).toHaveText(['Cape Kri', 'Blue Magic', 'Arborek Jetty']);
   await expect(siteRows(popup).first().locator('.destination-popup-row__meta')).toHaveText(/\d+ m · /);
   await expect(siteRows(popup).first()).toHaveAttribute('href', /^\/dive-sites\/[a-z0-9-]*cape-kri[a-z0-9-]*\/$/);
-  await expect(siteRows(popup).first()).toHaveAttribute('title', /Cape Kri/);
+  await expect(siteRows(popup).first()).toHaveAttribute('title', 'Cape Kri');
   await expect(showAll(popup)).toHaveText(/^Show all \d+ on map/);
   await expect(popup.locator('.dive-popup-best')).toHaveText(/^Best /);
   await expect(popup.locator('.dive-popup-photo-frame, .dive-popup-rating')).toHaveCount(0);
@@ -768,6 +768,36 @@ test('a destination whose sites are all listed has no way to "all"; a site witho
   await expect(siteRows(popup)).toHaveCount(3);
   await expect(showAll(popup)).toHaveCount(0);
   await expect(siteRows(popup).first().locator('img')).toHaveCount(0);
+});
+
+test('rows drawn before the map has its site records gain their facts', async ({ page }) => {
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  await page.route('**/data/dive-site-catalog/v1/all.json*', async route => { await held; await route.fallback(); });
+  const popup = await openRaja(page);
+  await expect(siteRows(popup)).toHaveCount(3);
+  await expect(popup.locator('.destination-popup-site .destination-popup-row__meta')).toHaveCount(0);
+  release();
+  await expect(siteRows(popup).first().locator('.destination-popup-row__meta')).toHaveText(/\d+ m · /);
+});
+
+test('rows take a translated name when it arrives, and keep the keyboard\'s place', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('global-coral-map-lang', 'ja'));
+  await openMap(page, RAJA.slice(RAJA.indexOf('&')));
+  const label = page.locator('.destination-map-label__text[href="/regions/indonesia/raja-ampat/"]').first();
+  await expect(label).toBeVisible({ timeout: 45_000 });
+  await label.click();
+  const row = siteRows(card(page)).nth(2);
+  await expect(row.locator('.destination-popup-row__name')).toBeVisible();
+  await row.focus();
+  await row.evaluate(element => {
+    const names = window.DIVE_SITE_NAME_TRANSLATIONS;
+    (names.verifiedBySiteId ||= {})[element.dataset.siteId] = { ja: { name: '届いた名前' } };
+    window.dispatchEvent(new CustomEvent('diveatlas:site-names-ready', { detail: { language: 'ja' } }));
+  });
+  await expect(row.locator('.destination-popup-row__name')).toHaveText('届いた名前');
+  await expect(row).toHaveAttribute('title', '届いた名前');
+  await expect(row).toBeFocused();
 });
 
 test('pointing at a list row fetches its file @desktop-only', async ({ page }) => {

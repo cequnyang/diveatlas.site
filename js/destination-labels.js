@@ -234,7 +234,7 @@
     .map((word, index) => (index && SMALL_WORDS.has(word) ? word : word.charAt(0).toUpperCase() + word.slice(1))).join(' ');
 
   function attach({ map, L, visible, lang, obstaclePanes = [], basemap, createPopup, openPopup, sourceLabel = () => 'Source',
-    siteInfo = () => null, openSite = () => false, showSites = () => {} }) {
+    siteInfo = () => null, sitesReady = () => true, loadSites, openSite = async () => false, showSites = () => {} }) {
     const destinations = root.DiveAtlasDestinations;
     const document = root.document;
     const pane = map.getPane(PANE) || map.createPane(PANE);
@@ -511,8 +511,9 @@
         + `<summary>${esc(sourceLabel())}</summary><div class="dive-popup-sources__tooltip">${creditsMarkup(own)}</div></details></div>`
         + `</div>`;
     }
-    // Three sites from the guide page's starting selection. A name and its facts come from
-    // the map's own record of the site, so they read in the user's language and units.
+    // Three sites from the guide page's starting selection, under the page's short names
+    // unless the map has a translated one. The facts come from the map's own record of
+    // the site, so they read in the user's language and units.
     function sitesMarkup(entry, own) {
       const esc = destinations.escapeHtml;
       const language = lang();
@@ -637,7 +638,8 @@
           const id = site.dataset.siteId;
           countAction('destination_site');
           hidePreview();
-          if (!openSite(id)) root.location.assign(site.href);
+          const page = () => root.location.assign(site.href);
+          openSite(id).then(found => { if (!found) page(); }, page);
           return;
         }
         if (!link && !back) return;
@@ -799,14 +801,18 @@
       fetchData(preview);
     }
     const shownRow = preview => (preview.group.length ? openedRow(preview) : preview.item);
-    // Draws again once the shown destination's file has arrived, keeping the keyboard's place.
+    // Draws again once the shown destination's file, or the map's own site records its
+    // rows read their facts from, have arrived, keeping the keyboard's place.
     function fetchData(preview) {
       const row = shownRow(preview);
-      if (!row || !data() || data().peek(row.entry.p) !== undefined) return;
-      data().load(row.entry.p).then(() => {
-        if (active !== preview || shownRow(active) !== row) return;
-        redrawKeepingFocus();
-      });
+      if (!row || !data()) return;
+      const redrawShown = () => {
+        // A file that could not be read is drawn too: the popup without rows.
+        if (active === preview && shownRow(active) === row && dataOf(row.entry) !== undefined) redrawKeepingFocus();
+      };
+      if (data().peek(row.entry.p) === undefined) data().load(row.entry.p).then(redrawShown);
+      // Without the records the rows stay as they are: names and pictures.
+      if (!sitesReady()) loadSites?.().then(redrawShown, () => {});
     }
     function redrawKeepingFocus() {
       const focused = root.document.activeElement;
