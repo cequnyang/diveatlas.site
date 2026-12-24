@@ -16461,7 +16461,7 @@ function closeShareDialog() {
   function renderFishCache() {
     if (!fishDensityLayer) return;
 
-    preserveMobileSheetForLayerRefresh('fish');
+    preserveOpenPopupForLayerRefresh('fish');
     fishDensityLayer.clearLayers();
     fishMarkerCache.clear();
     scheduleClusterOverlapResolution();
@@ -18616,7 +18616,7 @@ function closeShareDialog() {
   function renderSpeciesCache() {
     if (!speciesLayer) return;
 
-    preserveMobileSheetForLayerRefresh('species');
+    preserveOpenPopupForLayerRefresh('species');
     resetBatchedSpeciesGridInteraction();
     speciesLayer.clearLayers();
     speciesMarkerCache.clear();
@@ -19559,7 +19559,9 @@ function closeShareDialog() {
         return false;
       }
       if (layerKey === 'dive' && popup._diveAtlasSiteId) {
+        // A popup kept through a layer refresh needs no marker of its own.
         return popup._diveAtlasRatingReturnRetained === true ||
+          Boolean(popup._diveAtlasDetachedSource) ||
           Array.from(cache.values()).some(entry =>
             entry.marker?.getPopup?.()?._diveAtlasSiteId === popup._diveAtlasSiteId
           );
@@ -19597,24 +19599,30 @@ function closeShareDialog() {
     detachPopupSourceCloseOnRemove(popup);
   }
 
-  function preserveMobileSheetForLayerRefresh(layerKey) {
+  function preserveOpenPopupForLayerRefresh(layerKey) {
     const popup = activeClickPopup;
     if (
-      !isMobileMapSheetPopup(popup) ||
-      !popup.isOpen?.() ||
-      popup._diveAtlasLayerKey !== layerKey
-    ) return;
+      !popup?.isOpen?.() ||
+      popup._diveAtlasLayerKey !== layerKey ||
+      // On desktop only a dive site's popup outlives its marker.
+      !(isMobileMapSheetPopup(popup) || popup._diveAtlasSiteId)
+    ) return null;
 
-    // Keep the fixed sheet open while its viewport-backed markers are replaced.
-    // The sheet owns the selected feature details; its marker need not remain in
-    // the newly rendered viewport for the user to keep reading those details.
+    // Keep the popup open while its viewport-backed markers are replaced. It
+    // owns the selected feature details; its marker need not remain in the newly
+    // rendered viewport (a cluster may stand there) for the user to keep reading.
     detachPopupSourceCloseOnRemove(popup);
+    return popup;
   }
 
   function restoreDetachedPopupSource(popup) {
     if (!popup) return;
     popup._diveAtlasDesktopZoomValidationPending = false;
     popup._diveAtlasDesktopZoomRetained = false;
+    reattachPopupSourceClose(popup);
+  }
+
+  function reattachPopupSourceClose(popup) {
     const source = popup?._diveAtlasDetachedSource;
     if (!source?.closePopup || typeof source.on !== 'function') return;
     source.on('remove', source.closePopup, source);
@@ -20094,6 +20102,7 @@ function closeShareDialog() {
       }).catch(error => console.warn('Dive-site evidence unavailable:', reviewedSiteId, error));
     }
 
+    marker._diveAtlasCacheKey = cacheKey;
     diveSiteMarkerCache.set(cacheKey, {
       marker,
       site
@@ -20109,7 +20118,13 @@ function closeShareDialog() {
     if (!diveSiteDataReady && !diveSitePreview) return;
 
     const zoom = map.getZoom();
-    preserveMobileSheetForLayerRefresh('dive');
+    const openPopup = preserveOpenPopupForLayerRefresh('dive');
+    // A filter that hides the open site closes its popup (the phone sheet stays).
+    if (openPopup?._diveAtlasSiteRecord && !isMobileMapSheetPopup(openPopup) &&
+        !diveSiteMatchesActiveFilters(openPopup._diveAtlasSiteRecord)) closeManagedPopup();
+    // The open popup's own marker returns to the rebuilt layer, so photo and
+    // evidence updates still reach the popup.
+    const openMarker = openPopup?.isOpen() ? openPopup._source : null;
     diveSiteLayer.clearLayers();
     diveSiteMarkerCache.clear();
     scheduleClusterOverlapResolution();
@@ -20216,6 +20231,14 @@ function closeShareDialog() {
 
       const item = cluster.members[0];
       if (!item?.site) return;
+      if (openMarker && getDiveSiteStableId(item.site) === openPopup._diveAtlasSiteId &&
+          openMarker.getLatLng().equals([Number(item.site[1]), Number(item.site[2])])) {
+        openMarker.addTo(diveSiteLayer);
+        diveSiteMarkerCache.set(openMarker._diveAtlasCacheKey, { marker: openMarker, site: item.site });
+        // Back on the map: on desktop, a later removal closes it again.
+        if (!isMobileMapSheetPopup(openPopup)) reattachPopupSourceClose(openPopup);
+        return;
+      }
       const marker = makeDiveMarker(item.site, item.key);
       marker.addTo(diveSiteLayer);
     });

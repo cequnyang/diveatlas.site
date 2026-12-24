@@ -333,6 +333,109 @@ for (const [name, id, lines] of [
   });
 }
 
+// Shared links are opened here without the test flag, as a visitor opens them: the link
+// moves the map, and the refresh after that move rebuilds the dive-site markers.
+async function openSharedLink(page, query) {
+  await prepare(page);
+  await page.goto(`/?${query}`);
+  const popup = page.locator('.dive-site-popup');
+  await expect(popup.locator('.dive-popup-facts')).toBeVisible({ timeout: 45_000 });
+  return popup;
+}
+// A later refresh that the user did not ask for: the window changes size.
+async function laterRefresh(page) {
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: size.width, height: size.height - 10 });
+  await page.waitForTimeout(1500);
+}
+
+for (const [name, query] of [
+  ['a site', `site=${MIKES}`],
+  ['another site', `site=${DESCRIBED}`],
+  ['a site inside a cluster', `site=${MIKES}&z=6`]
+]) {
+  test(`a shared link to ${name} keeps its popup open`, async ({ page, isMobile }) => {
+    const popup = await openSharedLink(page, query);
+    const tip = popup.locator('.leaflet-popup-tip-container');
+    const where = async () => !isMobile && await tip.boundingBox();
+    const before = await where();
+    await page.waitForTimeout(4000);
+    await expect(popup).toHaveCount(1);
+    await expect(popup.locator('.dive-popup-facts')).toBeVisible();
+    await expect(popup.locator('.dive-popup-rating__score')).toBeVisible();
+    await expect(popup.locator('.dive-popup-species__link').first()).toBeVisible();
+    if (before) expect(await where()).toEqual(before);
+    if (!isMobile && query.endsWith('z=6')) {
+      // The site has no marker of its own here: a cluster stands under the pin.
+      const pin = await page.locator('.dive-site-jump-pointer').boundingBox();
+      const near = await page.locator('.map-count-cluster.cluster-dive').evaluateAll((clusters, pin) => clusters.some(cluster => {
+        const box = cluster.getBoundingClientRect();
+        return Math.hypot(box.x + box.width / 2 - pin.x - pin.width / 2, box.y + box.height / 2 - pin.y - pin.height) < 40;
+      }), pin);
+      expect(near).toBe(true);
+    }
+    await laterRefresh(page);
+    await expect(popup.locator('.dive-popup-facts')).toBeVisible();
+  });
+}
+
+test('the popup keeps its species row through a refresh @desktop-only', async ({ page }) => {
+  const popup = await openSharedLink(page, `site=${MIKES}`);
+  const list = popup.locator('.dive-popup-species__list');
+  await popup.locator('.dive-popup-species__arrow[data-species-step="1"]').click();
+  await expect.poll(() => list.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+  await page.waitForTimeout(800);
+  const position = await list.evaluate(element => element.scrollLeft);
+  await laterRefresh(page);
+  expect(await list.evaluate(element => element.scrollLeft)).toBe(position);
+});
+
+for (const [name, close] of [
+  ['its close button', (page, popup) => popup.locator('.leaflet-popup-close-button').click()],
+  ['Escape', async page => { await page.locator('#map').focus(); await page.keyboard.press('Escape'); }]
+]) {
+  test(`a shared link's popup closed with ${name} stays closed @desktop-only`, async ({ page }) => {
+    const popup = await openSharedLink(page, `site=${MIKES}`);
+    await page.waitForTimeout(2000);
+    await close(page, popup);
+    await expect(popup).toHaveCount(0);
+    await laterRefresh(page);
+    await expect(popup).toHaveCount(0);
+  });
+}
+
+test('a shared link\'s popup still closes when its point is dragged away or its layer goes off @desktop-only', async ({ page }) => {
+  const drag = async (x, y) => {
+    await page.mouse.move(1000, 600);
+    await page.mouse.down();
+    await page.mouse.move(x, y, { steps: 8 });
+    await page.mouse.up();
+    await page.waitForTimeout(1500);
+  };
+  let popup = await openSharedLink(page, `site=${MIKES}`);
+  await page.waitForTimeout(2000);
+  await drag(1040, 620);
+  await expect(popup).toHaveCount(1);
+  await drag(100, 100);
+  await expect(popup).toHaveCount(0);
+
+  popup = await openSharedLink(page, `site=${MIKES}`);
+  await page.waitForTimeout(2000);
+  await page.locator('#diveLayerToggle').evaluate(toggle => toggle.click());
+  await expect(popup).toHaveCount(0);
+});
+
+test('a filter that hides the site closes its popup @desktop-only', async ({ page }) => {
+  const popup = await openSharedLink(page, `site=${MIKES}`);
+  await page.waitForTimeout(2000);
+  await page.locator('#diveSearchCountryFilter').evaluate(select => {
+    select.add(new Option('Egypt', 'Egypt'));
+    select.value = 'Egypt';
+    select.dispatchEvent(new CustomEvent('change', { detail: { source: 'layer' } }));
+  });
+  await expect(popup).toHaveCount(0);
+});
+
 for (const language of ['en', 'zh', 'de', 'ru']) {
   test(`${language}: one left edge, and nothing leaves a 320px screen`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
