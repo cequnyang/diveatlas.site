@@ -306,10 +306,12 @@ body #bioLegend::before {
 }
 /* Highlight interactive sheet rows without replacing the sheet's sampled
    backdrop with a solid panel-soft fill. The outer sheet owns the 8px blur. */
-body .leaflet-popup :is(.dive-experience-metric-row--linked, .destination-popup-row__link):is(:hover, :active, :focus-visible),
-body .leaflet-popup .destination-popup-row.is-selected .destination-popup-row__link {
+body .leaflet-popup .dive-experience-metric-row--linked:is(:hover, :active, :focus-visible) {
   background: color-mix(in srgb, var(--primary) 9%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+body .leaflet-popup .destination-popup-row__link:is(:hover, :active, :focus-visible) {
+  background: color-mix(in srgb, var(--primary) 9%, transparent);
 }
 /* The popup's header link and rating button: a plain tint, for keyboard focus and a mouse only. */
 body .leaflet-popup .dive-popup-head:has(.dive-popup-title-link:focus-visible),
@@ -318,7 +320,7 @@ body .leaflet-popup .dive-popup-rating:focus-visible {
 }
 @media (hover: hover) and (pointer: fine) {
   body .leaflet-popup .dive-popup-head:has(.dive-popup-title-link:hover),
-  body .leaflet-popup .dive-popup-rating:hover {
+  body .leaflet-popup button.dive-popup-rating:hover {
     background: color-mix(in srgb, var(--primary) 9%, transparent);
   }
 }

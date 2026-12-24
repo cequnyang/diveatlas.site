@@ -199,13 +199,13 @@ test('a click or tap on a label opens its popup without navigating; the name in 
   await expect(name).toHaveAttribute('data-ui-action', 'destination_from_label');
   await expect(name).not.toHaveAttribute('target', /.*/);
   if (isMobile) {
-    // A touch target of at least 44px, which takes no room in the layout.
+    // The name's link covers the whole head: a touch target of at least 44px.
     const reach = await name.evaluate(element => {
-      const box = element.getBoundingClientRect();
-      const x = box.left + box.width / 2, middle = box.top + box.height / 2;
-      return { height:box.height, hits:[-21, 21].map(dy => { const hit = document.elementFromPoint(x, middle + dy); return hit === element || `${hit?.tagName}.${hit?.className}`; }) };
+      const box = element.closest('.dive-popup-head').getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      return { height:box.height, hits:[box.top + 3, box.bottom - 3].map(y => { const hit = document.elementFromPoint(x, y); return hit === element || `${hit?.tagName}.${hit?.className}`; }) };
     });
-    expect(reach.height).toBeLessThan(40);
+    expect(reach.height).toBeGreaterThanOrEqual(44);
     expect(reach.hits).toEqual([true, true]);
     await name.tap();
   } else await name.click();
@@ -429,53 +429,188 @@ test('labels follow the dive-site layer toggle', { tag:'@desktop-only' }, async 
   await expect(labels(page).first()).toBeVisible({ timeout:10_000 });
 });
 
-test('in a dense view a label gathers its neighbours as "+N" and lists them', async ({ page, isMobile }) => {
-  await openMap(page, VIEW);
+// Opens the first "+N" label nothing covers and returns its rows.
+async function openList(page, isMobile, view = VIEW) {
+  await openMap(page, view);
   await expect(page.locator('.destination-map-label__more').first()).toBeVisible({ timeout:20_000 });
-  // At most 5 labels on a phone, 10 on a wider screen.
-  expect(await labels(page).count()).toBeLessThanOrEqual(isMobile ? 5 : 10);
-  // The first "+N" label that nothing (the header, a panel) covers.
   const found = await target(page, { more:true });
-  const label = labels(page).nth(found.index);
-  expect(Number((await label.locator('.destination-map-label__more').textContent()).replace(/\D/g, ''))).toBeGreaterThan(0);
-  const href = found.href;
   if (isMobile) await page.touchscreen.tap(found.x, found.y);
   else await page.mouse.click(found.x, found.y);
   const rows = card(page).locator('.destination-popup-row');
-  // The list holds the label's own destination and each gathered one: N + 1 rows for "+N".
   await expect(rows.first()).toBeVisible();
+  await cardSettled(page);
+  return { found, rows };
+}
+const press = (locator, isMobile) => isMobile ? locator.tap() : locator.click();
+const shownContent = page => card(page).locator('.destination-popup').evaluate(element => {
+  const copy = element.cloneNode(true);
+  copy.querySelector('.destination-popup-back')?.remove();
+  copy.querySelectorAll('.dive-popup-species').forEach(block => block.remove());
+  return copy.textContent;
+});
+
+test('in a dense view a label gathers its neighbours as "+N" and lists them', async ({ page, isMobile }) => {
+  const { found, rows } = await openList(page, isMobile);
+  // At most 5 labels on a phone, 10 on a wider screen.
+  expect(await labels(page).count()).toBeLessThanOrEqual(isMobile ? 5 : 10);
+  const href = found.href;
   const extra = Number((await page.locator(`.destination-map-label__text[href="${href}"] .destination-map-label__more`).textContent()).replace(/\D/g, ''));
   await expect(rows).toHaveCount(extra + 1);
-  await cardSettled(page);
-  // The label's own destination comes first and is outlined.
-  await expect(rows.first().locator('.destination-popup-row__link')).toHaveAttribute('href', href);
-  await expect(rows.first()).toHaveClass(/is-selected/);
+  // The label's own destination comes first; no row is marked on opening.
+  await expect(rows.first().locator('a')).toHaveAttribute('href', href);
+  await expect(card(page).locator('.is-selected, [data-ui-action="destination_from_label"]')).toHaveCount(0);
+  for (const row of await rows.all()) {
+    await expect(row.locator('a')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(row.locator('.destination-popup-row__meta')).toHaveText(/\d+ dive sites/);
+    // The chevron is the name's blue, not the map's own link colour.
+    expect(await row.locator('.dive-popup-chevron').evaluate(element => getComputedStyle(element).color))
+      .toBe(await row.locator('.destination-popup-row__name').evaluate(element => getComputedStyle(element).color));
+  }
+  await expect(card(page).locator('.bio-popup-title')).toHaveText(new RegExp(`^${extra + 1} destinations`));
   await expect(outline(page)).toHaveCount(1);
-  // Pointing at (or first tapping) another row outlines that one instead, without navigating.
-  if (isMobile) await rows.nth(1).locator('.destination-popup-row__link').tap();
-  else await rows.nth(1).hover();
-  await expect(rows.nth(1)).toHaveClass(/is-selected/);
-  await expect(rows.first()).not.toHaveClass(/is-selected/);
-  await expect(outline(page)).toHaveCount(1);
-  expect(new URL(page.url()).pathname).toBe('/');
-  // The row is one link: no separate guide link, a glass tint under the selected row (not a solid fill),
-  // and the popup keeps its backdrop filter (on the sheet on phones, on the card's glass layer on desktop).
-  await expect(card(page).locator('.destination-popup-row__guide, .destination-popup-row__main')).toHaveCount(0);
-  // The glass keeps its blur under the OS "reduce transparency" setting too.
-  await (await page.context().newCDPSession(page)).send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }] });
-  const glass = await page.evaluate(() => {
-    const selected = document.querySelector('.destination-popup-container .destination-popup-row.is-selected .destination-popup-row__link');
-    const wrapper = document.querySelector('.destination-popup-container .leaflet-popup-content-wrapper');
-    const alpha = value => { const m = value.match(/\/\s*([\d.]+)(%?)/); if (m) return Number(m[1]) / (m[2] ? 100 : 1); const parts = (value.match(/\(([^)]+)\)/)?.[1] || '').split(/[ ,]+/); return parts.length > 3 ? Number(parts[3]) : 1; };
-    return { raw: getComputedStyle(selected).backgroundColor, alpha: alpha(getComputedStyle(selected).backgroundColor), filter: [getComputedStyle(document.querySelector('.destination-popup-container')).backdropFilter, getComputedStyle(wrapper, '::before').backdropFilter].find(value => value && value !== 'none') || 'none' };
-  });
-  expect(glass.alpha, glass.raw).toBeLessThan(0.2);
-  expect(glass.filter).not.toBe('none');
-  const guideHref = await rows.nth(1).locator('.destination-popup-row__link').getAttribute('href');
-  if (isMobile) await rows.nth(1).locator('.destination-popup-row__link').tap();
-  else await rows.nth(1).locator('.destination-popup-row__link').click();
-  await expect(page).toHaveURL(new RegExp(`${guideHref.replace(/\//g, '\\/')}$`));
+  // The glass keeps its blur.
+  const filter = await page.evaluate(() => [getComputedStyle(document.querySelector('.destination-popup-container')).backdropFilter,
+    getComputedStyle(document.querySelector('.destination-popup-container .leaflet-popup-content-wrapper'), '::before').backdropFilter]
+    .find(value => value && value !== 'none') || 'none');
+  expect(filter).not.toBe('none');
 });
+
+test('a row opens its destination in place of the list, and back returns to the row', async ({ page, isMobile }) => {
+  const { rows } = await openList(page, isMobile);
+  await recordAnalytics(page);
+  const title = await card(page).locator('.bio-popup-title').textContent();
+  const count = await rows.count();
+  const row = rows.nth(1).locator('a');
+  const href = await row.getAttribute('href');
+  const name = await row.locator('.destination-popup-row__name').textContent();
+  await press(row, isMobile);
+  await expect(card(page).locator(`.dive-popup-title-link[href="${href}"]`)).toHaveText(name);
+  await expect(card(page).locator('.dive-popup-title-link')).toHaveAttribute('data-ui-action', 'destination_from_label');
+  await expect(card(page).locator('.dive-popup-location .dive-popup-more')).toHaveText('Details');
+  expect(new URL(page.url()).pathname).toBe('/');
+  await expect(outline(page)).toHaveCount(1);
+  expect(await events(page)).not.toContain('destination_from_label');
+  const back = card(page).locator('.destination-popup-back');
+  await expect(back).toHaveText(`${count} destinations`);
+  await expect(back).toHaveAccessibleName(`Back to ${count} destinations`);
+  // The close button shares the back control's line; a phone has no close button.
+  if (!isMobile) {
+    const middle = locator => locator.evaluate(element => { const box = element.getBoundingClientRect(); return box.top + box.height / 2; });
+    await expect.poll(async () => Math.abs(await middle(back) - await middle(card(page).locator('.leaflet-popup-close-button')))).toBeLessThanOrEqual(2);
+  }
+  await press(back, isMobile);
+  await expect(rows).toHaveCount(count);
+  await expect(card(page).locator('.bio-popup-title')).toHaveText(title);
+  await expect(rows.nth(1).locator('a')).toBeFocused();
+});
+
+test('Enter opens a row; Escape and the map close everything @desktop-only', async ({ page }) => {
+  const { found, rows } = await openList(page, false);
+  await rows.nth(1).locator('a').focus();
+  await page.keyboard.press('Enter');
+  await expect(card(page).locator('.destination-popup-back')).toBeVisible();
+  // The pointer still rests on the label, which would keep its own outline.
+  await page.mouse.move(2, 400);
+  await page.keyboard.press('Escape');
+  await expect(card(page)).toHaveCount(0);
+  await expect(outline(page)).toHaveCount(0);
+  await page.mouse.click(found.x, found.y);
+  await expect(rows.first()).toBeVisible();
+  await rows.nth(1).locator('a').click();
+  await card(page).locator('.leaflet-popup-close-button, .diveatlas-popup-close').first().click();
+  await page.mouse.move(2, 400);
+  await expect(card(page)).toHaveCount(0);
+  await expect(outline(page)).toHaveCount(0);
+});
+
+test('a modified click on a row opens its guide in a new tab and leaves the list @desktop-only', async ({ page, context }) => {
+  const { rows } = await openList(page, false);
+  await recordAnalytics(page);
+  const row = rows.nth(1).locator('a');
+  const href = await row.getAttribute('href');
+  const opened = context.waitForEvent('page');
+  await row.click({ modifiers:['ControlOrMeta'] });
+  const tab = await opened;
+  await expect(tab).toHaveURL(urlEnd(href));
+  await tab.close();
+  await expect(card(page).locator('.destination-popup-back')).toHaveCount(0);
+  await expect(rows.first()).toBeVisible();
+  expect(await events(page)).toEqual(['destination_from_label']);
+});
+
+test('the opened row reads as the destination\'s own popup does', async ({ page, isMobile }) => {
+  const { found, rows } = await openList(page, isMobile);
+  await press(rows.first().locator('a'), isMobile);
+  await expect(card(page).locator('.dive-popup-title-link')).toHaveAttribute('href', found.href);
+  const fromList = await shownContent(page);
+  const same = await page.evaluate(async href => {
+    const index = await window.DiveAtlasDestinations.load();
+    const entry = Object.values(index).find(value => `/regions/${value.p}/` === href);
+    return { name:entry.n, sites:entry.s };
+  }, found.href);
+  expect(fromList).toContain(same.name);
+  expect(fromList).toContain(`${same.sites} dive sites`);
+});
+
+test('the outline follows the pointed row and returns to the label\'s own @desktop-only', async ({ page }) => {
+  const { rows } = await openList(page, false);
+  const shape = () => outline(page).evaluate(element => element.getAttribute('d'));
+  const own = await shape();
+  await rows.nth(1).locator('a').hover();
+  await expect.poll(shape).not.toBe(own);
+  await page.mouse.move(2, 400);
+  await expect.poll(shape).toBe(own);
+});
+
+test('a row\'s highlight keeps 8px from the popup\'s edges', async ({ page, isMobile }) => {
+  const { rows } = await openList(page, isMobile);
+  const last = rows.last().locator('a');
+  await last.scrollIntoViewIfNeeded();
+  if (!isMobile) await last.hover();
+  const room = await last.evaluate(element => {
+    const box = element.getBoundingClientRect();
+    const edge = element.closest('.leaflet-popup-content-wrapper').getBoundingClientRect();
+    const title = element.closest('.destination-popup').querySelector('.bio-popup-title').getBoundingClientRect();
+    return { left:box.left - edge.left, right:edge.right - box.right, bottom:edge.bottom - box.bottom,
+      text:element.querySelector('.destination-popup-row__name').getBoundingClientRect().left - title.left, height:box.height };
+  });
+  expect(Math.min(room.left, room.right, room.bottom), JSON.stringify(room)).toBeGreaterThanOrEqual(7.5);
+  expect(Math.abs(room.text)).toBeLessThanOrEqual(1);
+  expect(room.height).toBeGreaterThanOrEqual(44);
+});
+
+test('the list and an opened row stay through a zoom', async ({ page, isMobile }) => {
+  const { rows } = await openList(page, isMobile);
+  await page.evaluate(() => window.__DIVEATLAS_TEST__.map.zoomIn());
+  await page.waitForTimeout(1200);
+  await expect(rows.first()).toBeVisible();
+  await press(rows.nth(1).locator('a'), isMobile);
+  const name = await card(page).locator('.dive-popup-title-link').textContent();
+  await page.evaluate(() => window.__DIVEATLAS_TEST__.map.zoomOut());
+  await page.waitForTimeout(1200);
+  await expect(card(page).locator('.dive-popup-title-link')).toHaveText(name);
+  await expect(card(page).locator('.destination-popup-back')).toBeVisible();
+});
+
+for (const language of ['en', 'de', 'zh', 'ru']) {
+  for (const width of [390, 320]) {
+    test(`the list fits the sheet at ${width}px in ${language} @mobile-only`, async ({ page }) => {
+      await page.setViewportSize({ width, height:760 });
+      await page.addInitScript(value => localStorage.setItem('global-coral-map-lang', value), language);
+      const { rows } = await openList(page, true);
+      const clipped = () => card(page).locator('.destination-popup').evaluate(element => {
+        const sheet = element.closest('.leaflet-popup-content').getBoundingClientRect();
+        return [...element.querySelectorAll('.bio-popup-title, .destination-popup-row__meta, .destination-popup-back, .dive-popup-location, .dive-popup-more')]
+          .filter(part => part.getBoundingClientRect().right > sheet.right + 1 || part.scrollWidth > part.clientWidth + 1 && part.clientWidth)
+          .map(part => part.className);
+      });
+      expect(await clipped()).toEqual([]);
+      await rows.first().locator('a').tap();
+      await expect(card(page).locator('.destination-popup-back')).toBeVisible();
+      expect(await clipped()).toEqual([]);
+    });
+  }
+}
 
 test('a destination under a cluster has no dot: its name stands 4px outside the cluster', async ({ page, isMobile }) => {
   // Raja Ampat's centre lies under a cluster at this zoom.

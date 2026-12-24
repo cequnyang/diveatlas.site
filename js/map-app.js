@@ -913,7 +913,9 @@
     const headerRect = header.getBoundingClientRect();
     const closeRect = closeButton.getBoundingClientRect();
     // A site popup's actions sit on the first line of a wrapped name, not in the middle of it.
-    const line = popupElement.querySelector('.dive-popup-head .dive-popup-title-link')?.getClientRects()[0] || headerRect;
+    // Opened from a list, a destination's way back is that first line.
+    const line = popupElement.querySelector('.destination-popup-back')?.getBoundingClientRect()
+      || popupElement.querySelector('.dive-popup-head .dive-popup-title-link')?.getClientRects()[0] || headerRect;
     const centeredTop = line.top + line.height / 2 - wrapperRect.top - closeRect.height / 2;
     const topAdjustment = popupElement.querySelector('.reef-condition-ocean-heat-popup') ? 3 : 0;
     closeButton.style.top = `${Math.max(0, centeredTop - topAdjustment)}px`;
@@ -5922,6 +5924,20 @@
     monthLabel.className = 'dive-conditions-popup-month';
     monthLabel.textContent = localizedTemperatureMonth(monthNumber);
     locationRow.append(region, monthLabel);
+    const sitePage = returnSitePopup?._diveAtlasSitePage;
+    if (sitePage) {
+      const headerText = window.DiveAtlasPopupHeader;
+      const label = headerText.moreText(currentLanguageChoice).details;
+      const link = document.createElement('a');
+      link.className = 'dive-popup-more';
+      link.href = sitePage.href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.setAttribute('aria-label', `${label}: ${sitePage.name}`);
+      link.innerHTML = headerText.moreMarkup(label);
+      month.classList.add('dive-conditions-popup-subtitle--more');
+      month.append(link);
+    }
     header.append(titleRow, month);
     headerBlock.append(header, locationRow);
     bindDiveLocationCoordinateTooltip(region, latlng);
@@ -6243,17 +6259,67 @@
     return t('diveConditionsLoading').replace('{month}', localizedTemperatureMonth(month, 'long'));
   }
   // The rating block is one button: its name carries what it shows.
+  // A site with no score in any month has no monthly popup to open: the block
+  // keeps its words, without "All months", and is no longer a button.
+  function retireUnscoredRating(button, siteId) {
+    if (button?.tagName !== 'BUTTON' || button.dataset.status !== 'unavailable' || !window.DiveAtlasSiteMonths?.unscored(siteId)) return;
+    const block = document.createElement('div');
+    block.className = button.className;
+    Object.assign(block.dataset, button.dataset);
+    block.append(...button.childNodes);
+    block.querySelector('.dive-popup-more')?.remove();
+    button.replaceWith(block);
+  }
   function labelDiveSiteRating(button) {
-    if (!button) return;
-    const parts = ['score', 'value', 'best']
+    if (button?.tagName !== 'BUTTON') return;
+    const parts = ['score', 'value', 'conditions']
       .map(part => button.querySelector(`.dive-popup-rating__${part}:not([hidden])`)?.textContent).filter(Boolean);
-    button.setAttribute('aria-label', parts.length ? `${DIVEATLAS_RATING_LABEL}: ${parts.join(', ')}` : DIVEATLAS_RATING_LABEL);
+    // The site's best months, which the bar shows by shade alone.
+    if (button.dataset.best && button.dataset.status !== 'unavailable') parts.push(button.dataset.best);
+    parts.push(window.DiveAtlasPopupHeader.moreText(currentLanguageChoice).allMonths);
+    button.setAttribute('aria-label', `${DIVEATLAS_RATING_LABEL}: ${parts.join(', ')}`);
+  }
+  // The month's conditions and the twelve-month bar under the score.
+  function paintDiveSiteMonths(popup) {
+    const button = popup?.getElement?.()?.querySelector('.dive-popup-rating');
+    const siteId = popup?._diveAtlasSiteId;
+    const months = window.DiveAtlasSiteMonths;
+    if (!button || !months) return;
+    const data = siteId ? months.peek(siteId) : null;
+    if (data === undefined) months.load(siteId).then(() => { if (popup.isOpen()) paintDiveSiteMonths(popup); });
+    button.dataset.months = data === null ? 'none' : data ? 'ready' : 'loading';
+    const month = diveSiteRatingMonth();
+    const initials = months.initials(HTML_LANG_CODES[currentLang] || currentLang);
+    const shades = data && months.shades(data.scores);
+    const best = data ? months.bestMonths(data.scores) : 0;
+    if (best) button.dataset.best = window.DiveAtlasPopupHeader.bestText(window.DiveAtlasDestinations.monthRanges(best, currentLanguageChoice), currentLanguageChoice);
+    else delete button.dataset.best;
+    button.querySelectorAll('.dive-popup-month').forEach((cell, index) => {
+      cell.className = `season-month season-month--${shades?.[index] || 'none'} dive-popup-month`;
+      cell.toggleAttribute('data-current', index + 1 === month);
+      cell.firstElementChild.textContent = initials[index];
+    });
+    const line = button.querySelector('.dive-popup-rating__conditions');
+    const value = key => data?.[key][month - 1];
+    const temperature = value('temperature');
+    const text = window.DiveAtlasPopupHeader.conditionsText(
+      temperature == null ? '' : formatTemperatureValue(temperature, 1).replace('°', ' °'),
+      value('clarity') == null ? '' : formatLengthMeters(value('clarity')),
+      value('waves') == null ? '' : formatLengthMeters(value('waves')),
+      currentLanguageChoice);
+    line.textContent = text;
+    line.hidden = Boolean(data !== undefined && !text);
+    labelDiveSiteRating(button);
+    retireUnscoredRating(button, siteId);
+    popup._updateLayout?.();
+    popup._updatePosition?.();
   }
   function requestDiveSiteRating(popup, location) {
     const element = popup?.getElement?.();
-    const rating = element?.querySelector('button.dive-popup-rating .dive-popup-rating__value');
+    const rating = element?.querySelector('.dive-popup-rating .dive-popup-rating__value');
     if (!rating) return;
     const month = diveSiteRatingMonth();
+    paintDiveSiteMonths(popup);
     const ratingLocation = location;
     const ratingLocationKey = `${Number(ratingLocation.lat).toFixed(6)},${Number(ratingLocation.lng).toFixed(6)}`;
     if (popup._diveAtlasRatingMonth === month && popup._diveAtlasRatingLocationKey === ratingLocationKey && rating.dataset.status !== 'loading') return;
@@ -6271,7 +6337,9 @@
       score.hidden = value == null;
       rating.textContent = words;
       rating.dataset.status = status;
+      button.dataset.status = status;
       labelDiveSiteRating(button);
+      retireUnscoredRating(button, popup._diveAtlasSiteId);
     };
     show('loading', diveSiteRatingLoadingText(month));
     void sampleDiveExperienceOutlook(ratingLocation, month).then(sample => {
@@ -8124,6 +8192,7 @@
       renderDiveConditions(diveConditionsLastResult);
     }
     renderDiveSearchResults();
+    if (activeClickPopup?.isOpen()) paintDiveSiteMonths(activeClickPopup);
   }
 
   function formatTemperatureNumber(value, maximumFractionDigits = 0) {
@@ -8211,6 +8280,7 @@
       renderDiveConditions(diveConditionsLastResult);
     }
     renderTemperaturePanelTexts();
+    if (activeClickPopup?.isOpen()) paintDiveSiteMonths(activeClickPopup);
   }
 
   function renderTemperaturePanelTexts() {
@@ -15070,12 +15140,6 @@ function closeShareDialog() {
       line.insertAdjacentHTML('afterbegin', destinations.locationLink(entry, {lang:currentLanguageChoice}));
       applyPopupLocationText(line.querySelector('.dive-popup-location__region'));
       bindPopupDestinationOutline(line.querySelector('.dive-popup-location__destination'), entry, site);
-      const best = element.querySelector('.dive-popup-rating__best');
-      if (entry.m && best) {
-        best.textContent = window.DiveAtlasPopupHeader.bestText(destinations.monthRanges(entry.m, currentLanguageChoice), currentLanguageChoice);
-        best.hidden = false;
-        labelDiveSiteRating(element.querySelector('.dive-popup-rating'));
-      }
       // update() would re-set the content and fire contentupdate again; only re-measure the popup.
       popup._updateLayout?.();popup._updatePosition?.();
     };
@@ -16364,7 +16428,7 @@ function closeShareDialog() {
     destinationLabelsRequested = true;
     // Wait for an idle moment so the first map data is not kept waiting.
     const idle = window.requestIdleCallback?.bind(window) || (callback => setTimeout(callback, 1200));
-    new Promise(resolve => idle(resolve, { timeout: 3000 })).then(() => import('./destination-labels.js?v=22')).then(() => {
+    new Promise(resolve => idle(resolve, { timeout: 3000 })).then(() => import('./destination-labels.js?v=23')).then(() => {
       destinationLabels = window.DiveAtlasDestinationLabels.attach({
         map, L,
         visible: () => layerVisibility.dive && map.hasLayer(diveSiteLayer),
@@ -19896,15 +19960,21 @@ function closeShareDialog() {
       );
     }
     const linkedSiteName = detailsHref
-      ? `<a class="dive-popup-detail-link dive-popup-title-link" href="${detailsHref}" target="_blank" rel="noopener noreferrer">${headerText.titleMarkup(name)}</a>`
+      ? `<a class="dive-popup-detail-link dive-popup-title-link" href="${detailsHref}" target="_blank" rel="noopener noreferrer">${escapeHtml(name)}</a>`
       : escapeHtml(name);
+    const moreText = headerText.moreText(currentLanguageChoice);
+    // Part of the head's one link, which already names the site.
+    const details = detailsHref
+      ? `<span class="dive-popup-more" aria-hidden="true">${headerText.moreMarkup(moreText.details)}</span>`
+      : '';
     rows.push(
       `<div class="bio-popup-title">${linkedSiteName}${diveSiteNameBadge(localizedName)}</div>`,
       ...(originalName && originalName !== name
         ? [`<div class="dive-site-name-original">${escapeHtml(originalName)}</div>`]
         : []),
-      `<div class="dive-popup-location">` +
+      `<div class="dive-popup-location${factsShown || !details ? '' : ' dive-popup-location--more'}">` +
       `<p class="dive-popup-location__region" hidden></p>` +
+      (factsShown ? '' : details) +
       `</div>`,
       // Check-in: the stable id, English name and place travel with the button.
       (window.DiveAtlasDiveLog?.buttonHtml({
@@ -19914,19 +19984,24 @@ function closeShareDialog() {
       }, 'dive-popup-log') || ''),
       `<p class="dive-popup-description" hidden></p>`,
       ...(factsShown
-        ? [`<p class="dive-popup-facts"><span aria-hidden="true">${factsShown}</span><span class="dive-popup-spoken">${factsSpoken}</span></p>`]
+        ? [`<p class="dive-popup-facts"><span class="dive-popup-facts__words"><span aria-hidden="true">${factsShown}</span><span class="dive-popup-spoken">${factsSpoken}</span></span>${details}</p>`]
         : [])
     );
     // Close the head's text (when a photo opened it) and the head itself.
     rows.push(photo ? `</div></div>` : `</div>`, `<div class="dive-popup-body dive-popup-rest">`,
-      `<button class="dive-popup-rating" type="button" aria-label="${escapeHtml(DIVEATLAS_RATING_LABEL)}">` +
+      `<button class="dive-popup-rating" type="button" aria-label="${escapeHtml(`${DIVEATLAS_RATING_LABEL}: ${moreText.allMonths}`)}">` +
       `<span class="dive-popup-rating__label" aria-label="${escapeHtml(DIVEATLAS_RATING_LABEL)}"></span>` +
       `<span class="dive-popup-rating__line">` +
       `<span class="dive-popup-rating__score" hidden></span>` +
       `<span class="dive-popup-rating__words">` +
+      `<span class="dive-popup-rating__first">` +
       `<span class="dive-popup-rating__value" data-status="loading">${escapeHtml(diveSiteRatingLoadingText())}</span>` +
-      `<span class="dive-popup-rating__best" hidden></span>` +
-      `</span></span></button>`,
+      `<span class="dive-popup-more">${headerText.moreMarkup(moreText.allMonths)}</span></span>` +
+      `<span class="dive-popup-rating__conditions"></span>` +
+      `</span></span>` +
+      `<span class="season-months dive-popup-months" aria-hidden="true">` +
+      `<span class="season-month season-month--none dive-popup-month"><span class="season-month__name"></span></span>`.repeat(12) +
+      `</span></button>`,
       `<div class="dive-popup-species" hidden></div>`,
       // Never shown: it marks when the full summary's sources have joined the Source list.
       `<section class="dive-popup-summary-slot" hidden></section>`
@@ -20027,6 +20102,8 @@ function closeShareDialog() {
       marker.on('popupopen', handler);
     };
     marker.getPopup()._diveAtlasSiteId = getDiveSiteStableId(site);
+    // For the monthly rating popup opened from here.
+    marker.getPopup()._diveAtlasSitePage = detailsHref ? { href: detailsHref, name } : null;
     marker.getPopup()._diveAtlasShareFields = shareFields;
     marker.getPopup()._diveAtlasSiteRecord = site;
     marker.getPopup()._diveAtlasRatingLocation = L.latLng(lat, normalizeBaseLongitude(lng));

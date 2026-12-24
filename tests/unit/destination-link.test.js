@@ -78,3 +78,9 @@ test('all page languages have every string', () => {
     assert.notEqual(links.text('xx'), undefined);
   }
 });
+
+test('every language can name the way back to a list', () => {
+  for (const lang of ['en', 'zh', 'zh-TW', 'ja', 'fr', 'de', 'es', 'it', 'pt', 'ru', 'ko', 'nl', 'sv', 'no', 'id']) {
+    assert.match(links.text(lang).back, /\{title\}/, lang);
+  }
+});

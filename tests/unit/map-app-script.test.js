@@ -43,7 +43,7 @@ test('the Pages build stamps the app and language loader scripts with their cont
   try {
     fs.mkdirSync(path.join(output, 'js'));
     fs.writeFileSync(path.join(output, 'index.html'), html);
-    for (const name of ['map-app.js', 'map-language.js']) fs.copyFileSync(path.join(root, 'js', name), path.join(output, 'js', name));
+    for (const name of ['map-app.js', 'map-language.js', 'site-months.js']) fs.copyFileSync(path.join(root, 'js', name), path.join(output, 'js', name));
     const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
     const result = spawnSync(python, ['-c',
       'import sys; from pathlib import Path; sys.path.insert(0, "tools"); import prepare_pages as p; '
@@ -51,7 +51,7 @@ test('the Pages build stamps the app and language loader scripts with their cont
     {cwd: root, encoding: 'utf8'});
     assert.equal(result.status, 0, result.stderr);
     const built = fs.readFileSync(path.join(output, 'index.html'), 'utf8');
-    for (const name of ['map-language.js', 'map-app.js']) {
+    for (const name of ['map-language.js', 'map-app.js', 'site-months.js']) {
       const version = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, 'js', name))).digest('hex').slice(0, 16);
       assert.ok(built.includes(`<script src="js/${name}?v=${version}"></script>`), name);
     }

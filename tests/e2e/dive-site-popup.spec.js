@@ -1,3 +1,5 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const { test, expect } = require('@playwright/test');
 const { openMap } = require('./support');
 const { openFallbackPhotoPopup } = require('./photo-ui-support');
@@ -38,7 +40,7 @@ test('the popup reads header, rating, species, source', async ({ page }) => {
   expect(photos).toEqual([]);
   const popup = await openSite(page, MIKES);
   const cards = popup.locator('.dive-popup-species__link');
-  await expect(popup.locator('.dive-popup-species__heading')).toHaveText('Recorded nearby');
+  await expect(popup.locator('.dive-popup-species__heading')).toHaveText('Seen nearby');
   // The species in its busiest month leads; then the recorded order.
   await expect(popup.locator('.dive-popup-species__name')).toHaveText(['Peacock mantis shrimp', 'Humphead wrasse', 'Whitetip reef shark', 'Bluespotted ribbontail ray']);
   await expect(cards.nth(1)).toHaveAttribute('href', '/species/humphead-wrasse/');
@@ -50,7 +52,7 @@ test('the popup reads header, rating, species, source', async ({ page }) => {
 
   await expect(popup.locator('.dive-popup-location__destination')).toHaveText('Raja Ampat');
   await expect(popup.locator('.dive-popup-location__region')).toHaveText('Indonesia');
-  await expect(popup.locator('.dive-popup-facts [aria-hidden]')).toHaveText('24 m · Advanced–Expert · Reef, wall');
+  await expect(popup.locator('.dive-popup-facts__words > [aria-hidden]')).toHaveText('24 m · Advanced–Expert · Reef, wall');
   await expect(popup.locator('.dive-popup-facts .dive-popup-spoken')).toHaveText('Recorded depth: 24 m, Difficulty: Advanced · Expert, Features: Reef, Wall');
   await expect(popup.locator('.dive-popup-description')).toBeHidden();
   await expect(popup.locator('.dive-popup-summary')).toHaveCount(0);
@@ -160,30 +162,27 @@ test('the rating is one button: the score, what it means and the best months', a
   const rating = popup.locator('button.dive-popup-rating');
   await expect(popup.locator('.dive-popup-rating__score')).toHaveText(/^\d{1,3}$/, { timeout: 30_000 });
   await expect(popup.locator('.dive-popup-rating__value')).toHaveText(/ in December$/);
-  await expect(popup.locator('.dive-popup-rating__best')).toHaveText(/^Best /);
+  await expect(popup.locator('.dive-popup-rating__conditions')).toHaveText(/^\d+(\.\d)? °C · \d+(\.\d)? m clarity · \d+(\.\d)? m waves$/);
   await expect(popup.locator('.dive-popup-rating__score')).toHaveCSS('font-size', '28px');
-  await expect(rating).toHaveAccessibleName(/^DiveAtlas Rating: \d+, \w.* in December, Best /);
+  await expect(rating).toHaveAccessibleName(/^DiveAtlas Rating: \d+, \w.* in December, .* clarity.*, Best Dec–Apr, All months$/);
   await rating.click();
   await expect(page.locator('.dive-conditions-popup-content').first()).toBeVisible();
 });
 
-test('a loading or unavailable score keeps the block\'s height and shows no number', async ({ page }) => {
+test('a loading score holds the block, and an unavailable one shows no number', async ({ page }) => {
   await prepare(page);
   let release;
   const held = new Promise(resolve => { release = resolve; });
   await page.route('**/data/dive-experience-outlook/**', async route => { await held; await route.fulfill({ status: 404, body: '' }); });
   const popup = await openSite(page, MIKES);
   const value = popup.locator('.dive-popup-rating__value');
-  await expect(popup.locator('.dive-popup-rating__best')).toBeVisible();
+  await expect(popup.locator('.dive-popup-months')).toBeVisible();
   await expect(value).toHaveAttribute('data-status', 'loading');
   await expect(value).not.toContainText('{month}');
-  const height = () => popup.locator('.dive-popup-rating').evaluate(element => element.getBoundingClientRect().height);
-  const loading = await height();
   release();
   await expect(value).toHaveAttribute('data-status', 'unavailable', { timeout: 30_000 });
   await expect(value).toHaveText('Rating unavailable');
   await expect(popup.locator('.dive-popup-rating__score')).toBeHidden();
-  expect(Math.abs(await height() - loading)).toBeLessThanOrEqual(2);
 });
 
 test('the destination link is a 24px target on one line, without a chevron', async ({ page }) => {
@@ -271,7 +270,7 @@ test('one species is a single row; none leaves no block; a lake names its settin
   await expect(popup.locator('.dive-popup-species__list--single .dive-popup-species__name')).toHaveText('Southern stingray');
   const [photo, name] = await Promise.all([popup.locator('.dive-popup-species__photo').boundingBox(), popup.locator('.dive-popup-species__name').boundingBox()]);
   expect(name.x).toBeGreaterThanOrEqual(photo.x + photo.width);
-  await expect(popup.locator('.dive-popup-facts [aria-hidden]')).toHaveText('9 m · Beginner–Expert · Cavern · Boat');
+  await expect(popup.locator('.dive-popup-facts__words > [aria-hidden]')).toHaveText('9 m · Beginner–Expert · Cavern · Boat');
 
   popup = await openSite(page, NONE);
   await expect(popup.locator('.dive-popup-location__destination')).toBeVisible();
@@ -280,7 +279,7 @@ test('one species is a single row; none leaves no block; a lake names its settin
   await expect(popup.locator('.dive-popup-description')).toBeHidden();
 
   popup = await openSite(page, LAKE);
-  await expect(popup.locator('.dive-popup-facts [aria-hidden]')).toContainText('· Lake · Wreck');
+  await expect(popup.locator('.dive-popup-facts__words > [aria-hidden]')).toContainText('· Lake · Wreck');
 });
 
 test('a site without a destination keeps the full location line', async ({ page }) => {
@@ -534,7 +533,7 @@ for (const language of ['en', 'zh', 'de', 'ru']) {
     await expect(popup.locator('.dive-popup-species__link')).toHaveCount(3);
     await expect(popup.locator('.dive-popup-description')).toBeVisible();
     await expect(popup.locator('.dive-popup-rating__score')).toBeVisible({ timeout: 30_000 });
-    const lefts = await popup.evaluate(root => ['.bio-popup-title', '.dive-popup-description', '.dive-popup-facts [aria-hidden]',
+    const lefts = await popup.evaluate(root => ['.bio-popup-title', '.dive-popup-description', '.dive-popup-facts__words > [aria-hidden]',
       '.dive-popup-rating__label .dive-brand-rating-logo', '.dive-popup-rating__score', '.dive-popup-species__heading', '.dive-popup-species__photo']
       .map(selector => root.querySelector(selector).getBoundingClientRect().left));
     expect(Math.max(...lefts) - Math.min(...lefts)).toBeLessThanOrEqual(1);
@@ -547,6 +546,21 @@ for (const language of ['en', 'zh', 'de', 'ru']) {
         .map(element => element.className);
     });
     expect(overflowing).toEqual([]);
+    // The two link labels stay on one line, and no text runs under them or the title's buttons.
+    const collisions = await popup.locator('.bio-popup').evaluate(root => {
+      const found = [];
+      const overlap = (a, b) => a.right > b.left + 1 && b.right > a.left + 1 && a.bottom > b.top + 1 && b.bottom > a.top + 1;
+      for (const [label, words] of [['.dive-popup-facts .dive-popup-more', '.dive-popup-facts__words'], ['.dive-popup-rating .dive-popup-more', '.dive-popup-rating__value']]) {
+        const more = root.querySelector(label);
+        if (more.getClientRects().length !== 1 || more.scrollWidth > more.clientWidth + 1 && more.clientWidth) found.push(`${label} wraps`);
+        if (overlap(more.getBoundingClientRect(), root.querySelector(words).getBoundingClientRect())) found.push(`${label} overlaps`);
+        for (const button of root.querySelectorAll('.bio-popup-title button, .bio-popup-title--share button')) {
+          if (overlap(more.getBoundingClientRect(), button.getBoundingClientRect())) found.push(`${label} under ${button.className}`);
+        }
+      }
+      return found;
+    });
+    expect(collisions).toEqual([]);
   });
 }
 
@@ -560,9 +574,9 @@ test('the destination popup shows its species as photos', async ({ page }) => {
   await expect(popup.locator('.dive-popup-species__link').first()).toHaveAttribute('data-ui-action', 'species_from_label');
   await expect(popup.locator('.dive-popup-species__link').nth(2)).toBeVisible();
   await expect(popup.locator('.dive-popup-species__peak')).toHaveCount(0);
-  await expect(popup.locator('.dive-popup-title-link .dive-popup-chevron')).toBeVisible();
+  await expect(popup.locator('.dive-popup-location .dive-popup-more')).toHaveText('Details');
   await expect(popup.locator('.dive-popup-best')).toHaveText(/^Best /);
-  await expect(popup.locator('.dive-popup-location + .dive-popup-best + .dive-popup-species')).toHaveCount(1);
+  await expect(popup.locator('.dive-popup-head + .dive-popup-species')).toHaveCount(1);
   await expect(popup.locator('.dive-popup-property')).toHaveCount(0);
 });
 
@@ -572,7 +586,7 @@ for (const [unit, depth] of [['m', /^5 m – 30 m · /], ['ft', /^16(,4)? ft –
     await prepare(page, { language: 'de' });
     await page.addInitScript(unit => localStorage.setItem('diveatlas-length-unit', unit), unit);
     const popup = await openSite(page, 'b5fd1427-a364-4964-b3aa-e827d6469c72'); // El Cabron
-    await expect(popup.locator('.dive-popup-facts [aria-hidden]')).toHaveText(depth);
+    await expect(popup.locator('.dive-popup-facts__words > [aria-hidden]')).toHaveText(depth);
   });
 }
 
@@ -585,7 +599,7 @@ test('with a 12px minimum font nothing in the popup is cut off', async ({ page }
     .map(element => [element, parseFloat(getComputedStyle(element).fontSize)])
     .filter(([element, size]) => size < 12 && !element.closest('.dive-popup-rating__label'))
     .forEach(([element]) => { element.style.fontSize = '12px'; }));
-  const clipped = await popup.locator('.dive-popup-species__name, .dive-popup-rating__value, .dive-popup-rating__best, .dive-popup-facts').evaluateAll(elements =>
+  const clipped = await popup.locator('.dive-popup-species__name, .dive-popup-rating__value, .dive-popup-rating__conditions, .dive-popup-facts').evaluateAll(elements =>
     elements.filter(element => element.scrollHeight > element.clientHeight + 1 && element.clientHeight
       || element.scrollWidth > element.clientWidth + 1 && element.clientWidth).map(element => element.textContent));
   expect(clipped).toEqual([]);
@@ -642,9 +656,9 @@ for (const [id, count] of [[FOUR, 4], [SIX, 6]]) {
   });
 }
 
-test('the arrows move a page, dim at the ends and leave the heading its height @desktop-only', async ({ page }) => {
+test('the buttons over the photos move a page and leave at the ends @desktop-only', async ({ page }) => {
   await prepare(page);
-  const gap = popup => row(popup).evaluate(element => element.getBoundingClientRect().top - element.parentElement.getBoundingClientRect().top);
+  const gap = popup => row(popup).evaluate(element => element.getBoundingClientRect().top - element.closest('.dive-popup-species').getBoundingClientRect().top);
   let popup = await openSite(page, THREE);
   await expect(popup.locator('.dive-popup-species__link')).toHaveCount(3);
   const plain = await gap(popup);
@@ -653,15 +667,103 @@ test('the arrows move a page, dim at the ends and leave the heading its height @
   expect(Math.abs(await gap(popup) - plain)).toBeLessThanOrEqual(0.5);
   const previous = popup.getByRole('button', { name: 'Previous species' });
   const next = popup.getByRole('button', { name: 'Next species' });
-  await expect(previous).toHaveAttribute('aria-disabled', 'true');
-  await expect(next).toHaveAttribute('aria-disabled', 'false');
+  await expect(previous).toBeHidden();
+  await expect(next).toBeVisible();
+  // Round, blurred glass, centred on the photo and 8px inside the popup's edge.
+  const [button, photo, edge] = await Promise.all([next.boundingBox(), popup.locator('.dive-popup-species__photo').first().boundingBox(),
+    popup.locator('.leaflet-popup-content-wrapper').boundingBox()]);
+  expect(Math.abs(button.y + button.height / 2 - photo.y - photo.height / 2)).toBeLessThanOrEqual(1);
+  expect(Math.abs(edge.x + edge.width - button.x - button.width - 8)).toBeLessThanOrEqual(1.5);
+  await expect(next).toHaveCSS('border-radius', '50%');
+  await expect(next).toHaveCSS('backdrop-filter', /blur/);
   await next.click();
   await expect.poll(async () => (await visibility(popup))[5]).toBeGreaterThan(0.99);
-  await expect(next).toHaveAttribute('aria-disabled', 'true');
-  await expect(previous).toHaveAttribute('aria-disabled', 'false');
+  await expect(next).toBeHidden();
+  await expect(previous).toBeVisible();
   await previous.click();
   await expect.poll(() => offset(popup)).toBe(0);
+  await expect(previous).toBeHidden();
   expect(page.url()).not.toContain('/species/');
+});
+
+test('a scroll button that leaves hands its keyboard focus on @desktop-only', async ({ page }) => {
+  await prepare(page);
+  const popup = await openSite(page, SIX);
+  const previous = popup.getByRole('button', { name: 'Previous species' });
+  const next = popup.getByRole('button', { name: 'Next species' });
+  await next.focus();
+  await page.keyboard.press('Enter');
+  await expect(next).toBeHidden();
+  await expect(previous).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(previous).toBeHidden();
+  await expect(next).toBeFocused();
+});
+
+test('species names are link blue, the busiest month is not @desktop-only', async ({ page }) => {
+  await prepare(page);
+  const popup = await openSite(page, MIKES);
+  const color = selector => popup.locator(selector).first().evaluate(element => getComputedStyle(element).color);
+  const blue = await color('.dive-popup-location__destination');
+  for (const selector of ['.dive-popup-species__name', '.dive-popup-facts .dive-popup-more', '.dive-popup-rating .dive-popup-more']) {
+    expect(await color(selector), selector).toBe(blue);
+  }
+  expect(await color('.dive-popup-species__peak')).not.toBe(blue);
+  await expect(popup.locator('.dive-popup-title-link .dive-popup-chevron')).toHaveCount(0);
+});
+
+test('"Details" is part of the header link and "All months" of the rating button', async ({ page }) => {
+  await prepare(page);
+  const popup = await openSite(page, MIKES);
+  const details = popup.locator('.dive-popup-facts .dive-popup-more');
+  await expect(details).toHaveText('Details');
+  await expect(details).toHaveAttribute('aria-hidden', 'true');
+  await expect(popup.locator('.dive-popup-head a[href*="dive-site"]')).toHaveCount(1);
+  expect(await reaches(details)).toBe('site');
+  const rating = popup.getByRole('button', { name: /DiveAtlas Rating: \d+.*All months/ });
+  await expect(rating).toHaveCount(1);
+  expect(await reaches(rating.locator('.dive-popup-more'))).toContain('dive-popup-rating');
+  await rating.locator('.dive-popup-more').click();
+  const monthly = page.locator('.dive-conditions-popup');
+  const link = monthly.getByRole('link', { name: 'Details: Mike’s Point' });
+  await expect(link).toHaveText('Details');
+  // The popup's link blue, not the map library's.
+  expect(await link.evaluate(element => {
+    const probe = element.parentElement.appendChild(document.createElement('i'));
+    probe.style.color = 'var(--primary-hover)';
+    const expected = getComputedStyle(probe).color;
+    probe.remove();
+    return getComputedStyle(element).color === expected;
+  })).toBe(true);
+  await expect(link).toHaveAttribute('href', /dive-site\.html\?id=/);
+  // On the heading line, adding no row.
+  const heights = await monthly.locator('.dive-conditions-popup-subtitle').evaluate(element => {
+    const link = element.querySelector('a');
+    const withLink = element.getBoundingClientRect().height;
+    link.hidden = true;
+    const without = element.getBoundingClientRect().height;
+    link.hidden = false;
+    return [withLink, without];
+  });
+  expect(heights[0] - heights[1]).toBeLessThanOrEqual(1);
+  const same = await link.evaluate(anchor => anchor.getAttribute('target'));
+  expect(same).toBe('_blank');
+  const opened = page.context().waitForEvent('page');
+  await link.click();
+  await expect.poll(async () => (await opened).url()).toContain('/dive-site.html?id=');
+});
+
+test('a monthly popup opened from the map has no "Details" @desktop-only', async ({ page }) => {
+  await prepare(page);
+  await openSite(page, MIKES);
+  await page.evaluate(() => {
+    const map = window.__DIVEATLAS_TEST__.map;
+    map.closePopup();
+    map.fire('click', { latlng: map.getCenter(), containerPoint: map.getSize().divideBy(2), originalEvent: new MouseEvent('click') });
+  });
+  const monthly = page.locator('.dive-conditions-popup');
+  await expect(monthly.locator('.dive-conditions-popup-subtitle')).toBeVisible({ timeout: 30_000 });
+  await expect(monthly.locator('.dive-popup-more')).toHaveCount(0);
 });
 
 test('tabbing to a species brings its card into view @desktop-only', async ({ page }) => {
@@ -742,3 +844,216 @@ test('six species at 320px still show three and a peek', async ({ page }) => {
   expect(shown[3]).toBeGreaterThan(0.15);
   expect(shown[3]).toBeLessThan(0.35);
 });
+
+const SOUTHERN = '11ae0090-3776-4d05-8563-5028ad1db2b4'; // Ilha Vitoria, Brazil: its bands change over the year
+const ready = popup => expect(popup.locator('.dive-popup-rating__value')).toHaveAttribute('data-status', 'ready', { timeout: 45_000 });
+const conditionsOf = popup => popup.locator('.dive-popup-rating__conditions');
+const bands = popup => popup.locator('.dive-popup-month').evaluateAll(cells => cells.map(cell => cell.className.match(/season-month--(\w+)/)[1]));
+
+for (const [name, site] of [['northern', DESCRIBED], ['equatorial', MIKES], ['southern', SOUTHERN]]) {
+  test(`the conditions are the monthly popup's, ${name}`, async ({ page }) => {
+    await prepare(page);
+    const popup = await openSite(page, site);
+    await ready(popup);
+    await expect(conditionsOf(popup)).toHaveText(/ °C · .* m clarity · .* m waves$/);
+    const [temperature, clarity, waves] = (await conditionsOf(popup).textContent()).split(' · ')
+      .map(part => part.replace(/ (clarity|waves)$/, ''));
+    const word = (await popup.locator('.dive-popup-rating__value').textContent()).replace(/ in December$/, '');
+    const score = Number(await popup.locator('.dive-popup-rating__score').textContent());
+    await popup.locator('button.dive-popup-rating').click();
+    const monthly = page.locator('.dive-conditions-popup-content').first();
+    await expect(monthly.locator('.dive-experience-main-score')).toHaveText(`${score}/100 · ${word}`, { timeout: 45_000 });
+    const value = label => monthly.locator('.dive-experience-dimension-row')
+      .filter({ has: page.locator('.dive-experience-dimension-label', { hasText: label }) })
+      .locator('.dive-experience-dimension-value').first();
+    await expect(value('Water temp')).toContainText(temperature, { timeout: 45_000 });
+    await expect(value('Water clarity')).toContainText(clarity);
+    await expect(value('Typical wave height')).toContainText(waves);
+  });
+}
+
+test('the conditions follow the unit switches while the popup is open', async ({ page }) => {
+  await prepare(page);
+  const popup = await openSite(page, MIKES);
+  await ready(popup);
+  await expect(conditionsOf(popup)).toHaveText(/ °C · .* m clarity · .* m waves$/);
+  await page.evaluate(() => {
+    document.querySelector('#temperatureUnitSwitch [data-temperature-unit="F"]').click();
+    document.querySelector('#measurementUnitSwitch [data-length-unit="ft"]').click();
+  });
+  await expect(conditionsOf(popup)).toHaveText(/ °F · .* ft clarity · .* ft waves$/);
+  await expect(popup.locator('button.dive-popup-rating')).toHaveAccessibleName(/ °F · /);
+});
+
+test('twelve months under the score, with the shown month marked and hidden from readers', async ({ page }) => {
+  await prepare(page);
+  const popup = await openSite(page, SOUTHERN);
+  await ready(popup);
+  const months = popup.locator('.dive-popup-months');
+  await expect(months).toHaveAttribute('aria-hidden', 'true');
+  await expect(popup.locator('.dive-popup-month')).toHaveText('JFMAMJJASOND'.split(''));
+  await expect(popup.locator('.dive-popup-month[data-current]')).toHaveText('D');
+  expect(new Set(await bands(popup)).size).toBeGreaterThan(1);
+  expect(await popup.locator('.dive-popup-month').first().evaluate(cell => getComputedStyle(cell, '::before').height)).toBe('10px');
+});
+
+// Shades say how near each month comes to the site's own best: e strongest, then g, f, c.
+const SHADE = { e: 'excellent', g: 'good', f: 'fair', c: 'challenging' };
+for (const [name, site, shades, best] of [
+  ['Mike\'s Point, good all year and best from December to April', MIKES, 'eeeegfffffge', 'Best Dec–Apr'],
+  ['a flat year', '00366be5-dfef-46fc-a86d-093078f508fd', 'eeeeeeeeeeee', ''],
+  ['a summer season', '03dc4931-91b3-44a8-893e-8c7e6a0280f2', 'cccccceecccc', 'Best Jul–Aug'],
+  ['a southern season', '00964b0c-90d7-4b2c-af0a-087dc17ac7ab', 'eeecccccccc' + 'f', 'Best Jan–Mar']
+]) {
+  test(`the month bar and the button's name say which months are best: ${name}`, async ({ page }) => {
+    await prepare(page);
+    const popup = await openSite(page, site);
+    await ready(popup);
+    await expect.poll(() => bands(popup)).toEqual([...shades].map(letter => SHADE[letter]));
+    const rating = popup.locator('button.dive-popup-rating');
+    if (best) await expect(rating).toHaveAccessibleName(new RegExp(`, ${best}, All months$`));
+    else await expect(rating).not.toHaveAccessibleName(/Best/);
+  });
+}
+
+test('a site with no score in any month says so, with nothing to open', async ({ page }) => {
+  await prepare(page);
+  const popup = await openSite(page, '1e2d789c-7b5e-4791-9e47-d9224872c27c');
+  await expect(popup.locator('.dive-popup-rating__value')).toHaveText('No score', { timeout: 45_000 });
+  await expect(popup.locator('button.dive-popup-rating')).toHaveCount(0);
+  await expect(popup.locator('.dive-popup-rating .dive-popup-more')).toHaveCount(0);
+  await expect(popup.locator('.dive-popup-months')).toBeHidden();
+});
+
+test('another month moves the mark and the conditions, with one shard request', async ({ page }) => {
+  const shards = [];
+  page.on('request', request => { if (request.url().includes('/site-months/')) shards.push(request.url()); });
+  await prepare(page);
+  await page.goto('/?__diveatlas_test=1');
+  await page.waitForFunction(() => window.__DIVEATLAS_TEST__?.map);
+  expect(shards).toEqual([]);
+  const popup = await openSite(page, SOUTHERN);
+  await ready(popup);
+  const december = await conditionsOf(popup).textContent();
+  await page.evaluate(() => {
+    const select = document.querySelector('#diveExperienceMonth');
+    select.value = '6';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await expect(popup.locator('.dive-popup-rating__value')).toHaveText(/ in June$/, { timeout: 45_000 });
+  await expect(popup.locator('.dive-popup-month[data-current]')).toHaveText('J');
+  await expect(conditionsOf(popup)).not.toHaveText(december);
+  expect(shards.length).toBe(1);
+});
+
+test('the block keeps its height while the months load, and drops them if they never come', async ({ page }) => {
+  await prepare(page);
+  let release, fail = false;
+  const held = new Promise(resolve => { release = resolve; });
+  await page.route('**/datasets/site-months/**', async route => {
+    await held;
+    await (fail ? route.fulfill({ status: 404, body: '' }) : route.fallback());
+  });
+  const popup = await openSite(page, MIKES);
+  await ready(popup);
+  const rating = popup.locator('button.dive-popup-rating');
+  const height = () => rating.evaluate(element => element.getBoundingClientRect().height);
+  const loading = await height();
+  release();
+  await expect(conditionsOf(popup)).toHaveText(/ waves$/);
+  expect(Math.abs(await height() - loading)).toBeLessThanOrEqual(2);
+
+  fail = true;
+  await openSite(page, MIKES);
+  await ready(popup);
+  await expect(popup.locator('.dive-popup-months')).toBeHidden();
+  await expect(conditionsOf(popup)).toBeHidden();
+  await expect(popup.locator('.dive-popup-rating__score')).toBeVisible();
+  await expect(rating).toHaveAccessibleName(/^DiveAtlas Rating: \d+, .* in December, All months$/);
+});
+
+test('a missing value leaves the line with its separator', async ({ page }) => {
+  await prepare(page);
+  await page.route('**/datasets/site-months/**', async route => {
+    const file = new URL(route.request().url()).pathname.split('/').pop();
+    const shard = JSON.parse(fs.readFileSync(path.join(__dirname, '../../datasets/site-months', file), 'utf8'));
+    // Waves are the last twelve of each site's values.
+    for (const values of Object.values(shard.sites)) values.fill(null, 36);
+    await route.fulfill({ json: shard });
+  });
+  const popup = await openSite(page, MIKES);
+  await ready(popup);
+  await expect(conditionsOf(popup)).toHaveText(/^[^·]+ °C · [^·]+ m clarity$/);
+});
+
+test('a site without a rating shows neither line, bar nor rail', async ({ page }) => {
+  await prepare(page);
+  await page.route('**/data/dive-experience-outlook/**', route => route.fulfill({ status: 404, body: '' }));
+  const popup = await openSite(page, MIKES);
+  await expect(popup.locator('.dive-popup-rating__value')).toHaveAttribute('data-status', 'unavailable', { timeout: 45_000 });
+  await expect(popup.locator('.dive-popup-months')).toBeHidden();
+  await expect(conditionsOf(popup)).toBeHidden();
+  expect(await popup.locator('button.dive-popup-rating').evaluate(element => getComputedStyle(element, '::before').content)).toBe('none');
+});
+
+test('a blue rail stands at the block\'s start without moving its text', async ({ page }) => {
+  await prepare(page);
+  const popup = await openSite(page, MIKES);
+  await ready(popup);
+  const rating = popup.locator('button.dive-popup-rating');
+  const rail = await rating.evaluate(element => {
+    const style = getComputedStyle(element, '::before');
+    return [style.width, style.backgroundColor, style.left, style.borderRadius];
+  });
+  expect(rail).toEqual(['3px', 'rgb(55, 104, 213)', '0px', '2px']);
+  const left = locator => locator.evaluate(element => element.getBoundingClientRect().left);
+  const edge = await left(popup.locator('.bio-popup-title'));
+  for (const part of ['.dive-popup-rating__label', '.dive-popup-rating__line', '.dive-popup-months']) {
+    expect(Math.abs(await left(popup.locator(part)) - edge), part).toBeLessThanOrEqual(1);
+  }
+  const room = await rating.evaluate(element => element.getBoundingClientRect().left
+    - element.closest('.leaflet-popup-content-wrapper').getBoundingClientRect().left);
+  expect(room).toBeGreaterThanOrEqual(3);
+});
+
+test('the block sits the same with and without species', async ({ page }) => {
+  await prepare(page);
+  const offset = async site => {
+    const popup = await openSite(page, site);
+    await ready(popup);
+    await expect(conditionsOf(popup)).toHaveText(/\S/);
+    return await top(popup.locator('.dive-popup-rating')) - await top(popup.locator('.dive-popup-facts'));
+  };
+  expect(Math.abs(await offset(MIKES) - await offset(NONE))).toBeLessThanOrEqual(1);
+  await expect(page.locator('.dive-site-popup .dive-popup-species')).toBeHidden();
+});
+
+test('the "Seen nearby" divider stays put while the photos scroll', async ({ page }) => {
+  await prepare(page);
+  const popup = await openSite(page, MIKES);
+  const heading = popup.locator('.dive-popup-species__heading');
+  const list = popup.locator('.dive-popup-species__list');
+  await expect(list).toBeVisible();
+  const at = () => heading.evaluate(element => element.getBoundingClientRect().left);
+  const before = await at();
+  await list.evaluate(element => { element.style.scrollSnapType = 'none'; element.scrollLeft = 100; });
+  await expect.poll(() => list.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+  expect(await at()).toBe(before);
+});
+
+for (const language of ['de', 'ru', 'zh', 'en']) {
+  test(`at 320px nothing in the rating block is cut off, ${language} @mobile-only`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await prepare(page, { language });
+    const popup = await openSite(page, MIKES);
+    await ready(popup);
+    await expect(conditionsOf(popup)).toHaveText(/\S/);
+    const clipped = await popup.locator('.dive-popup-rating, .dive-popup-rating__value, .dive-popup-rating__conditions, .dive-popup-more, .dive-popup-month')
+      .evaluateAll(elements => {
+        const sheet = elements[0].closest('.leaflet-popup-content').getBoundingClientRect();
+        return elements.filter(element => element.getBoundingClientRect().right > sheet.right + 1
+          || element.scrollWidth > element.clientWidth + 1 && element.clientWidth).map(element => element.className);
+      });
+    expect(clipped).toEqual([]);
+  });
+}
