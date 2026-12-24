@@ -728,6 +728,14 @@ test('"Details" is part of the header link and "All months" of the rating button
   const monthly = page.locator('.dive-conditions-popup');
   const link = monthly.getByRole('link', { name: 'Details: Mike’s Point' });
   await expect(link).toHaveText('Details');
+  // The popup's link blue, not the map library's.
+  expect(await link.evaluate(element => {
+    const probe = element.parentElement.appendChild(document.createElement('i'));
+    probe.style.color = 'var(--primary-hover)';
+    const expected = getComputedStyle(probe).color;
+    probe.remove();
+    return getComputedStyle(element).color === expected;
+  })).toBe(true);
   await expect(link).toHaveAttribute('href', /dive-site\.html\?id=/);
   // On the heading line, adding no row.
   const heights = await monthly.locator('.dive-conditions-popup-subtitle').evaluate(element => {
