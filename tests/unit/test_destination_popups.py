@@ -29,7 +29,10 @@ class DestinationPopupDataTest(unittest.TestCase):
                       popups.stale(popups.build(found=self.found, records=records)))
 
     def test_stored_facts_are_the_published_catalogs_with_the_maps_depths(self):
-        catalog = json.loads((ROOT / "data/dive-site-catalog/v1/all.json").read_text(encoding="utf-8"))
+        # The published catalog is generated, not committed: build it as the build does.
+        with tempfile.TemporaryDirectory() as folder:
+            slim.write(Path(folder), ROOT)
+            catalog = json.loads((Path(folder) / slim.AREAS_DIR / "all.json").read_text(encoding="utf-8"))
         rows = {row[12]: row for area in catalog["areas"].values() for _, row in slim.unpack_area(area)}
         overrides = {}
         for path in popups.DEPTH_OVERRIDES:
