@@ -1,4 +1,7 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const { test, expect } = require('@playwright/test');
+const { mockR2Images } = require('./photo-assets.cjs');
 
 // Destination name labels on the map (js/destination-labels.js), at every zoom while dive sites are shown.
 // A view with several destinations (the Caribbean).
@@ -600,7 +603,7 @@ for (const language of ['en', 'de', 'zh', 'ru']) {
       const { rows } = await openList(page, true);
       const clipped = () => card(page).locator('.destination-popup').evaluate(element => {
         const sheet = element.closest('.leaflet-popup-content').getBoundingClientRect();
-        return [...element.querySelectorAll('.bio-popup-title, .destination-popup-row__meta, .destination-popup-back, .dive-popup-location, .dive-popup-more')]
+        return [...element.querySelectorAll('.bio-popup-title, .destination-popup-row[data-destination-key] .destination-popup-row__meta, .destination-popup-back, .dive-popup-location, .dive-popup-more')]
           .filter(part => part.getBoundingClientRect().right > sheet.right + 1 || part.scrollWidth > part.clientWidth + 1 && part.clientWidth)
           .map(part => part.className);
       });
@@ -668,4 +671,186 @@ test('while the welcome card shows, a clicked label\'s popup does not cover it',
     const b = document.getElementById('mapWelcome').getBoundingClientRect();
     return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
   })).toBe(false);
+});
+
+// ----- Three of the destination's sites as rows, and all of them on the map -----
+const RAJA = '/?__diveatlas_test=1&lat=-0.9&lng=130.6&z=7';
+const DATA = '**/datasets/destination-popups/**';
+async function openRaja(page, { viewport } = {}) {
+  if (viewport) await page.setViewportSize(viewport);
+  await openMap(page, RAJA.slice(RAJA.indexOf('&')));
+  const label = page.locator('.destination-map-label__text').filter({ hasText: 'Raja Ampat' }).first();
+  await expect(label).toBeVisible({ timeout: 45_000 });
+  await label.click();
+  await expect(card(page).locator('.destination-popup')).toBeVisible();
+  return card(page);
+}
+const siteRows = popup => popup.locator('a.destination-popup-site');
+const showAll = popup => popup.locator('button.destination-popup-all');
+
+test('the popup lists three sites with their facts, the way to all of them, species and credits', async ({ page }) => {
+  const popup = await openRaja(page);
+  await expect(popup.locator('.destination-popup-sites .dive-popup-species__heading span').first()).toHaveText('Dive sites');
+  await expect(siteRows(popup).locator('.destination-popup-row__name')).toHaveText(['Cape Kri', 'Blue Magic', 'Arborek Jetty']);
+  await expect(siteRows(popup).first().locator('.destination-popup-row__meta')).toHaveText(/\d+ m · /);
+  await expect(siteRows(popup).first()).toHaveAttribute('href', /^\/dive-sites\/[a-z0-9-]*cape-kri[a-z0-9-]*\/$/);
+  await expect(siteRows(popup).first()).toHaveAttribute('title', 'Cape Kri');
+  await expect(showAll(popup)).toHaveText(/^Show all \d+ on map/);
+  await expect(popup.locator('.dive-popup-best')).toHaveText(/^Best /);
+  await expect(popup.locator('.dive-popup-photo-frame, .dive-popup-rating')).toHaveCount(0);
+  await expect(popup.locator('.destination-popup-sites + .dive-popup-species .dive-popup-species__link').first()).toBeVisible();
+  await expect(popup.locator('.dive-popup-sources')).toHaveCount(1);
+  for (const credited of ['GBIF.org']) await expect(popup.locator('.dive-popup-sources__tooltip')).toContainText(credited);
+  for (const row of await siteRows(popup).all()) expect((await row.boundingBox()).height).toBeGreaterThanOrEqual(56);
+});
+
+test('a site row opens that site on the map', async ({ page }) => {
+  const popup = await openRaja(page);
+  await siteRows(popup).filter({ hasText: 'Blue Magic' }).click();
+  await expect(page.locator('.dive-site-popup .dive-popup-title-link')).toHaveText('Blue Magic', { timeout: 30_000 });
+  await expect(page.locator('.destination-popup')).toHaveCount(0);
+  expect(new URL(page.url()).pathname).toBe('/');
+});
+
+test('a modified click on a site row opens its page @desktop-only', async ({ page, context }) => {
+  const popup = await openRaja(page);
+  const opened = context.waitForEvent('page');
+  await siteRows(popup).filter({ hasText: 'Blue Magic' }).click({ modifiers: ['ControlOrMeta'] });
+  const tab = await opened;
+  await expect(tab).toHaveURL(/\/dive-sites\/blue-magic\/$/);
+  await tab.close();
+  await expect(card(page).locator('.destination-popup')).toBeVisible();
+});
+
+test('"Show all" closes the popup and fits the map to the destination\'s sites', async ({ page }) => {
+  const popup = await openRaja(page);
+  const data = JSON.parse(fs.readFileSync(path.join(__dirname, '../../datasets/destination-popups/indonesia--raja-ampat.json'), 'utf8'));
+  await showAll(popup).click();
+  await expect(card(page)).toBeHidden();
+  const [south, west, north, east] = data.bounds;
+  expect(await page.evaluate(([s, w, n, e]) => window.__DIVEATLAS_TEST__.map.getBounds().contains([[s, w], [n, e]]), [south, west, north, east])).toBe(true);
+});
+
+test('rows keep their room while the file is on its way', async ({ page }) => {
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  await page.route(DATA, async route => { await held; await route.fallback(); });
+  const popup = await openRaja(page);
+  await expect(popup.locator('.destination-popup[aria-busy="true"] .destination-popup-row')).toHaveCount(3);
+  await expect(showAll(popup)).toBeDisabled();
+  const height = () => popup.locator('.destination-popup-sites').evaluate(element => element.getBoundingClientRect().height);
+  const before = await height();
+  release();
+  await expect(siteRows(popup)).toHaveCount(3);
+  expect(Math.abs(await height() - before)).toBeLessThanOrEqual(3);
+});
+
+test('without its file the popup is the name and best months', async ({ page }) => {
+  await page.route(DATA, route => route.fulfill({ status: 404, body: '' }));
+  const popup = await openRaja(page);
+  await expect(popup.locator('.dive-popup-best')).toHaveText(/^Best /);
+  await expect(popup.locator('.destination-popup-sites')).toHaveCount(0);
+  await expect(popup.locator('.dive-popup-location .dive-popup-more')).toHaveText('Details');
+});
+
+test('a destination whose sites are all listed has no way to "all"; a site without a picture aligns left', async ({ page }) => {
+  await page.route(DATA, async route => {
+    const file = new URL(route.request().url()).pathname.split('/').pop();
+    const data = JSON.parse(fs.readFileSync(path.join(__dirname, '../../datasets/destination-popups', file), 'utf8'));
+    delete data.sites[0].thumb;
+    await route.fulfill({ json: data });
+  });
+  await page.route('**/regions/destination-index.json*', async route => {
+    const index = JSON.parse(fs.readFileSync(path.join(__dirname, '../../regions/destination-index.json'), 'utf8'));
+    for (const entry of Object.values(index.destinations)) if (entry.p === 'indonesia/raja-ampat') entry.s = 3;
+    await route.fulfill({ json: index });
+  });
+  const popup = await openRaja(page);
+  await expect(siteRows(popup)).toHaveCount(3);
+  await expect(showAll(popup)).toHaveCount(0);
+  await expect(siteRows(popup).first().locator('img')).toHaveCount(0);
+});
+
+test('rows drawn before the map has its site records gain their facts', async ({ page }) => {
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  await page.route('**/data/dive-site-catalog/v1/all.json*', async route => { await held; await route.fallback(); });
+  const popup = await openRaja(page);
+  await expect(siteRows(popup)).toHaveCount(3);
+  await expect(popup.locator('.destination-popup-site .destination-popup-row__meta')).toHaveCount(0);
+  release();
+  await expect(siteRows(popup).first().locator('.destination-popup-row__meta')).toHaveText(/\d+ m · /);
+});
+
+test('rows take a translated name when it arrives, and keep the keyboard\'s place', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('global-coral-map-lang', 'ja'));
+  await openMap(page, RAJA.slice(RAJA.indexOf('&')));
+  const label = page.locator('.destination-map-label__text[href="/regions/indonesia/raja-ampat/"]').first();
+  await expect(label).toBeVisible({ timeout: 45_000 });
+  await label.click();
+  const row = siteRows(card(page)).nth(2);
+  await expect(row.locator('.destination-popup-row__name')).toBeVisible();
+  await row.focus();
+  await row.evaluate(element => {
+    const names = window.DIVE_SITE_NAME_TRANSLATIONS;
+    (names.verifiedBySiteId ||= {})[element.dataset.siteId] = { ja: { name: '届いた名前' } };
+    window.dispatchEvent(new CustomEvent('diveatlas:site-names-ready', { detail: { language: 'ja' } }));
+  });
+  await expect(row.locator('.destination-popup-row__name')).toHaveText('届いた名前');
+  await expect(row).toHaveAttribute('title', '届いた名前');
+  await expect(row).toBeFocused();
+});
+
+// js/dive-site-reviewed-thumbnails.js swaps the reviewed photo into preview cards that link
+// to a dive site. The popup's rows link to sites too, but keep their own small thumbnail.
+test('reviewed-photo previews leave the popup rows and the site popup opened from them alone', async ({ page }) => {
+  await mockR2Images(page);
+  const fullPhotos = [];
+  page.on('request', request => { if (request.url().includes('/site-photos/')) fullPhotos.push(request.url()); });
+  const popup = await openRaja(page);
+  await expect(siteRows(popup)).toHaveCount(3);
+  await page.waitForFunction(() => window.DiveAtlasReviewedPhotos, null, { timeout: 30_000 });
+  // The rows' sites do have reviewed photos, so there is something to swap in.
+  const reviewed = await popup.locator('a.destination-popup-site').evaluateAll(async links =>
+    (await Promise.all(links.map(link => window.DiveAtlasReviewedPhotos.loadLink(link.href)))).map(photo => photo?.src || null));
+  expect(reviewed.filter(Boolean).length).toBeGreaterThan(0);
+  // Time for the script to fetch and decode, had it taken the rows.
+  await page.waitForTimeout(1500);
+  expect(fullPhotos).toEqual([]);
+  for (const row of await siteRows(popup).all()) {
+    await expect(row.locator('img')).toHaveAttribute('src', /^\/assets\/destination-thumbs\//);
+    await expect(row).toHaveAttribute('title', await row.locator('.destination-popup-row__name').innerText());
+  }
+  // It is running: an ordinary preview card for the same site does get the photo.
+  const href = await siteRows(popup).nth(reviewed.findIndex(Boolean)).getAttribute('href');
+  await page.evaluate(href => {
+    const link = Object.assign(document.createElement('a'), { id: 'preview-probe', href });
+    link.append(document.createElement('img'));
+    document.body.append(link);
+  }, href);
+  await expect(page.locator('#preview-probe img[data-reviewed-thumbnail]')).toHaveCount(1);
+  await page.locator('#preview-probe').evaluate(link => link.remove());
+  await siteRows(popup).first().click();
+  const site = page.locator('.dive-site-popup');
+  await expect(site.locator('.dive-popup-title-link')).toContainText('Cape Kri', { timeout: 30_000 });
+  await expect(site.locator('a[href*="/dive-sites/"] img[data-reviewed-thumbnail]')).toHaveCount(0);
+});
+
+test('pointing at a list row fetches its file @desktop-only', async ({ page }) => {
+  const requests = [];
+  page.on('request', request => { if (request.url().includes('/destination-popups/')) requests.push(request.url()); });
+  const { rows } = await openList(page, false);
+  expect(requests).toEqual([]);
+  await rows.nth(1).hover();
+  await expect.poll(() => requests.length).toBe(1);
+  expect(requests[0]).toMatch(/\.json\?v=[0-9a-f]{16}$/);
+});
+
+test('both blocks fit a 1280 by 720 window @desktop-only', async ({ page }) => {
+  const popup = await openRaja(page, { viewport: { width: 1280, height: 720 } });
+  await expect(popup.locator('.dive-popup-species img').first()).toBeVisible();
+  await cardSettled(page);
+  const box = await popup.locator('.leaflet-popup-content-wrapper').boundingBox();
+  expect(box.y).toBeGreaterThanOrEqual(42);
+  expect(box.y + box.height).toBeLessThanOrEqual(720);
 });

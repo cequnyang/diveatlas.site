@@ -576,7 +576,7 @@ test('the destination popup shows its species as photos', async ({ page }) => {
   await expect(popup.locator('.dive-popup-species__peak')).toHaveCount(0);
   await expect(popup.locator('.dive-popup-location .dive-popup-more')).toHaveText('Details');
   await expect(popup.locator('.dive-popup-best')).toHaveText(/^Best /);
-  await expect(popup.locator('.dive-popup-head + .dive-popup-species')).toHaveCount(1);
+  await expect(popup.locator('.destination-popup-sites + .dive-popup-species')).toHaveCount(1);
   await expect(popup.locator('.dive-popup-property')).toHaveCount(0);
 });
 
