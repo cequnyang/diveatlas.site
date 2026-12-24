@@ -3,8 +3,9 @@
 // (/regions/<p>/). Where they are too dense, a label gathers its unplaced
 // neighbours as "+N". Hovering or focusing a label outlines the area the
 // destination covers; clicking or tapping it opens a map popup (a bottom sheet
-// on phones) with the destination, or the list of gathered ones. The popup
-// holds the link to the guide; the label's own href serves modified clicks.
+// on phones) with the destination, or the list of gathered ones. A row of that
+// list opens its destination's popup in the list's place, with a way back. The
+// popup holds the link to the guide; the label's own href serves modified clicks.
 // js/map-app.js imports this file, and it fetches the destination index, lazily
 // once the dive-site layer is on, at an idle moment after the first map data.
 (function (root) {
@@ -471,7 +472,8 @@
       outline = L.circleMarker([item.lat, item.lng], { ...style, radius: MIN_AREA_PX / 2 }).addTo(map);
     }
     // The destination's own popup, in the dive-site popup's structure and classes.
-    function detailMarkup(item) {
+    // Opened from a list, it has the way back above the name.
+    function detailMarkup(item, listTitle = '') {
       const language = lang();
       const copy = destinations.text(language);
       const esc = destinations.escapeHtml;
@@ -480,37 +482,51 @@
       const meta = [countryName(entry, language), count(copy.count, entry.s, language)].filter(Boolean).join(' · ');
       const header = root.DiveAtlasPopupHeader;
       const best = entry.m ? destinations.bestLine(entry, { lang: language, short: header.bestText(destinations.monthRanges(entry.m, language), language) }) : '';
-      return `<div class="bio-popup destination-popup">`
-        + `<div class="bio-popup-title"><a class="dive-popup-detail-link dive-popup-title-link" href="${href}" data-ui-action="destination_from_label">${header.titleMarkup(item.name)}</a></div>`
-        + `<div class="dive-popup-location">${esc(meta)}</div>`
+      const back = listTitle
+        ? `<button type="button" class="destination-popup-back" aria-label="${esc(copy.back.replace('{title}', listTitle))}">`
+          + `<i class="dive-popup-chevron" aria-hidden="true"></i>${esc(listTitle)}</button>`
+        : '';
+      // The name's link covers the head; "Details" says so at the end of the meta line.
+      return `<div class="bio-popup destination-popup">${back}<div class="dive-popup-head">`
+        + `<div class="bio-popup-title"><a class="dive-popup-detail-link dive-popup-title-link" href="${href}" data-ui-action="destination_from_label">${esc(item.name)}</a></div>`
+        + `<div class="dive-popup-location dive-popup-location--more"><span>${esc(meta)}</span>`
+        + `<span class="dive-popup-more" aria-hidden="true">${header.moreMarkup(header.moreText(language).details)}</span></div>`
         + best
+        + `</div>`
         + (entry.sp?.length ? `<div class="dive-popup-species" hidden></div>` : '')
         + `</div>`;
     }
+    const rowsOf = preview => [preview.item, ...preview.group];
+    const listTitle = preview => count(destinations.text(lang()).places, rowsOf(preview).length, lang());
     // A label that gathers others: its own destination first, then the gathered ones.
-    function listMarkup(rows, selected, touch) {
+    // A country they all share stands once, beside the title.
+    function listMarkup(preview) {
       const language = lang();
       const copy = destinations.text(language);
       const esc = destinations.escapeHtml;
-      const items = rows.map(row => {
-        const href = `/regions/${esc(row.entry.p)}/`;
-        const meta = [countryName(row.entry, language), count(copy.count, row.entry.s, language)].filter(Boolean).join(' · ');
-        const isSelected = row.id === selected;
-        // On touch, a row's first tap only selects it: it carries no analytics action until then.
-        const action = !touch || isSelected ? ' data-ui-action="destination_from_label"' : '';
-        return `<li class="destination-popup-row${isSelected ? ' is-selected' : ''}" data-destination-key="${esc(row.id)}">`
-          + `<a class="destination-popup-row__link" href="${href}"${action} aria-label="${esc(copy.open.replace('{name}', row.name))}">`
+      const header = root.DiveAtlasPopupHeader;
+      const rows = rowsOf(preview);
+      const countries = rows.map(row => countryName(row.entry, language));
+      const shared = countries.every(country => country === countries[0]) ? countries[0] : '';
+      const items = rows.map((row, index) => {
+        const meta = [shared ? '' : countries[index], count(copy.count, row.entry.s, language),
+          row.entry.m ? header.bestText(destinations.monthRanges(row.entry.m, language), language) : ''].filter(Boolean).join(' · ');
+        return `<li class="destination-popup-row" data-destination-key="${esc(row.id)}">`
+          + `<a class="destination-popup-row__link" href="/regions/${esc(row.entry.p)}/" aria-haspopup="dialog">`
           + `<span class="destination-popup-row__text"><span class="destination-popup-row__name">${esc(row.name)}</span>`
-          + `<span class="destination-popup-row__meta">${esc(meta)}</span></span></a>`
-          + `</li>`;
+          + `<span class="destination-popup-row__meta">${esc(meta)}</span></span>`
+          + `<i class="dive-popup-chevron" aria-hidden="true"></i></a></li>`;
       }).join('');
       return `<div class="bio-popup destination-popup destination-popup--list">`
-        + `<div class="bio-popup-title">${esc(count(copy.places, rows.length, language))}</div>`
+        + `<div class="bio-popup-title">${esc(listTitle(preview))}`
+        + (shared ? `<span class="destination-popup-country"> · ${esc(shared)}</span>` : '') + `</div>`
         + `<ul class="destination-popup-list">${items}</ul></div>`;
     }
-    const rowsOf = preview => [preview.item, ...preview.group];
+    const openedRow = preview => rowsOf(preview).find(row => row.id === preview.opened);
     function popupContent(preview) {
-      return preview.group.length ? listMarkup(rowsOf(preview), preview.selected, preview.touch) : detailMarkup(preview.item);
+      if (!preview.group.length) return detailMarkup(preview.item);
+      const row = openedRow(preview);
+      return row ? detailMarkup(row, listTitle(preview)) : listMarkup(preview);
     }
     function ensurePopup() {
       if (popup) return popup;
@@ -531,27 +547,80 @@
       const element = popup?.getElement();
       if (!element || element._diveAtlasDestinationBound) return;
       element._diveAtlasDestinationBound = true;
-      // Hovering a list row (or focusing it) outlines that destination instead.
+      // Pointing at or focusing a list row outlines that destination; leaving it, the label's own.
+      const rowOf = target => target instanceof root.Element ? target.closest('.destination-popup-row') : null;
       element.addEventListener('pointerover', event => {
-        if (event.pointerType === 'touch') return;
-        const row = event.target instanceof root.Element ? event.target.closest('.destination-popup-row') : null;
-        if (row) selectRow(row.dataset.destinationKey);
+        if (event.pointerType !== 'touch') selectRow(rowOf(event.target)?.dataset.destinationKey || focusedRow());
       });
+      element.addEventListener('pointerleave', () => selectRow(focusedRow()));
       element.addEventListener('focusin', event => {
-        // Keyboard focus only: a tap focuses the link too, and must stay a first tap.
-        if (!event.target.matches?.(':focus-visible')) return;
-        const row = event.target.closest?.('.destination-popup-row');
-        if (row) selectRow(row.dataset.destinationKey);
+        if (event.target.matches?.(':focus-visible')) selectRow(rowOf(event.target)?.dataset.destinationKey);
       });
-      // On touch, the first tap on a row selects it; a second tap, or its guide link, opens the guide.
+      element.addEventListener('focusout', event => { if (rowOf(event.target)) selectRow(); });
       element.addEventListener('click', event => {
-        const link = event.target instanceof root.Element ? event.target.closest('.destination-popup-row__link') : null;
-        if (!link || !active?.touch) return;
-        const key = link.closest('.destination-popup-row').dataset.destinationKey;
-        if (key === active.selected) return;
+        const target = event.target instanceof root.Element ? event.target : null;
+        const link = target?.closest('.destination-popup-row__link');
+        const back = target?.closest('.destination-popup-back');
+        if (!link && !back) return;
+        // A modified click is the browser's: the guide in a new tab or window.
+        if (link && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) { trackGuide(); return; }
         event.preventDefault();
-        selectRow(key);
+        event.stopPropagation();
+        if (link) openRow(link.closest('.destination-popup-row').dataset.destinationKey);
+        else closeRow();
       });
+      element.addEventListener('auxclick', event => {
+        if (event.button === 1 && event.target.closest?.('.destination-popup-row__link')) trackGuide();
+      });
+    }
+    function focusedRow() {
+      const row = root.document.activeElement?.closest?.('.destination-popup-row');
+      return row?.querySelector(':focus-visible') ? row.dataset.destinationKey : undefined;
+    }
+    function trackPreview(id, touch) {
+      if (previewed.has(id)) return;
+      previewed.add(id);
+      root.DiveAtlasAnalytics?.track('ui_action', { kind: 'destination_label_preview', surface: touch ? 'touch' : 'click' });
+    }
+    // The same popup at the same point, showing one of the list's destinations or the list again.
+    function redraw() {
+      popup.setContent(popupContent(active));
+      pointed = focused = null;
+      active.selected = active.key;
+      refreshOutline();
+      mountSpecies(active);
+      settle();
+    }
+    function openRow(key) {
+      if (!active) return;
+      active.scroll = popup.getElement()?.querySelector('.destination-popup-list')?.scrollTop || 0;
+      active.opened = key;
+      redraw();
+      popup.getElement()?.querySelector('.destination-popup .dive-popup-title-link')?.focus({ preventScroll: true });
+      trackPreview(key, active.touch);
+    }
+    function closeRow() {
+      if (!active) return;
+      const left = active.opened;
+      active.opened = null;
+      redraw();
+      const element = popup.getElement();
+      const list = element?.querySelector('.destination-popup-list');
+      if (list) list.scrollTop = active.scroll;
+      [...(element?.querySelectorAll('.destination-popup-row') || [])].find(row => row.dataset.destinationKey === left)
+        ?.querySelector('a').focus({ preventScroll: true });
+    }
+    // No zoom, and no more map movement than keeps the whole card in view.
+    function keepInView() {
+      const element = popup?.getElement();
+      if (!element || !active || element.classList.contains('diveatlas-mobile-sheet')) return;
+      const over = map.getContainer().getBoundingClientRect().top + CHROME_GAP - element.getBoundingClientRect().top;
+      if (over > 0) map.panBy([0, -Math.ceil(over)]);
+    }
+    // Managed placement may still pan the map: place the card against the chrome now and again shortly.
+    function settle() {
+      root.requestAnimationFrame?.(clearChrome);
+      setTimeout(() => { keepInView(); clearChrome(); }, 450);
     }
     // Desktop: the card keeps CHROME_GAP clear of the floating chrome (header, layers panel,
     // legend, controls). It is moved the shortest way, horizontally or vertically, to a place
@@ -582,27 +651,14 @@
       }
       if (best && (best.dx || best.dy)) element.style.translate = `${best.dx}px ${best.dy}px`;
     }
+    // Which row's destination is outlined; without one, the label's own.
     function selectRow(key) {
-      if (!active || !active.group.length || key === active.selected) return;
-      if (!rowsOf(active).some(candidate => candidate.id === key)) return;
-      active.selected = key;
+      if (!active || !active.group.length || active.opened) return;
+      const selected = rowsOf(active).some(candidate => candidate.id === key) ? key : active.key;
+      if (selected === active.selected) return;
+      active.selected = selected;
       pointed = focused = null;
       refreshOutline();
-      applySelection();
-    }
-    function applySelection() {
-      const element = popup?.getElement();
-      if (!element || !active) return;
-      for (const row of element.querySelectorAll('.destination-popup-row')) {
-        const selected = row.dataset.destinationKey === active.selected;
-        row.classList.toggle('is-selected', selected);
-        const link = row.querySelector('.destination-popup-row__link');
-        if (selected || !active.touch) link?.setAttribute('data-ui-action', 'destination_from_label');
-        else link?.removeAttribute('data-ui-action');
-      }
-      // Managed placement may set the content again: keep the selection in it.
-      const content = element.querySelector('.leaflet-popup-content');
-      if (content) popup._content = content.innerHTML;
     }
     function markActive() {
       const keys = [active?.key, pointed?.id, focused?.id];
@@ -611,7 +667,7 @@
       }
     }
     function refreshOutline() {
-      const item = pointed || focused || linked || (active && rowsOf(active).find(row => row.id === active.selected));
+      const item = pointed || focused || linked || (active && (openedRow(active) || rowsOf(active).find(row => row.id === active.selected)));
       if (item) drawOutline(item);
       else clearOutline();
       markActive();
@@ -630,7 +686,7 @@
     function showPopup(item, group, touch) {
       // The same label again leaves its popup as it is, as a dive-site marker does.
       if (active?.key === item.id && popup && map.hasLayer(popup)) return;
-      const preview = { key: item.id, item, group, touch, selected: item.id, language: lang() };
+      const preview = { key: item.id, item, group, touch, selected: item.id, opened: null, scroll: 0, language: lang() };
       const target = ensurePopup();
       target.setContent(popupContent(preview));
       const latlng = L.latLng(item.lat, item.lng);
@@ -642,23 +698,19 @@
       refreshOutline();
       bindPopupElement();
       mountSpecies(preview);
-      // Managed placement may still pan the map: place the card against the chrome now and again shortly.
-      root.requestAnimationFrame?.(clearChrome);
-      setTimeout(clearChrome, 450);
-      if (!previewed.has(item.id)) {
-        previewed.add(item.id);
-        root.DiveAtlasAnalytics?.track('ui_action', { kind: 'destination_label_preview', surface: touch ? 'touch' : 'click' });
-      }
+      settle();
+      trackPreview(item.id, touch);
     }
     // The destination's species as the same photo block a dive site has, without a month line.
     function mountSpecies(preview) {
       const species = root.DiveAtlasPopupSpecies;
-      const slugs = preview.group.length ? null : preview.item.entry.sp;
+      const shownRow = preview.group.length ? openedRow(preview) : preview.item;
+      const slugs = shownRow?.entry.sp;
       if (!species) return;
       if (!slugs?.length) { popup._diveAtlasSpecies = null; return; }
       const language = lang();
       species.mount(popup, {
-        key: `${preview.key}|${language}`,
+        key: `${shownRow.id}|${language}`,
         peek: () => species.peekSlugs(slugs),
         load: () => species.loadSlugs(slugs),
         lang: language,

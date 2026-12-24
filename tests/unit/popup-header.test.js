@@ -16,13 +16,6 @@ test('neighbouring levels join as a range, others are listed', () => {
   assert.equal(header.levels('', label, ', '), '');
 });
 
-test('the name keeps its chevron on the line of its last word, and is escaped', () => {
-  assert.equal(header.titleMarkup('Mike Point'),
-    'Mike <span class="dive-popup-title-end">Point<i class="dive-popup-chevron" aria-hidden="true"></i></span>');
-  assert.match(header.titleMarkup('<b> x'), /&lt;b&gt; <span/);
-  assert.match(header.titleMarkup('蓝洞潜水点'), /蓝洞潜<span class="dive-popup-title-end">水点</);
-});
-
 test('every page language has the rating and best-months wording', () => {
   for (const lang of LANGUAGES) {
     assert.match(header.ratingText('L', 12, lang), /L/, lang);

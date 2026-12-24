@@ -1,4 +1,4 @@
-// The map popup's text: the name with its chevron, the facts sentence, the rating
+// The map popup's text: the facts sentence, the rating
 // wording, and the one-sentence description some sites have
 // (datasets/site-descriptions/, built by tools/build_site_descriptions.py).
 // A description file is requested only when a popup opens.
@@ -96,16 +96,6 @@
   // Blue words that say where they lead, then the chevron for "open".
   const moreMarkup = label => `${escapeHtml(label)}<i class="dive-popup-chevron" aria-hidden="true"></i>`;
 
-  // The name with the project chevron kept on the same line as its last word (or
-  // last two characters, for names without spaces).
-  function titleMarkup(name) {
-    const space = name.lastIndexOf(' ');
-    const characters = Array.from(name);
-    const cut = space >= 0 && name.length - space <= 21 ? space + 1 : characters.slice(0, -2).join('').length;
-    return `${escapeHtml(name.slice(0, cut))}<span class="dive-popup-title-end">${escapeHtml(name.slice(cut))}`
-      + '<i class="dive-popup-chevron" aria-hidden="true"></i></span>';
-  }
-
   // Neighbouring levels of the source's scale read as a range, others as a list.
   // SSI has no Intermediate, so there Beginner and Advanced are neighbours.
   function levels(raw, label, separator = ', ') {
@@ -198,7 +188,7 @@
     }
   }
 
-  const api = { text, conditionsText, moreText, moreMarkup, titleMarkup, levels, list, listSeparator, ratingText, bestText, unavailableText, peekDescription, loadDescription, mountDescription };
+  const api = { text, conditionsText, moreText, moreMarkup, levels, list, listSeparator, ratingText, bestText, unavailableText, peekDescription, loadDescription, mountDescription };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.DiveAtlasPopupHeader = api;
 })(typeof window === 'object' ? window : globalThis);
