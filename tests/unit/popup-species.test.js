@@ -11,10 +11,17 @@ const index = read('index.json');
 const mikes = '7acd8a36-75a2-46d8-82ec-74a0144001ec';
 const items = () => popup.items(index, read('7a.json').sites[mikes]);
 
-test('a site shows its own records, four at most, in their order', () => {
-  assert.deepEqual(items().map(item => item.slug),
+test('a site shows all of its own records, those in a busiest month first', () => {
+  assert.deepEqual(popup.shown(items(), 12).map(item => item.slug),
+    ['peacock-mantis-shrimp', 'humphead-wrasse', 'whitetip-reef-shark', 'bluespotted-ribbontail-ray']);
+  assert.deepEqual(popup.shown(items(), 6).map(item => item.slug),
     ['humphead-wrasse', 'peacock-mantis-shrimp', 'whitetip-reef-shark', 'bluespotted-ribbontail-ray']);
-  assert.equal(popup.items(index, Object.keys(index.species).slice(0, 7).map(slug => [slug, 1])).length, 4);
+  const six = popup.items(index, Object.keys(index.species).slice(0, 6).map(slug => [slug, 1]));
+  const html = popup.markup(six, { lang: 'de', month: 1 });
+  assert.equal((html.match(/<img src=/g) || []).length, 4);
+  assert.equal((html.match(/<img data-src=/g) || []).length, 2);
+  assert.match(html, /aria-label="Vorherige Arten"/);
+  assert.doesNotMatch(popup.markup(six.slice(0, 3), { lang: 'en', month: 1 }), /__arrow|--scroll/);
   assert.deepEqual(popup.items(index, [['not-a-species', 1]]), []);
 });
 
@@ -37,7 +44,7 @@ test('names follow the page language with English as fallback, and the month lin
 
 test('thumbnails are the smallest standard width that covers the box at 2x', () => {
   const src = 'https://thumb.wikimedia.org/thumb/a/500px-A.jpg';
-  assert.match(popup.thumbnail({ src, width: 500, height: 500 }, 58), /\/120px-/);
+  assert.match(popup.thumbnail({ src, width: 500, height: 500 }, 58), /\/250px-/);
   assert.match(popup.thumbnail({ src, width: 500, height: 333 }, 64), /\/250px-/);
   assert.match(popup.thumbnail({ src, width: 500, height: 150 }, 64), /\/500px-/);
   assert.equal(popup.thumbnail({ src: 'https://example.org/a.jpg' }, 64), 'https://example.org/a.jpg');

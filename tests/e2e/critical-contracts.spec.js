@@ -57,7 +57,9 @@ test.beforeEach(async ({ page }, testInfo) => {
 async function stabilizeDiveRatingScreenshot(page, { minimumPopupHeight = 0 } = {}) {
   await page.addStyleTag({
     content: [
-      '.dive-popup-rating__value { width:120px !important; min-width:120px !important; visibility:hidden !important; }',
+      // The score and its words change with the month.
+      '.dive-popup-rating__score { width:32px !important; visibility:hidden !important; }',
+      '.dive-popup-rating__words { width:120px !important; min-width:120px !important; visibility:hidden !important; }',
       minimumPopupHeight ? `.leaflet-popup.dive-site-popup { min-height:${minimumPopupHeight}px !important; }` : ''
     ].join('\n')
   });
@@ -584,7 +586,8 @@ test('individual Dive site opens its details popup', async ({ page }) => {
   const ratingValue = page.locator('.dive-popup-rating__value');
   const currentMonth = await page.evaluate(() => new Intl.DateTimeFormat('en', { month:'short' }).format(new Date()));
   await expect(ratingValue).toContainText(currentMonth);
-  await expect(ratingValue).toContainText(/\d+ · (Challenging|Fair|Good|Excellent)/);
+  await expect(ratingValue).toContainText(/^(Challenging|Fair|Good|Excellent) in /);
+  await expect(page.locator('.dive-popup-rating__score')).toHaveText(/^\d+$/);
   await expect(ratingValue).not.toContainText('nearby estimate');
   await expectMapViewUnchanged(page, before, after);
 });

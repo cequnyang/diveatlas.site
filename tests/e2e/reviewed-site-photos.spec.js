@@ -162,11 +162,8 @@ test('map popup and enlarged preview use the assigned photo with context and lin
    await expect(credit.getByRole('link',{name:p.licence,exact:true})).toHaveAttribute('href',p.licence_url);
   }).toPass({timeout:15000});
   await page.keyboard.press('Escape');
-  await popup.locator('.dive-popup-photo-trigger').click();await expect(page.locator('.dive-photo-preview[open]')).toBeVisible();await expect(page.locator('.dive-photo-preview__image')).toHaveAttribute('src',displayURL(p.hero));
-  const previewCredit=page.locator('.dive-photo-preview__credit');
-  await expect(previewCredit.getByRole('link',{name:'Source',exact:true})).toHaveAttribute('href',p.source_page);
-  await expect(previewCredit.getByRole('link',{name:p.licence,exact:true})).toHaveAttribute('href',p.licence_url);
-  await page.locator('.dive-photo-preview__close').click();await expect(page.locator('.dive-photo-preview')).not.toBeVisible();
+  // The popup's photo is part of the link to the detail page, which has the enlarged view.
+  await expect(popup.locator('.dive-popup-photo-trigger')).toHaveCount(0);
  }
 });
 
@@ -278,24 +275,6 @@ test('additional preview options preserve the hero and change linked credits on 
  await breadcrumb.evaluate(a=>a.addEventListener('click',event=>event.preventDefault(),{once:true}));
  await breadcrumb.click();
  await expect(dialog).not.toBeVisible();
-});
-
-test('map photo preview includes the same additional options with individual source links',async({page})=>{
- const p=photos.find(entry=>entry.additional_photos?.length);
- await openMap(page,{localStorage:{'global-coral-map-lang':'en'}});
- await mockR2Images(page);
- await page.waitForFunction(()=>Boolean(window.DiveAtlasReviewedPhotos));
- await setMapView(page,-5.7,131,14);
- await page.evaluate(p=>window.__DIVEATLAS_TEST__.addDiveSite(-5.7,131,p.site_id,{withFallbackPhoto:true}).openPopup(),p);
- const popup=page.locator('.leaflet-popup.dive-site-popup--with-photo');
- await expect(popup.locator('.dive-popup-photo')).toHaveAttribute('src',displayURL(p.hero));
- await popup.locator('.dive-popup-photo-trigger').click();
- const dialog=page.locator('.dive-photo-preview[open]');
- await expect(dialog.locator('.dive-photo-preview__thumbnail')).toHaveCount(p.additional_photos.length+1);
- await dialog.locator('.dive-photo-preview__thumbnail').nth(1).click();
- await expect(dialog.locator('.dive-photo-preview__image')).toHaveAttribute('src',displayURL(p.additional_photos[0].src));
- await expect.poll(()=>dialog.locator('.dive-photo-preview__image').evaluate(image=>image.complete&&image.naturalWidth>0)).toBe(true);
- await expect(dialog.locator('.dive-photo-preview__credit a[href="'+p.additional_photos[0].source_page+'"]')).toHaveCount(1);
 });
 
 test('small real photos remain eligible and retain exact collection credit when selected',async({page})=>{

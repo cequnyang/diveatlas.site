@@ -6,9 +6,11 @@
   'use strict';
   const DATA_ROOT = '/datasets/site-species/';
   const DATA_VERSION = '?v=3';
-  const SHOWN = 4;
+  // Three fit; with more the row swipes. EAGER counts those and the one peeking in.
+  const FIT = 3;
+  const EAGER = 4;
   const THUMBNAILS = [120, 250, 330, 500]; // Wikimedia's standard widths up to the stored 500px
-  const PHOTO_HEIGHT = 58;
+  const PHOTO_HEIGHT = 72;
   const copy = {
     en: { heading: 'Recorded nearby', peak: 'Most in {month}' },
     zh: { heading: '附近有记录', peak: '{month}最多' },
@@ -46,10 +48,12 @@
 
   // entries: [[slug, days, season?, months?]]; season is the list of busiest months.
   function items(index, entries) {
-    return (entries || []).filter(entry => index.species[entry[0]]).slice(0, SHOWN)
+    return (entries || []).filter(entry => index.species[entry[0]])
       .map(([slug, , season]) => ({ slug, species: index.species[slug], season: Array.isArray(season) ? season : [] }));
   }
 
+  // Row order: those in a busiest month come first, otherwise the recorded order.
+  const shown = (list, month) => [...(list || [])].sort((a, b) => b.season.includes(month) - a.season.includes(month));
   // What is already loaded: an array (empty when the site has no species), or null when unknown.
   function peekSite(siteId) {
     const shard = files.get(shardName(siteId));
@@ -71,6 +75,25 @@
   function loadSlugs(slugs) {
     return loadJson('index.json').then(index => items(index, (slugs || []).map(slug => [slug]))).catch(() => []);
   }
+
+  // Accessible names of the row's two arrows.
+  const arrowNames = {
+    en: ['Previous species', 'Next species'],
+    zh: ['上一组物种', '下一组物种'],
+    'zh-TW': ['上一組物種', '下一組物種'],
+    ja: ['前の生き物', '次の生き物'],
+    fr: ['Espèces précédentes', 'Espèces suivantes'],
+    de: ['Vorherige Arten', 'Nächste Arten'],
+    es: ['Especies anteriores', 'Especies siguientes'],
+    it: ['Specie precedenti', 'Specie successive'],
+    pt: ['Espécies anteriores', 'Próximas espécies'],
+    ru: ['Предыдущие виды', 'Следующие виды'],
+    ko: ['이전 생물', '다음 생물'],
+    nl: ['Vorige soorten', 'Volgende soorten'],
+    sv: ['Föregående arter', 'Nästa arter'],
+    no: ['Forrige arter', 'Neste arter'],
+    id: ['Spesies sebelumnya', 'Spesies berikutnya']
+  };
 
   // The smallest standard thumbnail that stays sharp at 2x in a box this wide, cropped to cover.
   function thumbnail(photo, boxWidth) {
@@ -100,18 +123,83 @@
     const peakLine = shortPeak === fullPeak
       ? `<span class="dive-popup-species__peak">${escapeHtml(shortPeak)}</span>`
       : `<span class="dive-popup-species__peak" aria-hidden="true">${escapeHtml(shortPeak)}</span><span class="dive-popup-species__spoken">${escapeHtml(fullPeak)}</span>`;
-    const cards = list.map(({ slug, species, season }) => {
+    const scrolls = list.length > FIT;
+    const cards = list.map(({ slug, species, season }, position) => {
       const { name, fallback } = localName(species, lang);
       const image = species.photo
-        ? `<img src="${escapeHtml(thumbnail(species.photo, single ? 90 : 64))}" alt="" loading="lazy" decoding="async">`
+        // A photo out of sight keeps its address aside until the row is first used.
+        ? `<img ${position < EAGER ? 'src' : 'data-src'}="${escapeHtml(thumbnail(species.photo, single ? 90 : 120))}" alt="" loading="lazy" decoding="async">`
         : '';
       const peak = season.includes(month) ? peakLine : '';
       return `<li><a class="dive-popup-species__link" href="/species/${escapeHtml(slug)}/" data-ui-action="${escapeHtml(action)}">`
         + `<span class="dive-popup-species__photo">${image}</span><span class="dive-popup-species__text">`
         + `<span class="dive-popup-species__name"${fallback ? ' lang="en"' : ''}>${escapeHtml(name)}</span>${peak}</span></a></li>`;
     }).join('');
-    return `<div class="dive-popup-species__heading">${escapeHtml(t.heading)}</div>`
-      + `<ul class="dive-popup-species__list${single ? ' dive-popup-species__list--single' : ''}">${cards}</ul>`;
+    const heading = `<div class="dive-popup-species__heading">${escapeHtml(t.heading)}</div>`;
+    const [previous, next] = arrowNames[lang] || arrowNames[base(lang)] || arrowNames.en;
+    const arrow = (step, name) => `<button type="button" class="dive-popup-species__arrow" data-species-step="${step}" aria-label="${escapeHtml(name)}"></button>`;
+    const variant = single ? ' dive-popup-species__list--single' : scrolls ? ' dive-popup-species__list--scroll' : '';
+    return (scrolls ? `<div class="dive-popup-species__top">${heading}<div class="dive-popup-species__nav">${arrow(-1, previous)}${arrow(1, next)}</div></div>` : heading)
+      + `<ul class="dive-popup-species__list${variant}">${cards}</ul>`;
+  }
+
+  // What makes the row usable once it is in the page: arrows, keyboard focus, held-back
+  // photos and remembering the position while this popup stays open.
+  function bindRow(popup, slot) {
+    const row = slot.querySelector('.dive-popup-species__list--scroll');
+    if (!row) return;
+    const arrows = [...slot.querySelectorAll('.dive-popup-species__arrow')];
+    const items = [...row.children];
+    const direction = () => root.getComputedStyle(row).direction === 'rtl' ? -1 : 1;
+    const stride = () => Math.abs(items[1].offsetLeft - items[0].offsetLeft);
+    const signature = items.map(item => item.firstElementChild.getAttribute('href')).join();
+    const hydrate = () => row.querySelectorAll('img[data-src]').forEach(image => {
+      image.src = image.dataset.src;
+      delete image.dataset.src;
+    });
+    const mark = () => {
+      const position = Math.abs(row.scrollLeft);
+      const end = row.scrollWidth - row.clientWidth;
+      arrows.forEach(button => button.setAttribute('aria-disabled',
+        String(Number(button.dataset.speciesStep) < 0 ? position <= 1 : position >= end - 1)));
+    };
+    const saved = popup._diveAtlasSpeciesPosition;
+    popup._diveAtlasSpeciesRow = { row, signature };
+    if (saved?.signature === signature && saved.left) row.scrollLeft = saved.left;
+    row.addEventListener('scroll', () => {
+      // A row the popup has just detached reports zero; that is not the reader moving it.
+      if (!row.isConnected || !row.clientWidth) return;
+      if (row.scrollLeft) hydrate();
+      popup._diveAtlasSpeciesPosition = { signature, left: row.scrollLeft };
+      mark();
+    }, { passive: true });
+    row.addEventListener('focusin', event => {
+      hydrate();
+      const item = event.target.closest('li');
+      const box = item.getBoundingClientRect(), view = row.getBoundingClientRect();
+      const inset = parseFloat(root.getComputedStyle(row).paddingInlineEnd) || 0;
+      const rtl = direction() < 0;
+      if (box.left >= view.left + (rtl ? inset : 0) - 1 && box.right <= view.right - (rtl ? 0 : inset) + 1) return;
+      // Land on a snap position that shows the whole card.
+      const index = items.indexOf(item);
+      const before = rtl ? box.right > view.right : box.left < view.left;
+      row.scrollLeft = direction() * stride() * (before ? index : Math.max(0, index - (FIT - 1)));
+    });
+    arrows.forEach(button => button.addEventListener('click', () => {
+      if (button.getAttribute('aria-disabled') === 'true') return;
+      hydrate();
+      row.scrollBy({
+        left: Number(button.dataset.speciesStep) * direction() * stride() * FIT,
+        behavior: root.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+      });
+    }));
+    mark();
+    if (root.ResizeObserver) new root.ResizeObserver(mark).observe(row);
+  }
+  // Content the popup re-attaches comes back scrolled to the start.
+  function restore(popup) {
+    const current = popup._diveAtlasSpeciesRow, saved = popup._diveAtlasSpeciesPosition;
+    if (current?.row.isConnected && saved?.signature === current.signature) current.row.scrollLeft = saved.left;
   }
 
   function credits(list, lang) {
@@ -162,7 +250,8 @@
     popup._diveAtlasSpecies = options;
     if (!popup._diveAtlasSpeciesBound) {
       popup._diveAtlasSpeciesBound = true;
-      popup.on('contentupdate', () => { if (popup.isOpen()) fill(popup); });
+      popup.on('contentupdate', () => { if (popup.isOpen()) { fill(popup); restore(popup); } });
+      popup.on('remove', () => { popup._diveAtlasSpeciesPosition = null; popup._diveAtlasSpeciesRow = null; });
     }
     fill(popup);
   }
@@ -180,6 +269,7 @@
     const element = popup.getElement();
     const slot = element?.querySelector('.dive-popup-species');
     if (!slot || slot.dataset.key === options.key) return;
+    list = shown(list, options.month);
     slot.dataset.key = options.key;
     slot.dataset.count = String(list.length);
     slot.innerHTML = markup(list, options);
@@ -190,6 +280,7 @@
     popup._updateLayout?.();
     popup._updatePosition?.();
     if (popup.getContent?.() instanceof root.Node) popup.update();
+    bindRow(popup, slot);
     // Content that arrives after the popup is read grows into place instead of jumping.
     if (late && slot.animate && !root.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       const height = slot.offsetHeight;
@@ -199,7 +290,7 @@
     }
   }
 
-  const api = { text, items, peekSite, loadSite, peekSlugs, loadSlugs, thumbnail, markup, credits, mount };
+  const api = { text, items, shown, peekSite, loadSite, peekSlugs, loadSlugs, thumbnail, markup, credits, mount };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.DiveAtlasPopupSpecies = api;
 })(typeof window === 'object' ? window : globalThis);

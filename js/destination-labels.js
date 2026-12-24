@@ -478,12 +478,13 @@
       const entry = item.entry;
       const href = `/regions/${esc(entry.p)}/`;
       const meta = [countryName(entry, language), count(copy.count, entry.s, language)].filter(Boolean).join(' · ');
-      const rows = destinations.propertyRows(entry, { lang: language });
+      const header = root.DiveAtlasPopupHeader;
+      const best = entry.m ? destinations.bestLine(entry, { lang: language, short: header.bestText(destinations.monthRanges(entry.m, language), language) }) : '';
       return `<div class="bio-popup destination-popup">`
-        + `<div class="bio-popup-title"><a class="dive-popup-detail-link" href="${href}" data-ui-action="destination_from_label">${esc(item.name)}</a></div>`
+        + `<div class="bio-popup-title"><a class="dive-popup-detail-link dive-popup-title-link" href="${href}" data-ui-action="destination_from_label">${header.titleMarkup(item.name)}</a></div>`
         + `<div class="dive-popup-location">${esc(meta)}</div>`
+        + best
         + (entry.sp?.length ? `<div class="dive-popup-species" hidden></div>` : '')
-        + (rows ? `<div class="dive-popup-properties">${rows}</div>` : '')
         + `</div>`;
     }
     // A label that gathers others: its own destination first, then the gathered ones.
