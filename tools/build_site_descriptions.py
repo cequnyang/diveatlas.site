@@ -121,15 +121,23 @@ def shards(entries: dict) -> dict[str, str]:
     return files
 
 
+def output_files(result: dict[str, dict]) -> dict[str, bytes]:
+    """Every file of the output directory, by its path in it."""
+    return {f"{language}/{name}": content.encode("utf-8")
+            for language, entries in result.items() for name, content in shards(entries).items()}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--samples", type=Path, help="write review samples to this text file")
     args = parser.parse_args()
     result, by_site = build()
-    for language, entries in result.items():
-        (OUTPUT / language).mkdir(parents=True, exist_ok=True)
-        for name, content in shards(entries).items():
-            (OUTPUT / language / name).write_bytes(content.encode("utf-8"))
+    files = output_files(result)
+    for stale in [path for path in OUTPUT.rglob("*") if path.is_file() and path.relative_to(OUTPUT).as_posix() not in files]:
+        stale.unlink()
+    for name, content in files.items():
+        (OUTPUT / name).parent.mkdir(parents=True, exist_ok=True)
+        (OUTPUT / name).write_bytes(content)
     english = result["en"]
     for language, entries in result.items():
         files = [content.encode("utf-8") for content in shards(entries).values()]

@@ -21,6 +21,7 @@ import json
 import math
 import os
 import re
+import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -208,6 +209,8 @@ def apply() -> None:
     SUMMARIES.write_bytes(gzip.compress(
         json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), compresslevel=9, mtime=0))
     print(f"Added OBIS species records to {applied} summaries")
+    # The popup's one-sentence descriptions are built from these summaries.
+    subprocess.run([sys.executable, str(ROOT / "tools" / "build_site_descriptions.py")], check=True)
 
 
 if __name__ == "__main__":
