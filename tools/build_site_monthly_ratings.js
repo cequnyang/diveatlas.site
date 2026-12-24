@@ -1,24 +1,37 @@
 #!/usr/bin/env node
-// Precompute each published dive site's twelve monthly DiveAtlas ratings.
+// Precompute each published dive site's twelve monthly DiveAtlas ratings and
+// the water temperature, clarity and wave height of each month.
 //
 // The outlook grids live in R2 (data/ is not tracked), so the Pages build
 // cannot sample them. This script runs the same sampling code the dive-site
-// rating card runs in the browser and records the result in a small tracked
-// dataset that tools/prepare_pages.py writes into the static pages.
+// rating card and the monthly rating popup run in the browser and records the
+// result in a small tracked dataset that tools/prepare_pages.py writes into the
+// static pages. From it, datasets/site-months/ is written for the map popup,
+// one shard per first two characters of a site id.
 //
-// Run it after the outlook data or the published site list changes:
+// Run it after the outlook or conditions data or the published site list changes
+// (DIVEATLAS_DATA_DIR names another data/ directory):
 //   npm run ratings:monthly
+// Rewrite only the shards, from the committed dataset:
+//   npm run ratings:monthly -- --shards
 'use strict';
 
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
+const crypto = require('node:crypto');
 
 const ROOT = path.resolve(__dirname, '..');
-const OUTLOOK_DIR = path.join(ROOT, 'data', 'dive-experience-outlook', 'v3');
+const DATA_DIR = path.resolve(process.env.DIVEATLAS_DATA_DIR || path.join(ROOT, 'data'));
+const OUTLOOK_DIR = path.join(DATA_DIR, 'dive-experience-outlook', 'v3');
 const LAND_MASK = path.join(ROOT, 'datasets', 'dive-experience-land-mask-v1.bin.gz');
 const OUTPUT = path.join(ROOT, 'datasets', 'dive-site-monthly-ratings.json.gz');
 const SCHEMA = 'dive-site-monthly-ratings-v1';
+const SHARDS = path.join(ROOT, 'datasets', 'site-months');
+const SHARD_SCHEMA = 'site-months-v1';
+// A site is filed under the start of its id; whole ids would be a fifth of each shard.
+const KEY_LENGTH = 13;
+const LOADER = path.join(ROOT, 'js', 'site-months.js');
 const outlook = require(path.join(ROOT, 'js', 'dive-experience-outlook-map.js'));
 
 function candidatesFile() {
@@ -40,12 +53,112 @@ function localFetch(url) {
   });
 }
 
+// The files the queries ask for, read from the data directory.
+async function dataFetch(url) {
+  const file = path.join(DATA_DIR, String(url).split('?')[0].replace(/^.*?\bdata\//, ''));
+  if (!fs.existsSync(file)) return { ok: false, status: 404 };
+  const bytes = fs.readFileSync(file);
+  const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+  return { ok: true, status: 200, json: async () => JSON.parse(bytes.toString('utf8')), arrayBuffer: async () => buffer };
+}
+
+// The monthly popup's own conditions service, without the current it does not need.
+function conditionsSampler() {
+  const load = name => require(path.join(ROOT, 'js', name));
+  const temperature = load('temperature-query.js').createTemperatureQuery({ fetchImpl: dataFetch, maxChunks: 4000 });
+  const clarity = load('water-clarity-query.js').createWaterClarityQuery({ fetchImpl: dataFetch, maxChunks: 4000 });
+  const waves = load('waves-view.js').createWavesView({ fetchImpl: dataFetch, queryCacheEntries: 4000 });
+  const service = load('dive-conditions-service.js').createDiveConditionsService({
+    temperature, clarity, waves, current: { sample: async () => null }, model: load('dive-conditions-model.js') });
+  const json = file => JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), 'utf8'));
+  const sources = {
+    temperature: json('temperature/query/v2/metadata.json'),
+    clarity: json('water_clarity/query/v2/metadata.json'),
+    waves: json('waves/metadata.json')
+  };
+  // Each source stores whole codes, so a code times its scale is the value again, to the last digit.
+  const scales = [sources.temperature.value_encoding.scale_c, sources.clarity.value_encoding.scale_m,
+    sources.waves.variables.height.scale_factor].map(Number);
+  const versions = {
+    temperature: sources.temperature.generation_version,
+    clarity: sources.clarity.generation_version,
+    waves: sources.waves.version
+  };
+  async function sample(location, month) {
+    const result = await service.query(location, month);
+    return ['temperature', 'clarity', 'waves'].map((key, index) => {
+      const metric = result.metrics[key];
+      if (metric.lookupStatus === 'request_failed') throw new Error(`${key}: ${metric.lookupError}`);
+      if (metric.value == null) return null;
+      const code = Math.round(metric.value / scales[index]);
+      if (code * scales[index] !== metric.value) throw new Error(`${key} ${metric.value} is not a multiple of ${scales[index]}.`);
+      return code;
+    });
+  }
+  return { sample, scales, versions };
+}
+
+// Twelve months as differences from the month before that has a value, which compresses far better.
+function differences(values) {
+  let previous = 0;
+  return values.map(value => {
+    if (value == null) return null;
+    const difference = value - previous;
+    previous = value;
+    return difference;
+  });
+}
+
+// Each shard: { start of site id: 12 scores, then 12 each of temperature, clarity
+// and wave codes }, every twelve as differences (js/site-months.js reads them).
+function shardFiles(payload) {
+  const shards = new Map(Array.from({ length: 256 }, (_, index) => [index.toString(16).padStart(2, '0'), {}]));
+  for (const [siteId, entry] of Object.entries(payload.sites)) {
+    const shard = shards.get(siteId.slice(0, 2).toLowerCase());
+    const key = siteId.slice(0, KEY_LENGTH).toLowerCase();
+    if (shard[key]) throw new Error(`Two sites start with ${key}; raise KEY_LENGTH here and in js/site-months.js.`);
+    const codes = payload.conditions[siteId];
+    shard[key] = [entry.slice(2, 14), codes.slice(0, 12), codes.slice(12, 24), codes.slice(24, 36)].flatMap(differences);
+  }
+  return Object.fromEntries([...shards].map(([name, sites]) => [`${name}.json`, JSON.stringify({
+    schema: SHARD_SCHEMA, outlookDataVersion: payload.outlookDataVersion, conditionsVersions: payload.conditionsVersions,
+    thresholds: payload.thresholds, scales: payload.conditionsScales, sites
+  }) + '\n']));
+}
+
+// The content hash the browser puts on the shards' URLs, kept in js/site-months.js.
+const VERSION_LINE = /const DATA_VERSION = '\?v=[0-9a-f]{16}';/;
+function dataVersion(files) {
+  const hash = crypto.createHash('sha256');
+  for (const name of Object.keys(files).sort()) hash.update(name).update(files[name]);
+  return hash.digest('hex').slice(0, 16);
+}
+
+function writeShards(payload) {
+  const files = shardFiles(payload);
+  fs.rmSync(SHARDS, { recursive: true, force: true });
+  fs.mkdirSync(SHARDS, { recursive: true });
+  for (const [name, content] of Object.entries(files)) fs.writeFileSync(path.join(SHARDS, name), content);
+  const loader = fs.readFileSync(LOADER, 'utf8');
+  if (!VERSION_LINE.test(loader)) throw new Error('js/site-months.js has no DATA_VERSION line.');
+  fs.writeFileSync(LOADER, loader.replace(VERSION_LINE, `const DATA_VERSION = '?v=${dataVersion(files)}';`));
+  const sizes = Object.values(files).map(content => zlib.gzipSync(content, { level: 9 }).length);
+  return { shards: sizes.length, gzipAverage: Math.round(sizes.reduce((sum, size) => sum + size, 0) / sizes.length),
+    gzipLargest: Math.max(...sizes) };
+}
+
+const readRatings = () => JSON.parse(zlib.gunzipSync(fs.readFileSync(OUTPUT)).toString('utf8'));
+
 function coordinate(value) {
   // Pages write data-rating-lat/lng with six decimals; keep the same key.
   return Number(Number(value).toFixed(6));
 }
 
 async function main() {
+  if (process.argv.includes('--shards')) {
+    console.log(JSON.stringify(writeShards(readRatings())));
+    return;
+  }
   if (!fs.existsSync(path.join(OUTLOOK_DIR, 'manifest.json'))) {
     throw new Error(`Outlook data is missing at ${path.relative(ROOT, OUTLOOK_DIR)}. Download the release data first.`);
   }
@@ -75,13 +188,31 @@ async function main() {
     process.stderr.write(`month ${month} done\n`);
   }
 
+  // Conditions for the rated places, month by month so nearby chunks are reused.
+  const conditions = conditionsSampler();
+  const codes = new Map();
+  const rows = [...sites.values()].filter(([lat, lng]) => samples.get(`${lat},${lng}`).some(value => value != null))
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  for (let month = 1; month <= 12; month += 1) {
+    for (const [lat, lng] of rows) {
+      const key = `${lat},${lng}`;
+      if (!codes.has(key)) codes.set(key, []);
+      const values = codes.get(key);
+      if (values.length >= month) continue;
+      values.push(await conditions.sample({ lat, lng }, month));
+    }
+    process.stderr.write(`conditions month ${month} done\n`);
+  }
+
   const output = {};
+  const monthly = {};
   let rated = 0;
   for (const siteId of [...sites.keys()].sort()) {
     const [lat, lng] = sites.get(siteId);
     const scores = samples.get(`${lat},${lng}`);
     if (!scores.some(value => value != null)) continue;
     output[siteId] = [lat, lng, ...scores];
+    monthly[siteId] = [0, 1, 2].flatMap(index => codes.get(`${lat},${lng}`).map(values => values[index]));
     rated += 1;
   }
 
@@ -90,16 +221,23 @@ async function main() {
     outlookDataVersion: manifest.dataVersion,
     scoringVersion: manifest.scoringVersion,
     thresholds: manifest.scoring.overallThresholds,
-    sites: output
+    sites: output,
+    conditionsVersions: conditions.versions,
+    conditionsScales: conditions.scales,
+    conditions: monthly
   };
   const json = JSON.stringify(payload);
   // mtime 0 keeps the gzip bytes stable when the data has not changed.
   fs.writeFileSync(OUTPUT, zlib.gzipSync(Buffer.from(json, 'utf8'), { level: 9 }));
   console.log(JSON.stringify({ output: path.relative(ROOT, OUTPUT), sites: sites.size, rated,
-    unrated: sites.size - rated, outlookDataVersion: manifest.dataVersion, bytes: fs.statSync(OUTPUT).size }));
+    unrated: sites.size - rated, outlookDataVersion: manifest.dataVersion, bytes: fs.statSync(OUTPUT).size,
+    ...writeShards(payload) }));
 }
 
-main().catch(error => {
-  console.error(error);
-  process.exit(1);
-});
+module.exports = { shardFiles, dataVersion, readRatings, SHARDS };
+if (require.main === module) {
+  main().catch(error => {
+    console.error(error);
+    process.exit(1);
+  });
+}

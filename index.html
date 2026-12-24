@@ -126,6 +126,7 @@
   <link rel="stylesheet" href="/vendor/leaflet@1.9.4/leaflet.css" />
   <link rel="stylesheet" href="/vendor/maplibre-gl@5.24.1/maplibre-gl.css" />
   <link rel="stylesheet" href="/assets/attribution.css?v=1">
+  <link rel="stylesheet" href="/assets/site-season.css?v=4">
 
   <link rel="stylesheet" href="assets/search-results-menu.css?v=36">
   <style>
@@ -1629,13 +1630,25 @@
     .diveatlas-mobile-sheet .dive-popup-rating__label .dive-brand-rating-logo { height:16px; }
     .dive-popup-rating__line { display:flex; align-items:center; gap:10px; min-height:34px; margin-top:5px; }
     .dive-popup-rating__score { font-size:28px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; }
-    .dive-popup-rating__score[hidden], .dive-popup-rating__best[hidden] { display:none; }
+    .dive-popup-rating__score[hidden], .dive-popup-rating__conditions[hidden] { display:none; }
     .dive-popup-rating__words { display:flex; flex:1; min-width:0; overflow-wrap:anywhere; flex-direction:column; font-size:12px; line-height:1.35; }
     .dive-popup-rating__value { font-weight:700; }
     .dive-popup-rating__first { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
     .dive-popup-rating__value { min-width:0; }
     .dive-popup-rating__value[data-status="loading"] { color:var(--muted); font-weight:500; }
-    .dive-popup-rating__best { color:var(--muted); }
+    /* One line, held while the conditions load. */
+    .dive-popup-rating__conditions { min-height:1.35em; color:var(--muted); }
+    /* The logo blue, in front of the whole block. */
+    .dive-popup-rating[data-status]::before { content:''; position:absolute; inset-inline-start:0; top:4px; bottom:4px; width:3px; border-radius:2px; background:#3768D5; }
+    /* Twelve months in the dive site page's bands (assets/site-season.css). */
+    .dive-popup-months.season-months { display:grid; gap:3px; height:auto; margin:6px 0 0; background:none; }
+    .dive-popup-months .dive-popup-month { height:auto; justify-content:flex-start; gap:3px; }
+    .dive-popup-months .dive-popup-month::before { order:0; width:100%; height:10px; border-radius:2px; }
+    .dive-popup-months .dive-popup-month.season-month--none::before { background:var(--line-soft); }
+    .dive-popup-months .season-month__name { height:13px; align-items:center; font-size:11px; font-weight:400; }
+    .dive-popup-months .dive-popup-month[data-current] .season-month__name { color:var(--text); font-weight:600; }
+    .dive-popup-rating:is([data-status="unavailable"], [data-months="none"]) :is(.dive-popup-rating__conditions, .dive-popup-months) { display:none; }
+    .dive-popup-rating[data-status="unavailable"]::before { content:none; }
     .dive-popup-location__region { margin:0 !important; line-height:inherit; }
     .dive-popup-location__region { width:max-content; max-width:100%; font-size:11px; cursor:pointer; }
     .dive-conditions-popup-location-row { position:relative; }
@@ -8375,7 +8388,8 @@ ZSD·2016–2025</span></span>
     <script src="js/area-search.js?v=44"></script>
     <script src="js/destination-link.js?v=10"></script>
     <script src="js/popup-species.js?v=4"></script>
-    <script src="js/popup-header.js?v=3"></script>
+    <script src="js/popup-header.js?v=4"></script>
+    <script src="js/site-months.js"></script>
     <script src="js/mobile-sheet-motion.js?v=2"></script>
     <script src="js/search-results-menu.js?v=21"></script>
     <script src="js/recent-dive-sites.js?v=1"></script>

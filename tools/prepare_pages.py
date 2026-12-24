@@ -357,7 +357,7 @@ def render_app_version(index_path: Path, version: str, *, required: bool = True)
 
 # Scripts index.html loads without a hand-kept ?v=: the build names their
 # content, so a new page never runs with an old copy from a cache.
-CONTENT_VERSIONED_SCRIPTS = (Path("js/map-language.js"), Path("js/map-app.js"))
+CONTENT_VERSIONED_SCRIPTS = (Path("js/map-language.js"), Path("js/map-app.js"), Path("js/site-months.js"))
 # The map's text per language, loaded by js/map-language.js and setLanguage().
 MAP_LANGUAGE_PACKS = Path("js/i18n/map-app")
 MAP_NAME_PACKS = Path("datasets/dive-site-names")

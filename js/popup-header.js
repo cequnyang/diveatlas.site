@@ -61,6 +61,24 @@
     no: ['Detaljer', 'Alle måneder'],
     id: ['Detail', 'Semua bulan']
   };
+  // The month's typical clarity and wave height under the rating; {value} has its unit.
+  const conditions = {
+    en: ['{value} clarity', '{value} waves'],
+    zh: ['能见度 {value}', '浪高 {value}'],
+    'zh-TW': ['能見度 {value}', '浪高 {value}'],
+    ja: ['透明度 {value}', '波高 {value}'],
+    fr: ['visibilité {value}', 'vagues {value}'],
+    de: ['Sicht {value}', 'Wellen {value}'],
+    es: ['visibilidad {value}', 'olas {value}'],
+    it: ['visibilità {value}', 'onde {value}'],
+    pt: ['visibilidade {value}', 'ondas {value}'],
+    ru: ['видимость {value}', 'волны {value}'],
+    ko: ['시야 {value}', '파고 {value}'],
+    nl: ['zicht {value}', 'golven {value}'],
+    sv: ['sikt {value}', 'vågor {value}'],
+    no: ['sikt {value}', 'bølger {value}'],
+    id: ['jarak pandang {value}', 'ombak {value}']
+  };
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g,
     ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const base = lang => String(lang || 'en').split('-')[0];
@@ -69,6 +87,12 @@
     const [details, allMonths] = more[lang] || more[base(lang)] || more.en;
     return { details, allMonths };
   };
+  // Temperature, clarity, wave height, each already formatted or empty.
+  function conditionsText(temperature, clarity, waves, lang) {
+    const [clear, high] = conditions[lang] || conditions[base(lang)] || conditions.en;
+    return [temperature, clarity && clear.replace('{value}', clarity), waves && high.replace('{value}', waves)]
+      .filter(Boolean).join(' · ');
+  }
   // Blue words that say where they lead, then the chevron for "open".
   const moreMarkup = label => `${escapeHtml(label)}<i class="dive-popup-chevron" aria-hidden="true"></i>`;
 
@@ -174,7 +198,7 @@
     }
   }
 
-  const api = { text, moreText, moreMarkup, titleMarkup, levels, list, listSeparator, ratingText, bestText, unavailableText, peekDescription, loadDescription, mountDescription };
+  const api = { text, conditionsText, moreText, moreMarkup, titleMarkup, levels, list, listSeparator, ratingText, bestText, unavailableText, peekDescription, loadDescription, mountDescription };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.DiveAtlasPopupHeader = api;
 })(typeof window === 'object' ? window : globalThis);

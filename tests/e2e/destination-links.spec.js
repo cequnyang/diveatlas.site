@@ -74,7 +74,7 @@ test('a site popup merges the destination into its location line', async ({ page
   await expect(link).toHaveText('La Paz Sea of Cortez');
   await expect(link).toHaveAttribute('data-ui-action', 'destination_from_popup');
   await expect(popup.locator('.dive-popup-location__region')).toHaveText('Mexico');
-  await expect(popup.locator('.dive-popup-rating__best')).toContainText('Best ');
+  await expect(popup.locator('button.dive-popup-rating')).toHaveAccessibleName(/, Best /);
   await expect(popup.locator('.dive-popup-property')).toHaveCount(0);
   await link.click();
   await expect(page).toHaveURL(/\/regions\/mexico\/la-paz-sea-of-cortez\/$/);
@@ -86,5 +86,5 @@ test('a site with no destination shows nothing extra', async ({ page }) => {
   await page.waitForFunction(() => performance.getEntriesByType('resource').some(entry => entry.name.includes('destination-index') && entry.responseEnd > 0));
   await page.waitForTimeout(500);
   await expect(popup.locator('.dive-popup-location__destination')).toHaveCount(0);
-  await expect(popup.locator('.dive-popup-rating__best')).toBeHidden();
+  await expect(popup.locator('button.dive-popup-rating')).not.toHaveAccessibleName(/Best /);
 });

@@ -160,9 +160,9 @@ test('the rating is one button: the score, what it means and the best months', a
   const rating = popup.locator('button.dive-popup-rating');
   await expect(popup.locator('.dive-popup-rating__score')).toHaveText(/^\d{1,3}$/, { timeout: 30_000 });
   await expect(popup.locator('.dive-popup-rating__value')).toHaveText(/ in December$/);
-  await expect(popup.locator('.dive-popup-rating__best')).toHaveText(/^Best /);
+  await expect(popup.locator('.dive-popup-rating__conditions')).toHaveText(/^\d+(\.\d)? °C · \d+(\.\d)? m clarity · \d+(\.\d)? m waves$/);
   await expect(popup.locator('.dive-popup-rating__score')).toHaveCSS('font-size', '28px');
-  await expect(rating).toHaveAccessibleName(/^DiveAtlas Rating: \d+, \w.* in December, Best /);
+  await expect(rating).toHaveAccessibleName(/^DiveAtlas Rating: \d+, \w.* in December, .* clarity.*, Best .*, All months$/);
   await rating.click();
   await expect(page.locator('.dive-conditions-popup-content').first()).toBeVisible();
 });
@@ -174,7 +174,7 @@ test('a loading or unavailable score keeps the block\'s height and shows no numb
   await page.route('**/data/dive-experience-outlook/**', async route => { await held; await route.fulfill({ status: 404, body: '' }); });
   const popup = await openSite(page, MIKES);
   const value = popup.locator('.dive-popup-rating__value');
-  await expect(popup.locator('.dive-popup-rating__best')).toBeVisible();
+  await expect(popup.locator('.dive-popup-months')).toBeVisible();
   await expect(value).toHaveAttribute('data-status', 'loading');
   await expect(value).not.toContainText('{month}');
   const height = () => popup.locator('.dive-popup-rating').evaluate(element => element.getBoundingClientRect().height);
@@ -600,7 +600,7 @@ test('with a 12px minimum font nothing in the popup is cut off', async ({ page }
     .map(element => [element, parseFloat(getComputedStyle(element).fontSize)])
     .filter(([element, size]) => size < 12 && !element.closest('.dive-popup-rating__label'))
     .forEach(([element]) => { element.style.fontSize = '12px'; }));
-  const clipped = await popup.locator('.dive-popup-species__name, .dive-popup-rating__value, .dive-popup-rating__best, .dive-popup-facts').evaluateAll(elements =>
+  const clipped = await popup.locator('.dive-popup-species__name, .dive-popup-rating__value, .dive-popup-rating__conditions, .dive-popup-facts').evaluateAll(elements =>
     elements.filter(element => element.scrollHeight > element.clientHeight + 1 && element.clientHeight
       || element.scrollWidth > element.clientWidth + 1 && element.clientWidth).map(element => element.textContent));
   expect(clipped).toEqual([]);
