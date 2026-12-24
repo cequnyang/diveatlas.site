@@ -63,6 +63,8 @@ EXCLUDED_FILES = {
     "sitemap-lastmod.json",
     # Build input for the static pages' monthly ratings (tools/detail_page_extras.py).
     "dive-site-monthly-ratings.json.gz",
+    # Which photo each destination thumbnail was made from (tools/destination_popups.py).
+    "destination-thumbs.json",
     "coral-heat-stress-view.js",
     "coral-heat-history-view.js",
     "coral-heat-stress-style.js",

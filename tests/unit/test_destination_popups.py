@@ -1,6 +1,9 @@
 import hashlib
 import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from tools import destination_popups as popups
 
@@ -41,6 +44,34 @@ class DestinationPopupDataTest(unittest.TestCase):
             self.assertEqual(data[12:16], b"VP8 ", name)
             size = tuple(int.from_bytes(data[at:at + 2], "little") & 0x3FFF for at in (26, 28))
             self.assertEqual(size, popups.THUMB_SIZE, name)
+
+
+class ThumbnailRunTest(unittest.TestCase):
+    def test_a_failed_download_keeps_the_others_and_the_next_run_fetches_only_it(self):
+        sources = {f"https://example.invalid/{hashlib.sha256(body).hexdigest()}.jpg": body
+                   for body in (b"one", b"two", b"three")}
+        broken = next(iter(sources))
+        fetched, down = [], {broken}
+
+        def download(src):
+            fetched.append(src)
+            if src in down:
+                raise OSError("connection reset")
+            return sources[src]
+
+        found = [("a/b", [{"src": src, "credit": "A"} for src in sources], [])]
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(popups, "download", download), \
+                mock.patch.object(popups, "thumbnail", lambda source: source):
+            root = Path(folder)
+            (root / "datasets").mkdir()
+            with self.assertRaises(SystemExit):
+                popups.make_thumbnails(found, root)
+            self.assertEqual(set(popups.read_manifest(root)), set(sources) - {broken})
+            fetched.clear()
+            down.clear()
+            popups.make_thumbnails(found, root)
+            self.assertEqual(fetched, [broken])
+            self.assertEqual(set(popups.read_manifest(root)), set(sources))
 
 
 class BoundsTest(unittest.TestCase):

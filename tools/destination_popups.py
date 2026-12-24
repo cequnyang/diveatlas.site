@@ -23,6 +23,7 @@ import json
 import re
 import sys
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,6 +38,7 @@ LOADER = Path("js/destination-popups.js")
 THUMBS = Path("assets/destination-thumbs")
 THUMB_MANIFEST = Path("datasets/destination-thumbs.json")
 THUMB_SIZE = (192, 144)
+DOWNLOADS_AT_ONCE = 8
 # A row of dive sites need not say that each one is a dive site.
 NAME_ENDING = re.compile(r"\s+dive site\.?$", re.I)
 # A licence that forbids derivatives: the site is listed without a picture.
@@ -139,28 +141,56 @@ def wanted_photos(found: list) -> set[str]:
     return {card["src"] for _, shown, _ in found for card in shown if not forbids_derivatives(card)}
 
 
+def download(src: str) -> bytes:
+    request = urllib.request.Request(src, headers={"User-Agent": "thumbnail-builder"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return response.read()
+
+
+def write_manifest(manifest: dict[str, str], root: Path) -> None:
+    # Swapped in whole, so a run that is stopped leaves a readable manifest.
+    part = root / THUMB_MANIFEST.with_suffix(".part")
+    part.write_bytes((json.dumps(manifest, indent=0, sort_keys=True) + "\n").encode("utf-8"))
+    part.replace(root / THUMB_MANIFEST)
+
+
+def make_thumbnail(src: str, root: Path) -> str:
+    source = download(src)
+    # A published photo's URL names its bytes.
+    if Path(src).stem != hashlib.sha256(source).hexdigest():
+        raise ValueError("the downloaded bytes are not the published ones")
+    data = thumbnail(source)
+    name = hashlib.sha256(data).hexdigest()[:16] + ".webp"
+    (root / THUMBS / name).write_bytes(data)
+    return name
+
+
 def make_thumbnails(found: list, root: Path = ROOT) -> None:
-    """Downloads each listed photo that has no thumbnail yet; drops those no longer listed."""
+    """Downloads each listed photo that has no thumbnail yet; drops those no longer listed.
+
+    The manifest is written as the thumbnails arrive, so a stopped or failed run
+    carries on from there.
+    """
     wanted = wanted_photos(found)
     manifest = {src: name for src, name in read_manifest(root).items()
                 if src in wanted and (root / THUMBS / name).is_file()}
     (root / THUMBS).mkdir(parents=True, exist_ok=True)
-    for src in sorted(wanted - manifest.keys()):
-        request = urllib.request.Request(src, headers={"User-Agent": "thumbnail-builder"})
-        with urllib.request.urlopen(request, timeout=60) as response:
-            source = response.read()
-        # A published photo's URL names its bytes.
-        if Path(src).stem != hashlib.sha256(source).hexdigest():
-            raise SystemExit(f"{src}: the downloaded bytes are not the published ones")
-        data = thumbnail(source)
-        name = hashlib.sha256(data).hexdigest()[:16] + ".webp"
-        (root / THUMBS / name).write_bytes(data)
-        manifest[src] = name
+    failed = []
+    with ThreadPoolExecutor(max_workers=DOWNLOADS_AT_ONCE) as pool:
+        jobs = {pool.submit(make_thumbnail, src, root): src for src in sorted(wanted - manifest.keys())}
+        for job in as_completed(jobs):
+            try:
+                manifest[jobs[job]] = job.result()
+            except (OSError, ValueError) as error:
+                failed.append(f"{jobs[job]}: {error}")
+                continue
+            write_manifest(manifest, root)
+    write_manifest(manifest, root)
+    if failed:
+        raise SystemExit(f"{len(failed)} thumbnail(s) failed; run again to retry. First: {sorted(failed)[0]}")
     for path in (root / THUMBS).glob("*.webp"):
         if path.name not in manifest.values():
             path.unlink()
-    (root / THUMB_MANIFEST).write_bytes(
-        (json.dumps(manifest, indent=0, sort_keys=True) + "\n").encode("utf-8"))
 
 
 def build(root: Path = ROOT, found: list | None = None) -> dict[Path, str]:
