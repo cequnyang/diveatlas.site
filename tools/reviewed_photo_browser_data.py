@@ -33,6 +33,7 @@ The index records the source hashes, so an up-to-date build is a no-op.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import math
@@ -40,6 +41,8 @@ import os
 import re
 import shutil
 import sys
+import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -324,9 +327,41 @@ def write_version_module(root: Path) -> None:
         module.write_text(text, encoding='utf-8', newline='\n')
 
 
+@contextlib.contextmanager
+def build_lock(root: Path):
+    """Let one process at a time check, build and swap this tree's outputs.
+
+    An OS file lock, so a killed build frees it. The file lives in the temp
+    folder, outside the tree that prepare_pages.py packages.
+    """
+    name = hashlib.sha256(os.path.normcase(str(root.resolve())).encode()).hexdigest()[:16]
+    with open(Path(tempfile.gettempdir()) / f'diveatlas-reviewed-photos-{name}.lock', 'a+b') as handle:
+        handle.seek(0)
+        if os.name == 'nt':
+            import msvcrt
+            # LK_LOCK gives up after ten seconds, so poll instead.
+            while True:
+                try:
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError:
+                    time.sleep(0.1)
+            try:
+                yield
+            finally:
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(handle, fcntl.LOCK_EX)
+            yield  # closing the file releases the lock
+
+
 def build(root: Path = ROOT, *, force: bool = False) -> dict:
-    result = build_outputs(root, force=force)
-    write_version_module(root)
+    # A process that waited here finds the output current and swaps nothing.
+    with build_lock(root):
+        result = build_outputs(root, force=force)
+        write_version_module(root)
     return result
 
 
@@ -372,11 +407,8 @@ def build_outputs(root: Path = ROOT, *, force: bool = False) -> dict:
             output.rename(retired)
         staging.rename(output)
     except OSError:
-        # Parallel test processes can build the same sources at once; another
-        # process's identical result is as good as this one.
         shutil.rmtree(staging, ignore_errors=True)
-        if not is_current(root, output):
-            raise
+        raise
     shutil.rmtree(retired, ignore_errors=True)
     return {
         'built': True,
