@@ -379,6 +379,96 @@ for (const [name, query] of [
   });
 }
 
+// Holds some data back until the shared link's popup has been through its own
+// refresh, and counts every time a popup leaves the page.
+const EVIDENCE = 'https://example.org/evidence-for-test';
+async function openWithDataHeld(page, query, pattern, answer = route => route.fallback()) {
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  await page.route(pattern, async route => { await held; await answer(route); });
+  await page.route(/https:\/\/assets\.diveatlas\.site\//, route => route.fulfill({ contentType: 'image/png', body: PIXEL }));
+  await page.addInitScript(() => {
+    window.popupsRemoved = 0;
+    new MutationObserver(records => records.forEach(record => record.removedNodes.forEach(node => {
+      if (node.classList?.contains('dive-site-popup')) window.popupsRemoved += 1;
+    }))).observe(document, { subtree: true, childList: true });
+  });
+  const popup = await openSharedLink(page, query);
+  await expect(popup.locator('.dive-popup-species__link').first()).toBeVisible();
+  await expect(popup.locator('.dive-popup-rating__score')).toBeVisible();
+  await page.waitForTimeout(1500);
+  // A phone sheet may be redrawn while the link opens; count from here.
+  await page.evaluate(() => { window.popupsRemoved = 0; });
+  return { popup, release };
+}
+const REVIEWED = /\/assets\/reviewed-photos\/(area|site)\//;
+// A stand-in photo is labelled as representative; the site's own is not.
+const standIn = popup => popup.locator('.dive-popup-photo-label--illustrative');
+const photoSource = popup => popup.locator('.dive-popup-photo').getAttribute('src');
+
+for (const [name, zoom] of [['inside a cluster', '&z=6'], ['with its own marker', '&z=13']]) {
+  test(`a late photo reaches the open popup of a site ${name}`, async ({ page }) => {
+    const { popup, release } = await openWithDataHeld(page, `site=${MIKES}${zoom}`, REVIEWED);
+    await expect(standIn(popup)).toHaveCount(1);
+    const representative = await photoSource(popup);
+    const pin = () => page.locator('.dive-site-jump-pointer').boundingBox();
+    const before = await pin();
+    const score = await popup.locator('.dive-popup-rating__score').textContent();
+    const link = popup.locator('.dive-popup-species__link').nth(1);
+    await link.focus();
+    release();
+    await expect(standIn(popup)).toHaveCount(0);
+    await expect(popup).toHaveCount(1);
+    await expect(popup.locator('.dive-popup-photo')).toBeVisible();
+    expect(await photoSource(popup)).not.toBe(representative);
+    await expect(popup.locator('.dive-popup-photo-credit')).toBeAttached();
+    await expect(popup.locator('.dive-popup-rating__score')).toHaveText(score);
+    await expect(popup.locator('.dive-popup-species__link')).toHaveCount(4);
+    await expect(popup.locator('.dive-popup-species-credits')).toHaveCount(1);
+    await expect(popup.locator('.saved-trips-save')).toHaveCount(1);
+    await expect(link).toBeFocused();
+    expect(await pin()).toEqual(before);
+    expect(await page.evaluate(() => window.popupsRemoved)).toBe(0);
+    await laterRefresh(page);
+    await expect(standIn(popup)).toHaveCount(0);
+  });
+}
+
+test('a site that leaves its cluster has one popup, with the real photo @desktop-only', async ({ page }) => {
+  const { popup, release } = await openWithDataHeld(page, `site=${MIKES}&z=6`, REVIEWED);
+  release();
+  await expect(standIn(popup)).toHaveCount(0);
+  for (let step = 0; step < 6; step += 1) {
+    await page.locator('.leaflet-control-zoom-in').click();
+    await page.waitForTimeout(700);
+  }
+  await expect(popup).toHaveCount(1);
+  await expect(standIn(popup)).toHaveCount(0);
+  await expect(popup.locator('.dive-popup-photo')).toBeVisible();
+});
+
+test('late evidence reaches the open popup of a clustered site', async ({ page }) => {
+  const site = '822b44a1-0e07-40f3-89d1-fb4dbe50b008'; // Chumphon Pinnacle
+  const { popup, release } = await openWithDataHeld(page, `site=${site}&z=6`, /\/data\/dive-site-evidence\//,
+    route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ [site]: ['Test evidence', EVIDENCE] }) }));
+  const link = popup.locator(`.dive-popup-sources__tooltip a[href="${EVIDENCE}"]`);
+  await expect(link).toHaveCount(0);
+  release();
+  await expect(link).toHaveCount(1);
+  await expect(popup).toHaveCount(1);
+  await expect(popup.locator('.dive-popup-species-credits')).toHaveCount(1);
+  expect(await page.evaluate(() => window.popupsRemoved)).toBe(0);
+});
+
+test('a popup closed before its photo arrives stays closed', async ({ page }) => {
+  const { popup, release } = await openWithDataHeld(page, `site=${MIKES}&z=6`, REVIEWED);
+  await popup.locator('.leaflet-popup-close-button, .diveatlas-mobile-sheet-close').first().evaluate(button => button.click());
+  await expect(popup).toHaveCount(0);
+  release();
+  await page.waitForTimeout(2000);
+  await expect(popup).toHaveCount(0);
+});
+
 test('the popup keeps its species row through a refresh @desktop-only', async ({ page }) => {
   const popup = await openSharedLink(page, `site=${MIKES}`);
   const list = popup.locator('.dive-popup-species__list');

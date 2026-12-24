@@ -19707,6 +19707,40 @@ function closeShareDialog() {
 
   // existingMarker: rebuild that marker's popup in place (a reviewed hero
   // arrived after it was drawn) instead of creating a new marker.
+  // Late data changes only the photo and the sources. Replacing just those keeps
+  // the rating, species row, buttons and keyboard focus as they are.
+  function updateOpenDiveSitePopup(popup, html) {
+    const content = popup.getElement()?.querySelector('.bio-popup');
+    if (!content) return;
+    const fresh = document.createElement('div');
+    fresh.innerHTML = html;
+    const focused = content.contains(document.activeElement) ? document.activeElement : null;
+    const credits = content.querySelector('.dive-popup-species-credits');
+    const sourcesOpen = Boolean(content.querySelector('.dive-popup-sources')?.open);
+    for (const [selector, holder, place] of [
+      ['.dive-popup-photo-frame', '.dive-popup-head', 'prepend'],
+      ['.dive-popup-footer', '.dive-popup-rest', 'append']
+    ]) {
+      const next = fresh.querySelector(selector);
+      if (!next) continue;
+      const current = content.querySelector(selector);
+      if (current) current.replaceWith(next);
+      else content.querySelector(holder)?.[place](next);
+    }
+    const sources = content.querySelector('.dive-popup-sources');
+    if (sources) sources.open = sourcesOpen;
+    if (credits && !credits.isConnected) sources?.querySelector('.dive-popup-sources__tooltip')?.append(credits);
+    if (focused && !focused.isConnected) {
+      const again = focused.matches('summary') ? '.dive-popup-sources > summary' : '[data-dive-site-photo-upload]';
+      (content.querySelector(again) || content.querySelector('.dive-popup-title-link'))?.focus({ preventScroll: true });
+    }
+    // The live node is now the content, so a later update() does not redraw the old text.
+    popup._content = content;
+    popup._updateLayout?.();
+    popup._updatePosition?.();
+    alignMapPopupCloseButton(popup);
+  }
+
   function makeDiveMarker(site, cacheKey, existingMarker = null) {
     const [
       nameRaw,
@@ -20069,17 +20103,21 @@ function closeShareDialog() {
 
     if (existingMarker) {
       // Usually the popup is still closed and simply opens with the new
-      // content. If it is open (a shared link or a quick tap), reopen it so the
-      // map's normal open path (mobile sheet, wiring, summary) applies again.
+      // content. An open one (a shared link or a quick tap) is updated where it
+      // stands: its marker may be off the map, with a cluster in its place.
       const existingPopup = marker.getPopup();
-      const wasOpen = marker.isPopupOpen();
-      if (wasOpen) marker.closePopup();
       existingPopup._diveAtlasSummaryLoaded = false;
-      existingPopup.setContent(popupHtml);
-      if (wasOpen) marker.openPopup();
+      if (existingPopup.isOpen()) {
+        updateOpenDiveSitePopup(existingPopup, popupHtml);
+        popupOpenHandlers.forEach(handler => handler({ popup: existingPopup }));
+        hydrateDiveSiteSummaryPopup(existingPopup);
+      } else existingPopup.setContent(popupHtml);
       return marker;
     }
     attachMarkerInteraction(marker);
+    // Late data goes to a marker the layer still holds, or whose popup is being read.
+    const stillShown = () => diveSiteMarkerCache.get(cacheKey)?.marker === marker ||
+      (activeClickPopup === marker.getPopup() && activeClickPopup.isOpen());
     // A reviewed hero may arrive after the marker is drawn: its map area (or,
     // away from it, its own site piece) loads on first use. Rebuild the
     // popup once it has.
@@ -20089,7 +20127,7 @@ function closeShareDialog() {
       reviewedPhotos.loadFor(reviewedSiteId, lat, lng).then(() => {
         const latest = getDiveSitePhoto(site) || getDiveSiteFallbackPhoto(site);
         if ((latest?.src || null) === (photo?.src || null)) return;
-        if (diveSiteMarkerCache.get(cacheKey)?.marker !== marker) return;
+        if (!stillShown()) return;
         makeDiveMarker(site, cacheKey, marker);
       }).catch(error => console.warn('Reviewed photo unavailable:', reviewedSiteId, error));
     }
@@ -20097,7 +20135,7 @@ function closeShareDialog() {
     // area's and redraw the popup's sources once they arrive.
     if (site[17]?.evidence === 1) {
       loadDiveSiteEvidence(site).then(loaded => {
-        if (!loaded || diveSiteMarkerCache.get(cacheKey)?.marker !== marker) return;
+        if (!loaded || !stillShown()) return;
         makeDiveMarker(site, cacheKey, marker);
       }).catch(error => console.warn('Dive-site evidence unavailable:', reviewedSiteId, error));
     }
