@@ -7,6 +7,8 @@
 svg.icon { width:var(--icon-size) !important; height:var(--icon-size) !important; flex:none !important; fill:none !important; stroke:currentColor !important; stroke-width:var(--icon-stroke) !important; stroke-linecap:round !important; stroke-linejoin:round !important; }
 .saved-trips-save.is-saved svg.icon { fill:currentColor !important; }
 .dive-log-toggle--icon.is-logged svg.icon { fill:currentColor !important; --icon-stripe:#fff; }
+/* Forced colours keep an svg's own author colour; follow the button's instead. */
+@media (forced-colors: active) { .top-menu-share svg.icon { color:inherit !important; } }
 
 /* One fixed rail for map, detail, directory and document pages. */
 body.shared-header-document { padding-top: 49px; }
