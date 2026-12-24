@@ -201,7 +201,7 @@ test('language selector opens as a half-width page that slides in from the right
     const menu = document.querySelector('#topMenuButton').getBoundingClientRect();
     return menu.left - language.right;
   })).toBeLessThanOrEqual(8);
-  await expect(trigger.locator('.language-globe-icon')).toHaveCSS('stroke-width', '1.8px');
+  await expect(trigger.locator('.language-globe-icon')).toHaveCSS('stroke-width', '1.5px');
   await trigger.click();
   await expect(languagePage).toBeVisible();
   await expect(languagePage).toHaveClass(/is-open/);
