@@ -14,8 +14,8 @@ js/area-search.js):
   n  region name (the country is part of the lookup key and the site record)
   s  published site count
   y, x  centre latitude, longitude (median of site coordinates, 2 decimals)
-  m  optional bitmask of the best months (bit 0 = January), when the monthly
-     ratings cover the destination and the good season is narrower than the year
+  m  optional bitmask of the best months (bit 0 = January), from the median monthly
+     score of the destination's rated sites (see month_scores and best_month_mask)
   sp optional top species slugs by days sighted; the species page is /species/<slug>/
   h  optional area outline: the convex hull of the sites (all merged sites
      included; strays far beyond the rest left out), padded outward by HULL_PAD_KM and cut to at most HULL_MAX_POINTS
@@ -43,7 +43,9 @@ OUTPUT = ROOT / "regions" / "destination-index.json"
 SCHEMA = "destination-index-v1"
 BASE_URL = "https://diveatlas.site"
 TOP_SPECIES = 3
-MAX_BEST_MONTHS = 7
+# As in js/site-months.js.
+BEST_MARGIN = 2
+FLAT_YEAR = 4
 MERGE_KM = 1500
 KEEP_APART = {"red sea"}
 HULL_PAD_KM = 7
@@ -77,22 +79,24 @@ def index_key(country: object, region: object) -> str:
     return f"{_normalize(country)}|{_normalize(region)}"
 
 
-def best_month_mask(sites: list[dict], ratings: dict[str, list], min_sites: int, margin: float,
-                    score_of) -> int:
+def month_scores(sites: list[dict], ratings: dict[str, list], min_sites: int, score_of) -> list[int] | None:
+    """The destination's score for each month: the median over its rated sites, to a
+    whole point. None unless min_sites of them are rated, or all of its sites are."""
     scored = [scores for site in sites if (scores := score_of(site, ratings))]
-    if len(scored) < min_sites:
+    needed = min(min_sites, len(sites))
+    values = [[scores[month] for scores in scored if scores[month] is not None] for month in range(12)]
+    if not needed or any(len(month) < needed for month in values):
+        return None
+    return [math.floor(statistics.median(month) + .5) for month in values]
+
+
+def best_month_mask(scores: list[int] | None) -> int:
+    """The best months (bit 0 = January), by the rule of js/site-months.js: within
+    BEST_MARGIN points of the best; a year within FLAT_YEAR points has none."""
+    if not scores or max(scores) - min(scores) <= FLAT_YEAR:
         return 0
-    medians = []
-    for month in range(12):
-        values = [scores[month] for scores in scored if scores[month] is not None]
-        if len(values) < min_sites:
-            return 0
-        medians.append(statistics.median(values))
-    peak = max(medians)
-    months = [month for month, value in enumerate(medians) if value >= peak - margin]
-    if len(months) > MAX_BEST_MONTHS:
-        return 0  # good all year: no particular season to show
-    return sum(1 << month for month in months)
+    peak = max(scores)
+    return sum(1 << month for month, value in enumerate(scores) if peak - value <= BEST_MARGIN)
 
 
 def _distance_km(a: tuple[float, float], b: tuple[float, float]) -> float:
@@ -261,7 +265,7 @@ def display_name(country: object, region: object) -> str:
 
 
 def build_index(groups: list[dict], species=None, ratings: dict[str, list] | None = None,
-                min_rated_sites: int = 3, peak_margin: float = 3, score_of=None) -> dict:
+                min_rated_sites: int = 3, score_of=None) -> dict:
     destinations: dict[str, dict] = {}
     aliases: dict[str, str] = {}
     for survivor, absorbed in merge_plan(groups):
@@ -278,7 +282,7 @@ def build_index(groups: list[dict], species=None, ratings: dict[str, list] | Non
         if hull:
             entry["h"] = hull
         if ratings and score_of:
-            mask = best_month_mask(sites, ratings, min_rated_sites, peak_margin, score_of)
+            mask = best_month_mask(month_scores(sites, ratings, min_rated_sites, score_of))
             if mask:
                 entry["m"] = mask
         pairs = species.by_path.get(str(group["path"])) if species else None
@@ -306,7 +310,7 @@ def write_index(groups: list[dict], output: Path = OUTPUT) -> dict:
         from destination_species import DestinationSpecies
     ratings, _ = best.load_ratings()
     payload = build_index(groups, DestinationSpecies(ROOT), ratings, best.MIN_RATED_SITES,
-                          best.PEAK_MARGIN, best._site_scores)
+                          best._site_scores)
     output.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n",
                       encoding="utf-8", newline="\n")
     return payload

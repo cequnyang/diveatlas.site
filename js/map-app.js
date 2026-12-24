@@ -6098,6 +6098,7 @@
     if (openDiveSitePopup?._diveAtlasRatingLocation && openDiveSitePopup.isOpen()) {
       requestDiveSiteRating(openDiveSitePopup, openDiveSitePopup._diveAtlasRatingLocation);
     }
+    destinationLabels?.refresh();
     diveConditionsAbort?.abort();
     if (!keepOpenWhileLoading) closeManagedPopupForLayer('dive-conditions');
     showMapClickLocationPin(diveConditionsPopupLocation);
@@ -7279,6 +7280,7 @@
     if (openDivePopup?._diveAtlasRatingLocation && openDivePopup.isOpen()) {
       requestDiveSiteRating(openDivePopup, openDivePopup._diveAtlasRatingLocation);
     }
+    destinationLabels?.refresh();
     document.getElementById('diveExperienceLegendMonth').textContent = localizedTemperatureMonth(month);
     if (environmentalViewController.activeView === 'dive-experience-outlook') {
       if (diveConditionsLocation && !diveConditionsPopupSuppressed) void refreshDiveExperienceOutlook();
@@ -10580,6 +10582,7 @@
       if (openDiveSitePopup?._diveAtlasRatingLocation && openDiveSitePopup.isOpen()) {
         requestDiveSiteRating(openDiveSitePopup, openDiveSitePopup._diveAtlasRatingLocation);
       }
+      destinationLabels?.refresh();
       return true;
     } finally {
       suppressPanelPreferenceWrites = wasSuppressed;
@@ -15321,11 +15324,13 @@ function closeShareDialog() {
     }
   }
 
-  function focusDiveSearchResult(siteIndex) {
+  function focusDiveSearchResult(siteIndex, { counted = true } = {}) {
     const site = DIVE_SITES[siteIndex];
     if (!site) return;
-    window.DiveAtlasAnalytics?.track('search_select', { kind: 'site' });
-    nextSiteOpenSource = 'search';
+    if (counted) {
+      window.DiveAtlasAnalytics?.track('search_select', { kind: 'site' });
+      nextSiteOpenSource = 'search';
+    }
 
     const lat = Number(site[1]);
     const lng = Number(site[2]);
@@ -16428,7 +16433,7 @@ function closeShareDialog() {
     destinationLabelsRequested = true;
     // Wait for an idle moment so the first map data is not kept waiting.
     const idle = window.requestIdleCallback?.bind(window) || (callback => setTimeout(callback, 1200));
-    new Promise(resolve => idle(resolve, { timeout: 3000 })).then(() => import('./destination-labels.js?v=23')).then(() => {
+    new Promise(resolve => idle(resolve, { timeout: 3000 })).then(() => import('./destination-labels.js?v=24')).then(() => {
       destinationLabels = window.DiveAtlasDestinationLabels.attach({
         map, L,
         visible: () => layerVisibility.dive && map.hasLayer(diveSiteLayer),
@@ -16439,6 +16444,18 @@ function closeShareDialog() {
         // The preview is a map popup like a site's: the same glass, placement and mobile sheet.
         createPopup: options => createMapInfoPopup(options),
         sourceLabel: () => t('diveSource'),
+        sitesLabel: () => t('diveLegend'),
+        photoLabel: () => t('divePhotoCredit'),
+        rating: {
+          name: DIVEATLAS_RATING_LABEL, month: diveSiteRatingMonth, loadingText: () => diveSiteRatingLoadingText(),
+          levelText: localizedDiveExperienceLevel, brand: renderBrandedDiveLabel
+        },
+        // As choosing the site in search does.
+        openSite: id => {
+          const index = DIVE_SITES.findIndex(site => getDiveSiteStableId(site) === id);
+          if (index >= 0) focusDiveSearchResult(index, { counted: false });
+          return index >= 0;
+        },
         openPopup: (ownerKey, popup, latlng) => openManagedPopup(ownerKey, popup, latlng)
       });
       destinationLabels.sync();
@@ -20739,6 +20756,7 @@ function closeShareDialog() {
     refreshOpenTemperatureQuery();
     const popup = activeClickPopup;
     if (popup?._diveAtlasRatingLocation && popup.isOpen()) requestDiveSiteRating(popup, popup._diveAtlasRatingLocation);
+    destinationLabels?.refresh();
   });
   els.waterClarityMonth.addEventListener('change', () => {
     environmentalMonths['water-clarity'] = Number(els.waterClarityMonth.value);
@@ -20748,6 +20766,7 @@ function closeShareDialog() {
     refreshOpenWaterClarityQuery();
     const popup = activeClickPopup;
     if (popup?._diveAtlasRatingLocation && popup.isOpen()) requestDiveSiteRating(popup, popup._diveAtlasRatingLocation);
+    destinationLabels?.refresh();
   });
   els.currentsMonth.addEventListener('change', () => {
     environmentalMonths.currents = Number(els.currentsMonth.value);
@@ -20758,6 +20777,7 @@ function closeShareDialog() {
     selectRegionalCurrentFlowSlice();
     const popup = activeClickPopup;
     if (popup?._diveAtlasRatingLocation && popup.isOpen()) requestDiveSiteRating(popup, popup._diveAtlasRatingLocation);
+    destinationLabels?.refresh();
   });
   els.wavesMonth.addEventListener('change', () => {
     environmentalMonths.waves = Number(els.wavesMonth.value);
@@ -20768,6 +20788,7 @@ function closeShareDialog() {
     refreshOpenWavesQuery();
     const popup = activeClickPopup;
     if (popup?._diveAtlasRatingLocation && popup.isOpen()) requestDiveSiteRating(popup, popup._diveAtlasRatingLocation);
+    destinationLabels?.refresh();
   });
   els.wavesRetry.addEventListener('click', () => { void wavesView?.retry(); });
   els.currentsDepth.addEventListener('change', () => {

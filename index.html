@@ -1806,7 +1806,14 @@
     /* The 44px target keeps its words where the list's title stands under the handle. */
     .diveatlas-mobile-sheet .destination-popup-back { min-height:44px; margin-block:-12px -8px; }
     /* With no species or credits under it, the last line keeps the room other popups have. */
-    .dive-site-popup:not(.diveatlas-mobile-sheet) .destination-popup .dive-popup-head:not(:has(~ .dive-popup-species:not([hidden]))) { padding-bottom:11px; }
+    .dive-site-popup:not(.diveatlas-mobile-sheet) .destination-popup:not(.destination-popup--full) .dive-popup-head:not(:has(~ .dive-popup-species:not([hidden]))) { padding-bottom:11px; }
+    /* The full destination popup: the dive-site popup's blocks, with a way back over the head's link. */
+    .destination-popup--full .dive-popup-head .destination-popup-back { position:relative; z-index:4; }
+    .dive-site-popup--with-photo .dive-popup-photo-frame.destination-popup-photo--wide { aspect-ratio:21 / 9; }
+    .destination-popup--full div.dive-popup-rating { margin-top:2px; }
+    .destination-popup-sites .dive-popup-species__name { -webkit-line-clamp:2; line-clamp:2; }
+    /* Under the photo the way back keeps its 44px target without opening a gap above the name. */
+    .diveatlas-mobile-sheet .destination-popup--full .destination-popup-back { margin-block:-10px -12px; }
     .dive-site-popup .dive-popup-rating { position: relative; z-index: 1; }
     .dive-site-popup .dive-popup-location + .dive-popup-summary {
       padding-top: 4px;
@@ -8395,9 +8402,10 @@ ZSD·2016–2025</span></span>
     <script>window.DiveAtlasAreaSearchOnDemand = true;</script>
     <script src="js/area-search.js?v=44"></script>
     <script src="js/destination-link.js?v=11"></script>
-    <script src="js/popup-species.js?v=4"></script>
+    <script src="js/popup-species.js?v=5"></script>
     <script src="js/popup-header.js?v=4"></script>
     <script src="js/site-months.js"></script>
+    <script src="js/destination-popups.js"></script>
     <script src="js/mobile-sheet-motion.js?v=2"></script>
     <script src="js/search-results-menu.js?v=21"></script>
     <script src="js/recent-dive-sites.js?v=1"></script>
