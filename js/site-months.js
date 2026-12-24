@@ -5,7 +5,7 @@
   'use strict';
   const DATA_ROOT = '/datasets/site-months/';
   // The shards' content hash, written by the build that writes them.
-  const DATA_VERSION = '?v=c0081c90281fb8f9';
+  const DATA_VERSION = '?v=98ef0051f514af1b';
   const KEY_LENGTH = 13;
   const key = siteId => String(siteId).slice(0, KEY_LENGTH).toLowerCase();
   const shardName = siteId => `${String(siteId).slice(0, 2).toLowerCase()}.json`;

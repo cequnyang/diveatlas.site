@@ -11,10 +11,12 @@ const header = require('../../js/popup-header.js');
 const build = require('../../tools/build_site_monthly_ratings.js');
 
 // The environmental data is not in the repository, so the shards are checked
-// against the committed ratings file, which records the data it was sampled from.
+// against the committed ratings file, which records the data it was sampled from,
+// and against the catalog. Sites without a static page are in the shards alone:
+// for them the test can check that they are there, and the data version.
 const STALE = 'datasets/site-months/ does not match datasets/dive-site-monthly-ratings.json.gz; run: npm run ratings:monthly -- --shards';
 const ratings = build.readRatings();
-const files = build.shardFiles(ratings);
+const files = build.shardFiles(ratings, build.readExtras(ratings));
 
 test('the shards are those of the committed ratings file', () => {
   assert.ok(ratings.conditions && ratings.conditionsVersions, 'The ratings file has no conditions; run: npm run ratings:monthly');
@@ -24,6 +26,16 @@ test('the shards are those of the committed ratings file', () => {
     assert.equal(fs.readFileSync(path.join(build.SHARDS, name), 'utf8').replace(/\r\n/g, '\n'), content, STALE);
   }
   assert.equal(months.DATA_VERSION, `?v=${build.dataVersion(files)}`, STALE);
+});
+
+test('every catalog site is in the shards', () => {
+  const listed = new Set(Object.values(files).flatMap(content => {
+    const shard = JSON.parse(content);
+    return [...Object.keys(shard.sites), ...shard.none];
+  }));
+  const missing = [...build.catalogSites().keys()].filter(siteId => !listed.has(build.siteKey(siteId)));
+  assert.deepEqual(missing.slice(0, 5), [],
+    `${missing.length} catalog sites are not in datasets/site-months/; run: npm run ratings:monthly`);
 });
 
 test('a shard gives back every rated site\'s scores and source values', () => {
@@ -41,7 +53,7 @@ test('a shard gives back every rated site\'s scores and source values', () => {
 
 test('shards stay small', () => {
   const sizes = Object.values(files).map(content => zlib.gzipSync(content, { level: 9 }).length);
-  assert.ok(sizes.reduce((sum, size) => sum + size, 0) / sizes.length <= 4096);
+  assert.ok(sizes.reduce((sum, size) => sum + size, 0) / sizes.length <= 5120);
 });
 
 test('a missing value stays missing and an unlisted site has none', () => {
