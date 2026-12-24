@@ -101,6 +101,9 @@ function creditThumbnail(card, image) {
   if (image.title) card.title = image.title;
 }
 async function updateCard(card) {
+  // Destination popup rows have their own small thumbnail and are named by the
+  // site; the thumbnail's credit is under the popup's Source. Leave them alone.
+  if (card.matches('.destination-popup-site')) return;
   // Only cards with an image slot can show a photo; skip plain links before
   // fetching anything.
   if (!card.querySelector('img, .site-recommendations__image--placeholder')) return;

@@ -1806,7 +1806,19 @@
     /* The 44px target keeps its words where the list's title stands under the handle. */
     .diveatlas-mobile-sheet .destination-popup-back { min-height:44px; margin-block:-12px -8px; }
     /* With no species or credits under it, the last line keeps the room other popups have. */
-    .dive-site-popup:not(.diveatlas-mobile-sheet) .destination-popup .dive-popup-head:not(:has(~ .dive-popup-species:not([hidden]))) { padding-bottom:11px; }
+    .dive-site-popup:not(.diveatlas-mobile-sheet) .destination-popup:not(.destination-popup--sites) .dive-popup-head:not(:has(~ .dive-popup-species:not([hidden]))) { padding-bottom:11px; }
+    /* Three of its sites, as rows of the destination list with a small photo. */
+    .destination-popup-site-list { display:grid; gap:2px; margin:-3px -8px 0; padding:0; list-style:none; }
+    .destination-popup-site-list .destination-popup-row .destination-popup-row__link { min-height:58px; }
+    .destination-popup-thumb { flex:none; width:64px; height:48px; border-radius:6px; background:var(--line); object-fit:cover; }
+    .destination-popup-site-list :is(.destination-popup-row__name, .destination-popup-row__meta) { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+    .destination-popup-sites { margin-top:8px; }
+    /* "Show all" ends the sites' heading, after its line. */
+    .destination-popup-sites .dive-popup-species__heading::after { order:1; }
+    .destination-popup-all { order:2; margin:0; padding:0; border:0; background:transparent; font-family:inherit; line-height:14px; cursor:pointer; }
+    .destination-popup-all:disabled { opacity:.5; cursor:default; }
+    .destination-popup-all:focus-visible { outline:2px solid var(--layers-focus-ring); outline-offset:2px; }
+    .diveatlas-mobile-sheet .destination-popup-all { min-height:44px; margin-block:-15px; }
     .dive-site-popup .dive-popup-rating { position: relative; z-index: 1; }
     .dive-site-popup .dive-popup-location + .dive-popup-summary {
       padding-top: 4px;
@@ -8394,10 +8406,11 @@ ZSD·2016–2025</span></span>
 <script id="embeddedObisData" type="application/octet-stream" data-encoding="gzip-base64"></script>
     <script>window.DiveAtlasAreaSearchOnDemand = true;</script>
     <script src="js/area-search.js?v=44"></script>
-    <script src="js/destination-link.js?v=11"></script>
+    <script src="js/destination-link.js?v=12"></script>
     <script src="js/popup-species.js?v=4"></script>
     <script src="js/popup-header.js?v=4"></script>
     <script src="js/site-months.js"></script>
+    <script src="js/destination-popups.js"></script>
     <script src="js/mobile-sheet-motion.js?v=2"></script>
     <script src="js/search-results-menu.js?v=21"></script>
     <script src="js/recent-dive-sites.js?v=1"></script>

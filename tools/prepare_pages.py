@@ -63,6 +63,8 @@ EXCLUDED_FILES = {
     "sitemap-lastmod.json",
     # Build input for the static pages' monthly ratings (tools/detail_page_extras.py).
     "dive-site-monthly-ratings.json.gz",
+    # Which photo each destination thumbnail was made from (tools/destination_popups.py).
+    "destination-thumbs.json",
     "coral-heat-stress-view.js",
     "coral-heat-history-view.js",
     "coral-heat-stress-style.js",
@@ -357,7 +359,7 @@ def render_app_version(index_path: Path, version: str, *, required: bool = True)
 
 # Scripts index.html loads without a hand-kept ?v=: the build names their
 # content, so a new page never runs with an old copy from a cache.
-CONTENT_VERSIONED_SCRIPTS = (Path("js/map-language.js"), Path("js/map-app.js"), Path("js/site-months.js"))
+CONTENT_VERSIONED_SCRIPTS = (Path("js/map-language.js"), Path("js/map-app.js"), Path("js/site-months.js"), Path("js/destination-popups.js"))
 # The map's text per language, loaded by js/map-language.js and setLanguage().
 MAP_LANGUAGE_PACKS = Path("js/i18n/map-app")
 MAP_NAME_PACKS = Path("datasets/dive-site-names")

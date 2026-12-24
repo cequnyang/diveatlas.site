@@ -233,7 +233,8 @@
   const titleCase = text => String(text || '').split(' ')
     .map((word, index) => (index && SMALL_WORDS.has(word) ? word : word.charAt(0).toUpperCase() + word.slice(1))).join(' ');
 
-  function attach({ map, L, visible, lang, obstaclePanes = [], basemap, createPopup, openPopup, sourceLabel = () => 'Source' }) {
+  function attach({ map, L, visible, lang, obstaclePanes = [], basemap, createPopup, openPopup, sourceLabel = () => 'Source',
+    siteInfo = () => null, sitesReady = () => true, loadSites, openSite = async () => false, showSites = () => {} }) {
     const destinations = root.DiveAtlasDestinations;
     const document = root.document;
     const pane = map.getPane(PANE) || map.createPane(PANE);
@@ -261,6 +262,7 @@
     let outline = null;
     let popup = null;
     const previewed = new Set();
+    let siteLists = 0;
 
     function displayName(entry, language) {
       const search = root.DiveAtlasAreaSearch;
@@ -471,8 +473,15 @@
       // A destination whose sites share one or two spots, or too small to see at this zoom.
       outline = L.circleMarker([item.lat, item.lng], { ...style, radius: MIN_AREA_PX / 2 }).addTo(map);
     }
-    // The destination's own popup, in the dive-site popup's structure and classes.
-    // Opened from a list, it has the way back above the name.
+    // The destination's own popup, in the dive-site popup's structure and classes: the
+    // name and best months, three of its sites as rows like the destination list's, a way
+    // to see all of them on the map, its species and the sources. The sites come from the
+    // destination's own small file (js/destination-popups.js); if that cannot be read,
+    // the popup is the name and best months alone. Opened from a list, it has the way
+    // back above the name.
+    const data = () => root.DiveAtlasDestinationPopups;
+    const dataOf = entry => (data() ? data().peek(entry.p) : null);
+    const SITE_ROWS = 3;
     function detailMarkup(item, listTitle = '') {
       const language = lang();
       const copy = destinations.text(language);
@@ -481,22 +490,68 @@
       const href = `/regions/${esc(entry.p)}/`;
       const meta = [countryName(entry, language), count(copy.count, entry.s, language)].filter(Boolean).join(' · ');
       const header = root.DiveAtlasPopupHeader;
+      const own = dataOf(entry);
       const best = entry.m ? destinations.bestLine(entry, { lang: language, short: header.bestText(destinations.monthRanges(entry.m, language), language) }) : '';
       const back = listTitle
         ? `<button type="button" class="destination-popup-back" aria-label="${esc(copy.back.replace('{title}', listTitle))}">`
           + `<i class="dive-popup-chevron" aria-hidden="true"></i>${esc(listTitle)}</button>`
         : '';
       // The name's link covers the head; "Details" says so at the end of the meta line.
-      return `<div class="bio-popup destination-popup">${back}<div class="dive-popup-head">`
+      const head = `<div class="dive-popup-head">`
         + `<div class="bio-popup-title"><a class="dive-popup-detail-link dive-popup-title-link" href="${href}" data-ui-action="destination_from_label">${esc(item.name)}</a></div>`
         + `<div class="dive-popup-location dive-popup-location--more"><span>${esc(meta)}</span>`
         + `<span class="dive-popup-more" aria-hidden="true">${header.moreMarkup(header.moreText(language).details)}</span></div>`
         + best
-        + `</div>`
-        + (entry.sp?.length ? `<div class="dive-popup-species" hidden></div>` : '')
+        + `</div>`;
+      const species = entry.sp?.length ? `<div class="dive-popup-species" hidden></div>` : '';
+      if (own === null) return `<div class="bio-popup destination-popup">${back}${head}${species}</div>`;
+      return `<div class="bio-popup destination-popup destination-popup--sites"${own ? '' : ' aria-busy="true"'}>`
+        + `${back}${head}${sitesMarkup(entry, own)}${species}`
+        + `<div class="dive-popup-footer"><details class="bio-popup-source dive-popup-source--compact dive-popup-sources">`
+        + `<summary>${esc(sourceLabel())}</summary><div class="dive-popup-sources__tooltip">${creditsMarkup(own)}</div></details></div>`
         + `</div>`;
     }
-    const rowsOf = preview => [preview.item, ...preview.group];
+    // Three sites from the guide page's starting selection, under the page's short names
+    // unless the map has a translated one. The facts come from the map's own record of
+    // the site, so they read in the user's language and units.
+    function sitesMarkup(entry, own) {
+      const esc = destinations.escapeHtml;
+      const language = lang();
+      const rows = (own ? own.sites : Array(Math.min(SITE_ROWS, entry.s)).fill(null)).map(site => {
+        if (!site) {
+          return `<li class="destination-popup-row" aria-hidden="true"><span class="destination-popup-row__link">`
+            + `<span class="destination-popup-thumb"></span></span></li>`;
+        }
+        const known = siteInfo(site.id);
+        const name = known?.name || site.name;
+        return `<li class="destination-popup-row"><a class="destination-popup-row__link destination-popup-site" href="/dive-sites/${esc(site.slug)}/" data-site-id="${esc(site.id)}" title="${esc(name)}">`
+          + (site.thumb ? `<img class="destination-popup-thumb" src="${esc(site.thumb)}" alt="" width="64" height="48" decoding="async">` : '')
+          + `<span class="destination-popup-row__text"><span class="destination-popup-row__name">${esc(name)}</span>`
+          // The facts are the map's own markup, already escaped.
+          + (known?.facts ? `<span class="destination-popup-row__meta">${known.facts}</span>` : '')
+          + `</span><i class="dive-popup-chevron" aria-hidden="true"></i></a></li>`;
+      }).join('');
+      // No way to "all" when the three rows are all there are.
+      const all = entry.s > (own ? own.sites.length : SITE_ROWS)
+        ? `<button type="button" class="dive-popup-more destination-popup-all"${own ? '' : ' disabled'}>`
+          + `${root.DiveAtlasPopupHeader.moreMarkup(count(destinations.text(language).showAll, entry.s, language))}</button>`
+        : '';
+      const label = `destination-popup-sites-${++siteLists}`;
+      return `<div class="destination-popup-sites"><div class="dive-popup-species__heading">`
+        + `<span id="${label}">${esc(destinations.text(language).sites)}</span>${all}</div>`
+        + `<ul class="destination-popup-site-list" aria-labelledby="${label}">${rows}</ul></div>`;
+    }
+    // Every photo shown is credited; species add their own lines (js/popup-species.js).
+    function creditsMarkup(own) {
+      if (!own) return '';
+      const esc = destinations.escapeHtml;
+      const part = ([text, url]) => url
+        ? `<a class="bio-popup-source-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`
+        : esc(text);
+      return own.sites.filter(site => site.thumb).map(site =>
+        `<div>${esc(siteInfo(site.id)?.name || site.name)}: ${[[site.credit], ...(site.links || [])].map(part).join(' · ')}</div>`).join('');
+    }
+    const rowsOf = preview => (preview.item ? [preview.item, ...preview.group] : []);
     const listTitle = preview => count(destinations.text(lang()).places, rowsOf(preview).length, lang());
     // A label that gathers others: its own destination first, then the gathered ones.
     // A country they all share stands once, beside the title.
@@ -548,19 +603,45 @@
       if (!element || element._diveAtlasDestinationBound) return;
       element._diveAtlasDestinationBound = true;
       // Pointing at or focusing a list row outlines that destination; leaving it, the label's own.
-      const rowOf = target => target instanceof root.Element ? target.closest('.destination-popup-row') : null;
+      const rowOf = target => target instanceof root.Element ? target.closest('.destination-popup-row[data-destination-key]') : null;
       element.addEventListener('pointerover', event => {
         if (event.pointerType !== 'touch') selectRow(rowOf(event.target)?.dataset.destinationKey || focusedRow());
       });
       element.addEventListener('pointerleave', () => selectRow(focusedRow()));
+      // A row pointed at or focused is likely next: have its file ready.
+      const prefetch = event => {
+        const row = rowOf(event.target) && rowsOf(active || {}).find(other => other?.id === rowOf(event.target).dataset.destinationKey);
+        if (row) data()?.load(row.entry.p);
+      };
+      element.addEventListener('pointerover', prefetch);
+      element.addEventListener('focusin', prefetch);
       element.addEventListener('focusin', event => {
         if (event.target.matches?.(':focus-visible')) selectRow(rowOf(event.target)?.dataset.destinationKey);
       });
       element.addEventListener('focusout', event => { if (rowOf(event.target)) selectRow(); });
       element.addEventListener('click', event => {
         const target = event.target instanceof root.Element ? event.target : null;
-        const link = target?.closest('.destination-popup-row__link');
+        const link = target?.closest('.destination-popup-row__link:not(.destination-popup-site)');
         const back = target?.closest('.destination-popup-back');
+        const site = target?.closest('.destination-popup-site');
+        const all = target?.closest('.destination-popup-all');
+        if (all) {
+          event.preventDefault();
+          event.stopPropagation();
+          showAll();
+          return;
+        }
+        // A plain click on a site opens it on the map; a modified one is the browser's.
+        if (site && !(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) {
+          event.preventDefault();
+          event.stopPropagation();
+          const id = site.dataset.siteId;
+          countAction('destination_site');
+          hidePreview();
+          const page = () => root.location.assign(site.href);
+          openSite(id).then(found => { if (!found) page(); }, page);
+          return;
+        }
         if (!link && !back) return;
         // A modified click is the browser's: the guide in a new tab or window.
         if (link && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) { trackGuide(); return; }
@@ -570,11 +651,25 @@
         else closeRow();
       });
       element.addEventListener('auxclick', event => {
-        if (event.button === 1 && event.target.closest?.('.destination-popup-row__link')) trackGuide();
+        if (event.button === 1 && event.target.closest?.('.destination-popup-row__link:not(.destination-popup-site)')) trackGuide();
       });
     }
+    // Neither level is a page visit: each is counted as an action.
+    const countAction = kind => root.DiveAtlasAnalytics?.track('ui_action', { kind });
+    // Closes the popup and fits the map to every site of the destination shown.
+    function showAll() {
+      const row = active && shownRow(active);
+      const own = row && dataOf(row.entry);
+      if (!own) return;
+      // The same copy of the world as the popup: longitudes are stored beside the destination.
+      const shift = 360 * Math.round((row.lng - row.entry.x) / 360);
+      const [south, west, north, east] = own.bounds;
+      countAction('destination_show_all');
+      hidePreview();
+      showSites([[south, west + shift], [north, east + shift]]);
+    }
     function focusedRow() {
-      const row = root.document.activeElement?.closest?.('.destination-popup-row');
+      const row = root.document.activeElement?.closest?.('.destination-popup-row[data-destination-key]');
       return row?.querySelector(':focus-visible') ? row.dataset.destinationKey : undefined;
     }
     function trackPreview(id, touch) {
@@ -598,6 +693,7 @@
       redraw();
       popup.getElement()?.querySelector('.destination-popup .dive-popup-title-link')?.focus({ preventScroll: true });
       trackPreview(key, active.touch);
+      fetchData(active);
     }
     function closeRow() {
       if (!active) return;
@@ -628,7 +724,9 @@
     function clearChrome() {
       const element = popup?.getElement();
       if (!element || !active || element.classList.contains('diveatlas-mobile-sheet')) return;
-      element.style.translate = '';
+      // On top of the shift that already keeps a tall card inside the map.
+      const x = popup._diveAtlasHorizontalShiftX || 0, y = popup._diveAtlasVerticalShiftY || 0;
+      element.style.translate = x || y ? `${x}px ${y}px` : '';
       const origin = map.getContainer().getBoundingClientRect();
       const box = relativeBox(element.getBoundingClientRect(), origin, 0, 'card');
       // The welcome card's buttons stay reachable too.
@@ -649,7 +747,7 @@
         const cost = Math.abs(dx) + Math.abs(dy) * 1.2;
         if (!best || cost < best.cost) best = { dx, dy, cost };
       }
-      if (best && (best.dx || best.dy)) element.style.translate = `${best.dx}px ${best.dy}px`;
+      if (best && (best.dx || best.dy)) element.style.translate = `${x + best.dx}px ${y + best.dy}px`;
     }
     // Which row's destination is outlined; without one, the label's own.
     function selectRow(key) {
@@ -700,17 +798,40 @@
       mountSpecies(preview);
       settle();
       trackPreview(item.id, touch);
+      fetchData(preview);
+    }
+    const shownRow = preview => (preview.group.length ? openedRow(preview) : preview.item);
+    // Draws again once the shown destination's file, or the map's own site records its
+    // rows read their facts from, have arrived, keeping the keyboard's place.
+    function fetchData(preview) {
+      const row = shownRow(preview);
+      if (!row || !data()) return;
+      const redrawShown = () => {
+        // A file that could not be read is drawn too: the popup without rows.
+        if (active === preview && shownRow(active) === row && dataOf(row.entry) !== undefined) redrawKeepingFocus();
+      };
+      if (data().peek(row.entry.p) === undefined) data().load(row.entry.p).then(redrawShown);
+      // Without the records the rows stay as they are: names and pictures.
+      if (!sitesReady()) loadSites?.().then(redrawShown, () => {});
+    }
+    function redrawKeepingFocus() {
+      const focused = root.document.activeElement;
+      const again = popup.getElement()?.contains(focused)
+        && (focused.dataset.siteId ? `[data-site-id="${focused.dataset.siteId}"]`
+          : ['.destination-popup-back', '.dive-popup-title-link'].find(selector => focused.matches(selector)));
+      redraw();
+      if (again) popup.getElement()?.querySelector(again)?.focus({ preventScroll: true });
     }
     // The destination's species as the same photo block a dive site has, without a month line.
     function mountSpecies(preview) {
       const species = root.DiveAtlasPopupSpecies;
-      const shownRow = preview.group.length ? openedRow(preview) : preview.item;
-      const slugs = shownRow?.entry.sp;
+      const row = shownRow(preview);
+      const slugs = row?.entry.sp;
       if (!species) return;
       if (!slugs?.length) { popup._diveAtlasSpecies = null; return; }
       const language = lang();
       species.mount(popup, {
-        key: `${shownRow.id}|${language}`,
+        key: `${row.id}|${language}`,
         peek: () => species.peekSlugs(slugs),
         load: () => species.loadSlugs(slugs),
         lang: language,
@@ -891,6 +1012,11 @@
       hidePreview();
     }, true);
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && active) hidePreview(); });
+    // Site names in the user's language can arrive after the rows are drawn.
+    root.addEventListener?.('diveatlas:site-names-ready', () => {
+      const row = active && shownRow(active);
+      if (row && dataOf(row.entry) && popup && map.hasLayer(popup)) redrawKeepingFocus();
+    });
 
     return { sync, hide, hidePreview, obstacles, showArea, hideArea };
   }
