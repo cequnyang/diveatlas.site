@@ -1,43 +1,56 @@
+import hashlib
 import json
 import unittest
 
-from tools import destination_index, destination_popups
+from tools import destination_popups as popups
 
-ROOT = destination_popups.ROOT
+ROOT = popups.ROOT
 
 
 class DestinationPopupDataTest(unittest.TestCase):
-    def test_files_match_the_guide_pages_ratings_and_index(self):
-        changed = destination_popups.stale(destination_popups.build())
+    @classmethod
+    def setUpClass(cls):
+        cls.found = popups.destinations()
+
+    def test_files_match_the_guide_pages_and_index(self):
+        changed = popups.stale(popups.build(found=self.found))
         self.assertEqual(changed, [], "Run: python tools/destination_popups.py")
 
-    def test_every_destination_has_a_photo_and_credited_sites(self):
+    def test_every_destination_has_bounds_and_credited_sites(self):
         index = json.loads((ROOT / "regions/destination-index.json").read_text(encoding="utf-8"))
-        files = {path.name for path in (ROOT / destination_popups.OUTPUT).glob("*.json")}
-        self.assertEqual(files, {destination_popups.file_name(e["p"]) for e in index["destinations"].values()})
+        files = {path.name for path in (ROOT / popups.OUTPUT).glob("*.json")}
+        self.assertEqual(files, {popups.file_name(e["p"]) for e in index["destinations"].values()})
         for name in sorted(files):
-            data = json.loads((ROOT / destination_popups.OUTPUT / name).read_text(encoding="utf-8"))
-            self.assertTrue(data["hero"]["src"] and data["hero"]["credit"], name)
+            data = json.loads((ROOT / popups.OUTPUT / name).read_text(encoding="utf-8"))
+            south, west, north, east = data["bounds"]
+            self.assertTrue(south <= north and west <= east, name)
             self.assertTrue(data["sites"], name)
             for site in data["sites"]:
-                self.assertTrue(site["id"] and site["src"] and site["credit"], name)
+                self.assertTrue(site["id"] and site["slug"] and site["name"] and site["credit"], name)
+
+    def test_every_listed_photo_has_its_thumbnail(self):
+        manifest = popups.read_manifest()
+        missing = popups.wanted_photos(self.found) - manifest.keys()
+        self.assertEqual(len(missing), 0, "Run: python tools/destination_popups.py --thumbs")
+        self.assertEqual(set(manifest), popups.wanted_photos(self.found))
+        self.assertEqual({path.name for path in (ROOT / popups.THUMBS).glob("*.webp")}, set(manifest.values()))
+        for name in manifest.values():
+            data = (ROOT / popups.THUMBS / name).read_bytes()
+            self.assertEqual(name, hashlib.sha256(data).hexdigest()[:16] + ".webp")
+            # A lossy WebP's frame header holds its width and height.
+            self.assertEqual(data[12:16], b"VP8 ", name)
+            size = tuple(int.from_bytes(data[at:at + 2], "little") & 0x3FFF for at in (26, 28))
+            self.assertEqual(size, popups.THUMB_SIZE, name)
 
 
-class BestMonthsTest(unittest.TestCase):
-    """The rule of js/site-months.js, which the popup's bar is shaded by."""
+class BoundsTest(unittest.TestCase):
+    def test_sites_either_side_of_the_date_line_stay_together(self):
+        sites = [{"lat": -17, "lon": 179}, {"lat": -16, "lon": -179}]
+        self.assertEqual(popups.unwrapped_bounds(sites), [-17, 179, -16, 181])
 
-    def test_months_within_two_points_of_the_best(self):
-        self.assertEqual(destination_index.best_month_mask([90, 88, 87] + [70] * 9), 0b011)
-
-    def test_a_year_within_four_points_has_no_best_months(self):
-        self.assertEqual(destination_index.best_month_mask([90] * 11 + [86]), 0)
-        self.assertNotEqual(destination_index.best_month_mask([90] * 11 + [85]), 0)
-
-    def test_scores_need_three_rated_sites_or_all_of_them(self):
-        score_of = lambda site, ratings: ratings.get(site)
-        ratings = {"a": [10] * 12, "b": [21] * 12}
-        self.assertIsNone(destination_index.month_scores(["a", "b", "c", "d"], ratings, 3, score_of))
-        self.assertEqual(destination_index.month_scores(["a", "b"], ratings, 3, score_of), [16] * 12)
+    def test_a_licence_without_derivatives_gets_no_picture(self):
+        self.assertTrue(popups.forbids_derivatives({"credit": "A", "links": [["CC BY-NC-ND 4.0", "x"]]}))
+        self.assertFalse(popups.forbids_derivatives({"credit": "A · CC BY-SA", "links": []}))
 
 
 if __name__ == "__main__":

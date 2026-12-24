@@ -234,7 +234,7 @@
     .map((word, index) => (index && SMALL_WORDS.has(word) ? word : word.charAt(0).toUpperCase() + word.slice(1))).join(' ');
 
   function attach({ map, L, visible, lang, obstaclePanes = [], basemap, createPopup, openPopup, sourceLabel = () => 'Source',
-    sitesLabel = () => 'Dive sites', photoLabel = () => 'Photo', openSite = () => false, rating }) {
+    siteInfo = () => null, openSite = () => false, showSites = () => {} }) {
     const destinations = root.DiveAtlasDestinations;
     const document = root.document;
     const pane = map.getPane(PANE) || map.createPane(PANE);
@@ -474,12 +474,14 @@
       outline = L.circleMarker([item.lat, item.lng], { ...style, radius: MIN_AREA_PX / 2 }).addTo(map);
     }
     // The destination's own popup, in the dive-site popup's structure and classes: the
-    // guide page's photo, the name, the month's rating, three of its sites, its species
-    // and the credits. Photo, sites and scores come from the destination's own small file
-    // (js/destination-popups.js); if that cannot be read, the popup is the name and best
-    // months alone. Opened from a list, it has the way back above the name.
+    // name and best months, three of its sites as rows like the destination list's, a way
+    // to see all of them on the map, its species and the sources. The sites come from the
+    // destination's own small file (js/destination-popups.js); if that cannot be read,
+    // the popup is the name and best months alone. Opened from a list, it has the way
+    // back above the name.
     const data = () => root.DiveAtlasDestinationPopups;
     const dataOf = entry => (data() ? data().peek(entry.p) : null);
+    const SITE_ROWS = 3;
     function detailMarkup(item, listTitle = '') {
       const language = lang();
       const copy = destinations.text(language);
@@ -489,68 +491,54 @@
       const meta = [countryName(entry, language), count(copy.count, entry.s, language)].filter(Boolean).join(' · ');
       const header = root.DiveAtlasPopupHeader;
       const own = dataOf(entry);
+      const best = entry.m ? destinations.bestLine(entry, { lang: language, short: header.bestText(destinations.monthRanges(entry.m, language), language) }) : '';
       const back = listTitle
         ? `<button type="button" class="destination-popup-back" aria-label="${esc(copy.back.replace('{title}', listTitle))}">`
           + `<i class="dive-popup-chevron" aria-hidden="true"></i>${esc(listTitle)}</button>`
         : '';
       // The name's link covers the head; "Details" says so at the end of the meta line.
-      const title = `<div class="bio-popup-title"><a class="dive-popup-detail-link dive-popup-title-link" href="${href}" data-ui-action="destination_from_label">${esc(item.name)}</a></div>`
+      const head = `<div class="dive-popup-head">`
+        + `<div class="bio-popup-title"><a class="dive-popup-detail-link dive-popup-title-link" href="${href}" data-ui-action="destination_from_label">${esc(item.name)}</a></div>`
         + `<div class="dive-popup-location dive-popup-location--more"><span>${esc(meta)}</span>`
-        + `<span class="dive-popup-more" aria-hidden="true">${header.moreMarkup(header.moreText(language).details)}</span></div>`;
-      const species = entry.sp?.length ? `<div class="dive-popup-species" hidden></div>` : '';
-      if (own === null) {
-        const best = entry.m ? destinations.bestLine(entry, { lang: language, short: header.bestText(destinations.monthRanges(entry.m, language), language) }) : '';
-        return `<div class="bio-popup destination-popup">${back}<div class="dive-popup-head">${title}${best}</div>${species}</div>`;
-      }
-      // A species row below makes the photo lower, so the popup stays within a short window.
-      const photo = `<div class="dive-popup-photo-frame is-landscape${entry.sp?.length ? ' destination-popup-photo--wide' : ''}">`
-        + (own?.hero ? `<img class="dive-popup-photo" src="${esc(own.hero.src)}" alt="${esc(own.hero.alt)}" width="640" height="360" decoding="async">` : '')
+        + `<span class="dive-popup-more" aria-hidden="true">${header.moreMarkup(header.moreText(language).details)}</span></div>`
+        + best
         + `</div>`;
-      return `<div class="bio-popup destination-popup destination-popup--full"${own ? '' : ' aria-busy="true"'}>`
-        + `<div class="dive-popup-head">${photo}<div class="dive-popup-body">${back}${title}</div></div>`
-        + `<div class="dive-popup-body dive-popup-rest">${ratingMarkup(entry, own)}${sitesMarkup(own)}${species}`
+      const species = entry.sp?.length ? `<div class="dive-popup-species" hidden></div>` : '';
+      if (own === null) return `<div class="bio-popup destination-popup">${back}${head}${species}</div>`;
+      return `<div class="bio-popup destination-popup destination-popup--sites"${own ? '' : ' aria-busy="true"'}>`
+        + `${back}${head}${sitesMarkup(entry, own)}${species}`
         + `<div class="dive-popup-footer"><details class="bio-popup-source dive-popup-source--compact dive-popup-sources">`
         + `<summary>${esc(sourceLabel())}</summary><div class="dive-popup-sources__tooltip">${creditsMarkup(own)}</div></details></div>`
-        + `</div></div>`;
+        + `</div>`;
     }
-    // The dive-site popup's rating block, but nothing to open: no score yet while the file
-    // is on its way, and no block for a destination without enough rated sites.
-    function ratingMarkup(entry, own) {
-      const months = root.DiveAtlasSiteMonths;
-      if (!months || (own && !own.scores)) return '';
+    // Three sites from the guide page's starting selection. A name and its facts come from
+    // the map's own record of the site, so they read in the user's language and units.
+    function sitesMarkup(entry, own) {
+      const esc = destinations.escapeHtml;
       const language = lang();
-      const esc = destinations.escapeHtml;
-      const header = root.DiveAtlasPopupHeader;
-      const month = rating.month();
-      const scores = own?.scores;
-      const score = scores?.[month - 1];
-      const level = score == null ? '' : score >= own.thresholds.excellent ? 'Excellent'
-        : score >= own.thresholds.good ? 'Good' : score >= own.thresholds.fair ? 'Fair' : 'Challenging';
-      const words = scores ? header.ratingText(rating.levelText(level), month, language) : rating.loadingText();
-      const best = scores ? months.bestMonths(scores) : 0;
-      const shades = scores && months.shades(scores);
-      const initials = months.initials(language);
-      const cells = initials.map((initial, index) => `<span class="season-month season-month--${shades?.[index] || 'none'} dive-popup-month"${index + 1 === month ? ' data-current' : ''}>`
-        + `<span class="season-month__name">${esc(initial)}</span></span>`).join('');
-      return `<div class="dive-popup-rating" data-status="${scores ? 'ready' : 'loading'}">`
-        + `<span class="dive-popup-rating__label" aria-label="${esc(rating.name)}"></span>`
-        + `<span class="dive-popup-rating__line"><span class="dive-popup-rating__score"${scores ? '' : ' hidden'}>${scores ? esc(score) : ''}</span>`
-        + `<span class="dive-popup-rating__words"><span class="dive-popup-rating__first"><span class="dive-popup-rating__value" data-status="${scores ? 'ready' : 'loading'}">${esc(words)}</span></span>`
-        + `<span class="dive-popup-rating__conditions">${best ? esc(header.bestText(destinations.monthRanges(best, language), language)) : ''}</span></span></span>`
-        + `<span class="season-months dive-popup-months" aria-hidden="true">${cells}</span></div>`;
-    }
-    // The guide page's three sites as the species row's cards; a click opens the site on the map.
-    function sitesMarkup(own) {
-      const esc = destinations.escapeHtml;
-      if (own && !own.sites.length) return '';
-      const cards = (own ? own.sites : [null, null, null]).map(site => site
-        ? `<li><a class="dive-popup-species__link" href="/dive-sites/${esc(site.slug)}/" data-site-id="${esc(site.id)}" data-ui-action="site_from_destination">`
-          + `<span class="dive-popup-species__photo"><img src="${esc(site.src)}" alt="" decoding="async"></span>`
-          + `<span class="dive-popup-species__text"><span class="dive-popup-species__name">${esc(site.name)}</span></span></a></li>`
-        : '<li><span class="dive-popup-species__photo"></span><span class="dive-popup-species__name">&nbsp;</span></li>').join('');
+      const rows = (own ? own.sites : Array(Math.min(SITE_ROWS, entry.s)).fill(null)).map(site => {
+        if (!site) {
+          return `<li class="destination-popup-row" aria-hidden="true"><span class="destination-popup-row__link">`
+            + `<span class="destination-popup-thumb"></span></span></li>`;
+        }
+        const known = siteInfo(site.id);
+        const name = known?.name || site.name;
+        return `<li class="destination-popup-row"><a class="destination-popup-row__link destination-popup-site" href="/dive-sites/${esc(site.slug)}/" data-site-id="${esc(site.id)}" title="${esc(name)}">`
+          + (site.thumb ? `<img class="destination-popup-thumb" src="${esc(site.thumb)}" alt="" width="64" height="48" decoding="async">` : '')
+          + `<span class="destination-popup-row__text"><span class="destination-popup-row__name">${esc(name)}</span>`
+          // The facts are the map's own markup, already escaped.
+          + (known?.facts ? `<span class="destination-popup-row__meta">${known.facts}</span>` : '')
+          + `</span><i class="dive-popup-chevron" aria-hidden="true"></i></a></li>`;
+      }).join('');
+      // No way to "all" when the three rows are all there are.
+      const all = entry.s > (own ? own.sites.length : SITE_ROWS)
+        ? `<button type="button" class="dive-popup-more destination-popup-all"${own ? '' : ' disabled'}>`
+          + `${root.DiveAtlasPopupHeader.moreMarkup(count(destinations.text(language).showAll, entry.s, language))}</button>`
+        : '';
       const label = `destination-popup-sites-${++siteLists}`;
-      return `<div class="dive-popup-species destination-popup-sites"><div class="dive-popup-species__heading" id="${label}">${esc(sitesLabel())}</div>`
-        + `<ul class="dive-popup-species__list" aria-labelledby="${label}">${cards}</ul></div>`;
+      return `<div class="destination-popup-sites"><div class="dive-popup-species__heading">`
+        + `<span id="${label}">${esc(destinations.text(language).sites)}</span>${all}</div>`
+        + `<ul class="destination-popup-site-list" aria-labelledby="${label}">${rows}</ul></div>`;
     }
     // Every photo shown is credited; species add their own lines (js/popup-species.js).
     function creditsMarkup(own) {
@@ -559,8 +547,8 @@
       const part = ([text, url]) => url
         ? `<a class="bio-popup-source-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`
         : esc(text);
-      const hero = own.hero ? `<div class="dive-popup-photo-attribution">${esc(photoLabel())}: ${own.hero.credit.map(part).join(' · ')}</div>` : '';
-      return hero + own.sites.map(site => `<div>${esc(site.name)}: ${[[site.credit], ...(site.links || [])].map(part).join(' · ')}</div>`).join('');
+      return own.sites.filter(site => site.thumb).map(site =>
+        `<div>${esc(siteInfo(site.id)?.name || site.name)}: ${[[site.credit], ...(site.links || [])].map(part).join(' · ')}</div>`).join('');
     }
     const rowsOf = preview => (preview.item ? [preview.item, ...preview.group] : []);
     const listTitle = preview => count(destinations.text(lang()).places, rowsOf(preview).length, lang());
@@ -614,7 +602,7 @@
       if (!element || element._diveAtlasDestinationBound) return;
       element._diveAtlasDestinationBound = true;
       // Pointing at or focusing a list row outlines that destination; leaving it, the label's own.
-      const rowOf = target => target instanceof root.Element ? target.closest('.destination-popup-row') : null;
+      const rowOf = target => target instanceof root.Element ? target.closest('.destination-popup-row[data-destination-key]') : null;
       element.addEventListener('pointerover', event => {
         if (event.pointerType !== 'touch') selectRow(rowOf(event.target)?.dataset.destinationKey || focusedRow());
       });
@@ -632,14 +620,22 @@
       element.addEventListener('focusout', event => { if (rowOf(event.target)) selectRow(); });
       element.addEventListener('click', event => {
         const target = event.target instanceof root.Element ? event.target : null;
-        const link = target?.closest('.destination-popup-row__link');
+        const link = target?.closest('.destination-popup-row__link:not(.destination-popup-site)');
         const back = target?.closest('.destination-popup-back');
-        const site = target?.closest('.destination-popup-sites a');
+        const site = target?.closest('.destination-popup-site');
+        const all = target?.closest('.destination-popup-all');
+        if (all) {
+          event.preventDefault();
+          event.stopPropagation();
+          showAll();
+          return;
+        }
         // A plain click on a site opens it on the map; a modified one is the browser's.
         if (site && !(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) {
           event.preventDefault();
           event.stopPropagation();
           const id = site.dataset.siteId;
+          countAction('destination_site');
           hidePreview();
           if (!openSite(id)) root.location.assign(site.href);
           return;
@@ -653,11 +649,25 @@
         else closeRow();
       });
       element.addEventListener('auxclick', event => {
-        if (event.button === 1 && event.target.closest?.('.destination-popup-row__link')) trackGuide();
+        if (event.button === 1 && event.target.closest?.('.destination-popup-row__link:not(.destination-popup-site)')) trackGuide();
       });
     }
+    // Neither level is a page visit: each is counted as an action.
+    const countAction = kind => root.DiveAtlasAnalytics?.track('ui_action', { kind });
+    // Closes the popup and fits the map to every site of the destination shown.
+    function showAll() {
+      const row = active && shownRow(active);
+      const own = row && dataOf(row.entry);
+      if (!own) return;
+      // The same copy of the world as the popup: longitudes are stored beside the destination.
+      const shift = 360 * Math.round((row.lng - row.entry.x) / 360);
+      const [south, west, north, east] = own.bounds;
+      countAction('destination_show_all');
+      hidePreview();
+      showSites([[south, west + shift], [north, east + shift]]);
+    }
     function focusedRow() {
-      const row = root.document.activeElement?.closest?.('.destination-popup-row');
+      const row = root.document.activeElement?.closest?.('.destination-popup-row[data-destination-key]');
       return row?.querySelector(':focus-visible') ? row.dataset.destinationKey : undefined;
     }
     function trackPreview(id, touch) {
@@ -667,12 +677,11 @@
     }
     // The same popup at the same point, showing one of the list's destinations or the list again.
     function redraw() {
-      setContent(popup, active);
+      popup.setContent(popupContent(active));
       pointed = focused = null;
       active.selected = active.key;
       refreshOutline();
       mountSpecies(active);
-      brand();
       settle();
     }
     function openRow(key) {
@@ -775,7 +784,7 @@
       if (active?.key === item.id && popup && map.hasLayer(popup)) return;
       const preview = { key: item.id, item, group, touch, selected: item.id, opened: null, scroll: 0, language: lang() };
       const target = ensurePopup();
-      setContent(target, preview);
+      target.setContent(popupContent(preview));
       const latlng = L.latLng(item.lat, item.lng);
       if (openPopup) openPopup(`destination:${item.id}`, target, latlng);
       else target.setLatLng(latlng).openOn(map);
@@ -785,45 +794,27 @@
       refreshOutline();
       bindPopupElement();
       mountSpecies(preview);
-      brand();
       settle();
       trackPreview(item.id, touch);
       fetchData(preview);
     }
     const shownRow = preview => (preview.group.length ? openedRow(preview) : preview.item);
-    // A popup with a photo is laid out as a dive site's with one.
-    function setContent(target, preview) {
-      const row = shownRow(preview);
-      const framed = Boolean(row) && dataOf(row.entry) !== null;
-      target.options.className = `dive-site-popup destination-popup-container${framed ? ' dive-site-popup--with-photo' : ''}`;
-      target.getElement()?.classList.toggle('dive-site-popup--with-photo', framed);
-      target.setContent(popupContent(preview));
-    }
-    function brand() {
-      const label = popup?.getElement()?.querySelector('.dive-popup-rating__label');
-      if (label && !label.firstElementChild) rating.brand(label);
-    }
     // Draws again once the shown destination's file has arrived, keeping the keyboard's place.
     function fetchData(preview) {
       const row = shownRow(preview);
       if (!row || !data() || data().peek(row.entry.p) !== undefined) return;
       data().load(row.entry.p).then(() => {
         if (active !== preview || shownRow(active) !== row) return;
-        const focused = root.document.activeElement;
-        const again = popup.getElement()?.contains(focused)
-          && ['.destination-popup-back', '.dive-popup-title-link'].find(selector => focused.matches(selector));
-        redraw();
-        if (again) popup.getElement()?.querySelector(again)?.focus({ preventScroll: true });
+        redrawKeepingFocus();
       });
     }
-    // The rating follows the map's month.
-    function refresh() {
-      const row = active && shownRow(active);
-      const block = popup?.getElement()?.querySelector('.destination-popup .dive-popup-rating');
-      const own = row && dataOf(row.entry);
-      if (!block || !own) return;
-      block.outerHTML = ratingMarkup(row.entry, own);
-      brand();
+    function redrawKeepingFocus() {
+      const focused = root.document.activeElement;
+      const again = popup.getElement()?.contains(focused)
+        && (focused.dataset.siteId ? `[data-site-id="${focused.dataset.siteId}"]`
+          : ['.destination-popup-back', '.dive-popup-title-link'].find(selector => focused.matches(selector)));
+      redraw();
+      if (again) popup.getElement()?.querySelector(again)?.focus({ preventScroll: true });
     }
     // The destination's species as the same photo block a dive site has, without a month line.
     function mountSpecies(preview) {
@@ -940,8 +931,7 @@
       if (active && active.language !== language) {
         active.language = language;
         for (const row of rowsOf(active)) row.name = displayName(row.entry, language);
-        setContent(popup, active);
-        brand();
+        popup.setContent(popupContent(active));
       }
       fontFamily = root.getComputedStyle(map.getContainer()).fontFamily || 'sans-serif';
       const compact = isCompact();
@@ -1016,8 +1006,13 @@
       hidePreview();
     }, true);
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && active) hidePreview(); });
+    // Site names in the user's language can arrive after the rows are drawn.
+    root.addEventListener?.('diveatlas:site-names-ready', () => {
+      const row = active && shownRow(active);
+      if (row && dataOf(row.entry) && popup && map.hasLayer(popup)) redrawKeepingFocus();
+    });
 
-    return { sync, hide, hidePreview, obstacles, showArea, hideArea, refresh };
+    return { sync, hide, hidePreview, obstacles, showArea, hideArea };
   }
 
   const api = { attach, placeLabels, attachUnplaced, layoutLabels, decodeHull, smooth, kmBetween, shortName, titleCase,

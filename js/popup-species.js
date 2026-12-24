@@ -253,8 +253,6 @@
     tooltip.insertAdjacentHTML('beforeend', `<div class="dive-popup-species-credits">${html}</div>`);
   }
 
-  // A destination popup's dive sites use the same cards in a list of their own.
-  const SLOT = '.dive-popup-species:not(.destination-popup-sites)';
   // Keeps a popup's `.dive-popup-species` slot filled, also after its content is replaced.
   // options: key (changes when the block must be drawn again), peek(), load(), lang, month, action, sourceLabel.
   // Call it after the popup is open; calling again replaces the options.
@@ -269,7 +267,7 @@
   }
   function fill(popup) {
     const options = popup._diveAtlasSpecies;
-    const slot = popup.getElement()?.querySelector(SLOT);
+    const slot = popup.getElement()?.querySelector('.dive-popup-species');
     if (!options || !slot || slot.dataset.key === options.key) return;
     const known = options.peek();
     if (known) render(popup, options, known, false);
@@ -279,7 +277,7 @@
   }
   function render(popup, options, list, late) {
     const element = popup.getElement();
-    const slot = element?.querySelector(SLOT);
+    const slot = element?.querySelector('.dive-popup-species');
     if (!slot || slot.dataset.key === options.key) return;
     list = shown(list, options.month);
     slot.dataset.key = options.key;

@@ -6098,7 +6098,6 @@
     if (openDiveSitePopup?._diveAtlasRatingLocation && openDiveSitePopup.isOpen()) {
       requestDiveSiteRating(openDiveSitePopup, openDiveSitePopup._diveAtlasRatingLocation);
     }
-    destinationLabels?.refresh();
     diveConditionsAbort?.abort();
     if (!keepOpenWhileLoading) closeManagedPopupForLayer('dive-conditions');
     showMapClickLocationPin(diveConditionsPopupLocation);
@@ -7280,7 +7279,6 @@
     if (openDivePopup?._diveAtlasRatingLocation && openDivePopup.isOpen()) {
       requestDiveSiteRating(openDivePopup, openDivePopup._diveAtlasRatingLocation);
     }
-    destinationLabels?.refresh();
     document.getElementById('diveExperienceLegendMonth').textContent = localizedTemperatureMonth(month);
     if (environmentalViewController.activeView === 'dive-experience-outlook') {
       if (diveConditionsLocation && !diveConditionsPopupSuppressed) void refreshDiveExperienceOutlook();
@@ -10582,7 +10580,6 @@
       if (openDiveSitePopup?._diveAtlasRatingLocation && openDiveSitePopup.isOpen()) {
         requestDiveSiteRating(openDiveSitePopup, openDiveSitePopup._diveAtlasRatingLocation);
       }
-      destinationLabels?.refresh();
       return true;
     } finally {
       suppressPanelPreferenceWrites = wasSuppressed;
@@ -16444,17 +16441,22 @@ function closeShareDialog() {
         // The preview is a map popup like a site's: the same glass, placement and mobile sheet.
         createPopup: options => createMapInfoPopup(options),
         sourceLabel: () => t('diveSource'),
-        sitesLabel: () => t('diveLegend'),
-        photoLabel: () => t('divePhotoCredit'),
-        rating: {
-          name: DIVEATLAS_RATING_LABEL, month: diveSiteRatingMonth, loadingText: () => diveSiteRatingLoadingText(),
-          levelText: localizedDiveExperienceLevel, brand: renderBrandedDiveLabel
-        },
+        siteInfo: destinationSiteInfo,
         // As choosing the site in search does.
         openSite: id => {
           const index = DIVE_SITES.findIndex(site => getDiveSiteStableId(site) === id);
           if (index >= 0) focusDiveSearchResult(index, { counted: false });
           return index >= 0;
+        },
+        // Every site of a destination, clear of the header, the layers panel and the phone's controls.
+        showSites: bounds => {
+          const phone = mobileSearchQuery.matches;
+          const panel = document.getElementById('bioLegend')?.getBoundingClientRect();
+          const left = !phone && panel?.height > 200 && panel.right < window.innerWidth / 2 ? panel.right + 24 : 32;
+          runInternalMapMovement(() => map.fitBounds(bounds, {
+            paddingTopLeft: [left, phone ? 90 : 72], paddingBottomRight: [phone ? 32 : 72, phone ? 90 : 40],
+            maxZoom: 12, animate: false
+          }));
         },
         openPopup: (ownerKey, popup, latlng) => openManagedPopup(ownerKey, popup, latlng)
       });
@@ -19822,6 +19824,57 @@ function closeShareDialog() {
     alignMapPopupCloseButton(popup);
   }
 
+  // A site's facts as its popup words them: depth, levels, setting unless marine,
+  // features and access. The destination popup's rows read the same parts.
+  function diveSiteFactParts(site) {
+    const headerText = window.DiveAtlasPopupHeader;
+    const depthMin = site[3] == null ? null : Number(site[3]);
+    const depthMax = site[4] == null ? null : Number(site[4]);
+    const recordedDepth = site[5] == null ? null : Number(site[5]);
+    const level = String(site[6] || '').trim();
+    const reviewedCategories = getDiveSiteReviewedCategories(site);
+    const siteTypeList = reviewedCategories
+      ? [
+          reviewedCategories.setting,
+          reviewedCategories.access,
+          ...reviewedCategories.features
+        ].filter(Boolean)
+      : parseDiveSiteTypes(String(site[7] || '').trim());
+    const rangeText = diveDepthRangeText(depthMin, depthMax);
+    const hasRecordedDepth =
+      !rangeText && Number.isFinite(recordedDepth) && recordedDepth > 0;
+    const depthValue = rangeText
+      ? depthRangeReadoutMarkup(depthMin, depthMax)
+      : hasRecordedDepth
+        ? lengthReadoutMarkup(recordedDepth)
+        : escapeHtml(t('diveDepthUnavailable'));
+    const setting = reviewedCategories?.setting || '';
+    const featureTypes = reviewedCategories ? reviewedCategories.features
+      : siteTypeList.filter(type => String(type).toLowerCase() !== 'marine');
+    return {
+      depthMin, depthMax, recordedDepth, level, reviewedCategories, siteTypeList, hasRecordedDepth, depthValue,
+      depthLabel: hasRecordedDepth ? t('diveRecordedDepth') : t('diveHoverDepth'),
+      depthShown: rangeText || hasRecordedDepth ? depthValue : '',
+      levelText: headerText.levels(level, value => diveCategoryValue(value), headerText.listSeparator(currentLang)),
+      shownSetting: setting.toLowerCase() === 'marine' ? '' : setting,
+      access: reviewedCategories?.access || '',
+      featureTypes
+    };
+  }
+
+  // What a destination popup's row says of a site: its name and up to four facts.
+  function destinationSiteInfo(id) {
+    const site = DIVE_SITES.find(candidate => getDiveSiteStableId(candidate) === id);
+    if (!site) return null;
+    const headerText = window.DiveAtlasPopupHeader;
+    const { depthShown, levelText, shownSetting, featureTypes } = diveSiteFactParts(site);
+    const features = [shownSetting, ...featureTypes].filter(Boolean).slice(0, 2).map(diveCategoryLabel);
+    return {
+      name: getDiveSiteDisplayName(site).displayName,
+      facts: [depthShown, escapeHtml(levelText), escapeHtml(headerText.list(features, currentLang))].filter(Boolean).join(' · ')
+    };
+  }
+
   function makeDiveMarker(site, cacheKey, existingMarker = null) {
     const [
       nameRaw,
@@ -19829,7 +19882,6 @@ function closeShareDialog() {
       lngRaw,
       depthMinRaw,
       depthMaxRaw,
-      // Keep an un-ranged source value visible as a recorded depth; never imply it is a range.
       recordedDepthRaw,
       levelRaw,
       siteTypesRaw,
@@ -19838,24 +19890,10 @@ function closeShareDialog() {
 
     const lat = Number(latRaw);
     const lng = Number(lngRaw);
-    const depthMin = depthMinRaw == null ? null : Number(depthMinRaw);
-    const depthMax = depthMaxRaw == null ? null : Number(depthMaxRaw);
-    const recordedDepth = recordedDepthRaw == null ? null : Number(recordedDepthRaw);
-
     const originalName = String(nameRaw || '').trim();
     const localizedName = getDiveSiteDisplayName(site);
     const name = localizedName.displayName || t('diveSiteGeneric');
 
-      const level = String(levelRaw || '').trim();
-    const siteTypes = String(siteTypesRaw || '').trim();
-    const reviewedCategories = getDiveSiteReviewedCategories(site);
-    const siteTypeList = reviewedCategories
-      ? [
-          reviewedCategories.setting,
-          reviewedCategories.access,
-          ...reviewedCategories.features
-        ].filter(Boolean)
-      : parseDiveSiteTypes(siteTypes);
     const sources = String(sourcesRaw || '').trim();
     const photo = getDiveSitePhoto(site) || getDiveSiteFallbackPhoto(site);
     const siteSummary = getPublishedDiveSiteSummary(site);
@@ -19877,15 +19915,10 @@ function closeShareDialog() {
     );
     marker._diveAtlasFeatureId = getDiveSiteStableId(site) || String(cacheKey);
 
-    const rangeText = diveDepthRangeText(depthMin, depthMax);
-    const hasRecordedDepth =
-      !rangeText && Number.isFinite(recordedDepth) && recordedDepth > 0;
-    const depthLabel = hasRecordedDepth ? t('diveRecordedDepth') : t('diveHoverDepth');
-    const depthValue = rangeText
-      ? depthRangeReadoutMarkup(depthMin, depthMax)
-      : hasRecordedDepth
-        ? lengthReadoutMarkup(recordedDepth)
-        : escapeHtml(t('diveDepthUnavailable'));
+    const {
+      depthMin, depthMax, recordedDepth, level, reviewedCategories, siteTypeList, hasRecordedDepth,
+      depthValue, depthLabel, depthShown, levelText, shownSetting, access, featureTypes
+    } = diveSiteFactParts(site);
 
     const hoverLines = [`<b class="dive-hover-site-name">${escapeHtml(name)}</b>`];
     if (originalName && originalName !== name) hoverLines.push(escapeHtml(originalName));
@@ -19910,13 +19943,6 @@ function closeShareDialog() {
     // The facts sentence: depth, levels, setting unless marine, features, access.
     const headerText = window.DiveAtlasPopupHeader;
     const detailsHref = getDiveSiteDetailPageUrl(site);
-    const setting = reviewedCategories?.setting || '';
-    const access = reviewedCategories?.access || '';
-    const featureTypes = reviewedCategories ? reviewedCategories.features
-      : siteTypeList.filter(type => String(type).toLowerCase() !== 'marine');
-    const shownSetting = setting.toLowerCase() === 'marine' ? '' : setting;
-    const levelText = headerText.levels(level, value => diveCategoryValue(value), headerText.listSeparator(currentLang));
-    const depthShown = rangeText || hasRecordedDepth ? depthValue : '';
     const factsShown = [depthShown, escapeHtml(levelText), escapeHtml(diveCategoryLabel(shownSetting)),
       escapeHtml(headerText.list(featureTypes.map(diveCategoryLabel), currentLang)),
       escapeHtml(diveCategoryLabel(access))].filter(Boolean).join(' · ');
@@ -20756,7 +20782,6 @@ function closeShareDialog() {
     refreshOpenTemperatureQuery();
     const popup = activeClickPopup;
     if (popup?._diveAtlasRatingLocation && popup.isOpen()) requestDiveSiteRating(popup, popup._diveAtlasRatingLocation);
-    destinationLabels?.refresh();
   });
   els.waterClarityMonth.addEventListener('change', () => {
     environmentalMonths['water-clarity'] = Number(els.waterClarityMonth.value);
@@ -20766,7 +20791,6 @@ function closeShareDialog() {
     refreshOpenWaterClarityQuery();
     const popup = activeClickPopup;
     if (popup?._diveAtlasRatingLocation && popup.isOpen()) requestDiveSiteRating(popup, popup._diveAtlasRatingLocation);
-    destinationLabels?.refresh();
   });
   els.currentsMonth.addEventListener('change', () => {
     environmentalMonths.currents = Number(els.currentsMonth.value);
@@ -20777,7 +20801,6 @@ function closeShareDialog() {
     selectRegionalCurrentFlowSlice();
     const popup = activeClickPopup;
     if (popup?._diveAtlasRatingLocation && popup.isOpen()) requestDiveSiteRating(popup, popup._diveAtlasRatingLocation);
-    destinationLabels?.refresh();
   });
   els.wavesMonth.addEventListener('change', () => {
     environmentalMonths.waves = Number(els.wavesMonth.value);
@@ -20788,7 +20811,6 @@ function closeShareDialog() {
     refreshOpenWavesQuery();
     const popup = activeClickPopup;
     if (popup?._diveAtlasRatingLocation && popup.isOpen()) requestDiveSiteRating(popup, popup._diveAtlasRatingLocation);
-    destinationLabels?.refresh();
   });
   els.wavesRetry.addEventListener('click', () => { void wavesView?.retry(); });
   els.currentsDepth.addEventListener('change', () => {

@@ -1,44 +1,46 @@
 #!/usr/bin/env python3
-"""One small file per destination for the map's destination popup.
+"""One small file per destination for the map's destination popup, and its thumbnails.
 
-    python tools/destination_popups.py          write the files and the index's best months
-    python tools/destination_popups.py --check  fail when they are out of date
+    python tools/destination_popups.py            write the files
+    python tools/destination_popups.py --thumbs   first make the thumbnails that are missing (downloads photos)
+    python tools/destination_popups.py --check    fail when the files are out of date
 
 datasets/destination-popups/<region--destination>.json holds what the popup shows
-beyond the index: the guide page's hero photo and its three "starting
-selection" sites, read from the committed page under regions/ so the popup and
-the page agree, and the destination's score for each month, the median over its
-rated sites. The same medians give the index's best-month mask. The loader,
-js/destination-popups.js, carries the version of all the files, so its URL and
-theirs change with the data. No page is regenerated.
+beyond the index: the three "starting selection" sites of the guide page, read
+from the committed page under regions/ so the popup and the page agree, and the
+bounds of all the destination's sites. Each site's photo is shown from a small
+crop under assets/destination-thumbs/, named by its content;
+datasets/destination-thumbs.json says which photo each was made from. The
+loader, js/destination-popups.js, carries the version of all the files, so its
+URL and theirs change with the data. No page is regenerated.
 """
 from __future__ import annotations
 
 import hashlib
 import html
+import io
 import json
-import math
 import re
-import statistics
 import sys
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools import best_diving_pages as best  # noqa: E402
 from tools import destination_index  # noqa: E402
 from tools.reviewed_photo_browser_data import ASSIGNMENTS, catalog_record  # noqa: E402
 
 OUTPUT = Path("datasets/destination-popups")
 LOADER = Path("js/destination-popups.js")
+THUMBS = Path("assets/destination-thumbs")
+THUMB_MANIFEST = Path("datasets/destination-thumbs.json")
+THUMB_SIZE = (192, 144)
+# A licence that forbids derivatives: the site is listed without a picture.
+NO_DERIVATIVES = re.compile(r"\bND\b|NoDeriv", re.I)
 VERSION_LINE = re.compile(r"const DATA_VERSION = '[0-9a-f]*';")
 
-HERO = re.compile(r'destination-hero-photo">.*?<img src="(?P<src>[^"]+)" alt="(?P<alt>[^"]*)".*?'
-                  r'<figcaption class="destination-photo-caption">(?P<caption>.*?)</figcaption>', re.S)
-CAPTION_PART = re.compile(r'<span class="destination-photo__(?:title|credit|change|terms)">(.*?)</span>', re.S)
-LINK = re.compile(r'<a href="([^"]*)"[^>]*>(.*?)</a>', re.S)
 CARD = re.compile(r'<a class="site-recommendations__card"[^>]*?href="/dive-sites/(?P<slug>[^"/]+)/">'
                   r'<img class="site-recommendations__image" src="(?P<src>[^"]+)"(?P<image>[^>]*)>.*?'
                   r'<span class="site-recommendations__name"[^>]*>(?P<name>.*?)</span>', re.S)
@@ -48,17 +50,6 @@ TITLE = re.compile(r'\btitle="([^"]*)"')
 def file_name(path: str) -> str:
     """"philippines/philippines-anilao" -> "philippines--philippines-anilao.json"."""
     return path.replace("/", "--") + ".json"
-
-
-def hero(markup: str) -> dict | None:
-    match = HERO.search(markup)
-    if not match:
-        return None
-    credit = []
-    for part in CAPTION_PART.findall(match["caption"]):
-        link = LINK.search(part)
-        credit.append([html.unescape(link[2]), html.unescape(link[1])] if link else [html.unescape(part)])
-    return {"src": html.unescape(match["src"]), "alt": html.unescape(match["alt"]), "credit": credit}
 
 
 def cards(markup: str, site_ids: dict[str, str], links: dict[str, dict]) -> list[dict]:
@@ -93,31 +84,91 @@ def load_groups() -> tuple[list[dict], dict[str, str]]:
     return groups, {str(site["slug"]): str(site["site_id"]) for site in candidates}
 
 
-def build(root: Path = ROOT) -> dict[Path, str]:
-    """Every file this script owns, as text, keyed by its path in the repository."""
+def unwrapped_bounds(sites: list[dict]) -> list[float]:
+    """[south, west, north, east] of every site; longitudes stay next to each other across 180°."""
+    lats = [float(site["lat"]) for site in sites]
+    first = float(sites[0]["lon"])
+    lons = [lon + 360 * round((first - lon) / 360) for lon in (float(site["lon"]) for site in sites)]
+    return [round(value, 4) for value in (min(lats), min(lons), max(lats), max(lons))]
+
+
+def destinations(root: Path = ROOT) -> list[tuple[str, list[dict], list[dict]]]:
+    """Each destination of the index: its path, its guide page's three sites, all its sites."""
     groups, site_ids = load_groups()
-    ratings, _ = best.load_ratings()
-    thresholds = json.loads((root / "datasets/site-months/00.json").read_text(encoding="utf-8"))["thresholds"]
-    index_path = root / "regions/destination-index.json"
-    index = json.loads(index_path.read_text(encoding="utf-8"))
-    by_path = {entry["p"]: entry for entry in index["destinations"].values()}
+    index = json.loads((root / "regions/destination-index.json").read_text(encoding="utf-8"))
+    paths = {entry["p"] for entry in index["destinations"].values()}
     links = photo_links(root)
-    files: dict[Path, str] = {}
+    found = []
     for survivor, absorbed in destination_index.merge_plan(groups):
         path = str(survivor["path"])[len("/regions/"):].rstrip("/")
-        entry = by_path.get(path)
-        if entry is None:
+        if path not in paths:
             raise SystemExit(f"{path} is not in the destination index; run python tools/destination_index.py")
-        sites = [site for member in (survivor, *absorbed) for site in member["sites"]]
-        scores = destination_index.month_scores(sites, ratings, best.MIN_RATED_SITES, best._site_scores)
-        mask = destination_index.best_month_mask(scores)
-        entry.pop("m", None)
-        if mask:
-            entry["m"] = mask
         markup = (root / "regions" / path / "index.html").read_text(encoding="utf-8")
-        payload = {"hero": hero(markup), "sites": cards(markup, site_ids, links), "scores": scores}
-        if scores:
-            payload["thresholds"] = thresholds
+        every = [site for member in (survivor, *absorbed) for site in member["sites"]]
+        found.append((path, cards(markup, site_ids, links), every))
+    return found
+
+
+def forbids_derivatives(card: dict) -> bool:
+    return bool(NO_DERIVATIVES.search(" ".join([card["credit"], *(label for label, _ in card.get("links", []))])))
+
+
+def thumbnail(source: bytes) -> bytes:
+    """The photo cropped to the centre of a 192×144 WebP."""
+    from PIL import Image, ImageOps
+    with Image.open(io.BytesIO(source)) as image:
+        small = ImageOps.fit(ImageOps.exif_transpose(image).convert("RGB"), THUMB_SIZE, Image.LANCZOS)
+    out = io.BytesIO()
+    small.save(out, "WEBP", quality=70, method=6)
+    return out.getvalue()
+
+
+def read_manifest(root: Path = ROOT) -> dict[str, str]:
+    path = root / THUMB_MANIFEST
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+
+def wanted_photos(found: list) -> set[str]:
+    return {card["src"] for _, shown, _ in found for card in shown if not forbids_derivatives(card)}
+
+
+def make_thumbnails(found: list, root: Path = ROOT) -> None:
+    """Downloads each listed photo that has no thumbnail yet; drops those no longer listed."""
+    wanted = wanted_photos(found)
+    manifest = {src: name for src, name in read_manifest(root).items()
+                if src in wanted and (root / THUMBS / name).is_file()}
+    (root / THUMBS).mkdir(parents=True, exist_ok=True)
+    for src in sorted(wanted - manifest.keys()):
+        request = urllib.request.Request(src, headers={"User-Agent": "thumbnail-builder"})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            source = response.read()
+        # A published photo's URL names its bytes.
+        if Path(src).stem != hashlib.sha256(source).hexdigest():
+            raise SystemExit(f"{src}: the downloaded bytes are not the published ones")
+        data = thumbnail(source)
+        name = hashlib.sha256(data).hexdigest()[:16] + ".webp"
+        (root / THUMBS / name).write_bytes(data)
+        manifest[src] = name
+    for path in (root / THUMBS).glob("*.webp"):
+        if path.name not in manifest.values():
+            path.unlink()
+    (root / THUMB_MANIFEST).write_bytes(
+        (json.dumps(manifest, indent=0, sort_keys=True) + "\n").encode("utf-8"))
+
+
+def build(root: Path = ROOT, found: list | None = None) -> dict[Path, str]:
+    """Every text file this script owns, keyed by its path in the repository."""
+    manifest = read_manifest(root)
+    files: dict[Path, str] = {}
+    for path, shown, every in found if found is not None else destinations(root):
+        sites = []
+        for card in shown:
+            entry = {key: value for key, value in card.items() if key != "src"}
+            name = manifest.get(card["src"])
+            if name and not forbids_derivatives(card):
+                entry["thumb"] = f"/{THUMBS.as_posix()}/{name}"
+            sites.append(entry)
+        payload = {"bounds": unwrapped_bounds(every), "sites": sites}
         files[OUTPUT / file_name(path)] = json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
     digest = hashlib.sha256()
     for path in sorted(files):
@@ -127,8 +178,6 @@ def build(root: Path = ROOT) -> dict[Path, str]:
     if not VERSION_LINE.search(loader):
         raise SystemExit(f"{LOADER} has no DATA_VERSION line")
     files[LOADER] = VERSION_LINE.sub(f"const DATA_VERSION = '{digest.hexdigest()[:16]}';", loader)
-    files[Path("regions/destination-index.json")] = json.dumps(
-        index, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n"
     return files
 
 
@@ -144,7 +193,10 @@ def stale(files: dict[Path, str], root: Path = ROOT) -> list[str]:
 
 
 def main() -> None:
-    files = build()
+    found = destinations()
+    if "--thumbs" in sys.argv[1:]:
+        make_thumbnails(found)
+    files = build(found=found)
     changed = stale(files)
     if "--check" in sys.argv[1:]:
         if changed:
@@ -158,7 +210,8 @@ def main() -> None:
             (ROOT / path).write_bytes(files[path].encode("utf-8"))
         else:
             (ROOT / path).unlink()
-    print(f"{len(files) - 2} destinations; {len(changed)} file(s) updated")
+    print(f"{len(found)} destinations; {len(changed)} file(s) updated; "
+          f"{len(wanted_photos(found) - read_manifest().keys())} thumbnail(s) missing")
 
 
 if __name__ == "__main__":
