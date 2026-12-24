@@ -1623,6 +1623,7 @@
     /* The rating block is one button: its logo as a heading, then the score and what it means. */
     .dive-popup-rating { display:block; box-sizing:border-box; width:calc(100% + 16px); margin:0 -8px; padding:4px 8px; border:0; border-radius:6px; background:transparent; color:var(--text); font-family:inherit; text-align:start; cursor:pointer; }
     .dive-search-result-guide::after, .map-welcome-guide::after { content:''; flex:0 0 7px; width:7px; height:7px; margin-left:2px; border-top:2px solid var(--muted); border-right:2px solid var(--muted); transform:rotate(45deg); }
+    div.dive-popup-rating { cursor:default; }
     .dive-popup-rating:focus-visible { outline:2px solid var(--layers-focus-ring); outline-offset:2px; }
     [dir="rtl"] .dive-search-result-guide::after, [dir="rtl"] .map-welcome-guide::after, [dir="rtl"] .dive-experience-metric-row--linked::after { transform:rotate(225deg); }
     .dive-popup-rating__label { display:flex; align-items:center; min-width:0; color:var(--text); font-size:8.3px; font-weight:750; line-height:1; white-space:nowrap; }
@@ -1637,10 +1638,11 @@
     .dive-popup-rating__value { min-width:0; }
     .dive-popup-rating__value[data-status="loading"] { color:var(--muted); font-weight:500; }
     /* One line, held while the conditions load. */
-    .dive-popup-rating__conditions { min-height:1.35em; color:var(--muted); }
+    .dive-popup-rating__conditions { min-height:1.35em; color:var(--text); font-weight:400; }
     /* The logo blue, in front of the whole block. */
     .dive-popup-rating[data-status]::before { content:''; position:absolute; inset-inline-start:0; top:4px; bottom:4px; width:3px; border-radius:2px; background:#3768D5; }
-    /* Twelve months in the dive site page's bands (assets/site-season.css). */
+    /* Twelve months in the dive site page's four shades (assets/site-season.css), by
+       how near each comes to this site's best (js/site-months.js). */
     .dive-popup-months.season-months { display:grid; gap:3px; height:auto; margin:6px 0 0; background:none; }
     .dive-popup-months .dive-popup-month { height:auto; justify-content:flex-start; gap:3px; }
     .dive-popup-months .dive-popup-month::before { order:0; width:100%; height:10px; border-radius:2px; }
@@ -1676,7 +1678,7 @@
     .dive-popup-species { margin:8px 0 0; container-type:inline-size; }
     .dive-popup-species[hidden] { display:none; }
     .dive-popup-species__heading { display:flex; align-items:center; gap:8px; margin-bottom:7px; color:var(--muted); font-size:11px; line-height:14px; white-space:nowrap; }
-    .dive-popup-species__heading::after { content:''; flex:1; border-top:1px solid var(--line-soft); }
+    .dive-popup-species__heading::after { content:''; flex:1; border-top:1px solid var(--line); }
     .dive-popup-species__list { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); align-items:start; gap:6px; margin:0; padding:0; list-style:none; }
     .dive-popup-species .dive-popup-species__link { display:block; color:var(--text); text-decoration:none; }
     .dive-popup-species__link:focus-visible { border-radius:6px; outline:2px solid var(--layers-focus-ring); outline-offset:1px; }
@@ -1788,7 +1790,7 @@
     .destination-popup-back:focus-visible { outline:2px solid var(--layers-focus-ring); outline-offset:2px; }
     /* Room under the last row, so its highlight stays clear of the rounded corner. */
     .destination-popup--list { padding-bottom:6px; }
-    .destination-popup-country { color:var(--muted); font-size:11px; font-weight:400; }
+    .destination-popup-country { color:var(--muted); font-size:12px; font-weight:400; letter-spacing:normal; word-spacing:normal; }
     /* The list reaches 8px past the title on both sides, so a row's text starts on the title's edge. */
     .destination-popup-list { display:grid; gap:2px; max-height:min(320px, 45vh); margin:0 -8px; padding:0; overflow:hidden auto; list-style:none; }
     .destination-popup-row__link, .leaflet-container a.destination-popup-row__link { display:flex; align-items:center; gap:10px; box-sizing:border-box; width:100%; min-height:44px; padding:5px 8px; border-radius:8px; color:var(--primary-hover); text-decoration:none; transition:background-color .12s ease; }
@@ -1801,7 +1803,10 @@
     .diveatlas-mobile-sheet .destination-popup .bio-popup-title, .diveatlas-mobile-sheet.destination-popup-container .bio-popup-title .dive-popup-detail-link { font-size:18px; font-weight:700; }
     .diveatlas-mobile-sheet .destination-popup-row__name { font-size:14px; }
     .diveatlas-mobile-sheet .destination-popup-row__meta { font-size:12px; }
-    .diveatlas-mobile-sheet .destination-popup-back { min-height:44px; }
+    /* The 44px target keeps its words where the list's title stands under the handle. */
+    .diveatlas-mobile-sheet .destination-popup-back { min-height:44px; margin-block:-12px -8px; }
+    /* With no species or credits under it, the last line keeps the room other popups have. */
+    .dive-site-popup:not(.diveatlas-mobile-sheet) .destination-popup .dive-popup-head:not(:has(~ .dive-popup-species:not([hidden]))) { padding-bottom:11px; }
     .dive-site-popup .dive-popup-rating { position: relative; z-index: 1; }
     .dive-site-popup .dive-popup-location + .dive-popup-summary {
       padding-top: 4px;

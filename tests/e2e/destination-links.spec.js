@@ -86,5 +86,4 @@ test('a site with no destination shows nothing extra', async ({ page }) => {
   await page.waitForFunction(() => performance.getEntriesByType('resource').some(entry => entry.name.includes('destination-index') && entry.responseEnd > 0));
   await page.waitForTimeout(500);
   await expect(popup.locator('.dive-popup-location__destination')).toHaveCount(0);
-  await expect(popup.locator('button.dive-popup-rating')).not.toHaveAccessibleName(/Best /);
 });

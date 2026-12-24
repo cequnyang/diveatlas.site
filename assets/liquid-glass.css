@@ -320,7 +320,7 @@ body .leaflet-popup .dive-popup-rating:focus-visible {
 }
 @media (hover: hover) and (pointer: fine) {
   body .leaflet-popup .dive-popup-head:has(.dive-popup-title-link:hover),
-  body .leaflet-popup .dive-popup-rating:hover {
+  body .leaflet-popup button.dive-popup-rating:hover {
     background: color-mix(in srgb, var(--primary) 9%, transparent);
   }
 }

@@ -66,9 +66,33 @@ test('a missing value stays missing and an unlisted site has none', () => {
   assert.equal(months.decode(shard, 'ffffffff-ffff-0000-0000-000000000000'), null);
 });
 
-test('levels use the outlook\'s bands and months their initials', () => {
-  assert.deepEqual([85, 84, 70, 69, 55, 54, null].map(score => months.level(score, ratings.thresholds)),
-    ['Excellent', 'Good', 'Good', 'Fair', 'Fair', 'Challenging', null]);
+const yearOf = siteId => ratings.sites[siteId].slice(2);
+const strongest = 'excellent', second = 'good', third = 'fair', least = 'challenging';
+
+test('each month is shaded by how near it comes to the site\'s best', () => {
+  // Mike's Point: 93 from December to April, 90 in May and November, 87 from June to October.
+  const mikes = yearOf('7acd8a36-75a2-46d8-82ec-74a0144001ec');
+  assert.deepEqual(months.shades(mikes), [strongest, strongest, strongest, strongest, second,
+    third, third, third, third, third, second, strongest]);
+  assert.equal(months.bestMonths(mikes), 0b100000001111);
+  assert.deepEqual(months.shades([90, 88, 87, 85, 84, 80, 79, null, 90, 90, 90, 90]),
+    [strongest, strongest, second, second, third, third, least, null, strongest, strongest, strongest, strongest]);
+});
+
+test('a flat year stands alike and names no best months', () => {
+  const flat = [93, 93, 96, 96, 96, 96, 93, 96, 96, 93, 92, 93];
+  assert.deepEqual(months.shades(flat), Array(12).fill(strongest));
+  assert.equal(months.bestMonths(flat), 0);
+  assert.notEqual(months.bestMonths([96, 91, ...Array(10).fill(96)]), 0);
+});
+
+test('a strong season and a southern one', () => {
+  // Liburna, off Italy: summer. Aliwal Shoal, South Africa: the southern summer and autumn.
+  assert.equal(months.bestMonths(yearOf('03dc4931-91b3-44a8-893e-8c7e6a0280f2')), 0b000011000000);
+  assert.equal(months.bestMonths(yearOf('00964b0c-90d7-4b2c-af0a-087dc17ac7ab')), 0b000000000111);
+});
+
+test('months show their initials', () => {
   assert.deepEqual(months.initials('en'), 'JFMAMJJASOND'.split(''));
   assert.deepEqual(months.initials('zh-CN').slice(0, 3), ['1', '2', '3']);
   for (const lang of ['de', 'es', 'fr', 'id', 'it', 'ja', 'ko', 'nl', 'no', 'pt', 'ru', 'sv']) {

@@ -32,11 +32,21 @@
       waves: twelve(stored, 36, waves)
     };
   }
-  // The outlook's own bands.
-  function level(score, thresholds) {
-    if (score == null) return null;
-    return score >= thresholds.excellent ? 'Excellent' : score >= thresholds.good ? 'Good'
-      : score >= thresholds.fair ? 'Fair' : 'Challenging';
+  // Which months are best here: each month's points short of the site's own best,
+  // as the season bar's four shades, strongest first. A year within FLAT points
+  // has no best month, and all stand alike.
+  const SHADES = [[2, 'excellent'], [5, 'good'], [10, 'fair'], [Infinity, 'challenging']];
+  const FLAT = 4;
+  const rated = scores => scores.filter(score => score != null);
+  const flat = scores => Math.max(...rated(scores)) - Math.min(...rated(scores)) <= FLAT;
+  function shades(scores) {
+    const best = Math.max(...rated(scores)), even = flat(scores);
+    return scores.map(score => score == null ? null : even ? SHADES[0][1] : SHADES.find(([short]) => best - score <= short)[1]);
+  }
+  // The strongest months as a bitmask (bit 0 = January); none for a flat year.
+  function bestMonths(scores) {
+    if (flat(scores)) return 0;
+    return shades(scores).reduce((mask, shade, index) => shade === SHADES[0][1] ? mask | (1 << index) : mask, 0);
   }
   // Narrow month names; numbers where a language has none of one character.
   function initials(lang) {
@@ -54,6 +64,8 @@
     if (shard) return decode(shard, siteId);
     return failed.has(shardName(siteId)) ? null : undefined;
   }
+  // Known to have no score in any month: nothing for the monthly popup to show.
+  const unscored = siteId => Boolean(files.get(shardName(siteId))?.none.includes(key(siteId)));
   // A failed load answers null, and is tried again the next time.
   function load(siteId) {
     const name = shardName(siteId);
@@ -67,7 +79,7 @@
     return requests.get(name).then(shard => decode(shard, siteId)).catch(() => null);
   }
 
-  const api = { DATA_VERSION, KEY_LENGTH, decode, level, initials, peek, load };
+  const api = { DATA_VERSION, KEY_LENGTH, decode, shades, bestMonths, initials, peek, unscored, load };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.DiveAtlasSiteMonths = api;
 })(typeof window === 'object' ? window : globalThis);

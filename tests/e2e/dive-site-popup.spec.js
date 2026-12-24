@@ -164,7 +164,7 @@ test('the rating is one button: the score, what it means and the best months', a
   await expect(popup.locator('.dive-popup-rating__value')).toHaveText(/ in December$/);
   await expect(popup.locator('.dive-popup-rating__conditions')).toHaveText(/^\d+(\.\d)? °C · \d+(\.\d)? m clarity · \d+(\.\d)? m waves$/);
   await expect(popup.locator('.dive-popup-rating__score')).toHaveCSS('font-size', '28px');
-  await expect(rating).toHaveAccessibleName(/^DiveAtlas Rating: \d+, \w.* in December, .* clarity.*, Best .*, All months$/);
+  await expect(rating).toHaveAccessibleName(/^DiveAtlas Rating: \d+, \w.* in December, .* clarity.*, Best Dec–Apr, All months$/);
   await rating.click();
   await expect(page.locator('.dive-conditions-popup-content').first()).toBeVisible();
 });
@@ -851,7 +851,7 @@ const conditionsOf = popup => popup.locator('.dive-popup-rating__conditions');
 const bands = popup => popup.locator('.dive-popup-month').evaluateAll(cells => cells.map(cell => cell.className.match(/season-month--(\w+)/)[1]));
 
 for (const [name, site] of [['northern', DESCRIBED], ['equatorial', MIKES], ['southern', SOUTHERN]]) {
-  test(`the conditions and this month's bar are the monthly popup's, ${name}`, async ({ page }) => {
+  test(`the conditions are the monthly popup's, ${name}`, async ({ page }) => {
     await prepare(page);
     const popup = await openSite(page, site);
     await ready(popup);
@@ -860,8 +860,6 @@ for (const [name, site] of [['northern', DESCRIBED], ['equatorial', MIKES], ['so
       .map(part => part.replace(/ (clarity|waves)$/, ''));
     const word = (await popup.locator('.dive-popup-rating__value').textContent()).replace(/ in December$/, '');
     const score = Number(await popup.locator('.dive-popup-rating__score').textContent());
-    const band = score >= 85 ? 'excellent' : score >= 70 ? 'good' : score >= 55 ? 'fair' : 'challenging';
-    expect((await bands(popup))[11]).toBe(band);
     await popup.locator('button.dive-popup-rating').click();
     const monthly = page.locator('.dive-conditions-popup-content').first();
     await expect(monthly.locator('.dive-experience-main-score')).toHaveText(`${score}/100 · ${word}`, { timeout: 45_000 });
@@ -897,6 +895,34 @@ test('twelve months under the score, with the shown month marked and hidden from
   await expect(popup.locator('.dive-popup-month[data-current]')).toHaveText('D');
   expect(new Set(await bands(popup)).size).toBeGreaterThan(1);
   expect(await popup.locator('.dive-popup-month').first().evaluate(cell => getComputedStyle(cell, '::before').height)).toBe('10px');
+});
+
+// Shades say how near each month comes to the site's own best: e strongest, then g, f, c.
+const SHADE = { e: 'excellent', g: 'good', f: 'fair', c: 'challenging' };
+for (const [name, site, shades, best] of [
+  ['Mike\'s Point, good all year and best from December to April', MIKES, 'eeeegfffffge', 'Best Dec–Apr'],
+  ['a flat year', '00366be5-dfef-46fc-a86d-093078f508fd', 'eeeeeeeeeeee', ''],
+  ['a summer season', '03dc4931-91b3-44a8-893e-8c7e6a0280f2', 'cccccceecccc', 'Best Jul–Aug'],
+  ['a southern season', '00964b0c-90d7-4b2c-af0a-087dc17ac7ab', 'eeecccccccc' + 'f', 'Best Jan–Mar']
+]) {
+  test(`the month bar and the button's name say which months are best: ${name}`, async ({ page }) => {
+    await prepare(page);
+    const popup = await openSite(page, site);
+    await ready(popup);
+    await expect.poll(() => bands(popup)).toEqual([...shades].map(letter => SHADE[letter]));
+    const rating = popup.locator('button.dive-popup-rating');
+    if (best) await expect(rating).toHaveAccessibleName(new RegExp(`, ${best}, All months$`));
+    else await expect(rating).not.toHaveAccessibleName(/Best/);
+  });
+}
+
+test('a site with no score in any month says so, with nothing to open', async ({ page }) => {
+  await prepare(page);
+  const popup = await openSite(page, '1e2d789c-7b5e-4791-9e47-d9224872c27c');
+  await expect(popup.locator('.dive-popup-rating__value')).toHaveText('No score', { timeout: 45_000 });
+  await expect(popup.locator('button.dive-popup-rating')).toHaveCount(0);
+  await expect(popup.locator('.dive-popup-rating .dive-popup-more')).toHaveCount(0);
+  await expect(popup.locator('.dive-popup-months')).toBeHidden();
 });
 
 test('another month moves the mark and the conditions, with one shard request', async ({ page }) => {
@@ -943,7 +969,7 @@ test('the block keeps its height while the months load, and drops them if they n
   await expect(popup.locator('.dive-popup-months')).toBeHidden();
   await expect(conditionsOf(popup)).toBeHidden();
   await expect(popup.locator('.dive-popup-rating__score')).toBeVisible();
-  await expect(rating).toHaveAccessibleName(/^DiveAtlas Rating: \d+, .* in December, Best .*, All months$/);
+  await expect(rating).toHaveAccessibleName(/^DiveAtlas Rating: \d+, .* in December, All months$/);
 });
 
 test('a missing value leaves the line with its separator', async ({ page }) => {

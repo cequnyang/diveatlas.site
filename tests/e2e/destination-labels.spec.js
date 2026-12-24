@@ -493,6 +493,11 @@ test('a row opens its destination in place of the list, and back returns to the 
   const back = card(page).locator('.destination-popup-back');
   await expect(back).toHaveText(`${count} destinations`);
   await expect(back).toHaveAccessibleName(`Back to ${count} destinations`);
+  // The close button shares the back control's line; a phone has no close button.
+  if (!isMobile) {
+    const middle = locator => locator.evaluate(element => { const box = element.getBoundingClientRect(); return box.top + box.height / 2; });
+    await expect.poll(async () => Math.abs(await middle(back) - await middle(card(page).locator('.leaflet-popup-close-button')))).toBeLessThanOrEqual(2);
+  }
   await press(back, isMobile);
   await expect(rows).toHaveCount(count);
   await expect(card(page).locator('.bio-popup-title')).toHaveText(title);
