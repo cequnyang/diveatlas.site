@@ -140,3 +140,7 @@ playwright-report/
 /tools/publish_dive_experience_outlook.js
 /tools/upload_area_photos_r2.ps1
 /tools/upload_share_preview_r2_assets.py
+
+# Area pages and /compare/ data, split from regions/area-index.json
+# (tools/area_data.py).
+/regions/area-data/

@@ -3,6 +3,8 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
   'use strict';
 
   const PAGE_SIZE = 30;
+  // Sites in one later-page file; tools/area_data.py has the same two numbers.
+  const CHUNK_SIZE = 300;
   // Cards in the first screen load at once. tools/region_thumbs.py, which writes
   // the landing page's cards, has the same two numbers.
   const EAGER_CARDS = 14;
@@ -28,13 +30,13 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
   const siteCount = document.getElementById('regionSiteCount');
   const siteList = document.getElementById('regionSiteList');
   let pagination = null;
-  const areasByKey = new Map();
-  const photosByKey = new Map();
-  let thumbsByKey = {};
-  let areaDataPromise = null;
+  // Each data file is asked for once; a failed one can be asked for again.
+  const dataFiles = new Map();
   const recommendationSitesById = new Map();
-  let areaIndex;
   let currentArea = null;
+  let shownSites = null;
+  let siteGeneration = 0;
+  let pageGeneration = 0;
   let areaRatingStorePromise = null;
   let ratingRenderGeneration = 0;
 
@@ -43,7 +45,7 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
     for (const site of sites) {
       if (site && typeof site.site_id === 'string') recommendationSitesById.set(site.site_id, site);
     }
-    if (currentArea) renderSites();
+    if (shownSites) drawSites(shownSites.page, shownSites.sites);
   }
 
   window.addEventListener('diveatlas:seo-search-catalog-ready', event => {
@@ -265,28 +267,11 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
     areaHeroAttribution.hidden = credits.childNodes.length === 0;
   }
 
-  function areaLocations(area) {
-    if (!Array.isArray(area?.site_indices) || !Array.isArray(areaIndex?.sites)) return [];
-    return area.site_indices
-      .map(index => areaIndex.sites[index])
-      .filter(site => Number.isFinite(site?.lat) && Number.isFinite(site?.lon));
-  }
-
-  function coordinateRange(locations) {
-    if (locations.length === 0) return '';
-    const range = locations.reduce((bounds, site) => ({
-      minLatitude: Math.min(bounds.minLatitude, site.lat),
-      maxLatitude: Math.max(bounds.maxLatitude, site.lat),
-      minLongitude: Math.min(bounds.minLongitude, site.lon),
-      maxLongitude: Math.max(bounds.maxLongitude, site.lon),
-    }), {
-      minLatitude: Infinity,
-      maxLatitude: -Infinity,
-      minLongitude: Infinity,
-      maxLongitude: -Infinity,
-    });
-    return `${range.minLatitude.toFixed(5)} to ${range.maxLatitude.toFixed(5)} latitude; `
-      + `${range.minLongitude.toFixed(5)} to ${range.maxLongitude.toFixed(5)} longitude`;
+  function coordinateRange(bounds) {
+    if (!bounds) return '';
+    const [minLatitude, maxLatitude, minLongitude, maxLongitude] = bounds;
+    return `${minLatitude.toFixed(5)} to ${maxLatitude.toFixed(5)} latitude; `
+      + `${minLongitude.toFixed(5)} to ${maxLongitude.toFixed(5)} longitude`;
   }
 
   function areaPhotoR2BaseUrl() {
@@ -302,9 +287,10 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
     return new URL(AREA_PHOTO_R2_PREFIX, base);
   }
 
-  function areaPhotoUrl(photo, r2BaseUrl) {
-    if (typeof photo.r2Key !== 'string' || !/^objects\/[a-f0-9]{64}\.webp$/.test(photo.r2Key)) return '';
-    const url = new URL(photo.r2Key, r2BaseUrl);
+  function areaPhotoUrl(r2Key) {
+    if (typeof r2Key !== 'string' || !/^objects\/[a-f0-9]{64}\.webp$/.test(r2Key)) return '';
+    const r2BaseUrl = areaPhotoR2BaseUrl();
+    const url = new URL(r2Key, r2BaseUrl);
     return url.origin === r2BaseUrl.origin ? url.href : '';
   }
 
@@ -324,32 +310,30 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
       if (areaHero) areaHero.hidden = true;
       return;
     }
-    const photo = photosByKey.get(area.key);
+    const photo = area.photo;
+    const src = photo ? areaPhotoUrl(photo.photo) : '';
     const frame = areaHero.querySelector('.region-area-card__frame');
-    const count = Array.isArray(area.site_indices) ? area.site_indices.length : 0;
-    const locations = areaLocations(area);
-    const bounds = coordinateRange(locations);
-    areaHeroDescription.textContent = `This page lists ${diveSiteCount(count)} with recorded country and region fields matching this destination.`
+    const bounds = coordinateRange(area.bounds);
+    areaHeroDescription.textContent = `This page lists ${diveSiteCount(area.count)} with recorded country and region fields matching this destination.`
       + (bounds ? ` The coordinate range is ${bounds}.` : '');
-    if (locations.length > 0) {
-      const latitude = locations.reduce((sum, site) => sum + site.lat, 0) / locations.length;
-      const longitude = locations.reduce((sum, site) => sum + site.lon, 0) / locations.length;
+    if (area.mean) {
+      const [latitude, longitude] = area.mean;
       areaHeroMapLink.href = `/?lat=${latitude.toFixed(5)}&lng=${longitude.toFixed(5)}&z=7&layers=dive`;
       areaHeroMapLink.hidden = false;
     } else {
       areaHeroMapLink.hidden = true;
     }
-    renderPhotoAttribution(photo);
+    renderPhotoAttribution(src ? photo : null);
     areaHeroImage.removeAttribute('title');
-    if (typeof photo?.src === 'string' && photo.src.length > 0) {
+    if (src) {
       frame.classList.remove('region-area-card__frame--fallback');
       areaHeroImage.classList.remove('region-area-card__image--fallback');
-      areaHeroImage.alt = photo.alt || photo.photoDescription || photo.photoTitle || `Sourced photo for ${area.label}`;
+      areaHeroImage.alt = photo.alt;
       areaHeroImage.onerror = () => {
         useAreaLogoFallback(areaHeroImage, frame, area.label);
         areaHeroAttribution.hidden = true;
       };
-      areaHeroImage.src = photo.src;
+      areaHeroImage.src = src;
     } else {
       useAreaLogoFallback(areaHeroImage, frame, area.label);
     }
@@ -366,31 +350,28 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
     return Number.isInteger(value) && value > 0 ? value : 1;
   }
 
-  function setAreaPage(page, items) {
+  function setAreaPage(page, items, topLevel) {
     const url = new URL(location.href);
     if (page <= 1) url.searchParams.delete('areaPage');
     else url.searchParams.set('areaPage', String(page));
     history.pushState(null, '', url);
-    renderAreas(items);
+    renderAreas(items, topLevel);
   }
 
-  function setPage(page) {
-    const url = new URL(location.href);
-    if (page <= 1) url.searchParams.delete('page');
-    else url.searchParams.set('page', String(page));
-    history.pushState(null, '', url);
-    renderSites();
+  // A later page is drawn once its sites are here; until then the list stays.
+  function setPage(page, button) {
+    button.disabled = true;
+    // A failure puts the buttons back (showSites).
+    showSites(page, () => {
+      const url = new URL(location.href);
+      if (page <= 1) url.searchParams.delete('page');
+      else url.searchParams.set('page', String(page));
+      history.pushState(null, '', url);
+    });
   }
 
   function showBreadcrumbs(area) {
-    const chain = [];
-    const visited = new Set();
-    let cursor = area;
-    while (cursor && !visited.has(cursor.key)) {
-      visited.add(cursor.key);
-      chain.unshift(cursor);
-      cursor = cursor.parent ? areasByKey.get(cursor.parent) : null;
-    }
+    const chain = [...area.ancestors, area];
 
     breadcrumbs.replaceChildren();
     breadcrumbs.hidden = false;
@@ -411,23 +392,17 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
     }
   }
 
-  function renderAreas(items) {
+  function renderAreas(items, topLevel) {
     areaList.replaceChildren();
-    const ordered = [...items].sort((a, b) => {
-      const photoOrder = Number(photosByKey.has(b.key)) - Number(photosByKey.has(a.key));
-      return photoOrder || a.label.localeCompare(b.label);
-    });
+    const entries = items.map(area => ({ ...area, src: area.thumb ? `/assets/region-thumbs/${area.thumb}` : areaPhotoUrl(area.photo) }));
+    const ordered = entries.sort((a, b) => Number(Boolean(b.src)) - Number(Boolean(a.src)) || a.label.localeCompare(b.label));
     // The top-level areas are few enough for one page; a child list is paged.
-    const pageSize = ordered.every(area => !area.parent) ? Math.max(1, ordered.length) : PAGE_SIZE;
+    const pageSize = topLevel ? Math.max(1, ordered.length) : PAGE_SIZE;
     const pageCount = Math.max(1, Math.ceil(ordered.length / pageSize));
     const page = Math.min(currentAreaPage(), pageCount);
     const startIndex = (page - 1) * pageSize;
     const visible = ordered.slice(startIndex, startIndex + pageSize);
     for (const [position, area] of visible.entries()) {
-      const count = Array.isArray(area.site_indices) ? area.site_indices.length : 0;
-      const photo = photosByKey.get(area.key);
-      const hasPhoto = typeof photo?.src === 'string' && photo.src.length > 0;
-
       const item = document.createElement('li');
       item.className = 'region-area-card';
       const article = document.createElement('article');
@@ -437,16 +412,13 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
       frame.href = browseUrl(area.key);
       const image = document.createElement('img');
       image.className = 'region-area-card__image';
-      // Top-level areas have a small thumbnail of their photo.
-      const thumb = !area.parent && hasPhoto && thumbsByKey[area.key]?.photo === photo.r2Key
-        ? thumbsByKey[area.key].thumb : '';
-      image.loading = !area.parent && position < EAGER_CARDS ? 'eager' : 'lazy';
+      image.loading = topLevel && position < EAGER_CARDS ? 'eager' : 'lazy';
       image.decoding = 'async';
-      if (!area.parent) [image.width, image.height] = THUMB_SIZE;
-      if (hasPhoto) {
-        image.alt = photo.alt || photo.photoDescription || photo.photoTitle || `Sourced photo for ${area.label}`;
+      if (topLevel) [image.width, image.height] = THUMB_SIZE;
+      if (area.src) {
+        image.alt = area.alt;
         frame.setAttribute('aria-label', `Open ${area.label} area. Photo: ${image.alt}`);
-        image.src = thumb ? `/assets/region-thumbs/${thumb}` : photo.src;
+        image.src = area.src;
         image.addEventListener('error', () => useAreaLogoFallback(image, frame, area.label), { once: true });
       } else {
         useAreaLogoFallback(image, frame, area.label);
@@ -466,7 +438,7 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
       placeLine.className = 'region-area-card__place-line';
       const context = document.createElement('span');
       context.className = 'region-area-card__count';
-      context.textContent = indexedSiteCount(count);
+      context.textContent = indexedSiteCount(area.count);
       placeLine.append(name, context);
 
       caption.append(placeLine);
@@ -487,7 +459,7 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
       previous.type = 'button';
       previous.textContent = 'Previous';
       previous.disabled = page <= 1;
-      previous.addEventListener('click', () => setAreaPage(page - 1, ordered));
+      previous.addEventListener('click', () => setAreaPage(page - 1, ordered, topLevel));
       const pageLabel = document.createElement('span');
       const endIndex = startIndex + visible.length;
       pageLabel.textContent = `Page ${page.toLocaleString()} of ${pageCount.toLocaleString()} · showing ${(startIndex + 1).toLocaleString()}–${endIndex.toLocaleString()} of ${ordered.length.toLocaleString()} areas`;
@@ -495,30 +467,71 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
       next.type = 'button';
       next.textContent = 'Next';
       next.disabled = page >= pageCount;
-      next.addEventListener('click', () => setAreaPage(page + 1, ordered));
+      next.addEventListener('click', () => setAreaPage(page + 1, ordered, topLevel));
       areaPagination.append(previous, pageLabel, next);
     }
   }
 
-  function renderSites() {
-    if (!currentArea) return;
-    const siteIndices = currentArea.site_indices.filter(index => areaIndex.sites[index]);
-    const pageCount = Math.max(1, Math.ceil(siteIndices.length / PAGE_SIZE));
-    const page = Math.min(currentPage(), pageCount);
+  function sitePageCount() {
+    return Math.max(1, Math.ceil(currentArea.count / PAGE_SIZE));
+  }
+
+  function siteFrom([site_id, name, lat, lon, region, country]) {
+    return { site_id, name, lat, lon, region, country };
+  }
+
+  // The area file holds the first page; later pages come 300 sites to a file.
+  async function sitesOnPage(area, page) {
+    if (page === 1) return area.sites.map(siteFrom);
+    const start = (page - 1) * PAGE_SIZE;
+    const chunk = Math.floor(start / CHUNK_SIZE);
+    const file = await dataFile(`sites/${areaFileName(area.key)}.${chunk}.json`);
+    if (file?.key !== area.key || !Array.isArray(file.sites)) throw new Error('The published area data has an unsupported format');
+    const offset = start - chunk * CHUNK_SIZE;
+    return file.sites.slice(offset, offset + PAGE_SIZE).map(siteFrom);
+  }
+
+  function showSites(page, beforeDrawing, onFailure) {
+    const area = currentArea;
+    const generation = ++siteGeneration;
+    status.hidden = true;
+    return sitesOnPage(area, page).then(sites => {
+      if (generation !== siteGeneration) return;
+      beforeDrawing?.();
+      drawSites(page, sites);
+    }).catch(error => {
+      if (generation !== siteGeneration) return;
+      showLoadError(error);
+      // Also the button of a request this one replaced, which never reports back.
+      restoreSiteButtons(shownSites?.page ?? page);
+      onFailure?.();
+    });
+  }
+
+  function restoreSiteButtons(page) {
+    const [previous, next] = pagination?.querySelectorAll('button') || [];
+    if (!previous) return;
+    previous.disabled = page <= 1;
+    next.disabled = page >= sitePageCount();
+  }
+
+  function drawSites(page, visible) {
+    shownSites = { page, sites: visible };
+    const total = currentArea.count;
+    const pageCount = sitePageCount();
     const startIndex = (page - 1) * PAGE_SIZE;
-    const visible = siteIndices.slice(startIndex, startIndex + PAGE_SIZE);
 
     siteList.replaceChildren();
-    for (const index of visible) {
-      const site = areaIndex.sites[index];
-      const detail = [site.region, site.country].filter(Boolean).join(' · ');
-      siteList.append(createRegionSiteCard(site));
-    }
+    for (const site of visible) siteList.append(createRegionSiteCard(site));
     refreshRegionSiteRatings([...siteList.querySelectorAll('.site-recommendations__card')]);
-    siteCount.textContent = siteIndices.length
-      ? `Showing ${(startIndex + 1).toLocaleString()}–${(startIndex + visible.length).toLocaleString()} of ${siteIndices.length.toLocaleString()} dive sites in this area`
+    siteCount.textContent = total
+      ? `Showing ${(startIndex + 1).toLocaleString()}–${(startIndex + visible.length).toLocaleString()} of ${total.toLocaleString()} dive sites in this area`
       : 'No dive sites are currently indexed in this area.';
+    drawSitePagination(page, pageCount, startIndex + visible.length);
+  }
 
+  function drawSitePagination(page, pageCount, endIndex) {
+    const startIndex = (page - 1) * PAGE_SIZE;
     pagination?.remove();
     pagination = null;
     if (pageCount > 1) {
@@ -530,23 +543,19 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
       previous.type = 'button';
       previous.textContent = 'Previous';
       previous.disabled = page <= 1;
-      previous.addEventListener('click', () => setPage(page - 1));
+      previous.addEventListener('click', () => setPage(page - 1, previous));
       const pageLabel = document.createElement('span');
-      const endIndex = startIndex + visible.length;
-      pageLabel.textContent = `Page ${page.toLocaleString()} of ${pageCount.toLocaleString()} · showing ${(startIndex + 1).toLocaleString()}–${endIndex.toLocaleString()} of ${siteIndices.length.toLocaleString()} dive sites`;
+      pageLabel.textContent = `Page ${page.toLocaleString()} of ${pageCount.toLocaleString()} · showing ${(startIndex + 1).toLocaleString()}–${endIndex.toLocaleString()} of ${currentArea.count.toLocaleString()} dive sites`;
       const next = document.createElement('button');
       next.type = 'button';
       next.textContent = 'Next';
       next.disabled = page >= pageCount;
-      next.addEventListener('click', () => setPage(page + 1));
+      next.addEventListener('click', () => setPage(page + 1, next));
       pagination.append(previous, pageLabel, next);
     }
   }
 
-  function renderPage() {
-    const areaKey = new URLSearchParams(location.search).get('area');
-    if (!areaKey && !isRegionIndexPage) return;
-    const area = areaKey ? areasByKey.get(areaKey) : null;
+  function renderPage(areaKey, area, topLevelAreas) {
     currentArea = area;
     status.hidden = true;
     breadcrumbs.hidden = true;
@@ -557,14 +566,14 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
     if (!areaKey) {
       title.textContent = 'Dive Site Regions';
       document.title = 'Dive Site Regions | DiveAtlas';
-      renderAreas(areaIndex.areas.filter(item => !item.parent));
+      renderAreas(topLevelAreas, true);
       return;
     }
     if (!area) {
       document.title = 'Dive Site Areas | DiveAtlas';
       status.textContent = 'This area link is no longer available in the published dive-site data. Browse all current areas instead.';
       status.hidden = false;
-      renderAreas(areaIndex.areas.filter(item => !item.parent));
+      renderAreas(topLevelAreas, true);
       return;
     }
 
@@ -572,87 +581,71 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
     document.title = `${title.textContent} | DiveAtlas`;
     showBreadcrumbs(area);
     renderAreaPhoto(area);
-    renderAreas(areaIndex.areas.filter(item => item.parent === area.key));
-    siteSection.hidden = false;
-    siteHeading.textContent = `Dive sites (${area.site_indices.length.toLocaleString()})`;
-    renderSites();
-  }
-
-  async function loadAreaData() {
-    try {
-      const photoR2BaseUrl = areaPhotoR2BaseUrl();
-      const photoManifestUrl = new URL('manifest.json', photoR2BaseUrl).href;
-      const [response, photoResponse, thumbs] = await Promise.all([
-        fetch('/regions/area-index.json', { cache: 'no-store', signal: AbortSignal.timeout(20000) }),
-        fetch(photoManifestUrl, { cache: 'no-store', signal: AbortSignal.timeout(20000) }).catch(() => null),
-        // Without the thumbnails the cards show the full photos.
-        fetch('/datasets/region-thumbs.json', { signal: AbortSignal.timeout(20000) })
-          .then(result => result.ok ? result.json() : {}).catch(() => ({})),
-      ]);
-      thumbsByKey = thumbs;
-      if (!response.ok) throw new Error(`Region index request failed (${response.status})`);
-      const payload = await response.json();
-      if (payload?.schema !== 'dive-site-region-index-v1' || !Array.isArray(payload.areas)
-        || !Array.isArray(payload.sites) || payload.site_count !== payload.sites.length) {
-        throw new Error('The published region index has an unsupported format');
-      }
-      if (photoResponse?.ok) {
-        let photoPayload = null;
-        try {
-          photoPayload = await photoResponse.json();
-        } catch (_) {
-          // Area photos are optional; a bad photo manifest should not hide the area index.
-        }
-        const photoEntries = Array.isArray(photoPayload?.entries) ? photoPayload.entries : null;
-        const validManifest = photoEntries
-          && photoPayload.schema === 'diveatlas-r2-area-photo-upload-v1'
-          && photoPayload.r2Prefix === 'preview/'
-          && photoPayload.readyCount === photoEntries.length;
-        if (validManifest) {
-          for (const photo of photoEntries) {
-            if (photo && typeof photo.areaKey === 'string') {
-              try {
-                const imageUrl = areaPhotoUrl(photo, photoR2BaseUrl);
-                if (imageUrl) {
-                  photosByKey.set(photo.areaKey, {
-                    ...photo,
-                    src: imageUrl,
-                    sourcePage: safeHttpsUrl(photo.sourcePage),
-                    licenseUrl: safeHttpsUrl(photo.licenseUrl),
-                  });
-                }
-              } catch (_) {
-                // Ignore malformed image URLs while keeping text-only area links usable.
-              }
-            }
-          }
-        }
-      }
-      areaIndex = payload;
-      for (const area of payload.areas) {
-        if (area && typeof area.key === 'string' && typeof area.label === 'string'
-          && Array.isArray(area.site_indices)) areasByKey.set(area.key, area);
-      }
-      return true;
-    } catch (error) {
-      status.textContent = 'Dive-site area data could not be loaded. Please try again later or open the DiveAtlas map.';
-      const mapLink = document.createElement('a');
-      mapLink.href = '/';
-      mapLink.textContent = 'Open the map';
-      status.append(' ', mapLink);
-      status.hidden = false;
-      console.error('Could not load the DiveAtlas region index:', error);
-      return false;
-    }
-  }
-
-  // Loaded once, when a view first needs it; a failed load is tried again.
-  function withAreaData(draw) {
-    areaDataPromise ||= loadAreaData();
-    areaDataPromise.then(loaded => {
-      if (loaded) draw();
-      else areaDataPromise = null;
+    renderAreas(area.children, false);
+    siteHeading.textContent = `Dive sites (${area.count.toLocaleString()})`;
+    const page = Math.min(currentPage(), sitePageCount());
+    showSites(page, () => { siteSection.hidden = false; }, () => {
+      // Keep the page buttons, so another page can still be asked for.
+      siteSection.hidden = false;
+      if (!shownSites) drawSitePagination(page, sitePageCount(), Math.min(page * PAGE_SIZE, area.count));
     });
+    // Sites already on screen stay there while another page loads.
+    if (shownSites) siteSection.hidden = false;
+  }
+
+  // The name of an area's data files: the 64-bit FNV-1a hash of its key, as
+  // file_name in tools/area_data.py and in js/destination-comparison-data.js.
+  function areaFileName(key) {
+    let value = 0xcbf29ce484222325n;
+    for (const byte of new TextEncoder().encode(key)) value = BigInt.asUintN(64, (value ^ BigInt(byte)) * 0x100000001b3n);
+    return value.toString(16).padStart(16, '0');
+  }
+
+  // Resolves with null for a file that does not exist, which is asked for again
+  // next time: a deploy can leave one missing for a moment.
+  function dataFile(path) {
+    if (!dataFiles.has(path)) {
+      const pending = fetch(`/regions/area-data/${path}`, { cache: 'no-cache', signal: AbortSignal.timeout(20000) })
+        .then(response => {
+          if (response.status === 404) return null;
+          if (!response.ok) throw new Error(`Area data request failed (${response.status})`);
+          return response.json();
+        });
+      dataFiles.set(path, pending);
+      pending.then(file => { if (file === null) dataFiles.delete(path); }, () => dataFiles.delete(path));
+    }
+    return dataFiles.get(path);
+  }
+
+  function showLoadError(error) {
+    status.textContent = 'Dive-site area data could not be loaded. Please try again later or open the DiveAtlas map.';
+    const mapLink = document.createElement('a');
+    mapLink.href = '/';
+    mapLink.textContent = 'Open the map';
+    status.append(' ', mapLink);
+    status.hidden = false;
+    console.error('Could not load the DiveAtlas region data:', error);
+  }
+
+  // Loads what the address asks for, then draws it.
+  async function showPage() {
+    const areaKey = new URLSearchParams(location.search).get('area');
+    if (!areaKey && !isRegionIndexPage) return;
+    const generation = ++pageGeneration;
+    try {
+      let area = areaKey ? await dataFile(`area/${areaFileName(areaKey)}.json`) : null;
+      if (area && area.schema !== 'diveatlas-region-area-v1') throw new Error('The published area data has an unsupported format');
+      if (area?.key !== areaKey) area = null;
+      let topLevelAreas = [];
+      if (!area) {
+        const root = await dataFile('root.json');
+        if (root?.schema !== 'diveatlas-region-root-v1') throw new Error('The published area data has an unsupported format');
+        topLevelAreas = root.children;
+      }
+      if (generation === pageGeneration) renderPage(areaKey, area, topLevelAreas);
+    } catch (error) {
+      if (generation === pageGeneration) showLoadError(error);
+    }
   }
 
   // The landing page arrives with all its cards, so it loads no area data.
@@ -668,7 +661,7 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
   if (isRegionIndexPage && !new URLSearchParams(location.search).has('area') && areaList.querySelector('.region-area-card')) {
     keepStaticCards();
   } else {
-    window.addEventListener('popstate', () => withAreaData(renderPage));
-    withAreaData(renderPage);
+    window.addEventListener('popstate', showPage);
+    showPage();
   }
 })();

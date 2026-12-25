@@ -756,7 +756,7 @@ def region_browser_page(groups: list[dict[str, object]], photos_by_path: dict[st
   </details>
 </main>
 {site_footer_markup()}
-<script src="/js/region-browse.js?v=36" defer></script>'''
+<script src="/js/region-browse.js?v=37" defer></script>'''
     page_title = "Dive Site Regions | DiveAtlas" if is_region_index else f"Dive Sites by Destination - Page {page} | DiveAtlas"
     page_url = f"{BASE_URL}/regions/" if page == 1 else f"{BASE_URL}/regions/page/{page}/"
     page_start = (page - 1) * LIST_PAGE_SIZE + 1

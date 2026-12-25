@@ -16,6 +16,28 @@
     waves: { label: 'Significant wave height', depth: '', digits: 2, unit: 'm', source: 'Copernicus · 1993–2020 · 0.2°', metadata: 'waves' }
   };
 
+  // tools/area_data.py has the same numbers.
+  const PAGE_SIZE = 30, CHUNK_SIZE = 300;
+  const browsePath = areaKey => '/regions/?area=' + encodeURIComponent(areaKey);
+  const byCountryThenName = (a, b) => a.country.localeCompare(b.country) || a.name.localeCompare(b.name);
+  // The name of an area's data files: the 64-bit FNV-1a hash of its key, as
+  // file_name in tools/area_data.py and in js/region-browse.js.
+  function areaFileName(key) {
+    let value = 0xcbf29ce484222325n;
+    for (const byte of new TextEncoder().encode(key)) value = BigInt.asUintN(64, (value ^ BigInt(byte)) * 0x100000001b3n);
+    return value.toString(16).padStart(16, '0');
+  }
+  // The published comparison list leaves out what follows from the rest.
+  function compactDestination({ id, areaKey, name, region, country, path, sites }) {
+    return {
+      areaKey, name, country, siteCount: sites.length,
+      ...(id !== areaKey && { id }), ...(region !== name && { region }), ...(path !== browsePath(areaKey) && { path })
+    };
+  }
+  function expandDestination(entry) {
+    return { id: entry.areaKey, region: entry.name, path: browsePath(entry.areaKey), ...entry };
+  }
+
   function selectSites(index, destination) {
     if (index?.schema !== 'dive-site-region-index-v1' || !Array.isArray(index.sites)) throw new Error('Unsupported public region index');
     const unique = new Map();
@@ -51,7 +73,7 @@
         const previous = DESTINATIONS.find(d => d.country === country && d.region === region);
         groups.set(key, {
           id: previous?.id || key, areaKey: area?.key || null, name: previous?.name || region, region, country,
-          path: previous?.path || (area ? '/regions/?area=' + encodeURIComponent(area.key) : '/regions/'),
+          path: previous?.path || (area ? browsePath(area.key) : '/regions/'),
           sites: new Map()
         });
       }
@@ -59,7 +81,7 @@
       groups.get(key).sites.set(site.site_id, { id: site.site_id, name: site.name, lat: site.lat, lng: site.lon });
     });
     return [...groups.values()].map(group => ({ ...group, sites: [...group.sites.values()] }))
-      .sort((a, b) => a.country.localeCompare(b.country) || a.name.localeCompare(b.name));
+      .sort(byCountryThenName);
   }
 
   function summarize(samples, key) {
@@ -75,9 +97,23 @@
     };
   }
 
-  function create({ service, fetchIndex, concurrency = 6 }) {
+  // A destination's sites, from the files of its area (tools/area_data.py).
+  async function loadSites(destination, fetchJson) {
+    const { areaKey, siteCount } = destination;
+    const name = areaFileName(areaKey);
+    const paths = siteCount > PAGE_SIZE
+      ? Array.from({ length: Math.ceil(siteCount / CHUNK_SIZE) }, (_, i) => `sites/${name}.${i}.json`)
+      : [`area/${name}.json`];
+    const files = await Promise.all(paths.map(fetchJson));
+    if (files.some(file => file?.key !== areaKey || !Array.isArray(file.sites))) throw new Error('Unsupported public area data');
+    const sites = files.flatMap(file => file.sites.map(([id, siteName, lat, lng]) => ({ id, name: siteName, lat, lng })));
+    if (sites.length !== siteCount) throw new Error(`Public records for ${destination.name} are incomplete`);
+    return sites;
+  }
+
+  function create({ service, fetchJson, concurrency = 6 }) {
     let inventory;
-    const cache = new Map(), queue = [];
+    const cache = new Map(), siteCache = new Map(), queue = [];
     let active = 0;
     function enqueue(task) {
       return new Promise((resolve, reject) => { queue.push({ task, resolve, reject }); drain(); });
@@ -90,21 +126,30 @@
       }
     }
     function loadDestinations() {
-      inventory ||= Promise.resolve().then(fetchIndex).then(buildDestinations)
-        .catch(error => { inventory = null; throw error; });
+      inventory ||= Promise.resolve().then(() => fetchJson('destinations.json')).then(list => {
+        if (list?.schema !== 'diveatlas-compare-list-v1' || !Array.isArray(list.destinations)) throw new Error('Unsupported public destination list');
+        // Sorted here too, so the names follow the visitor's own language rules.
+        return list.destinations.map(expandDestination).sort(byCountryThenName);
+      }).catch(error => { inventory = null; throw error; });
       return inventory;
     }
-    function loadInventory() {
-      return loadDestinations().then(destinations => Object.fromEntries(destinations.map(d => [d.id, d.sites])));
+    async function sitesOf(id) {
+      const destination = (await loadDestinations()).find(d => d.id === id);
+      if (!destination) throw new Error('Invalid destination or month');
+      if (!siteCache.has(id)) {
+        const pending = loadSites(destination, fetchJson);
+        siteCache.set(id, pending);
+        pending.catch(() => siteCache.delete(id));
+      }
+      return siteCache.get(id);
     }
     function query(id, month, { retry = false } = {}) {
       if (!Number.isInteger(month) || month < 1 || month > 12) return Promise.reject(new Error('Invalid destination or month'));
       const key = `${id}:${month}`;
       if (retry) cache.delete(key);
       if (!cache.has(key)) {
-        const pending = loadInventory().then(async sites => {
-          if (!Object.hasOwn(sites, id)) throw new Error('Invalid destination or month');
-          const samples = await Promise.all(sites[id].map(site => enqueue(async () => ({
+        const pending = sitesOf(id).then(async sites => {
+          const samples = await Promise.all(sites.map(site => enqueue(async () => ({
             site, result: await service.query(site, month)
           }))));
           return {
@@ -122,7 +167,7 @@
       }
       return cache.get(key);
     }
-    return { query, loadInventory, loadDestinations };
+    return { query, loadDestinations };
   }
 
   function createBrowserService(root) {
@@ -135,9 +180,9 @@
       options
     );
     return create({
-      fetchIndex: async () => {
-        const response = await root.fetch('/regions/area-index.json');
-        if (!response.ok) throw new Error(`Region index returned HTTP ${response.status}`);
+      fetchJson: async path => {
+        const response = await root.fetch(`/regions/area-data/${path}`, { cache: 'no-cache' });
+        if (!response.ok) throw new Error(`Area data returned HTTP ${response.status}`);
         return response.json();
       },
       service: root.DiveAtlasConditionsService.createDiveConditionsService({
@@ -177,5 +222,5 @@
     if (low <= 0 && high <= 0 && (low < 0 || high < 0)) return 1;
     return -1;
   }
-  return { DESTINATIONS, METRICS, SUGGESTED_PAIRS, suggestedPairs, preferredRange, selectSites, buildDestinations, summarize, create, createBrowserService };
+  return { DESTINATIONS, METRICS, SUGGESTED_PAIRS, suggestedPairs, preferredRange, selectSites, buildDestinations, compactDestination, expandDestination, areaFileName, summarize, create, createBrowserService };
 });

@@ -2,20 +2,22 @@
 """The cards of /regions/ and their thumbnails.
 
     python tools/region_thumbs.py                  rewrite regions/index.html
-    python tools/region_thumbs.py --photos FOLDER  first remake the thumbnails from the published area photos
+    python tools/region_thumbs.py --photos FOLDER  first remake the photo list and thumbnails from the published photos
     python tools/region_thumbs.py --check          fail when the page is out of date
 
 FOLDER is the area photos' R2 upload folder (data/.build/r2/area-photos): its
-manifest.json and objects/. Nothing is downloaded. datasets/region-thumbs.json
-says which photo each thumbnail under assets/region-thumbs/ was made from, and
-holds the photo's description, so the page can be written without that folder.
-js/region-browse.js draws the same cards from the same manifest.
+manifest.json and objects/. Nothing is downloaded. It writes
+datasets/area-photos-published.json: for every area with a published photo, the
+fields the pages show and the name of its thumbnail under assets/region-thumbs/,
+so the pages can be written without that folder. tools/area_data.py builds the
+area pages' data from the same file.
 """
 from __future__ import annotations
 
 import hashlib
 import html
 import json
+import re
 import sys
 import unicodedata
 from pathlib import Path
@@ -28,7 +30,9 @@ if str(ROOT) not in sys.path:
 from tools import destination_popups as popups  # noqa: E402
 
 THUMBS = Path("assets/region-thumbs")
-MANIFEST = Path("datasets/region-thumbs.json")
+MANIFEST = Path("datasets/area-photos-published.json")
+# Copied from the published photo list as they are.
+PHOTO_FIELDS = ("photoTitle", "credit", "sourcePage", "license", "licenseUrl")
 AREA_INDEX = Path("regions/area-index.json")
 PAGE = Path("regions/index.html")
 THUMB_SIZE = (216, 162)
@@ -36,6 +40,8 @@ PHOTO_BASE_URL = "https://assets.diveatlas.site/preview/"
 # js/region-browse.js has the same number.
 EAGER_CARDS = 14
 LOGO = "/assets/diveatlas-logo.svg?v=3"
+# js/region-browse.js accepts the same keys.
+PHOTO_KEY = re.compile(r"objects/[a-f0-9]{64}\.webp")
 
 
 def top_areas(area_index: dict) -> list[dict]:
@@ -52,9 +58,9 @@ def make_thumbnails(folder: Path, root: Path = ROOT) -> None:
     area_index = json.loads((root / AREA_INDEX).read_text(encoding="utf-8"))
     (root / THUMBS).mkdir(parents=True, exist_ok=True)
     manifest = {}
-    for area in top_areas(area_index):
+    for area in area_index["areas"]:
         photo = photos.get(area["key"])
-        if not photo:
+        if not photo or not PHOTO_KEY.fullmatch(photo.get("r2Key") or ""):
             continue
         source = (folder / photo["r2Key"]).read_bytes()
         if (hashlib.sha256(source).hexdigest() != photo["outputSha256"]
@@ -62,7 +68,8 @@ def make_thumbnails(folder: Path, root: Path = ROOT) -> None:
             raise SystemExit(f"{photo['r2Key']} is not the published photo")
         entry = {"photo": photo["r2Key"],
                  "alt": photo.get("alt") or photo.get("photoDescription") or photo.get("photoTitle")
-                 or f"Sourced photo for {area['label']}"}
+                 or f"Sourced photo for {area['label']}",
+                 **{field: photo[field] for field in PHOTO_FIELDS if isinstance(photo.get(field), str)}}
         # A licence that forbids derivatives: the card shows the whole published photo.
         if not popups.no_derivatives(photo.get("license") or "", photo.get("credit") or ""):
             entry["thumb"] = popups.write_thumbnail(popups.thumbnail(source, THUMB_SIZE), root / THUMBS)

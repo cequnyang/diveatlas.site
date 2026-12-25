@@ -22,7 +22,8 @@ function enrichmentMedia(siteId) {
   }
 }
 // The reviewed-photo index, detail shards, boundary cells, photo URL resolver
-// and the map catalog's areas (data/dive-site-catalog/) are ignored build outputs. Build them from the tracked data before
+// the map catalog's areas (data/dive-site-catalog/) and the area pages' data
+// (regions/area-data/) are ignored build outputs. Build them from the tracked data before
 // serving; an up-to-date build is a no-op.
 {
   const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
@@ -31,7 +32,8 @@ function enrichmentMedia(siteId) {
     + 'from tools.photo_asset_urls import write_browser_url_map\n'
     + 'from tools.boundary_tiles import build as build_boundary_tiles\n'
     + 'from tools.dive_site_slim_catalog import write as write_map_catalog\n'
-    + 'build(ROOT); write_browser_url_map(ROOT); build_boundary_tiles(ROOT); write_map_catalog(ROOT)';
+    + 'from tools.area_data import write as write_area_data\n'
+    + 'build(ROOT); write_browser_url_map(ROOT); build_boundary_tiles(ROOT); write_map_catalog(ROOT); write_area_data(ROOT)';
   const result = spawnSync(python, ['-c', build], { cwd: root, encoding: 'utf8' });
   if (result.status !== 0) {
     console.error(`Photo browser data build failed: ${result.error?.message || result.stderr || result.stdout}`);

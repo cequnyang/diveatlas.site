@@ -353,7 +353,7 @@
       if (placeholder) placeholder.textContent = t(index ? 'second' : 'first');
       for (const option of picker.options) {
         const destination = byId.get(option.value);
-        if (destination) option.textContent = `${destination.name} · ${destination.country || t('unknownCountry')} (${number(destination.sites.length,0)})`;
+        if (destination) option.textContent = `${destination.name} · ${destination.country || t('unknownCountry')} (${number(destination.siteCount,0)})`;
       }
       for (const group of picker.querySelectorAll('optgroup')) {
         const destination = byId.get(group.querySelector('option')?.value);
@@ -460,7 +460,7 @@
         if (!groups.has(country)) groups.set(country, []);
         groups.get(country).push(destination);
       }
-      const options = [...groups].map(([country, values]) => `<optgroup label="${escape(country)}">${values.map(d => `<option value="${escape(d.id)}">${escape(d.name)} · ${escape(country)} (${d.sites.length})</option>`).join('')}</optgroup>`).join('');
+      const options = [...groups].map(([country, values]) => `<optgroup label="${escape(country)}">${values.map(d => `<option value="${escape(d.id)}">${escape(d.name)} · ${escape(country)} (${d.siteCount})</option>`).join('')}</optgroup>`).join('');
       pickers.forEach((picker, index) => { picker.innerHTML = `<option value="" disabled>${escape(t(index ? 'second' : 'first'))}</option>` + options; picker.disabled = false; });
       const left = catalog.find(d => d.id === params.get('left'));
       const right = catalog.find(d => d.id === params.get('right') && d.id !== left?.id);
