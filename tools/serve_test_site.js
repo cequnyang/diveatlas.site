@@ -8,16 +8,8 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const port = Number(process.env.PLAYWRIGHT_PORT || process.argv.find(value => value.startsWith('--port='))?.slice('--port='.length) || 8766);
-// Pages generated before the icon sprite, as packaging rewrites them
-// (tools/site_header_assets.py, install_static_icons).
-const iconSwaps = require('./static_icon_swaps.json');
-function installStaticIcons(markup) {
-  let swapped = markup;
-  for (const [old, next] of iconSwaps) swapped = swapped.replaceAll(old, () => next);
-  // The sizes are in site-header.css, which packaging links and old sources may not.
-  if (swapped === markup || swapped.includes('/assets/site-header.css')) return swapped;
-  return swapped.replace('</head>', '<link rel="stylesheet" href="/assets/site-header.css?v=18">\n</head>');
-}
+// The icon rewrites of the publication build, so raw pages show the same.
+const { installStaticIcons } = require('./static_icons.js');
 const enrichmentRoot = path.join(root, 'data', 'content-enrichment-local', 'v1');
 function enrichmentMedia(siteId) {
   try {

@@ -2,7 +2,8 @@ import re
 import unittest
 from pathlib import Path
 
-from tools.site_header_assets import ICON_SPRITE, ICON_SWAPS, install_shared_header_assets
+from tools.site_header_assets import (HEADER_ICONS, ICON_SPRITE, ICON_SWAPS, install_inline_icons,
+                                      install_shared_header_assets)
 
 ROOT = Path(__file__).resolve().parents[2]
 SPRITE = (ROOT / "assets/icons.svg").read_text(encoding="utf-8")
@@ -30,8 +31,24 @@ class PackagedStaticIconTests(unittest.TestCase):
             with self.subTest(page=page):
                 source = (ROOT / page).read_text(encoding="utf-8")
                 built = install_shared_header_assets(source, "test")
-                # index.html keeps its first-paint symbols inline; test ui-icons.test.js covers them.
-                body = re.sub(r'<svg class="icon-inline-symbols".*?</svg>', "", built, flags=re.S)
+                holders = re.findall(r'<svg class="icon-inline-symbols"[^>]*>.*?</svg>', built, flags=re.S)
+                self.assertEqual(len(holders), 1)
+                body = built.replace(holders[0], "")
+                inline = re.findall(r'<symbol id="icon-([a-z0-9-]+)".*?</symbol>', holders[0], flags=re.S)
+                self.assertEqual(len(inline), len(set(inline)))
+                for name in inline:
+                    markup = re.search(rf'<symbol id="icon-{name}".*?</symbol>', holders[0], re.S)[0]
+                    own = re.search(rf'<symbol id="{name}".*?</symbol>', SPRITE, re.S)[0]
+                    self.assertEqual(re.sub(r">\s+<", "><", markup.replace(f'id="icon-{name}"', f'id="{name}"')),
+                                     re.sub(r">\s+<", "><", own))
+                used = set(re.findall(r'<use href="#icon-([a-z0-9-]+)"', body))
+                self.assertLessEqual(used, set(inline))
+                if page != "index.html":
+                    # Every symbol is one the page shows, or one its header draws later.
+                    self.assertEqual(set(inline), used | HEADER_ICONS)
+                    # No static icon still waits for the sprite file.
+                    markup_only = re.sub(r"<(script|template)\b.*?</\1\s*>", "", body, flags=re.S)
+                    self.assertNotIn('<use href="/assets/icons.svg', markup_only)
                 for svg in re.findall(r"<svg\b[^>]*>.*?</svg>", body, flags=re.S):
                     if "share-mark" in svg or re.search(r'class="(layer-symbol|month-chart|temperature-profile-chart)', svg) \
                             or 'viewBox="0 0 28 20"' in svg:
@@ -42,7 +59,10 @@ class PackagedStaticIconTests(unittest.TestCase):
                     self.assertIn(name, SYMBOLS)
                 kept = script_paths(built)
                 self.assertEqual([p for p in script_paths(source) if p not in kept and p not in DROPPED], [])
-                self.assertEqual(install_shared_header_assets(built, "test").count("<svg"), built.count("<svg"))
+                again = install_shared_header_assets(built, "test")
+                self.assertEqual(install_inline_icons(built), built)
+                for pattern in ("<svg", "<symbol", "<use ", '<use href="#icon-'):
+                    self.assertEqual(again.count(pattern), built.count(pattern), pattern)
 
     def test_every_replacement_is_a_sprite_icon(self):
         for old, new in ICON_SWAPS:

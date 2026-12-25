@@ -203,6 +203,13 @@
         </div>
         <div class="top-menu-menu seo-menu-wrap"><button class="top-menu-menu-button" id="seoMenuButton" type="button" title="Menu" aria-label="Menu" aria-expanded="false" aria-controls="seoMenuDropdown"><svg class="icon icon--20" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#menu-2"/></svg></button><div class="top-menu-dropdown seo-menu-dropdown" id="seoMenuDropdown" hidden><div class="top-menu-page-header">Menu</div><button class="top-menu-dropdown-item seo-menu-share" id="seoMenuShareButton" type="button" aria-label="Share this page" title="Share this page"><svg class="icon icon--20" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#upload"/></svg><span>Share this page</span></button><div class="seo-menu-account" role="status">Checking account…</div><div class="top-menu-about-wrap seo-menu-about-wrap"><button class="top-menu-dropdown-item" id="seoAboutButton" type="button" aria-expanded="false" aria-controls="seoAboutDetails">About</button><div class="top-menu-about-tooltip" id="seoAboutDetails" hidden><p>DiveAtlas is an interactive map for exploring dive sites and regions alongside reef extent, coral and fish records, bathymetry, and ocean conditions.</p><p class="top-menu-about-copyright">© 2026 DiveAtlas. Original DiveAtlas code, text, and design; third-party materials remain under their own terms.</p></div></div><button class="top-menu-dropdown-item" id="seoContactButton" type="button">Contact</button><div class="top-menu-version" data-version="0.0.1" aria-label="DiveAtlas version 0.0.1">v0.0.1</div></div></div>
       </div>`;
+    // A page may carry copies of these symbols (tools/site_header_assets.py);
+    // using them keeps the icons from going blank until the sprite arrives.
+    const useInlineIcons = root => root.querySelectorAll('use[href*="/assets/icons.svg"]').forEach(use => {
+      const name = use.getAttribute('href').split('#')[1];
+      if (document.getElementById(`icon-${name}`)) use.setAttribute('href', `#icon-${name}`);
+    });
+    useInlineIcons(header);
     const previousVersion = fallback?.querySelector('.top-menu-version');
     const version = document.querySelector('script[src*="/js/site-header.js"]')?.dataset.appVersion || previousVersion?.dataset.version || '0.0.1';
     const versionLabel = header.querySelector('.top-menu-version');
@@ -243,6 +250,7 @@
           </form>
         </section>
       </div>`;
+    useInlineIcons(dialogs.content);
     for (const dialog of dialogs.content.children) {
       if (!document.getElementById(dialog.id)) document.body.append(dialog.cloneNode(true));
     }
