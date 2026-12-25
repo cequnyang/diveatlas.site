@@ -152,22 +152,26 @@ def destinations(root: Path = ROOT) -> list[tuple[str, list[dict], list[dict]]]:
     return found
 
 
+def no_derivatives(*texts: str) -> bool:
+    return bool(NO_DERIVATIVES.search(" ".join(texts)))
+
+
 def forbids_derivatives(card: dict) -> bool:
-    return bool(NO_DERIVATIVES.search(" ".join([card["credit"], *(label for label, _ in card.get("links", []))])))
+    return no_derivatives(card["credit"], *(label for label, _ in card.get("links", [])))
 
 
-def thumbnail(source: bytes) -> bytes:
-    """The photo cropped to the centre of a 192×144 WebP."""
+def thumbnail(source: bytes, size: tuple[int, int] = THUMB_SIZE) -> bytes:
+    """The photo cropped to the centre of a small WebP."""
     from PIL import Image, ImageOps
     with Image.open(io.BytesIO(source)) as image:
-        small = ImageOps.fit(ImageOps.exif_transpose(image).convert("RGB"), THUMB_SIZE, Image.LANCZOS)
+        small = ImageOps.fit(ImageOps.exif_transpose(image).convert("RGB"), size, Image.LANCZOS)
     out = io.BytesIO()
     small.save(out, "WEBP", quality=70, method=6)
     return out.getvalue()
 
 
-def read_manifest(root: Path = ROOT) -> dict[str, str]:
-    path = root / THUMB_MANIFEST
+def read_manifest(root: Path = ROOT, manifest_path: Path = THUMB_MANIFEST) -> dict:
+    path = root / manifest_path
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
 
@@ -181,11 +185,24 @@ def download(src: str) -> bytes:
         return response.read()
 
 
-def write_manifest(manifest: dict[str, str], root: Path) -> None:
+def write_manifest(manifest: dict, root: Path, manifest_path: Path = THUMB_MANIFEST) -> None:
     # Swapped in whole, so a run that is stopped leaves a readable manifest.
-    part = root / THUMB_MANIFEST.with_suffix(".part")
+    part = root / manifest_path.with_suffix(".part")
     part.write_bytes((json.dumps(manifest, indent=0, sort_keys=True) + "\n").encode("utf-8"))
-    part.replace(root / THUMB_MANIFEST)
+    part.replace(root / manifest_path)
+
+
+def write_thumbnail(data: bytes, folder: Path) -> str:
+    """Saves a thumbnail under a name made from its content."""
+    name = hashlib.sha256(data).hexdigest()[:16] + ".webp"
+    (folder / name).write_bytes(data)
+    return name
+
+
+def remove_unlisted(folder: Path, names) -> None:
+    for path in folder.glob("*.webp"):
+        if path.name not in names:
+            path.unlink()
 
 
 def make_thumbnail(src: str, root: Path) -> str:
@@ -193,10 +210,7 @@ def make_thumbnail(src: str, root: Path) -> str:
     # A published photo's URL names its bytes.
     if Path(src).stem != hashlib.sha256(source).hexdigest():
         raise ValueError("the downloaded bytes are not the published ones")
-    data = thumbnail(source)
-    name = hashlib.sha256(data).hexdigest()[:16] + ".webp"
-    (root / THUMBS / name).write_bytes(data)
-    return name
+    return write_thumbnail(thumbnail(source), root / THUMBS)
 
 
 def make_thumbnails(found: list, root: Path = ROOT) -> None:
@@ -222,9 +236,7 @@ def make_thumbnails(found: list, root: Path = ROOT) -> None:
     write_manifest(manifest, root)
     if failed:
         raise SystemExit(f"{len(failed)} thumbnail(s) failed; run again to retry. First: {sorted(failed)[0]}")
-    for path in (root / THUMBS).glob("*.webp"):
-        if path.name not in manifest.values():
-            path.unlink()
+    remove_unlisted(root / THUMBS, set(manifest.values()))
 
 
 def build(root: Path = ROOT, found: list | None = None, records: dict | None = None) -> dict[Path, str]:

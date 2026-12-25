@@ -703,7 +703,8 @@ def destination_photo_figure(photo: dict[str, str]) -> str:
 </figure>'''
 
 
-def region_browser_page(groups: list[dict[str, object]], photos_by_path: dict[str, dict[str, str]], page: int = 1) -> str:
+def region_browser_page(groups: list[dict[str, object]], photos_by_path: dict[str, dict[str, str]], page: int = 1,
+                        area_index: dict | None = None, thumbs: dict | None = None) -> str:
     directory = region_directory_page(groups, photos_by_path, page)
     destination_content = re.search(r'<main class="region-browser">(.*?)</main>', directory, re.S).group(1)
     is_region_index = page == 1
@@ -713,6 +714,18 @@ def region_browser_page(groups: list[dict[str, object]], photos_by_path: dict[st
     )
     region_browser_state = " open" if is_region_index else ""
     region_heading = "Dive Site Regions" if is_region_index else "Browse dive sites by area"
+    # The landing page carries its first cards; the other pages load theirs.
+    status_hidden = " hidden" if is_region_index else ""
+    if is_region_index:
+        try:
+            from .region_thumbs import landing_areas, read_manifest
+        except ImportError:
+            from region_thumbs import landing_areas, read_manifest
+        area_section = landing_areas(area_index, read_manifest() if thumbs is None else thumbs)
+    else:
+        area_section = '''      <section class="region-photo-gallery" id="regionAreaSection" aria-label="Areas" hidden>
+        <ul class="site-list" id="regionAreaList"></ul>
+      </section>'''
     body = f'''{site_header_fallback()}
 <main class="region-browser">
 {destination_directory}
@@ -722,7 +735,7 @@ def region_browser_page(groups: list[dict[str, object]], photos_by_path: dict[st
       <h1 id="regionPageTitle">{region_heading}</h1>
       {'<p><a class="seo-secondary-button" href="/compare/">Compare destinations</a></p>' if is_region_index else ''}
       <nav class="breadcrumbs" id="regionPageBreadcrumbs" aria-label="Breadcrumb" hidden></nav>
-      <p id="regionPageStatus" class="region-browser__scope" role="status" aria-live="polite">Loading area photos and dive-site locations…</p>
+      <p id="regionPageStatus" class="region-browser__scope" role="status" aria-live="polite"{status_hidden}>Loading area photos and dive-site locations…</p>
       <article class="region-area-feature" id="regionAreaPhoto" hidden>
         <figure class="destination-photo-detail">
           <div class="destination-photo-detail__frame region-area-card__frame">
@@ -733,9 +746,7 @@ def region_browser_page(groups: list[dict[str, object]], photos_by_path: dict[st
         <p class="destination-description" id="regionAreaDescription"></p>
         <p><a id="regionAreaMapLink" href="/">View this area on the interactive map</a></p>
       </article>
-      <section class="region-photo-gallery" id="regionAreaSection" aria-label="Areas" hidden>
-        <ul class="site-list" id="regionAreaList"></ul>
-      </section>
+{area_section}
       <section class="site-recommendations region-site-recommendations" id="regionSiteSection" aria-labelledby="regionSiteHeading" hidden>
         <h2 id="regionSiteHeading">Dive sites</h2>
         <p class="coordinates" id="regionSiteCount" aria-live="polite"></p>
@@ -745,7 +756,7 @@ def region_browser_page(groups: list[dict[str, object]], photos_by_path: dict[st
   </details>
 </main>
 {site_footer_markup()}
-<script src="/js/region-browse.js?v=35" defer></script>'''
+<script src="/js/region-browse.js?v=36" defer></script>'''
     page_title = "Dive Site Regions | DiveAtlas" if is_region_index else f"Dive Sites by Destination - Page {page} | DiveAtlas"
     page_url = f"{BASE_URL}/regions/" if page == 1 else f"{BASE_URL}/regions/page/{page}/"
     page_start = (page - 1) * LIST_PAGE_SIZE + 1
@@ -763,6 +774,11 @@ def region_browser_page(groups: list[dict[str, object]], photos_by_path: dict[st
         body,
         body_class="region-browser-page region-area-browser-page" + (" region-index-page" if is_region_index else ""),
     )
+    if is_region_index:
+        # The cards are on screen before site-header.js runs, so the header takes
+        # its final place from the first paint and nothing moves under it.
+        page = page.replace('<header class="site-header">', '<header class="site-header shared-site-header">', 1)
+        page = page.replace(' seo-browse-layout">', ' seo-browse-layout shared-header-document has-shared-header">', 1)
     return page.replace('</head>', '<script>if (new URLSearchParams(location.search).has("area")) { document.documentElement.classList.add("region-area-detail-page"); const meta = document.createElement("meta"); meta.name = "robots"; meta.content = "noindex,follow"; document.head.append(meta); }</script>\n</head>', 1)
 
 
@@ -1381,7 +1397,8 @@ def build(args: argparse.Namespace) -> dict[str, object]:
         sitemap_urls.append(f"{BASE_URL}/dive-sites/page/{page}/")
 
     destination_directory_pages = list_page_count(len(regions))
-    write_page(REGION_OUTPUT / "index.html", region_browser_page(regions, destination_photos_by_path))
+    write_page(REGION_OUTPUT / "index.html",
+               region_browser_page(regions, destination_photos_by_path, area_index=area_index))
     for page in range(2, destination_directory_pages + 1):
         write_page(REGION_OUTPUT / "page" / str(page) / "index.html",
                    region_browser_page(regions, destination_photos_by_path, page))
