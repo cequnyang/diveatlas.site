@@ -18,6 +18,12 @@ class RegionThumbsTest(unittest.TestCase):
         self.assertTrue(thumbs.landing_areas(self.index, self.manifest) in page,
                         "Run: python tools/region_thumbs.py")
 
+    def test_the_landing_page_lists_every_top_level_area_on_one_page(self):
+        section = thumbs.landing_areas(self.index, self.manifest)
+        self.assertEqual(section.count('<li class="region-area-card">'), len(thumbs.top_areas(self.index)))
+        self.assertEqual(section.count('loading="eager"'), thumbs.EAGER_CARDS)
+        self.assertNotIn("region-list-pagination", section)
+
     def test_every_thumbnail_is_listed_and_named_by_its_content(self):
         keys = {area["key"] for area in thumbs.top_areas(self.index)}
         self.assertEqual(set(self.manifest) - keys, set(), "Run: python tools/region_thumbs.py --photos <folder>")
@@ -33,7 +39,6 @@ class RegionThumbsTest(unittest.TestCase):
 
     def test_the_page_and_the_script_share_their_numbers(self):
         script = (ROOT / "js/region-browse.js").read_text(encoding="utf-8")
-        self.assertIn(f"const PAGE_SIZE = {thumbs.PAGE_SIZE};", script)
         self.assertIn(f"const EAGER_CARDS = {thumbs.EAGER_CARDS};", script)
         self.assertIn(f"const THUMB_SIZE = [{thumbs.THUMB_SIZE[0]}, {thumbs.THUMB_SIZE[1]}];", script)
 

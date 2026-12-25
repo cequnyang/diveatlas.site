@@ -4,7 +4,7 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
 
   const PAGE_SIZE = 30;
   // Cards in the first screen load at once. tools/region_thumbs.py, which writes
-  // the landing page's first cards, has the same two numbers.
+  // the landing page's cards, has the same two numbers.
   const EAGER_CARDS = 14;
   const THUMB_SIZE = [216, 162];
   const AREA_PHOTO_R2_PREFIX = '/preview/';
@@ -417,10 +417,12 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
       const photoOrder = Number(photosByKey.has(b.key)) - Number(photosByKey.has(a.key));
       return photoOrder || a.label.localeCompare(b.label);
     });
-    const pageCount = Math.max(1, Math.ceil(ordered.length / PAGE_SIZE));
+    // The top-level areas are few enough for one page; a child list is paged.
+    const pageSize = ordered.every(area => !area.parent) ? Math.max(1, ordered.length) : PAGE_SIZE;
+    const pageCount = Math.max(1, Math.ceil(ordered.length / pageSize));
     const page = Math.min(currentAreaPage(), pageCount);
-    const startIndex = (page - 1) * PAGE_SIZE;
-    const visible = ordered.slice(startIndex, startIndex + PAGE_SIZE);
+    const startIndex = (page - 1) * pageSize;
+    const visible = ordered.slice(startIndex, startIndex + pageSize);
     for (const [position, area] of visible.entries()) {
       const count = Array.isArray(area.site_indices) ? area.site_indices.length : 0;
       const photo = photosByKey.get(area.key);
@@ -653,8 +655,7 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
     });
   }
 
-  // The landing page arrives with its first cards and page buttons, so it loads
-  // the area data only for another page or a browser history move.
+  // The landing page arrives with all its cards, so it loads no area data.
   function keepStaticCards() {
     for (const frame of areaList.querySelectorAll('.region-area-card__frame:not(.region-area-card__frame--fallback)')) {
       const image = frame.querySelector('img');
@@ -662,18 +663,12 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
       if (image.complete && !image.naturalWidth) useAreaLogoFallback(image, frame, label);
       else image.addEventListener('error', () => useAreaLogoFallback(image, frame, label), { once: true });
     }
-    areaPagination = areaSection.querySelector('.region-list-pagination');
-    areaPagination?.querySelector('button:last-child').addEventListener('click', () => withAreaData(() => {
-      status.hidden = true;
-      setAreaPage(2, areaIndex.areas.filter(item => !item.parent));
-    }));
   }
 
-  window.addEventListener('popstate', () => withAreaData(renderPage));
-  const params = new URLSearchParams(location.search);
-  if (isRegionIndexPage && !params.has('area') && !params.has('areaPage') && areaList.querySelector('.region-area-card')) {
+  if (isRegionIndexPage && !new URLSearchParams(location.search).has('area') && areaList.querySelector('.region-area-card')) {
     keepStaticCards();
   } else {
+    window.addEventListener('popstate', () => withAreaData(renderPage));
     withAreaData(renderPage);
   }
 })();

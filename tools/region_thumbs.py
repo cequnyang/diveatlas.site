@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The first cards of /regions/ and their thumbnails.
+"""The cards of /regions/ and their thumbnails.
 
     python tools/region_thumbs.py                  rewrite regions/index.html
     python tools/region_thumbs.py --photos FOLDER  first remake the thumbnails from the published area photos
@@ -33,8 +33,7 @@ AREA_INDEX = Path("regions/area-index.json")
 PAGE = Path("regions/index.html")
 THUMB_SIZE = (216, 162)
 PHOTO_BASE_URL = "https://assets.diveatlas.site/preview/"
-# js/region-browse.js has the same two numbers.
-PAGE_SIZE = 30
+# js/region-browse.js has the same number.
 EAGER_CARDS = 14
 LOGO = "/assets/diveatlas-logo.svg?v=3"
 
@@ -107,23 +106,17 @@ def card(area: dict, photo: dict | None, position: int) -> str:
 
 
 def landing_areas(area_index: dict, manifest: dict) -> str:
-    """The first page of top-level areas, photos first, and its page buttons."""
+    """Every top-level area, photos first."""
     areas = sorted(top_areas(area_index),
                    key=lambda area: (area["key"] not in manifest, label_order(area["label"])))
-    shown = areas[:PAGE_SIZE]
-    cards = "\n".join("          " + card(area, manifest.get(area["key"]), at) for at, area in enumerate(shown))
-    pages = max(1, -(-len(areas) // PAGE_SIZE))
-    buttons = (
-        f'\n        <nav class="region-list-pagination" aria-label="Area pages"><button type="button" disabled>Previous</button>'
-        f'<span>Page 1 of {pages:,} · showing 1–{len(shown):,} of {len(areas):,} areas</span>'
-        f'<button type="button">Next</button></nav>') if pages > 1 else ""
+    cards = "\n".join("          " + card(area, manifest.get(area["key"]), at) for at, area in enumerate(areas))
     return (f'      <section class="region-photo-gallery" id="regionAreaSection" aria-label="Areas">\n'
-            f'        <ul class="site-list" id="regionAreaList">\n{cards}\n        </ul>{buttons}\n'
+            f'        <ul class="site-list" id="regionAreaList">\n{cards}\n        </ul>\n'
             f'      </section>\n'
-            # Other views of this page draw their own list once their data is here.
-            f'      <script>if (/[?&](area|areaPage)=/.test(location.search)) {{ '
+            # An area view of this page draws its own list once its data is here.
+            f'      <script>if (/[?&]area=/.test(location.search)) {{ '
             f"const section = document.getElementById('regionAreaSection'); section.hidden = true; "
-            f"section.querySelector('ul').replaceChildren(); section.querySelector('nav')?.remove(); "
+            f"section.querySelector('ul').replaceChildren(); "
             f"document.getElementById('regionPageStatus').hidden = false; }}</script>")
 
 
