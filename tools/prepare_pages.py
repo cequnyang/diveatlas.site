@@ -65,6 +65,8 @@ EXCLUDED_FILES = {
     "dive-site-monthly-ratings.json.gz",
     # Which photo each destination thumbnail was made from (tools/destination_popups.py).
     "destination-thumbs.json",
+    # Build input for the area pages' data (tools/area_data.py).
+    "area-photos-published.json",
     "coral-heat-stress-view.js",
     "coral-heat-history-view.js",
     "coral-heat-stress-style.js",
@@ -495,6 +497,14 @@ def main() -> None:
     else:
         from boundary_tiles import build as build_boundary_tiles, generated_files as boundary_tile_files
     build_boundary_tiles(ROOT)
+    # The area pages' and comparison's data, split from regions/area-index.json.
+    if __package__:
+        from .area_data import write as write_area_data
+    else:
+        from area_data import write as write_area_data
+    area_data_started = time.perf_counter()
+    area_data_files = write_area_data(ROOT)
+    area_data_seconds = time.perf_counter() - area_data_started
     # Likewise the browser's photo URL resolver, from datasets/dive-site-photo-r2.json.
     write_browser_url_map(ROOT)
     photo_url_files = browser_url_map_files(ROOT)
@@ -510,8 +520,10 @@ def main() -> None:
         externalize_tides=args.skip_external_data or tide_asset_base_url is not None or data_asset_base_url is not None,
         externalize_data=args.skip_external_data or data_asset_base_url is not None,
     )
-    paths.extend(path for path in (*reviewed_photo_files(ROOT), *boundary_tile_files(ROOT), *photo_url_files, *name_pack_files)
-                 if path not in paths)
+    selected = set(paths)
+    paths.extend(path for path in (*reviewed_photo_files(ROOT), *boundary_tile_files(ROOT), *photo_url_files, *name_pack_files,
+                                   *area_data_files)
+                 if path not in selected)
     if args.skip_external_data:
         # Keep the map's core catalog and small bathymetry release in this preview;
         # leave large terrain and other environmental payloads out.
@@ -609,7 +621,7 @@ def main() -> None:
     print(
         f"Static site artifact ready: {len(paths) + 2:,} files, {total_bytes:,} bytes "
         f"({total_bytes / 1_000_000:.1f} MB) at {output}; "
-        f"selection {selection_seconds:.1f}s, copy {copy_seconds:.1f}s, "
+        f"area data {area_data_seconds:.1f}s, selection {selection_seconds:.1f}s, copy {copy_seconds:.1f}s, "
         f"validation {validation_seconds:.1f}s, total {time.perf_counter() - started_at:.1f}s; "
         f"Tide mode {'omitted (local preview)' if args.skip_external_data else 'external' if tide_asset_base_url else 'bundled'}; "
         f"data mode {'omitted (local preview)' if args.skip_external_data else 'external' if data_asset_base_url else 'bundled'}"

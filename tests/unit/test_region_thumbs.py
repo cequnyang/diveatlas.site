@@ -25,7 +25,7 @@ class RegionThumbsTest(unittest.TestCase):
         self.assertNotIn("region-list-pagination", section)
 
     def test_every_thumbnail_is_listed_and_named_by_its_content(self):
-        keys = {area["key"] for area in thumbs.top_areas(self.index)}
+        keys = {area["key"] for area in self.index["areas"]}
         self.assertEqual(set(self.manifest) - keys, set(), "Run: python tools/region_thumbs.py --photos <folder>")
         listed = {entry["thumb"] for entry in self.manifest.values() if "thumb" in entry}
         self.assertEqual({path.name for path in (ROOT / thumbs.THUMBS).glob("*.webp")}, listed)

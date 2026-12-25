@@ -4,6 +4,23 @@ const fs = require('node:fs');
 const api = require('../../js/destination-comparison-data.js');
 
 const inventory = JSON.parse(fs.readFileSync(require.resolve('../../regions/area-index.json'), 'utf8'));
+// The files tools/area_data.py would write for a small index.
+const published = index => {
+  const destinations = api.buildDestinations(index);
+  return async name => {
+    if (name === 'destinations.json') return { schema: 'diveatlas-compare-list-v1', destinations: destinations.map(api.compactDestination) };
+    const destination = destinations.find(d => [`area/${api.areaFileName(d.areaKey || d.id)}.json`, `sites/${api.areaFileName(d.areaKey || d.id)}.0.json`].includes(name));
+    return { key: destination.areaKey, sites: destination.sites.map(s => [s.id, s.name, s.lat, s.lng]) };
+  };
+};
+// An index whose regions are public places, as the real one's are.
+const placed = sites => ({
+  schema: 'dive-site-region-index-v1', sites,
+  areas: [...new Set(sites.map(s => JSON.stringify([s.country, s.region])))].map(key => ({
+    key, kind: 'place', label: JSON.parse(key)[1],
+    site_indices: sites.flatMap((s, i) => JSON.stringify([s.country, s.region]) === key ? [i] : [])
+  }))
+});
 const sample = (value, status = value === null ? 'no_data' : 'available', cell = '1') => ({
   value, lookupStatus: status, sourceLatitude: Number(cell), sourceLongitude: 120
 });
@@ -38,11 +55,11 @@ test('destination catalog matches every public place membership, including singl
 
 test('identically named destinations in different countries are separate query targets', async () => {
   const sites = ['Country A', 'Country B'].map((country, i) => ({ site_id: String(i), name: 'Site ' + i, region: 'Same name', country, lat: i, lon: 100 }));
-  const index = { schema: 'dive-site-region-index-v1', sites };
+  const index = placed(sites);
   const catalog = api.buildDestinations(index);
   assert.notEqual(catalog[0].id, catalog[1].id);
   const calls = [];
-  const comparison = api.create({ fetchIndex: async () => index, service: { query: async site => {
+  const comparison = api.create({ fetchJson: published(index), service: { query: async site => {
     calls.push(site.id);
     return { metrics: Object.fromEntries(Object.keys(api.METRICS).map(key => [key, sample(1)])) };
   } } });
@@ -52,10 +69,10 @@ test('identically named destinations in different countries are separate query t
 
 test('bounded queries cache by destination/month and explicit retry requeries every record', async () => {
   let active = 0, maximum = 0, calls = 0;
-  const index = { schema: 'dive-site-region-index-v1', sites: Array.from({ length: 7 }, (_, i) => ({
+  const index = placed(Array.from({ length: 7 }, (_, i) => ({
     site_id: String(i), name: 'Site ' + i, country: 'Indonesia', region: 'Bali', lat: -8, lon: 115
-  })).concat({ site_id: 'komodo', name: 'Komodo', country: 'Indonesia', region: 'Komodo National Park', lat: -8, lon: 119 }) };
-  const comparison = api.create({ concurrency: 2, fetchIndex: async () => index, service: { query: async () => {
+  })).concat({ site_id: 'komodo', name: 'Komodo', country: 'Indonesia', region: 'Komodo National Park', lat: -8, lon: 119 }));
+  const comparison = api.create({ concurrency: 2, fetchJson: published(index), service: { query: async () => {
     calls++; active++; maximum = Math.max(maximum, active);
     await new Promise(resolve => setImmediate(resolve)); active--;
     return { metrics: Object.fromEntries(Object.keys(api.METRICS).map(key => [key, sample(0)])) };
@@ -72,7 +89,12 @@ test('bounded queries cache by destination/month and explicit retry requeries ev
 test('failed inventory requests are retryable without reloading the page', async () => {
   let requests = 0;
   const comparison = api.create({ service: { query: async () => ({ metrics: Object.fromEntries(Object.keys(api.METRICS).map(key => [key, sample(1)])) }) },
-    fetchIndex: async () => { if (++requests === 1) throw new Error('offline'); return inventory; } });
+    fetchJson: async name => {
+      // The list fails once, then the first file of sites does.
+      if (++requests === 1 || requests === 3) throw new Error('offline');
+      return published(inventory)(name);
+    } });
+  await assert.rejects(comparison.query('komodo', 9), /offline/);
   await assert.rejects(comparison.query('komodo', 9), /offline/);
   const result = await comparison.query('komodo', 9);
   assert.equal(result.total, api.selectSites(inventory, api.DESTINATIONS[1]).length);
