@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """The split area data of /regions/?area= and /compare/, built from regions/area-index.json.
 
-    python tools/area_data.py                  write regions/data/
+    python tools/area_data.py                  write regions/area-data/
     python tools/area_data.py --output FOLDER  write the same files somewhere else
 
-regions/data/ is an ignored build output (tools/prepare_pages.py and
+regions/area-data/ is an ignored build output (tools/prepare_pages.py and
 tools/serve_test_site.js build it):
 
     area/<name>.json        one area: what its page shows, with its first 30 sites
@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 AREA_INDEX = Path("regions/area-index.json")
 PHOTOS = Path("datasets/area-photos-published.json")
-OUTPUT = Path("regions/data")
+OUTPUT = Path("regions/area-data")
 # js/region-browse.js and js/destination-comparison-data.js have the same numbers.
 PAGE_SIZE = 30
 CHUNK_SIZE = 300
@@ -167,7 +167,7 @@ def write_files(files: dict[str, str], folder: Path) -> None:
 
 
 def write(root: Path = ROOT) -> list[Path]:
-    """Builds regions/data/ and returns its files, relative to the repository."""
+    """Builds regions/area-data/ and returns its files, relative to the repository."""
     files = build(root)
     write_files(files, root / OUTPUT)
     return [OUTPUT / name for name in sorted(files)]

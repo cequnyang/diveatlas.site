@@ -442,3 +442,20 @@ test('card mode shows only the 1200x630 share card in the requested language and
   expect(await card.boundingBox()).toEqual({ x: 0, y: 0, width: 1200, height: 630 });
   await expect(page.locator('#comparisonMetrics')).toBeHidden();
 });
+
+test('area data stays on this site when the other data is hosted elsewhere', async ({ page }) => {
+  // As published: js/data-assets.js sends the app's data/ requests to another origin.
+  const external = 'https://data.diveatlas.test/releases/guard/';
+  await page.route('**/js/data-assets-config.js', route => route.fulfill({
+    contentType: 'text/javascript', body: `window.DIVEATLAS_DATA_ASSET_BASE_URL = ${JSON.stringify(external)};`
+  }));
+  const redirected = [];
+  await page.route('https://data.diveatlas.test/**', route => { redirected.push(route.request().url()); return route.abort(); });
+  const area = encodeURIComponent(JSON.stringify(['africa']));
+  await page.goto(`/regions/?area=${area}&page=2`);
+  expect(await page.evaluate(() => window.DiveAtlasDataAssets.external)).toBe(true);
+  await expect(page.locator('#regionSiteCount')).toContainText('Showing 31–60');
+  await page.goto('/compare/');
+  await expect(page.locator('#comparisonSuggestions a').first()).toBeVisible();
+  expect(redirected.filter(url => /area-data|\/area\/|\/sites\/|root\.json|destinations\.json/.test(url))).toEqual([]);
+});

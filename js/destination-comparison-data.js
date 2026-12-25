@@ -181,7 +181,7 @@
     );
     return create({
       fetchJson: async path => {
-        const response = await root.fetch(`/regions/data/${path}`, { cache: 'no-cache' });
+        const response = await root.fetch(`/regions/area-data/${path}`, { cache: 'no-cache' });
         if (!response.ok) throw new Error(`Area data returned HTTP ${response.status}`);
         return response.json();
       },

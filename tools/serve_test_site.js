@@ -23,7 +23,7 @@ function enrichmentMedia(siteId) {
 }
 // The reviewed-photo index, detail shards, boundary cells, photo URL resolver
 // the map catalog's areas (data/dive-site-catalog/) and the area pages' data
-// (regions/data/) are ignored build outputs. Build them from the tracked data before
+// (regions/area-data/) are ignored build outputs. Build them from the tracked data before
 // serving; an up-to-date build is a no-op.
 {
   const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');

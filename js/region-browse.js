@@ -594,7 +594,7 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
   // Resolves with null for a file that does not exist.
   function dataFile(path) {
     if (!dataFiles.has(path)) {
-      const pending = fetch(`/regions/data/${path}`, { cache: 'no-cache', signal: AbortSignal.timeout(20000) })
+      const pending = fetch(`/regions/area-data/${path}`, { cache: 'no-cache', signal: AbortSignal.timeout(20000) })
         .then(response => {
           if (response.status === 404) return null;
           if (!response.ok) throw new Error(`Area data request failed (${response.status})`);

@@ -143,4 +143,4 @@ playwright-report/
 
 # Area pages and /compare/ data, split from regions/area-index.json
 # (tools/area_data.py).
-/regions/data/
+/regions/area-data/
