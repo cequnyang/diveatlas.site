@@ -17,7 +17,7 @@
     ['DiveAtlasShare', '/js/share-dialog.js?v=4'],
     ['DiveAtlasSavedTrips', '/js/saved-trips.js?v=27']
   ];
-  const STYLES = ['/assets/map-welcome.css?v=8', '/assets/site-contributions.css?v=3', '/assets/share-dialog.css?v=3', '/assets/saved-trips.css?v=25', '/assets/saved-trips-page.css?v=1'];
+  const STYLES = ['/assets/map-welcome.css?v=8', '/assets/site-contributions.css?v=3', '/assets/share-dialog.css?v=3', '/assets/saved-trips.css?v=26', '/assets/saved-trips-page.css?v=1'];
 
   // Scripts download in parallel but run in order (async = false).
   const loadScript = src => new Promise((resolve, reject) => {
