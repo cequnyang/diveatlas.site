@@ -8,6 +8,16 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const port = Number(process.env.PLAYWRIGHT_PORT || process.argv.find(value => value.startsWith('--port='))?.slice('--port='.length) || 8766);
+// Pages generated before the icon sprite, as packaging rewrites them
+// (tools/site_header_assets.py, install_static_icons).
+const iconSwaps = require('./static_icon_swaps.json');
+function installStaticIcons(markup) {
+  let swapped = markup;
+  for (const [old, next] of iconSwaps) swapped = swapped.replaceAll(old, () => next);
+  // The sizes are in site-header.css, which packaging links and old sources may not.
+  if (swapped === markup || swapped.includes('/assets/site-header.css')) return swapped;
+  return swapped.replace('</head>', '<link rel="stylesheet" href="/assets/site-header.css?v=18">\n</head>');
+}
 const enrichmentRoot = path.join(root, 'data', 'content-enrichment-local', 'v1');
 function enrichmentMedia(siteId) {
   try {
@@ -332,12 +342,16 @@ async function handle(req, res) {
   try {
     if ((!forceR2StartupAssets || !isR2DatasetAsset) && fs.statSync(localPath).isFile()) {
       const headers = { 'content-type': contentTypes.get(path.extname(localPath).toLowerCase()) || 'application/octet-stream' };
-      if ((pilotEnabled || enrichmentEnabled) && path.extname(localPath).toLowerCase() === '.html') {
-        headers['cache-control'] = 'no-store';
-        const overlay = enrichmentEnabled
-          ? `<script src="/artifacts/catalogue-enrichment/renderer.js"${enrichmentExplicit ? '' : ' data-authored-only'} defer></script><script src="/artifacts/catalogue-enrichment/localization.js" defer></script>`
-          : '<script src="/artifacts/bonaire-pilot/detail-overlay.js" defer></script>';
-        return send(res, 200, fs.readFileSync(localPath, 'utf8').replace('</body>', `${overlay}</body>`), headers);
+      if (path.extname(localPath).toLowerCase() === '.html') {
+        let markup = installStaticIcons(fs.readFileSync(localPath, 'utf8'));
+        if (pilotEnabled || enrichmentEnabled) {
+          headers['cache-control'] = 'no-store';
+          const overlay = enrichmentEnabled
+            ? `<script src="/artifacts/catalogue-enrichment/renderer.js"${enrichmentExplicit ? '' : ' data-authored-only'} defer></script><script src="/artifacts/catalogue-enrichment/localization.js" defer></script>`
+            : '<script src="/artifacts/bonaire-pilot/detail-overlay.js" defer></script>';
+          markup = markup.replace('</body>', `${overlay}</body>`);
+        }
+        return send(res, 200, markup, headers);
       }
       res.writeHead(200, headers);
       return fs.createReadStream(localPath).on('error', error => {

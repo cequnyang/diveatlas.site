@@ -1,12 +1,34 @@
 """Install the shared header on every published HTML entry point."""
 
+import json
 import re
 from html import escape
+from pathlib import Path
 
 if __package__:
     from .attribution_markup import install_attribution_pills
 else:
     from attribution_markup import install_attribution_pills
+
+
+ICON_SPRITE = '/assets/icons.svg?v=5a48745e7d'
+# Exact markup of the UI icons pasted into pages generated before the sprite,
+# with its replacement. tools/serve_test_site.js reads the same file.
+ICON_SWAPS = json.loads(Path(__file__).with_name('static_icon_swaps.json').read_text(encoding='utf-8'))
+
+
+def ui_icon(name: str, size: int, class_name: str = '') -> str:
+    """The markup js/icons.js draws, for page generators."""
+    classes = f'icon icon--{size} {class_name}'.rstrip()
+    return f'<svg class="{classes}" aria-hidden="true"><use href="{ICON_SPRITE}#{name}"/></svg>'
+
+
+def install_static_icons(markup: str) -> str:
+    """Swap the old pasted icons on already generated pages; idempotent."""
+    if '<svg' in markup:
+        for old, new in ICON_SWAPS:
+            markup = markup.replace(old, new)
+    return markup
 
 
 def site_header_fallback() -> str:
@@ -20,9 +42,9 @@ def shared_header_assets(version: str | None = None) -> str:
     release = f' data-app-version="{escape(version, quote=True)}"' if version else ''
     # Same version site-header.js asks for, so the runtime does not refetch it.
     return ('<link rel="preload" href="/assets/icons.svg?v=5a48745e7d" as="image" type="image/svg+xml">\n'
-            '<link rel="stylesheet" href="/assets/site-header.css?v=17">\n'
+            '<link rel="stylesheet" href="/assets/site-header.css?v=18">\n'
             '<link rel="stylesheet" href="/assets/search-results-menu.css?v=37">\n'
-            f'<script src="/js/site-header.js?v=29"{release} defer></script>\n')
+            f'<script src="/js/site-header.js?v=30"{release} defer></script>\n')
 
 
 # Every page picks its first-paint theme the same way: the visitor's own toggle
@@ -205,9 +227,10 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     # Cached generated trees must use the current renderer/controller contract
     # too; retaining the old renderer could replace newly bound header nodes.
     markup = re.sub(r'<script\b[^>]*src=["\']/js/seo-browse-header\.js[^"\']*["\'][^>]*>\s*</script>\s*', '', markup)
+    markup = install_static_icons(markup)
     markup = install_theme_boot(markup)
     markup = install_rating_first(markup)
-    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=58', markup)
+    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=59', markup)
     markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=225', markup)
     markup = re.sub(r'(/assets/region-browse\.css)\?v=\d+', r'\1?v=36', markup)
     # Destination pages: monthly DiveAtlas Rating strip and its copy.
@@ -216,7 +239,7 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = re.sub(r'(/assets/destination-overview\.css)\?v=\d+', r'\1?v=91', markup)
     markup = re.sub(r'(/js/region-browse\.js)\?v=\d+', r'\1?v=35', markup)
     markup = re.sub(r'(/js/dive-conditions-chart\.js)\?v=\d+', r'\1?v=67', markup)
-    markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=55', markup)
+    markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=56', markup)
     markup = re.sub(r'(/js/seo-search-catalog-loader\.js)\?v=\d+', r'\1?v=5', markup)
     markup = re.sub(r'(/assets/seo-site-search\.css)\?v=\d+', r'\1?v=13', markup)
     markup = re.sub(r'(/datasets/dive-site-name-translations\.js)\?v=\d+', r'\1?v=4', markup)

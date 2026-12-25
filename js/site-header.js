@@ -145,7 +145,7 @@
         header.querySelector(selector)?.classList.add(name);
       }
     }
-    stylesheet('/assets/site-header.css?v=17');
+    stylesheet('/assets/site-header.css?v=18');
     window.dispatchEvent(new CustomEvent('diveatlas:header-ready', { detail:{ map } }));
     return header;
   }
@@ -333,8 +333,8 @@
       if (!window.DiveAtlasDataAssets) {
         await loadScript('/js/data-assets-config.js'); await loadScript('/js/data-assets.js');
       }
-      await loadScript('/js/seo-page-controls.js?v=58');
-      if (!document.querySelector('script[src*="seo-site-search.js"]')) await loadScript('/js/seo-site-search.js?v=55');
+      await loadScript('/js/seo-page-controls.js?v=59');
+      if (!document.querySelector('script[src*="seo-site-search.js"]')) await loadScript('/js/seo-site-search.js?v=56');
       await loadScript('/js/seo-search-catalog-loader.js?v=5');
     })().catch(error => console.error('Shared header could not initialize.', error));
   }

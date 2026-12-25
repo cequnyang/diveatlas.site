@@ -13,7 +13,7 @@ const sprite = read('assets/icons.svg').replace(/\r\n/g, '\n');
 const version = crypto.createHash('sha256').update(sprite).digest('hex').slice(0, 10);
 const symbols = new Set([...sprite.matchAll(/<symbol id="([^"]+)" viewBox="0 0 24 24">/g)].map(match => match[1]));
 
-const pages = ['index.html', 'dive-site.html', 'dive-log/index.html'];
+const pages = ['index.html', 'dive-site.html', 'dive-log/index.html', 'compare/index.html'];
 const scripts = ['icons', 'dive-log', 'dive-photo-preview', 'dive-site-cinematic-pilot', 'dive-site-detail', 'life-list',
   'map-app', 'map-welcome', 'offline-support', 'saved-trips', 'saved-trips-page', 'search-results-menu', 'share-dialog',
   'site-header'].map(name => `js/${name}.js`);
@@ -58,8 +58,8 @@ test('covered files paste no inline icons', () => {
 
 test('every icon reference has the sprite\'s current version and an existing symbol', () => {
   let count = 0;
-  for (const file of [...pages, ...scripts, 'compare/index.html', 'contributions/index.html', 'tools/site_header_assets.py']) {
-    const source = read(file);
+  for (const file of [...pages, ...scripts, 'contributions/index.html', 'tools/site_header_assets.py', 'tools/static_icon_swaps.json']) {
+    const source = read(file).replace(/\\"/g, '"');
     for (const [, used] of source.matchAll(/icons\.svg\?v=([0-9a-f]+)/g)) {
       assert.strictEqual(used, version, `${file}: the sprite changed, set ?v=${version}`);
       count += 1;
