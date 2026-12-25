@@ -201,7 +201,6 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = re.sub(r'<link\b[^>]*href=["\']/assets/site-header\.css[^"\']*["\'][^>]*>\s*', '', markup)
     markup = re.sub(r'<link\b[^>]*href=["\']/?assets/search-results-menu\.css[^"\']*["\'][^>]*>\s*', '', markup)
     markup = re.sub(r'<link\b[^>]*href=["\']/assets/icons\.svg[^"\']*["\'][^>]*>\s*', '', markup)
-    markup = re.sub(r'<script\b[^>]*src=["\']/js/icons\.js[^"\']*["\'][^>]*>\s*</script>\s*', '', markup)
     markup = re.sub(r'<script\b[^>]*src=["\']/js/site-header\.js[^"\']*["\'][^>]*>\s*</script>\s*', '', markup)
     # Cached generated trees must use the current renderer/controller contract
     # too; retaining the old renderer could replace newly bound header nodes.
@@ -209,12 +208,12 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = install_theme_boot(markup)
     markup = install_rating_first(markup)
     markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=58', markup)
-    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=224', markup)
+    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=225', markup)
     markup = re.sub(r'(/assets/region-browse\.css)\?v=\d+', r'\1?v=36', markup)
     # Destination pages: monthly DiveAtlas Rating strip and its copy.
     markup = re.sub(r'(/js/seo-list-card-ratings\.js)\?v=\d+', r'\1?v=2', markup)
     markup = re.sub(r'(/js/destination-overview-i18n\.js)\?v=\d+', r'\1?v=7', markup)
-    markup = re.sub(r'(/assets/destination-overview\.css)\?v=\d+', r'\1?v=90', markup)
+    markup = re.sub(r'(/assets/destination-overview\.css)\?v=\d+', r'\1?v=91', markup)
     markup = re.sub(r'(/js/region-browse\.js)\?v=\d+', r'\1?v=35', markup)
     markup = re.sub(r'(/js/dive-conditions-chart\.js)\?v=\d+', r'\1?v=67', markup)
     markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=55', markup)
