@@ -645,7 +645,7 @@ body.has-shared-header .unit-segmented-control[data-unit-segmented]:not([data-in
 @media (max-width: 720px) {
   /* Match the header's 21.6px icons. The search SVG uses a 16-unit viewBox,
      so its stroke is scaled down to match the neighboring 24-unit icons. */
-  body #topMenuSearchSlot #diveSearchToggle svg { width: 21.6px; height: 21.6px; stroke-width: 1.35; }
+  body #topMenuSearchSlot #diveSearchToggle svg { --icon-size:20px; --icon-stroke:1.8; }
 }
 .dive-search-launcher-label { display: none; }
 @media (390px <= width <= 720px) {
@@ -653,7 +653,7 @@ body.has-shared-header .unit-segmented-control[data-unit-segmented]:not([data-in
   body #topMenuSearchSlot#topMenuSearchSlot #diveSearchSection,
   body #topMenuSearchSlot#topMenuSearchSlot .dive-search-box { width: 100%; min-width: 0; max-width: 100%; }
   body #topMenuSearchSlot #diveSearchToggle { display: flex; align-items: center; justify-content: flex-start; gap: 3px; padding: 0 5px; }
-  body #topMenuSearchSlot #diveSearchToggle svg { flex: 0 0 21.6px; }
+  body #topMenuSearchSlot #diveSearchToggle svg { flex: 0 0 var(--icon-size); }
   body #topMenuSearchSlot .dive-search-launcher-label { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; }
 }
 @media (max-width: 720px) {

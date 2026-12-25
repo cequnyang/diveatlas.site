@@ -45,4 +45,6 @@ DiveAtlas combines data from OBIS, UNEP-WCMC, AODN/NRMN, GEBCO, NOAA, NOAA Coral
 
 ## Rights
 
+Interface icons are from [Tabler Icons](https://tabler.io/icons) (MIT, Copyright (c) 2020-2026 Paweł Kuna; the licence text is in [assets/icons.svg](assets/icons.svg)), except the dive-log icon, which is our own.
+
 DiveAtlas code, documentation, text, and visual design are reserved by Cequn Yang unless a separate notice says otherwise. See [LICENSE](LICENSE). Third-party materials remain subject to their own licenses and attribution terms.

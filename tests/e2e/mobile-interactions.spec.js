@@ -201,7 +201,7 @@ test('language selector opens as a half-width page that slides in from the right
     const menu = document.querySelector('#topMenuButton').getBoundingClientRect();
     return menu.left - language.right;
   })).toBeLessThanOrEqual(8);
-  await expect(trigger.locator('.language-globe-icon circle')).toHaveAttribute('stroke-width', '2');
+  await expect(trigger.locator('.language-globe-icon')).toHaveCSS('stroke-width', '1.5px');
   await trigger.click();
   await expect(languagePage).toBeVisible();
   await expect(languagePage).toHaveClass(/is-open/);
@@ -1410,8 +1410,10 @@ test('mobile search sheet tracks touch drags in both directions', async ({ page 
   await expect(launcherBox).toHaveCSS('border-top-width', '1px');
   const icon = launcher.locator('svg');
   const globe = page.locator('#languageMenuButton .language-globe-icon');
-  expect((await icon.boundingBox()).width).toBeCloseTo((await globe.boundingBox()).width, 1);
-  await expect(icon).toHaveCSS('stroke-width', '1.35px');
+  // The search icon sits in its pill at 20px; the header buttons' icons are 24px.
+  expect((await icon.boundingBox()).width).toBeCloseTo(20, 1);
+  expect((await globe.boundingBox()).width).toBeCloseTo(24, 1);
+  await expect(icon).toHaveCSS('stroke-width', '1.8px');
   expect((await launcher.boundingBox()).width).toBeGreaterThanOrEqual(38);
   await launcher.click();
   const handle = page.locator('#diveSearchResultsHandle');

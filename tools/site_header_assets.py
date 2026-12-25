@@ -19,9 +19,10 @@ def site_header_fallback() -> str:
 def shared_header_assets(version: str | None = None) -> str:
     release = f' data-app-version="{escape(version, quote=True)}"' if version else ''
     # Same version site-header.js asks for, so the runtime does not refetch it.
-    return ('<link rel="stylesheet" href="/assets/site-header.css?v=16">\n'
-            '<link rel="stylesheet" href="/assets/search-results-menu.css?v=36">\n'
-            f'<script src="/js/site-header.js?v=28"{release} defer></script>\n')
+    return ('<link rel="preload" href="/assets/icons.svg?v=5a48745e7d" as="image" type="image/svg+xml">\n'
+            '<link rel="stylesheet" href="/assets/site-header.css?v=17">\n'
+            '<link rel="stylesheet" href="/assets/search-results-menu.css?v=37">\n'
+            f'<script src="/js/site-header.js?v=29"{release} defer></script>\n')
 
 
 # Every page picks its first-paint theme the same way: the visitor's own toggle
@@ -199,13 +200,15 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     # current release into pages that never had a version label in their HTML.
     markup = re.sub(r'<link\b[^>]*href=["\']/assets/site-header\.css[^"\']*["\'][^>]*>\s*', '', markup)
     markup = re.sub(r'<link\b[^>]*href=["\']/?assets/search-results-menu\.css[^"\']*["\'][^>]*>\s*', '', markup)
+    markup = re.sub(r'<link\b[^>]*href=["\']/assets/icons\.svg[^"\']*["\'][^>]*>\s*', '', markup)
+    markup = re.sub(r'<script\b[^>]*src=["\']/js/icons\.js[^"\']*["\'][^>]*>\s*</script>\s*', '', markup)
     markup = re.sub(r'<script\b[^>]*src=["\']/js/site-header\.js[^"\']*["\'][^>]*>\s*</script>\s*', '', markup)
     # Cached generated trees must use the current renderer/controller contract
     # too; retaining the old renderer could replace newly bound header nodes.
     markup = re.sub(r'<script\b[^>]*src=["\']/js/seo-browse-header\.js[^"\']*["\'][^>]*>\s*</script>\s*', '', markup)
     markup = install_theme_boot(markup)
     markup = install_rating_first(markup)
-    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=57', markup)
+    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=58', markup)
     markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=224', markup)
     markup = re.sub(r'(/assets/region-browse\.css)\?v=\d+', r'\1?v=36', markup)
     # Destination pages: monthly DiveAtlas Rating strip and its copy.
@@ -214,7 +217,7 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = re.sub(r'(/assets/destination-overview\.css)\?v=\d+', r'\1?v=90', markup)
     markup = re.sub(r'(/js/region-browse\.js)\?v=\d+', r'\1?v=35', markup)
     markup = re.sub(r'(/js/dive-conditions-chart\.js)\?v=\d+', r'\1?v=67', markup)
-    markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=54', markup)
+    markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=55', markup)
     markup = re.sub(r'(/js/seo-search-catalog-loader\.js)\?v=\d+', r'\1?v=5', markup)
     markup = re.sub(r'(/assets/seo-site-search\.css)\?v=\d+', r'\1?v=13', markup)
     markup = re.sub(r'(/datasets/dive-site-name-translations\.js)\?v=\d+', r'\1?v=4', markup)
@@ -223,6 +226,8 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = re.sub(r'(/js/dive-site-detail-i18n\.js)\?v=\d+', r'\1?v=21', markup)
     markup = re.sub(r'(/js/dive-site-rating-card\.js)\?v=\d+', r'\1?v=32', markup)
     markup = re.sub(r'(/js/site-recommendations\.js)\?v=\d+', r'\1?v=22', markup)
+    markup = re.sub(r'(/js/dive-photo-preview\.js)\?v=\d+', r'\1?v=6', markup)
+    markup = re.sub(r'(/js/life-list\.js)\?v=\d+', r'\1?v=2', markup)
     markup = install_site_airports(markup)
     markup = install_site_tides(markup)
     markup = install_site_species(markup)

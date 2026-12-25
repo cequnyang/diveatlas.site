@@ -198,7 +198,7 @@
             const groupStart = item.group && item.group !== items[index - 1]?.group;
             const groupEnd = item.group && item.group !== items[index + 1]?.group;
             const icon = item.kind === "destination"
-              ? '<span class="dive-search-result-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2Z M9 3v15M15 6v15"/></svg></span>'
+              ? '<span class="dive-search-result-icon" aria-hidden="true"><svg class="icon icon--16" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#map"/></svg></span>'
               : "";
             const prefix = groupStart ? `<div role="group" aria-label="${escapeHtml(item.group)}">` : "";
             const attributes = Object.entries(item.attributes || {})
@@ -206,7 +206,7 @@
               .join("");
             const description = item.description ? ` aria-description="${escapeHtml(item.description)}"` : "";
             const backArrow = item.kind === 'back-to-results'
-              ? '<svg class="dive-search-back-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="currentColor" stroke-width="0.13" d="m12.57 4.205 7.477 7.75.043.045-.043.045-7.478 7.75-.046.047-.046-.045-.734-.71-.046-.044.045-.047 6.195-6.42H3.935v-1.151h14.003l-6.196-6.421-.045-.047.046-.045.734-.709.046-.045z"/></svg>'
+              ? '<svg class="icon icon--16 dive-search-back-arrow" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#arrow-left"/></svg>'
               : '';
             const meta = [
               item.meta ? highlight(item.meta, queries) : "",
@@ -565,7 +565,7 @@
     clearButton.setAttribute("aria-label", getClearLabel());
     clearButton.title = getClearLabel();
     clearButton.innerHTML =
-      '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 4 8 8M12 4l-8 8"/></svg>';
+      '<svg class="icon icon--16" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#x"/></svg>';
     clearButton.hidden = true;
     wrapper.append(button, clearButton);
     function syncClearButton() {

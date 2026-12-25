@@ -9,7 +9,7 @@ reviewedPhotos.then(({reviewedPhoto}) => {
 }).catch(error => console.error('Reviewed image component unavailable:', error));
 
 (async () => {
-  if (!window.DiveAtlasHeader) await import('/js/site-header.js?v=13');
+  if (!window.DiveAtlasHeader) await import('/js/site-header.js?v=29');
   window.DiveAtlasHeader.mount();
   // Detail and browse headers historically shipped a static unavailable label.
   // Reuse the map's session handling so all entry points report real state.
@@ -467,7 +467,7 @@ reviewedPhotos.then(({reviewedPhoto}) => {
     if (!shareModal) return;
     try {
       siteShareLoading ||= Promise.all([
-        import('/js/share-dialog.js?v=3'),
+        import('/js/share-dialog.js?v=4'),
         new Promise((resolve, reject) => {
           const css = document.createElement('link');
           css.rel = 'stylesheet'; css.href = '/assets/share-dialog.css?v=1';
@@ -592,7 +592,7 @@ else refreshRecordEvidence();
 // the module guard prevents duplicate setup when both entry points run.
 if (document.querySelector('main.detail-page[data-site-id]:not([data-appearance-initialized])')) {
   const appearance = document.createElement('script');
-  appearance.src = '/js/dive-site-cinematic-pilot.js?v=67';
+  appearance.src = '/js/dive-site-cinematic-pilot.js?v=68';
   document.head.append(appearance);
 }
 // Offline support (sw.js, offline notice) loads after the page has loaded. The
@@ -602,7 +602,7 @@ if (document.querySelector('main.detail-page[data-site-id]:not([data-appearance-
   const load = () => {
     if (document.querySelector('script[src^="/js/offline-support.js"]')) return;
     const script = document.createElement('script');
-    script.src = '/js/offline-support.js?v=1';
+    script.src = '/js/offline-support.js?v=2';
     document.head.append(script);
   };
   if (document.readyState === 'complete') load(); else window.addEventListener('load', load, { once: true });

@@ -565,7 +565,6 @@ body :is(#seoSiteSearchResults, #diveSearchResults).is-destination-results .dive
   width: 16px;
   height: 16px;
   flex: none;
-  transform: rotate(180deg);
 }
 .dive-search-result[data-result-kind="back-to-results"] .dive-search-result-meta {
   margin-top: 0;

@@ -98,15 +98,14 @@
     changed();
   }
 
-  const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const icon = name => `<svg class="icon icon--16" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#${name}"/></svg>`;
   function paint(button) {
     const on = has(button.dataset.lifeListSpecies, button.dataset.lifeListSite);
     button.setAttribute('aria-pressed', String(on));
     button.classList.toggle('is-seen', on);
     const label = doc.createElement('span');
     label.textContent = t(on ? 'on' : (button.dataset.lifeListLabel || 'add'));
-    button.innerHTML = on ? CHECK : EYE;
+    button.innerHTML = icon(on ? 'check' : 'eye');
     button.append(label);
     button.hidden = false;
   }
