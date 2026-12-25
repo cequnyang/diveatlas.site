@@ -459,3 +459,37 @@ test('area data stays on this site when the other data is hosted elsewhere', asy
   await expect(page.locator('#comparisonSuggestions a').first()).toBeVisible();
   expect(redirected.filter(url => /area-data|\/area\/|\/sites\/|root\.json|destinations\.json/.test(url))).toEqual([]);
 });
+
+test('a missing or failed page of area sites leaves the buttons usable and can be asked for again', async ({ page }) => {
+  let answer = route => route.fulfill({ status: 404, body: 'Not found' });
+  await page.route('**/regions/area-data/sites/**', route => answer(route));
+  const area = `/regions/?area=${encodeURIComponent(JSON.stringify(['africa']))}`;
+  const pager = page.getByRole('navigation', { name: 'Dive-site pages' });
+  const previous = pager.getByRole('button', { name: 'Previous' }), next = pager.getByRole('button', { name: 'Next' });
+  const status = page.locator('#regionPageStatus'), shown = page.locator('#regionSiteCount');
+
+  await page.goto(area);
+  await next.click();
+  await expect(status).toContainText('could not be loaded');
+  await expect(shown).toContainText('Showing 1–30');
+  await expect(next).toBeEnabled();
+  await expect(previous).toBeDisabled();
+  answer = route => route.fallback();
+  await next.click();
+  await expect(shown).toContainText('Showing 31–60');
+  await expect(status).toBeHidden();
+
+  // A direct link whose sites fail: both buttons then ask for a file.
+  answer = route => route.fulfill({ status: 503, body: 'Unavailable for test' });
+  await page.goto(`${area}&page=11`);
+  await expect(status).toContainText('could not be loaded');
+  const held = [];
+  answer = route => { held.push(route); };
+  await next.click();
+  await previous.click();
+  await expect.poll(() => held.length).toBe(2);
+  for (const route of held) await route.fulfill({ status: 503, body: 'Unavailable for test' });
+  await expect(status).toContainText('could not be loaded');
+  await expect(next).toBeEnabled();
+  await expect(previous).toBeEnabled();
+});

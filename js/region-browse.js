@@ -361,12 +361,13 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
   // A later page is drawn once its sites are here; until then the list stays.
   function setPage(page, button) {
     button.disabled = true;
+    // A failure puts the buttons back (showSites).
     showSites(page, () => {
       const url = new URL(location.href);
       if (page <= 1) url.searchParams.delete('page');
       else url.searchParams.set('page', String(page));
       history.pushState(null, '', url);
-    }, () => { button.disabled = false; });
+    });
   }
 
   function showBreadcrumbs(area) {
@@ -501,8 +502,17 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
     }).catch(error => {
       if (generation !== siteGeneration) return;
       showLoadError(error);
+      // Also the button of a request this one replaced, which never reports back.
+      restoreSiteButtons(shownSites?.page ?? page);
       onFailure?.();
     });
+  }
+
+  function restoreSiteButtons(page) {
+    const [previous, next] = pagination?.querySelectorAll('button') || [];
+    if (!previous) return;
+    previous.disabled = page <= 1;
+    next.disabled = page >= sitePageCount();
   }
 
   function drawSites(page, visible) {
@@ -591,7 +601,8 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
     return value.toString(16).padStart(16, '0');
   }
 
-  // Resolves with null for a file that does not exist.
+  // Resolves with null for a file that does not exist, which is asked for again
+  // next time: a deploy can leave one missing for a moment.
   function dataFile(path) {
     if (!dataFiles.has(path)) {
       const pending = fetch(`/regions/area-data/${path}`, { cache: 'no-cache', signal: AbortSignal.timeout(20000) })
@@ -601,7 +612,7 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
           return response.json();
         });
       dataFiles.set(path, pending);
-      pending.catch(() => dataFiles.delete(path));
+      pending.then(file => { if (file === null) dataFiles.delete(path); }, () => dataFiles.delete(path));
     }
     return dataFiles.get(path);
   }
