@@ -43,7 +43,9 @@
 /* Inset the button curve by the toast padding for matching nested corners. */
 .saved-trips-feedback .contact-button { flex-shrink:0; border-radius:calc(var(--radius-modal) - 8px); }
 /* Share/close remain measured by the map; the bookmark uses the same hit target. */
-.leaflet-popup .saved-trips-save { position:absolute; z-index:4; display:grid; place-items:center; color:var(--muted); }
+.leaflet-popup .saved-trips-save { position:absolute; z-index:4; display:grid; place-items:center; }
+/* One grey for the actions beside a popup title, in every state. */
+.leaflet-popup :is(.saved-trips-save, .diveatlas-sheet-share-button) { color:var(--muted); }
 .saved-trips-save svg { width:20px; height:20px; }
 .saved-trips-save.is-saved svg path { fill:currentColor; }
 .has-trip-bookmark .popup-share-heading { padding-right:100px; }
@@ -202,6 +204,9 @@
 /* Trip sharing: heading action, share dialog and the read-only shared view. */
 /* Size, icon and hover come from the shared .top-menu-share style. */
 .saved-trips-share-button { margin-left:auto; }
+/* The colours of the close button beside it. */
+.saved-trips-panel > .saved-trips-heading .saved-trips-share-button { color:var(--text-secondary, var(--muted)); }
+.saved-trips-panel > .saved-trips-heading .saved-trips-share-button:hover:not(:disabled) { color:var(--text-primary, var(--text)); }
 .saved-trips-panel > .saved-trips-heading .saved-trips-share-button { width:36px; height:36px; flex:0 0 36px; margin-right:0; }
 .saved-trips-share-button:disabled { opacity:.4; cursor:default; background:transparent; }
 .saved-trips-share-button + .tutorial-close { margin-left:0; }

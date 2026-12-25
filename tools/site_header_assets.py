@@ -1,12 +1,72 @@
 """Install the shared header on every published HTML entry point."""
 
+import json
 import re
 from html import escape
+from pathlib import Path
 
 if __package__:
     from .attribution_markup import install_attribution_pills
 else:
     from attribution_markup import install_attribution_pills
+
+
+ICON_SPRITE = '/assets/icons.svg?v=5a48745e7d'
+# Exact markup of the UI icons pasted into pages generated before the sprite,
+# with its replacement. tools/serve_test_site.js reads the same file.
+ICON_SWAPS = json.loads(Path(__file__).with_name('static_icon_swaps.json').read_text(encoding='utf-8'))
+
+
+def ui_icon(name: str, size: int, class_name: str = '') -> str:
+    """The markup js/icons.js draws, for page generators."""
+    classes = f'icon icon--{size} {class_name}'.rstrip()
+    return f'<svg class="{classes}" aria-hidden="true"><use href="{ICON_SPRITE}#{name}"/></svg>'
+
+
+def install_static_icons(markup: str) -> str:
+    """Swap the old pasted icons on already generated pages; idempotent."""
+    if '<svg' in markup:
+        for old, new in ICON_SWAPS:
+            markup = markup.replace(old, new)
+    return markup
+
+
+# A <use> of the sprite file is requested late on a slow connection, so a page
+# carries copies of the symbols it shows before scripts run, as index.html does.
+# tools/static_icons.js does the same for the 8765 test server.
+_ROOT = Path(__file__).resolve().parents[1]
+_SPRITE_USE = r'use href="/assets/icons\.svg\?v=[0-9a-f]+#([a-z0-9-]+)"'
+# Matched after a leading "<", which lets the search skip from tag to tag.
+_NOT_MARKUP = r'((?:script|template)\b.*?</(?:script|template)\s*>|!--.*?-->)'
+_HEADER_SCRIPT = re.compile(r'<script\b[^>]*src="/js/(?:site-header|seo-page-controls|seo-browse-header)\.js')
+_SYMBOLS = {match[1]: ''.join(line.strip() for line in match[0].splitlines()) for match in re.finditer(
+    r'<symbol id="([a-z0-9-]+)".*?</symbol>', (_ROOT / 'assets/icons.svg').read_text(encoding='utf-8'), re.S)}
+# What js/site-header.js draws when it replaces a page's header.
+HEADER_ICONS = frozenset(re.findall('<' + _SPRITE_USE, (_ROOT / 'js/site-header.js').read_text(encoding='utf-8')))
+
+
+def install_inline_icons(markup: str) -> str:
+    """Inline the symbols of a page's static and header icons; idempotent."""
+    if 'class="icon-inline-symbols"' in markup:
+        return markup
+    body = next((match for match in re.finditer(r'<(?:' + _NOT_MARKUP + r'|body\b[^>]*>)', markup, re.S | re.I)
+                 if not match[1]), None)
+    if not body:
+        return markup
+    names = set(HEADER_ICONS) if _HEADER_SCRIPT.search(markup) else set()
+
+    def local(match):
+        if match[1]:
+            return match[0]
+        names.add(match[2])
+        return f'<use href="#icon-{match[2]}"'
+    markup = re.sub('<(?:' + _NOT_MARKUP + '|' + _SPRITE_USE + ')', local, markup, flags=re.S | re.I)
+    if not names:
+        return markup
+    holder = ('\n<svg class="icon-inline-symbols" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">'
+              + ''.join(_SYMBOLS[name].replace(f'id="{name}"', f'id="icon-{name}"', 1) for name in sorted(names))
+              + '</svg>')
+    return markup[:body.end()] + holder + markup[body.end():]
 
 
 def site_header_fallback() -> str:
@@ -20,9 +80,9 @@ def shared_header_assets(version: str | None = None) -> str:
     release = f' data-app-version="{escape(version, quote=True)}"' if version else ''
     # Same version site-header.js asks for, so the runtime does not refetch it.
     return ('<link rel="preload" href="/assets/icons.svg?v=5a48745e7d" as="image" type="image/svg+xml">\n'
-            '<link rel="stylesheet" href="/assets/site-header.css?v=17">\n'
+            '<link rel="stylesheet" href="/assets/site-header.css?v=18">\n'
             '<link rel="stylesheet" href="/assets/search-results-menu.css?v=37">\n'
-            f'<script src="/js/site-header.js?v=29"{release} defer></script>\n')
+            f'<script src="/js/site-header.js?v=30"{release} defer></script>\n')
 
 
 # Every page picks its first-paint theme the same way: the visitor's own toggle
@@ -205,9 +265,10 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     # Cached generated trees must use the current renderer/controller contract
     # too; retaining the old renderer could replace newly bound header nodes.
     markup = re.sub(r'<script\b[^>]*src=["\']/js/seo-browse-header\.js[^"\']*["\'][^>]*>\s*</script>\s*', '', markup)
+    markup = install_static_icons(markup)
     markup = install_theme_boot(markup)
     markup = install_rating_first(markup)
-    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=58', markup)
+    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=59', markup)
     markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=225', markup)
     markup = re.sub(r'(/assets/region-browse\.css)\?v=\d+', r'\1?v=36', markup)
     # Destination pages: monthly DiveAtlas Rating strip and its copy.
@@ -216,7 +277,7 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = re.sub(r'(/assets/destination-overview\.css)\?v=\d+', r'\1?v=91', markup)
     markup = re.sub(r'(/js/region-browse\.js)\?v=\d+', r'\1?v=35', markup)
     markup = re.sub(r'(/js/dive-conditions-chart\.js)\?v=\d+', r'\1?v=67', markup)
-    markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=55', markup)
+    markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=56', markup)
     markup = re.sub(r'(/js/seo-search-catalog-loader\.js)\?v=\d+', r'\1?v=5', markup)
     markup = re.sub(r'(/assets/seo-site-search\.css)\?v=\d+', r'\1?v=13', markup)
     markup = re.sub(r'(/datasets/dive-site-name-translations\.js)\?v=\d+', r'\1?v=4', markup)
@@ -232,7 +293,7 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = install_site_species(markup)
     assets = shared_header_assets(version)
     if re.search(r'</head\s*>', markup, flags=re.I):
-        return re.sub(r'</head\s*>', lambda match: assets + match.group(), markup, count=1, flags=re.I)
+        return install_inline_icons(re.sub(r'</head\s*>', lambda match: assets + match.group(), markup, count=1, flags=re.I))
     # Some small legacy documents omit head/body tags; browsers still create
     # them. Insert after html so the shared bootstrap remains a head asset.
-    return re.sub(r'(<html\b[^>]*>)\s*', lambda match: match.group(1) + '\n' + assets, markup, count=1, flags=re.I) if re.search(r'<html\b', markup, re.I) else assets + markup
+    return install_inline_icons(re.sub(r'(<html\b[^>]*>)\s*', lambda match: match.group(1) + '\n' + assets, markup, count=1, flags=re.I) if re.search(r'<html\b', markup, re.I) else assets + markup)

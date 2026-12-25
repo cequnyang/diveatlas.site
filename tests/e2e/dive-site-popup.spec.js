@@ -95,6 +95,36 @@ test('the photo, name, description, facts and empty space of the header open the
   }
 });
 
+test('the share icon has the colour of the control beside it, in the popup and in My trips', async ({ page }) => {
+  await prepare(page);
+  const popup = await openSite(page, MIKES);
+  const colour = locator => locator.evaluate(button => getComputedStyle(button.querySelector('svg.icon') || button).color);
+  const matches = async (share, neighbour) => {
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+      await page.mouse.move(0, 0);
+      await expect.poll(async () => await colour(share) === await colour(neighbour), `${theme} at rest`).toBe(true);
+      // The phone sheet hides its close buttons: nothing to hover beside.
+      if (!await neighbour.isVisible()) continue;
+      await neighbour.hover();
+      await page.waitForTimeout(300);
+      const hovered = await colour(neighbour);
+      await share.hover();
+      await expect.poll(() => colour(share), `${theme} on hover`).toBe(hovered);
+    }
+  };
+  await matches(popup.locator('.diveatlas-sheet-share-button'), popup.locator('.saved-trips-save'));
+  await popup.locator('.saved-trips-save').click();
+  const dialog = page.locator('.saved-trips-dialog');
+  await dialog.getByRole('textbox').fill('Raja');
+  await dialog.locator('[data-save]').click();
+  await expect(dialog).toBeHidden();
+  await page.locator('#savedTripsButton').click();
+  const panel = page.locator('#savedTripsPanel');
+  await expect(panel.locator('.saved-trips-share-button')).toBeEnabled();
+  await matches(panel.locator('.saved-trips-share-button'), panel.locator('.saved-trips-heading > [data-close]'));
+});
+
 test('the upload label on an illustrative photo stays its own control', async ({ page }) => {
   await openMap(page, { localStorage: { 'global-coral-map-lang': 'en' } });
   const popup = await openFallbackPhotoPopup(page);

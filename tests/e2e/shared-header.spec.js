@@ -127,7 +127,7 @@ test.beforeEach(async ({ page }) => {
       : route.fallback());
   await page.route('**/plain-page-fixture.html', route => route.fulfill({
     contentType:'text/html',
-    body:'<!doctype html><html><head><title>Plain document</title><link rel="stylesheet" href="/assets/site-header.css?v=1"><script src="/js/site-header.js?v=29" defer></script></head><body><main><h1>Plain document</h1></main></body></html>'
+    body:'<!doctype html><html><head><title>Plain document</title><link rel="stylesheet" href="/assets/site-header.css?v=1"><script src="/js/site-header.js?v=30" defer></script></head><body><main><h1>Plain document</h1></main></body></html>'
   }));
 });
 

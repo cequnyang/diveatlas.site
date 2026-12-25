@@ -8,8 +8,10 @@ import hashlib
 
 try:
     from .destination_index import display_name as shown_name
+    from .site_header_assets import ui_icon
 except ImportError:
     from destination_index import display_name as shown_name
+    from site_header_assets import ui_icon
 
 
 def destination_map_key(path):
@@ -96,7 +98,7 @@ def destination_overview(group, breadcrumbs, photo, render_card, feature_tokens,
     <section class="site-hero" aria-labelledby="destination-title">
       {photo}
       {inset}
-      <div class="hero-copy">{breadcrumbs}<div class="site-title-row"><h1 id="destination-title"{' class="destination-title--long"' if len(region) > 24 else ''}>{escape(region)}</h1><button class="site-title-share glass-surface" id="siteTitleShareButton" type="button" aria-label="Share this destination" title="Share this destination"><svg class="site-title-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15V3m0 0L7 8m5-5 5 5M3 14v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/></svg></button></div></div>
+      <div class="hero-copy">{breadcrumbs}<div class="site-title-row"><h1 id="destination-title"{' class="destination-title--long"' if len(region) > 24 else ''}>{escape(region)}</h1><button class="site-title-share glass-surface" id="siteTitleShareButton" type="button" aria-label="Share this destination" title="Share this destination">{ui_icon("upload", 20, "site-title-share-icon")}</button></div></div>
     </section>
   </div>
   <section class="detail-section destination-section" id="destination-seasons" aria-label="Seasonal conditions">

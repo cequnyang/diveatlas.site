@@ -22,14 +22,14 @@ from urllib.parse import quote
 
 if __package__:
     from . import dive_site_record_policy as record_policy
-    from .site_header_assets import shared_header_assets, site_header_fallback, install_initial_detail_appearance
+    from .site_header_assets import shared_header_assets, ui_icon, site_header_fallback, install_initial_detail_appearance
     from .attribution_markup import install_attribution_pills
     from .detail_photo_data import load_detail_photos
     from .photo_asset_urls import photo_asset_url, photo_asset_available
     from .destination_index import display_name
 else:
     import dive_site_record_policy as record_policy
-    from site_header_assets import shared_header_assets, site_header_fallback, install_initial_detail_appearance
+    from site_header_assets import shared_header_assets, ui_icon, site_header_fallback, install_initial_detail_appearance
     from attribution_markup import install_attribution_pills
     from detail_photo_data import load_detail_photos
     from photo_asset_urls import photo_asset_url, photo_asset_available
@@ -557,8 +557,8 @@ def page_shell(title: str, description: str, canonical: str, body: str, body_cla
 ''' if "destination-overview-page" in body_classes else ""
     document_body_scripts = "\n" + '''<script src="/js/data-assets-config.js"></script>
 <script src="/js/data-assets.js"></script>
-<script src="/js/seo-page-controls.js?v=57" defer></script>
-<script src="/js/seo-site-search.js?v=54" defer></script>
+<script src="/js/seo-page-controls.js?v=59" defer></script>
+<script src="/js/seo-site-search.js?v=56" defer></script>
 <script src="/js/seo-search-catalog-loader.js?v=5" defer></script>'''.strip() if has_document_header else ""
     directory_rating_script = '\n<script src="/js/seo-list-card-ratings.js?v=2" defer></script>' if has_site_directory else ""
     # Photo and map credits take the shared attribution pill.
@@ -917,15 +917,11 @@ def render_site_photo(site: dict[str, object]) -> str:
                 f'<a class="site-photo-upload-label" href="{upload_url}" target="_blank" rel="noopener noreferrer" '
                 f'aria-label="Been diving here? Share a real photo.">'
                 f'<span class="site-photo-upload-label__rest">Representative image · not this dive site</span>'
-                f'<svg class="site-photo-upload-label__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
-                f'<path d="M4 7.5h3l1.5-2h7l1.5 2h3A1.5 1.5 0 0 1 21.5 9v9A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/>'
-                f'<circle cx="12" cy="13" r="3.25"/></svg>'
+                f'{ui_icon("camera", 16, "site-photo-upload-label__icon")}'
                 f'<span class="site-photo-upload-label__action">Been diving here? Share a real photo.</span></a>'
                 f'<span class="site-photo-upload-label-mobile">Representative image · not this dive site</span>'
                 f'<a class="site-photo-upload-button" href="{upload_url}" target="_blank" rel="noopener noreferrer" aria-label="Share a real photo">'
-                f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
-                f'<path d="M4 7.5h3l1.5-2h7l1.5 2h3A1.5 1.5 0 0 1 21.5 9v9A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/>'
-                f'<circle cx="12" cy="13" r="3.25"/></svg><span>Share a real photo</span></a>'
+                f'{ui_icon("camera", 16)}<span>Share a real photo</span></a>'
             )
         safe_image_url = html_text(image_url)
         safe_photo_alt = html_text(photo["alt"])
@@ -1102,7 +1098,7 @@ def generate_site_page(
 <main class="detail-page {photo_class}" data-site-id="{html_text(site["site_id"])}" data-canonical-id="{html_text(site.get("canonical_id", site["site_id"]))}" data-identity-members="{html_text(",".join(site.get("identity_members", [site["site_id"]])))}">
   <section class="site-hero" aria-labelledby="site-title">
     {photo_markup}
-    <div class="hero-copy">{site_breadcrumbs_markup}<div class="site-title-row"><h1 id="site-title" data-seo-site-name>{html_text(name)}</h1><button class="site-title-share" id="siteTitleShareButton" type="button" aria-label="Share this dive site" title="Share this dive site"><svg class="site-title-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15V3m0 0L7 8m5-5 5 5M3 14v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/></svg></button></div>
+    <div class="hero-copy">{site_breadcrumbs_markup}<div class="site-title-row"><h1 id="site-title" data-seo-site-name>{html_text(name)}</h1><button class="site-title-share" id="siteTitleShareButton" type="button" aria-label="Share this dive site" title="Share this dive site">{ui_icon("upload", 20, "site-title-share-icon")}</button></div>
     </div>
   </section>
   {intro_details_markup}
@@ -1118,7 +1114,7 @@ def generate_site_page(
 <div class="seo-contact-modal" id="seoContactModal" hidden><div class="seo-modal-backdrop" data-seo-contact-close></div><section class="seo-dialog" role="dialog" aria-modal="true" aria-labelledby="seoContactTitle"><div class="seo-dialog-header"><div><h2 id="seoContactTitle">Contact DiveAtlas</h2><p>Send a message to the DiveAtlas maintainer.</p></div><button class="seo-dialog-close" type="button" aria-label="Close" data-seo-contact-close>×</button></div><form id="seoContactForm" class="seo-contact-form" novalidate><label>Name <small>(optional)</small><input name="name" id="seoContactName" maxlength="100" autocomplete="name"></label><label>Email<input name="email" id="seoContactEmail" type="email" maxlength="254" autocomplete="email" required></label><label>Subject <small>(optional)</small><input name="subject" id="seoContactSubject" maxlength="150"></label><label>Message<textarea name="message" id="seoContactMessage" maxlength="5000" required></textarea></label><label class="seo-honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><div id="seoContactTurnstile"></div><p class="seo-dialog-status" id="seoContactStatus" role="status" aria-live="polite"></p><div class="seo-dialog-actions"><button class="seo-secondary-button" type="button" data-seo-contact-close>Cancel</button><button class="seo-primary-button" type="submit">Send message</button></div></form></section></div>
 <script type="application/ld+json">{json_ld}</script>
 <script src="/js/site-tides.js?v=6" defer></script>
-<script src="/datasets/dive-site-name-translations.js?v=4" defer></script><script src="/js/dive-site-name-localization.js?v=2" defer></script><script src="/js/dive-site-summary-translations.js?v=2" defer></script><script src="/js/dive-photo-preview.js?v=1" defer></script><script src="/js/seo-page-controls.js?v=57" defer></script><script src="/js/dive-conditions-chart.js?v=67" defer></script><script src="/js/site-recommendations.js?v=22" defer></script><script src="/js/data-assets-config.js" defer></script><script src="/js/data-assets.js" defer></script><script src="/js/seo-site-search.js?v=54" defer></script><script src="/js/seo-search-catalog-loader.js?v=5" defer></script><script src="/js/dive-site-rating-card.js?v=32" defer></script><script src="/js/site-airports.js?v=4" defer></script><script src="/js/site-species.js?v=6" defer></script>'''
+<script src="/datasets/dive-site-name-translations.js?v=4" defer></script><script src="/js/dive-site-name-localization.js?v=2" defer></script><script src="/js/dive-site-summary-translations.js?v=2" defer></script><script src="/js/dive-photo-preview.js?v=1" defer></script><script src="/js/seo-page-controls.js?v=59" defer></script><script src="/js/dive-conditions-chart.js?v=67" defer></script><script src="/js/site-recommendations.js?v=22" defer></script><script src="/js/data-assets-config.js" defer></script><script src="/js/data-assets.js" defer></script><script src="/js/seo-site-search.js?v=56" defer></script><script src="/js/seo-search-catalog-loader.js?v=5" defer></script><script src="/js/dive-site-rating-card.js?v=32" defer></script><script src="/js/site-airports.js?v=4" defer></script><script src="/js/site-species.js?v=6" defer></script>'''
     html = page_shell(title_base, description, canonical_url, body, "seo-site-detail-layout")
     return title_base, install_initial_detail_appearance(html)
 
