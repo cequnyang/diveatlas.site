@@ -407,6 +407,9 @@ test('sharing uses current comparison state and supports copying or manual fallb
   const dialog = page.locator('#comparisonShareDialog');
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('.comparison-share-scene')).toHaveCount(2);
+  // In light mode the window follows the page's text colour, not the dark theme's.
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(dialog).toHaveCSS('color', 'rgb(24, 34, 48)');
   const shareUrl = new URL(await page.locator('#comparisonShareUrl').inputValue());
   // The link goes through the share-preview Worker, which shows chat apps a card of this comparison.
   expect(shareUrl.origin + shareUrl.pathname).toBe('https://share.diveatlas.site/compare/');
