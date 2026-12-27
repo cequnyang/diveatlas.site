@@ -26,7 +26,9 @@ class DestinationOverviewTests(unittest.TestCase):
         self.assertIn('Existing photo', landing)
         self.assertIn('id="siteTitleShareButton"', landing)
         self.assertIn('aria-label="Share this destination"', landing)
-        self.assertNotIn('destination-site-list', landing)
+        # The full list sits folded under the shortlist, so every site is linked from its guide.
+        self.assertIn('<details class="site-disclosure"><summary><h2 id="all-sites-heading">All dive sites in Raja Ampat (3)</h2>', landing)
+        self.assertEqual(landing.count('<li><a href="/dive-sites/'), 3)
         self.assertNotIn('related-destination-list', landing)
         self.assertEqual(landing.count('class="site-recommendations__card"'), 3)
         self.assertIn('cinematic-pilot__recommendations--immersion', landing)
@@ -77,6 +79,10 @@ class DestinationOverviewTests(unittest.TestCase):
             _, landing = seo.generate_region_page(group, [group], {})
             _, continuation = seo.generate_region_page(group, [group], {}, site_page=2)
         self.assertNotIn('href="#sites-heading"', landing)
+        # The landing page links its first 30 sites and the continuation that lists the rest.
+        all_sites = landing[landing.index('destination-all-sites'):]
+        self.assertEqual(all_sites.count('<li><a href="/dive-sites/'), 30)
+        self.assertIn('href="/regions/indonesia/raja-ampat/sites/page/2/"', all_sites)
         self.assertNotIn('data-scroll-wheel', continuation)
         self.assertIn('Page 2 of 2', continuation)
         self.assertIn('https://diveatlas.site/regions/indonesia/raja-ampat/sites/page/2/', continuation)
