@@ -210,6 +210,16 @@
     return SUGGESTED_PAIRS.map(pair => pair.map(key => byArea.get(key)))
       .filter(pair => pair.every(Boolean) && pair[0].id !== pair[1].id);
   }
+  // The list of suggested pairs. js/destination-comparison.js draws it, and
+  // tools/generate_destination_comparison.py writes it into compare/index.html in
+  // English, without a month, so it can be used before the scripts have run.
+  function suggestionsHtml(pairs, { title, pairText, month }) {
+    const escape = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    return `<p id="comparisonSuggestionsTitle">${escape(title)}</p><ul>${pairs.map(([left, right]) => {
+      const href = '?' + new URLSearchParams({ left: left.id, right: right.id, ...(month && { month }) });
+      return `<li><a href="${escape(href)}" data-left="${escape(left.id)}" data-right="${escape(right.id)}">${escape(pairText(left.name, right.name))}</a></li>`;
+    }).join('')}</ul>`;
+  }
   // Compare both range endpoints, not their midpoint: the displayed ranges are
   // site extrema, so their midpoint is not a destination average. Mixed ranges
   // cannot establish a winner. Missing/failed samples never become zero.
@@ -222,5 +232,5 @@
     if (low <= 0 && high <= 0 && (low < 0 || high < 0)) return 1;
     return -1;
   }
-  return { DESTINATIONS, METRICS, SUGGESTED_PAIRS, suggestedPairs, preferredRange, selectSites, buildDestinations, compactDestination, expandDestination, areaFileName, summarize, create, createBrowserService };
+  return { DESTINATIONS, METRICS, SUGGESTED_PAIRS, suggestedPairs, suggestionsHtml, preferredRange, selectSites, buildDestinations, compactDestination, expandDestination, areaFileName, summarize, create, createBrowserService };
 });

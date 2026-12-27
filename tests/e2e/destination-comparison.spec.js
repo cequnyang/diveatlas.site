@@ -493,3 +493,15 @@ test('a missing or failed page of area sites leaves the buttons usable and can b
   await expect(next).toBeEnabled();
   await expect(previous).toBeEnabled();
 });
+
+test('suggested pairs can be used before the comparison scripts run', async ({ page }) => {
+  await page.route('**/js/destination-comparison.js*', route => route.abort());
+  await page.goto('/compare/?month=3');
+  const links = page.locator('#comparisonSuggestions a');
+  await expect(links).toHaveCount(6);
+  await expect(links.first()).toHaveText('Bali vs Komodo');
+  await expect(links.first()).toHaveAttribute('href', /^\?left=.+&right=.+&month=3$/);
+  await links.first().click();
+  await expect(page).toHaveURL(/left=.+&right=.+&month=3/);
+  await expect(page.locator('#comparisonSuggestions')).toBeHidden();
+});

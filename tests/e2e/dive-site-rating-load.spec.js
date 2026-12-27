@@ -190,7 +190,7 @@ const chooseLanguage = async (page, language) => {
 };
 
 for (const [kind, url] of pages) {
-  test(`${kind} page asks for each rating file once and for the name list after the score`, async ({ page }) => {
+  test(`${kind} page asks for each rating file once and for the search data only when search is used`, async ({ page }) => {
     const held = gate();
     const requests = await setUp(page, { manifest:async route => {
       await held.opened;
@@ -202,8 +202,20 @@ for (const [kind, url] of pages) {
     expect(times(requests, 'dive-site-name-translations.js')).toBe(0);
     held.open();
     await expect(score(page)).toContainText('82/100');
-    await expect.poll(() => times(requests, 'dive-site-name-translations.js')).toBe(1);
     await expect.poll(() => times(requests, 'site-airports.js')).toBe(1);
+    // An English page needs neither list until search; the live page draws its
+    // recommendations from the catalog.
+    expect(times(requests, 'dive-site-name-translations.js')).toBe(0);
+    expect(times(requests, 'area-search-aliases.js')).toBe(0);
+    expect(requests.catalog.length === 0).toBe(kind === 'generated');
+    const input = page.locator('#seoSiteSearchInput');
+    if (!await input.isVisible()) await page.locator('#seoSiteSearchToggle').click();
+    else await input.focus();
+    await input.fill('Nearby');
+    await expect(page.locator('#seoSiteSearchResultsScroll')).toContainText('Nearby reef');
+    expect(times(requests, 'dive-site-name-translations.js')).toBe(1);
+    expect(times(requests, 'area-search-aliases.js')).toBe(1);
+    expect(times(requests, '/recommendations.json')).toBe(1);
     expect(requests.manifest).toBe(1);
     expect(requests.mask).toBe(1);
     for (const file of ['dive-site-rating-first.js', 'dive-site-rating-card.js', '/js/data-assets.js']) {

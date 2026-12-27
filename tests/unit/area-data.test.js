@@ -28,6 +28,24 @@ test.after(() => { for (const folder of temporary) fs.rmSync(folder, { recursive
 const read = name => JSON.parse(fs.readFileSync(path.join(built, name), 'utf8'));
 const listFiles = folder => fs.readdirSync(folder, { recursive: true }).filter(name => name.endsWith('.json')).sort();
 const areasByKey = new Map(index.areas.map(area => [area.key, area]));
+// The search catalog the site cards were drawn from, and the row of every site,
+// each from the code that makes it.
+const made = JSON.parse(execFileSync(python, ['-c', `
+import json, sys
+sys.stdout.reconfigure(encoding='utf-8')
+from tools import area_data, export_dive_site_details as e
+base, fallback = e.load_fallback_photos()
+records = e.public_records(e.load_rows(), e.load_photos(), e.load_summaries(), base, fallback, located=False)
+cards = area_data.site_cards()
+index = json.loads(open('regions/area-index.json', encoding='utf-8').read())
+print(json.dumps({'sites': e.recommendation_catalog(records)['sites'], 'photoBase': area_data.PHOTO_BASE,
+                  'rows': [area_data.site_row(site, cards) for site in index['sites']]}, ensure_ascii=False))
+`], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 }));
+const catalog = new Map(made.sites.map(site => [site.site_id, site]));
+const regionBrowse = fs.readFileSync(path.join(root, 'js/region-browse.js'), 'utf8');
+// What js/region-browse.js makes of a row.
+const siteFrom = new Function(`return (${regionBrowse.match(/function siteFrom\(row, photoBase\) \{[\s\S]*?\n  \}/)[0]});`)();
+const core = row => row.slice(0, 6);
 const row = site => [site.site_id, site.name, site.lat, site.lon, site.region, site.country];
 
 // As the area page ordered its cards: photos first, then by name.
@@ -59,11 +77,11 @@ test('every area file matches what the page computed from the whole index', () =
     assert.deepEqual([file.key, file.kind, file.label], [area.key, area.kind, area.label]);
     assert.deepEqual([...file.ancestors, { key: file.key, label: file.label }], breadcrumbs(area), area.key);
     assert.equal(file.count, area.site_indices.length, area.key);
-    assert.deepEqual(file.sites, sites.slice(0, 30).map(row), area.key);
+    assert.deepEqual(file.sites.map(core), sites.slice(0, 30).map(row), area.key);
     if (sites.length > 30) {
       const chunks = Array.from({ length: Math.ceil(sites.length / 300) }, (_, i) => read(`sites/${name}.${i}.json`));
       assert.ok(chunks.every(chunk => chunk.key === area.key && chunk.sites.length <= 300), area.key);
-      assert.deepEqual(chunks.flatMap(chunk => chunk.sites), sites.map(row), area.key);
+      assert.deepEqual(chunks.flatMap(chunk => chunk.sites).map(core), sites.map(row), area.key);
     } else {
       assert.ok(!fs.existsSync(path.join(built, `sites/${name}.0.json`)), area.key);
     }
@@ -79,6 +97,32 @@ test('every area file matches what the page computed from the whole index', () =
     const { thumb, ...photo } = photos[area.key] || {};
     assert.deepEqual(file.photo, photos[area.key] ? photo : undefined, area.key);
   }
+});
+
+test('every site row draws the card the search catalog gave', () => {
+  // The rows the pages get are the rows checked below.
+  const rows = new Map(made.rows.map(values => [values[0], values]));
+  for (const name of listFiles(built).filter(name => /^(area|sites)[\\/]/.test(name))) {
+    const file = read(name);
+    assert.equal(file.photo_base, made.photoBase, name);
+    for (const values of file.sites) assert.deepEqual(values, rows.get(values[0]), name);
+  }
+  assert.equal(index.sites.length, 18813);
+  const missing = [];
+  for (const site of index.sites) {
+    const values = rows.get(site.site_id), card = siteFrom(values, made.photoBase), given = catalog.get(site.site_id);
+    if (!given) {
+      // Left out of the catalog: the card stays without photo and features.
+      missing.push(site.site_id);
+      assert.equal(values.length, 6, site.site_id);
+      continue;
+    }
+    assert.equal(card.photo || undefined, given.photo, site.site_id);
+    assert.equal(card.photo_credit || undefined, given.photo_credit, site.site_id);
+    assert.deepEqual(card.features, given.features, site.site_id);
+    assert.equal(card.region || card.country || '', given.region || given.country || site.region || site.country || '', site.site_id);
+  }
+  assert.deepEqual(missing, ['e2c8b475-fc14-4667-aef1-5ec74fc757b5']);
 });
 
 test('the root file lists the top-level areas', () => {

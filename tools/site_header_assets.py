@@ -82,7 +82,7 @@ def shared_header_assets(version: str | None = None) -> str:
     return ('<link rel="preload" href="/assets/icons.svg?v=5a48745e7d" as="image" type="image/svg+xml">\n'
             '<link rel="stylesheet" href="/assets/site-header.css?v=18">\n'
             '<link rel="stylesheet" href="/assets/search-results-menu.css?v=37">\n'
-            f'<script src="/js/site-header.js?v=30"{release} defer></script>\n')
+            f'<script src="/js/site-header.js?v=31"{release} defer></script>\n')
 
 
 # Every page picks its first-paint theme the same way: the visitor's own toggle
@@ -212,7 +212,7 @@ def install_site_tides(markup: str) -> str:
 # scripts run in document order, so these come before every other page script.
 RATING_FIRST_SCRIPTS = ('<script src="/js/data-assets-config.js" defer></script>\n'
                         '<script src="/js/data-assets.js" defer></script>\n'
-                        '<script src="/js/dive-site-rating-first.js?v=1" defer></script>\n'
+                        '<script src="/js/dive-site-rating-first.js?v=2" defer></script>\n'
                         '<script src="/js/dive-site-rating-card.js?v=32" defer></script>\n')
 RATING_MODULE_PRELOAD = '<link rel="modulepreload" href="/js/dive-experience-outlook-map.js?v=7">\n'
 # Recommendation photos are below the first screen, but a slow connection makes
@@ -268,17 +268,17 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = install_static_icons(markup)
     markup = install_theme_boot(markup)
     markup = install_rating_first(markup)
-    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=59', markup)
+    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=60', markup)
     markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=225', markup)
     markup = re.sub(r'(/assets/region-browse\.css)\?v=\d+', r'\1?v=36', markup)
     # Destination pages: monthly DiveAtlas Rating strip and its copy.
     markup = re.sub(r'(/js/seo-list-card-ratings\.js)\?v=\d+', r'\1?v=2', markup)
     markup = re.sub(r'(/js/destination-overview-i18n\.js)\?v=\d+', r'\1?v=7', markup)
     markup = re.sub(r'(/assets/destination-overview\.css)\?v=\d+', r'\1?v=92', markup)
-    markup = re.sub(r'(/js/region-browse\.js)\?v=\d+', r'\1?v=37', markup)
+    markup = re.sub(r'(/js/region-browse\.js)\?v=\d+', r'\1?v=38', markup)
     markup = re.sub(r'(/js/dive-conditions-chart\.js)\?v=\d+', r'\1?v=67', markup)
-    markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=56', markup)
-    markup = re.sub(r'(/js/seo-search-catalog-loader\.js)\?v=\d+', r'\1?v=5', markup)
+    markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=57', markup)
+    markup = re.sub(r'(/js/seo-search-catalog-loader\.js)\?v=\d+', r'\1?v=6', markup)
     markup = re.sub(r'(/assets/seo-site-search\.css)\?v=\d+', r'\1?v=13', markup)
     markup = re.sub(r'(/datasets/dive-site-name-translations\.js)\?v=\d+', r'\1?v=4', markup)
     markup = re.sub(r'(/js/dive-site-name-localization\.js)\?v=\d+', r'\1?v=2', markup)

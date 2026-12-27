@@ -128,3 +128,16 @@ test('suggested starting pairs resolve to distinct public destinations and skip 
   assert.equal(api.suggestedPairs(withoutRoatan).length, api.SUGGESTED_PAIRS.length - 1);
   assert.deepEqual(api.suggestedPairs([]), []);
 });
+
+test('compare/index.html arrives with the suggested pairs as the script draws them in English', () => {
+  const fs = require('node:fs');
+  const read = name => fs.readFileSync(require.resolve(`../../${name}`), 'utf8');
+  const english = JSON.parse(read('js/destination-comparison-i18n.js').match(/const copy = (\{[\s\S]*?\n\s*\});/)[1]).en;
+  const drawn = api.suggestionsHtml(api.suggestedPairs(api.buildDestinations(require('../../regions/area-index.json'))), {
+    title: english.suggestionsTitle,
+    pairText: (left, right) => english.suggestionPair.replace('{left}', left).replace('{right}', right)
+  });
+  assert.equal((drawn.match(/<li>/g) || []).length, 6);
+  assert.ok(read('compare/index.html').includes(
+    `<nav class="comparison-suggestions" id="comparisonSuggestions" aria-labelledby="comparisonSuggestionsTitle">${drawn}</nav>`));
+});

@@ -26,8 +26,11 @@ SEARCH_LOCATIONS_PATH = Path("datasets/dive-site-search-locations.json.gz")
 MAX_RECOMMENDATION_SHARD_BYTES = 512 * 1024
 
 
-def public_records(rows, photos, summaries, fallback_base, fallback_photos):
-    """Use an explicit public allowlist; never publish internal review notes."""
+def public_records(rows, photos, summaries, fallback_base, fallback_photos, *, located=True):
+    """Use an explicit public allowlist; never publish internal review notes.
+
+    located=False leaves the location hierarchy empty: it needs the ignored
+    country boundaries, and tools/area_data.py, which CI runs, does not use it."""
     counts = Counter(row_value(row, 12).lower() for row in rows)
     metadata = seo.record_policy.normalize_records(rows, summaries)
     records = []
@@ -53,7 +56,7 @@ def public_records(rows, photos, summaries, fallback_base, fallback_photos):
         summary = summaries.get(site_id) or {}
         sources = seo.record_policy.public_source_links(metadata[site_id])
         country, region = row_value(row, 9), row_value(row, 10)
-        location_nodes = seo.location_nodes(country, region)
+        location_nodes = seo.location_nodes(country, region) if located else []
         hierarchy = [str(node["label"]) for node in location_nodes]
         hierarchy_urls = [seo.area_browse_url(node) for node in location_nodes]
         records.append({

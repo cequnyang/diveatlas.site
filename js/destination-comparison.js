@@ -11,12 +11,16 @@
   const searchPickers = [];
   const selectionStatus = document.getElementById('comparisonSelectionStatus');
   // A fresh page has no pair; offer a few one-click starting points instead of two blank fields.
-  const suggestionsNode = document.createElement('nav');
-  suggestionsNode.className = 'comparison-suggestions';
-  suggestionsNode.id = 'comparisonSuggestions';
-  suggestionsNode.setAttribute('aria-labelledby', 'comparisonSuggestionsTitle');
-  suggestionsNode.hidden = true;
-  selectionStatus.after(suggestionsNode);
+  // The page arrives with the list in English; an older cached page does not.
+  let suggestionsNode = document.getElementById('comparisonSuggestions');
+  if (!suggestionsNode) {
+    suggestionsNode = document.createElement('nav');
+    suggestionsNode.className = 'comparison-suggestions';
+    suggestionsNode.id = 'comparisonSuggestions';
+    suggestionsNode.setAttribute('aria-labelledby', 'comparisonSuggestionsTitle');
+    suggestionsNode.hidden = true;
+    selectionStatus.after(suggestionsNode);
+  }
   let catalog = [], destinations = [], initialized = false;
   const failures = new Set();
   const status = document.getElementById('comparisonStatus');
@@ -241,14 +245,20 @@
     }).join('');
   }
   function renderSuggestions() {
-    const pairs = initialized && !cardMode && destinations.some(d => !d) ? api.suggestedPairs(catalog) : [];
+    // Until the destinations are here, the list the page arrived with stays.
+    if (!initialized && !cardMode) return;
+    const pairs = !cardMode && destinations.some(d => !d) ? api.suggestedPairs(catalog) : [];
     // A stale cached dictionary without these keys would print raw key names.
     if (!pairs.length || !copy.keys.includes('suggestionsTitle')) { suggestionsNode.hidden = true; suggestionsNode.replaceChildren(); return; }
-    const month = select.value;
-    suggestionsNode.innerHTML = `<p id="comparisonSuggestionsTitle">${escape(t('suggestionsTitle'))}</p><ul>${pairs.map(([left, right]) => {
-      const href = '?' + new URLSearchParams({left:left.id, right:right.id, month});
-      return `<li><a href="${escape(href)}" data-left="${escape(left.id)}" data-right="${escape(right.id)}">${escape(t('suggestionPair', {left:left.name, right:right.name}))}</a></li>`;
-    }).join('')}</ul>`;
+    const template = document.createElement('template');
+    template.innerHTML = api.suggestionsHtml(pairs, { title:t('suggestionsTitle'), month:select.value,
+      pairText:(left, right) => t('suggestionPair', { left, right }) });
+    const drawn = [...suggestionsNode.querySelectorAll('a')], next = [...template.content.querySelectorAll('a')];
+    // The same pairs are changed in place, so a focused link keeps its focus.
+    if (drawn.length === next.length && drawn.every((link, at) => link.dataset.left === next[at].dataset.left && link.dataset.right === next[at].dataset.right)) {
+      suggestionsNode.querySelector('p').textContent = template.content.querySelector('p').textContent;
+      drawn.forEach((link, at) => { link.setAttribute('href', next[at].getAttribute('href')); link.textContent = next[at].textContent; });
+    } else suggestionsNode.replaceChildren(template.content);
     suggestionsNode.hidden = false;
   }
   suggestionsNode.addEventListener('click', event => {
