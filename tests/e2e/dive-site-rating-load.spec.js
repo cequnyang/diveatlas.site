@@ -91,7 +91,9 @@ for (const [kind, url] of pages) {
     await page.goto(url, { waitUntil:'domcontentloaded' });
     await expect(score(page)).toContainText('82/100', { timeout:7000 });
     held.open();
-    await expect.poll(() => requests.catalog.length).toBeGreaterThan(0);
+    // A generated page asks for the catalog only once search is used.
+    if (kind === 'live') await expect.poll(() => requests.catalog.length).toBeGreaterThan(0);
+    else expect(requests.catalog).toEqual([]);
   });
 
   test(`${kind} page retries a failed rating request once and keeps the loading text`, async ({ page }) => {

@@ -1219,6 +1219,8 @@ test('mobile search handle still dismisses with an upward drag and keyboard acti
   await page.addInitScript(() => { window.DIVE_ATLAS_SEO_SEARCH_CATALOG = [{ name:'Known reef', features:[] }]; });
   await page.goto(`/dive-site.html?id=${FIRST}`);
   await page.locator('#seoSiteSearchInput').fill('Unlisted reef');
+  // The first use loads the search data; the panel takes its height once the results are in.
+  await expect(page.locator('.dive-search-suggestion-button')).toBeVisible({ timeout:15000 });
   const handle = page.locator('#seoSiteSearchResultsHandle');
   const box = await handle.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
