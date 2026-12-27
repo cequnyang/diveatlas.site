@@ -159,14 +159,22 @@ def area_browse_url(node: dict[str, str | None]) -> str:
     return "/regions/?area=" + quote(str(node["key"]), safe="")
 
 
-def destination_breadcrumbs(country: str, region: str) -> str:
+def destination_breadcrumbs(country: str, region: str, place_path: str | None = None) -> str:
+    """Breadcrumb links for a page in ``country``/``region``.
+
+    ``place_path`` is the place's destination guide (``/regions/<country>/<region>/``) when one is
+    published. The place crumb then links there: the guide is indexable, while the area browser
+    behind ``area_browse_url`` adds ``noindex`` for any ``?area=`` view, so crawlers following the
+    breadcrumb would otherwise never reach the guide from a dive-site page.
+    """
     nodes = location_nodes(country, region)
     items = ['<a href="/regions/">Regions</a>']
     for index, node in enumerate(nodes):
         current = ' aria-current="page"' if index == len(nodes) - 1 else ""
+        href = place_path if place_path and node["kind"] == "place" else area_browse_url(node)
         items.append('<span aria-hidden="true">/</span>')
         items.append(
-            f'<a href="{html_text(area_browse_url(node))}"{current}>{html_text(node_text(node))}</a>'
+            f'<a href="{html_text(href)}"{current}>{html_text(node_text(node))}</a>'
         )
     return '<nav class="breadcrumbs" aria-label="Breadcrumb">' + "".join(items) + "</nav>"
 
@@ -966,12 +974,20 @@ def generate_site_page(
     regions: dict[tuple[str, str], dict[str, object]],
     recommendations: dict[str, object],
     rating_candidates_url: str,
+    guide_paths: dict[str, str] | None = None,
 ) -> tuple[str, str]:
     slug = str(site["slug"])
     canonical_url = site.get("canonical_url") or f"{BASE_URL}/dive-sites/{quote(str(site.get('canonical_slug', slug)))}/"
     name, country, region = str(site["name"]), str(site["country"]), str(site["region"])
     location = ", ".join(value for value in (display_name(country, region) if region else region, country) if value)
-    site_breadcrumbs_markup = destination_breadcrumbs(country, region)
+    place_key = (country.casefold(), region.casefold())
+    region_entry = regions.get(place_key)
+    # A destination folded into another (destination_index.merge_plan) becomes a redirect
+    # page, so the crumb links to the page it was folded into.
+    guide_path = str(region_entry["path"]) if region_entry else None
+    if guide_path and guide_paths:
+        guide_path = guide_paths.get(guide_path, guide_path)
+    site_breadcrumbs_markup = destination_breadcrumbs(country, region, guide_path)
     coordinate_text = f"{float(site['lat']):.5f}, {float(site['lon']):.5f}"
     context = f" in {location}" if location else ""
     title_base = f"{name} | Dive Site{f' in {location}' if location else ''} | DiveAtlas"
@@ -992,8 +1008,6 @@ def generate_site_page(
         search_details.append(f"listed diver levels: {site['difficulty']}")
     detail_summary = f" Recorded details include {'; '.join(search_details[:2])}." if search_details else ""
     description = f"Explore {name}{context} on DiveAtlas.{detail_summary} View mapped coordinates ({coordinate_text}) and site details."
-    place_key = (country.casefold(), region.casefold())
-    region_entry = regions.get(place_key)
     facts: list[str] = []
     # Keep this order aligned with the interactive detail view and tools/detail_page_extras.py:
     # depth, difficulty, features, setting, access, then the map link.
@@ -1145,7 +1159,7 @@ def generate_region_page(
     country, region = str(group["country"]), str(group["region"])
     path = region_path(country, region)
     url = f"{BASE_URL}{path}"
-    breadcrumbs = destination_breadcrumbs(country, region)
+    breadcrumbs = destination_breadcrumbs(country, region, str(group.get("path") or path))
     sites = list(group["sites"])
     region_label = display_name(country, region)
     title_base = f"{region_label}, {country}’s Dive Sites | DiveAtlas" if country else f"{region_label}’s Dive Sites | DiveAtlas"
@@ -1356,6 +1370,11 @@ def build(args: argparse.Namespace) -> dict[str, object]:
     destination_photos_by_path = load_destination_photos(eligible_regions)
     regions = eligible_regions if args.region_limit is None else eligible_regions[:args.region_limit]
     region_by_place = {(str(group["country"]).casefold(), str(group["region"]).casefold()): group for group in regions}
+    try:
+        from .destination_index import redirects as folded_destinations
+    except ImportError:
+        from destination_index import redirects as folded_destinations
+    guide_paths = folded_destinations(regions)
 
     # The two output trees are generator-owned. This makes lower future limits
     # remove stale pages rather than leave URLs behind in the sitemap.
@@ -1371,7 +1390,7 @@ def build(args: argparse.Namespace) -> dict[str, object]:
     descriptions: set[str] = set()
     for site in selected:
         title, content = generate_site_page(
-            site, region_by_place, recommendations[str(site["site_id"])], rating_candidates_url
+            site, region_by_place, recommendations[str(site["site_id"])], rating_candidates_url, guide_paths
         )
         if title in titles and site["site_id"] == site["canonical_id"]:
             place = ", ".join(value for value in (display_name(site["country"], site["region"]) if site["region"] else "", str(site["country"])) if value)
