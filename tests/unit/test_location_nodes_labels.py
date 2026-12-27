@@ -38,7 +38,28 @@ class LocationNodeLabelTests(unittest.TestCase):
     def test_breadcrumbs_match_the_committed_destination_page(self):
         page = (ROOT / "regions/philippines/philippines-puerto-galera/index.html").read_text(encoding="utf-8")
         committed = re.search(r'<nav class="breadcrumbs".*?</nav>', page, re.S).group(0)
-        self.assertEqual(seo.destination_breadcrumbs(COUNTRY, RECORDED), committed)
+        self.assertEqual(
+            seo.destination_breadcrumbs(COUNTRY, RECORDED, "/regions/philippines/philippines-puerto-galera/"),
+            committed,
+        )
+
+    def test_the_place_crumb_links_to_its_destination_guide_when_one_is_published(self):
+        guide = "/regions/philippines/philippines-puerto-galera/"
+        html = seo.destination_breadcrumbs(COUNTRY, RECORDED, guide)
+        links = re.findall(r'<a href="([^"]*)"', html)
+        # The guide is indexable; the ?area= views of the area browser are noindex.
+        self.assertEqual(links[-1], guide)
+        self.assertTrue(all(link.startswith("/regions/?area=") for link in links[1:-1]))
+        self.assertNotIn("%22philippines%20puerto%20galera%22", html)
+
+    def test_a_country_crumb_never_takes_the_guide_link(self):
+        html = seo.destination_breadcrumbs("Aruba", "", "/regions/aruba/aruba/")
+        self.assertNotIn("/regions/aruba/aruba/", html)
+
+    def test_committed_dive_site_pages_link_their_destination_guide(self):
+        page = (ROOT / "dive-sites/batu-niti/index.html").read_text(encoding="utf-8")
+        crumbs = re.search(r'<nav class="breadcrumbs".*?</nav>', page, re.S).group(0)
+        self.assertIn('href="/regions/indonesia/bali/"', crumbs)
 
 
 if __name__ == "__main__":
