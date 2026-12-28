@@ -84,11 +84,11 @@
     } catch (_) { return null; }
   }
 
-  function loadScript(src) {
+  function loadScript(src, async = true) {
     return new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = src;
-      script.async = true;
+      script.async = async;
       script.onload = resolve;
       script.onerror = () => reject(new Error(`Could not load ${src}`));
       document.head.append(script);
@@ -106,8 +106,10 @@
       ['/js/dive-conditions-model.js?v=5', 'DiveAtlasConditionsModel'],
       ['/js/dive-conditions-service.js', 'DiveAtlasConditionsService']
     ];
-    for (const [src, globalName] of modules) {
-      if (!window[globalName]) await loadScript(src);
+    // All requested at once and run in this order (async = false), instead of
+    // one round trip after another: that chain was most of the wait on a slow link.
+    await Promise.all(modules.filter(([, globalName]) => !window[globalName]).map(([src]) => loadScript(src, false)));
+    for (const [, globalName] of modules) {
       if (!window[globalName]) throw new Error(`${globalName} did not initialize`);
     }
   }
@@ -646,6 +648,16 @@
       resizeFrame = requestAnimationFrame(() => { if (latestResults) render(latestResults); });
     }).observe(plot);
   }
+
+  // The estimates are fetched once the page is idle after it loads, well before
+  // "When to dive" is reached, so scrolling to it finds the chart drawn. Nothing
+  // here runs before first paint. Scrolling to the section first loads it at once.
+  function loadWhenIdle() {
+    const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(() => void load(), { timeout:2000 }) : setTimeout(() => void load(), 500));
+    if (document.readyState === 'complete') idle();
+    else window.addEventListener('load', idle, { once:true });
+  }
+  loadWhenIdle();
 
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
