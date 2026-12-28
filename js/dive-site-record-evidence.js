@@ -9,6 +9,29 @@ const safeUrl = value => {
   catch { return ''; }
 };
 
+// A value's (i) stays on the line of the value's last word: the value may wrap, the button
+// is never alone on a line. The last word (or measurement) and the button share a no-wrap span.
+function keepWithValue(button) {
+  if (button.parentElement?.classList.contains('fact-note-glue')) return;
+  const between = [];
+  let before = button.previousSibling;
+  while (before?.nodeType === Node.TEXT_NODE && !before.textContent.trim()) { between.unshift(before); before = before.previousSibling; }
+  if (!before) return;
+  const glue = document.createElement('span');
+  glue.className = 'fact-note-glue';
+  if (before.nodeType === Node.TEXT_NODE) {
+    const [, rest, word] = before.textContent.match(/^([\s\S]*?)(\S+)$/) || [];
+    if (!word) return;
+    before.textContent = rest;
+    before.after(glue);
+    glue.append(word);
+  } else {
+    before.before(glue);
+    glue.append(before);
+  }
+  glue.append(...between, button);
+}
+
 // The missing information is the depth definition, not the numeric value.
 function presentDepthNotes(page) {
   page.querySelectorAll('.fact dd').forEach(value => {
@@ -31,7 +54,10 @@ function presentDepthNotes(page) {
   const language = document.documentElement.lang || 'en';
   const zh = language.startsWith('zh');
   const say = (english, chinese) => zh ? chinese : window.DiveAtlasSiteDetailI18n?.translate(english, language) || english;
-  page.querySelectorAll('.depth-meaning-unknown').forEach(note => {
+  // Every note here starts by saying where the value comes from.
+  const fromRecords = `${say('From third-party records.', '来自第三方记录。')}${/^(zh|ja)/.test(language) ? '' : ' '}`;
+  presentLevelNote(page, say, fromRecords);
+  page.querySelectorAll('.depth-meaning-unknown:not([data-level-note])').forEach(note => {
 
     let button = note.previousElementSibling;
     if (!button?.classList.contains('depth-info-button')) {
@@ -42,12 +68,52 @@ function presentDepthNotes(page) {
       note.id = `depth-explanation-${page.querySelectorAll('.depth-info-button').length + 1}`;
       note.before(button);
       attachInfoPopover(button, note, { tooltip:true });
+      keepWithValue(button);
     }
     button.setAttribute('aria-label', say('About this depth', '深度说明'));
     button.setAttribute('data-i18n-ignore', '');
     note.setAttribute('data-i18n-ignore', '');
-    note.textContent = say('The source does not say whether this is the maximum depth or the usual dive depth.',
+    note.textContent = fromRecords + say('The source does not say whether this is the maximum depth or the usual dive depth.',
       '来源未说明这是最大深度，还是通常的潜水深度。');
+  });
+  countNotes(page);
+}
+
+// "Level" gets the same (i) as the depth note: where the value comes from.
+const LEVEL_LABELS = ['Level', 'Recorded experience levels', 'Difficulty'];
+function presentLevelNote(page, say, fromRecords) {
+  const translated = label => window.DiveAtlasSiteDetailI18n?.translate(label) || label;
+  const fact = page.querySelector('.fact-grid [data-record-field="difficulty"]')
+    || [...page.querySelectorAll('.fact-grid .fact')].find(item => LEVEL_LABELS.some(label =>
+      [label, translated(label)].includes(item.querySelector('dt')?.textContent)));
+  const value = fact?.querySelector('dd');
+  if (!value) return;
+  let button = value.querySelector('.level-info-button');
+  let note = value.querySelector('[data-level-note]');
+  if (!button || !note) {
+    button?.remove(); note?.remove();
+    button = document.createElement('button');
+    button.type = 'button'; button.className = 'level-info-button';
+    const icon = document.createElement('span'); icon.className = 'note-icon';
+    icon.setAttribute('aria-hidden', 'true'); button.append(icon);
+    note = document.createElement('small');
+    note.className = 'depth-meaning-unknown'; note.dataset.levelNote = '';
+    note.id = `level-explanation-${page.querySelectorAll('.level-info-button').length + 1}`;
+    value.append(button, note);
+    attachInfoPopover(button, note, { tooltip:true });
+    keepWithValue(button);
+  }
+  button.setAttribute('aria-label', say('About this level', '等级说明'));
+  button.setAttribute('data-i18n-ignore', '');
+  note.setAttribute('data-i18n-ignore', '');
+  note.textContent = fromRecords.trim();
+}
+
+// How many (i) buttons each fact value carries (a lone one is trimmed to the line height in assets/seo.css).
+function countNotes(page) {
+  page.querySelectorAll('.fact dd').forEach(value => {
+    const count = value.querySelectorAll('.depth-info-button, .level-info-button').length;
+    if (count) value.dataset.notes = String(count); else value.removeAttribute('data-notes');
   });
 }
 
@@ -180,16 +246,17 @@ export async function enhanceRecordedEvidence() {
   const factFor = (field, labels) => facts.querySelector(`[data-record-field="${field}"]`)
     || [...facts.querySelectorAll('.fact')].find(fact => labels.some(label =>
       [label, translated(label)].includes(fact.querySelector('dt')?.textContent)));
-  let difficulty = factFor('difficulty', ['Difficulty', 'Recorded experience levels']);
-  let depth = factFor('depth', ['Recorded depth', 'Recorded depth range', 'Source-reported depths', 'Depth (meaning unverified)'])
+  let difficulty = factFor('difficulty', ['Difficulty', 'Level', 'Recorded experience levels']);
+  let depth = factFor('depth', ['Recorded depth', 'Recorded depth range', 'Depth', 'Source-reported depths', 'Depth (meaning unverified)'])
     || facts.querySelector('[data-depth-min]')?.closest('.fact');
   if (!existing) {
     if (difficulty) {
       difficulty.dataset.recordField = 'difficulty';
-      difficulty.querySelector('dt').textContent = 'Recorded experience levels';
+      difficulty.querySelector('dt').textContent = 'Level';
       difficulty.querySelector('dd').textContent = 'Unverified — source evidence unavailable';
     }
     if (depth) depth.querySelector('dt').textContent = 'Depth (meaning unverified)';
+    presentDepthNotes(page);
     const directories = new Set(['https://www.openstreetmap.org/', 'https://www.padi.com/dive-sites/all/',
       'https://www.divessi.com/en/locator/divesites']);
     page.querySelectorAll('.source-section a[href]').forEach(link => {
@@ -221,7 +288,7 @@ export async function enhanceRecordedEvidence() {
     }
     if (difficulty) {
       difficulty.dataset.recordField = 'difficulty';
-      difficulty.querySelector('dt').textContent = 'Recorded experience levels';
+      difficulty.querySelector('dt').textContent = 'Level';
       difficulty.querySelector('dd').textContent = record.difficulty || 'Not recorded';
     }
     section.querySelector('.record-evidence-notes').replaceChildren(...record.evidence_notes.map(text => {
@@ -237,7 +304,7 @@ export async function enhanceRecordedEvidence() {
     }
     if (depth) {
       depth.dataset.recordField = 'depth';
-      depth.querySelector('dt').textContent = 'Source-reported depths';
+      depth.querySelector('dt').textContent = 'Depth';
       const value = depth.querySelector('dd');
       value.removeAttribute('data-depth-min'); value.removeAttribute('data-depth-max'); value.replaceChildren();
       for (const [index, item] of depths.entries()) {

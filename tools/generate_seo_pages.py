@@ -27,6 +27,7 @@ if __package__:
     from .detail_photo_data import load_detail_photos
     from .photo_asset_urls import photo_asset_url, photo_asset_available
     from .destination_index import display_name
+    from .intro_summary import visible_summary
 else:
     import dive_site_record_policy as record_policy
     from site_header_assets import shared_header_assets, ui_icon, site_header_fallback, install_initial_detail_appearance
@@ -34,6 +35,7 @@ else:
     from detail_photo_data import load_detail_photos
     from photo_asset_urls import photo_asset_url, photo_asset_available
     from destination_index import display_name
+    from intro_summary import visible_summary
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -554,18 +556,18 @@ def page_shell(title: str, description: str, canonical: str, body: str, body_cla
         region_browse_styles_version = "36"
     else:
         region_browse_styles_version = "11"
-    seo_styles_version = "227"
+    seo_styles_version = "229"
     document_head_assets = '''  <link rel="stylesheet" href="/assets/seo-site-search.css?v=13">
     <link rel="stylesheet" href="/assets/seo-browse-header.css?v=5">
 ''' if has_document_header else ""
     detail_search_head_assets = '  <link rel="stylesheet" href="/assets/seo-site-search.css?v=13">\n' if has_site_detail else ""
-    destination_head_assets = '''<link rel="stylesheet" href="/assets/dive-site-cinematic-pilot.css?v=128">
+    destination_head_assets = '''<link rel="stylesheet" href="/assets/dive-site-cinematic-pilot.css?v=130">
 <link rel="stylesheet" href="/assets/scroll-wheel.css?v=1">
 <link rel="stylesheet" href="/assets/destination-overview.css?v=92">
 ''' if "destination-overview-page" in body_classes else ""
     document_body_scripts = "\n" + '''<script src="/js/data-assets-config.js"></script>
 <script src="/js/data-assets.js"></script>
-<script src="/js/seo-page-controls.js?v=61" defer></script>
+<script src="/js/seo-page-controls.js?v=64" defer></script>
 <script src="/js/seo-site-search.js?v=57" defer></script>
 <script src="/js/seo-search-catalog-loader.js?v=6" defer></script>'''.strip() if has_document_header else ""
     directory_rating_script = '\n<script src="/js/seo-list-card-ratings.js?v=2" defer></script>' if has_site_directory else ""
@@ -1021,11 +1023,13 @@ def generate_site_page(
             f'<span data-depth-min="{html_text(value)}" data-depth-max="{html_text(value)}">{html_text(value)} m</span> ({html_text(meaning)})'
             for value, meaning in depths
         )
-        facts.append(f'<div class="fact"><dt>Source-reported depths</dt><dd>{values}</dd></div>')
+        facts.append(f'<div class="fact"><dt>Depth</dt><dd>{values}</dd></div>')
     if site["difficulty"]:
-        facts.append(f'<div class="fact"><dt>Recorded experience levels</dt><dd>{html_text(site["difficulty"])}</dd></div>')
+        facts.append(f'<div class="fact"><dt>Level</dt><dd>{html_text(site["difficulty"])}</dd></div>')
     if site["categories"]["features"]:
-        feature_tokens = [part.strip().replace("_", " ") for part in site["categories"]["features"].split("|") if part.strip()]
+        # Capitalised here, not by CSS, so the language layer can still match each word.
+        feature_tokens = [part.strip().replace("_", " ")[:1].upper() + part.strip().replace("_", " ")[1:]
+                          for part in site["categories"]["features"].split("|") if part.strip()]
         feature_text = " · ".join(feature_tokens)
         facts.append(f'<div class="fact fact-features"><dt>Features</dt><dd>{html_text(feature_text)}</dd></div>')
     def category_text(value: str) -> str:
@@ -1040,9 +1044,19 @@ def generate_site_page(
     if site["aliases"]:
         intro_detail_parts.append(f'<strong>Also recorded as:</strong> <span data-i18n-ignore>{html_text(site["aliases"])}</span>.')
     summary = site["summary"]
+    intro_hidden = ""
     if summary:
-        intro_detail_parts.append(f'<span data-seo-summary>{html_text(summary["description"])}</span>')
-    intro_details_markup = f'<p class="site-intro-detail">{"<br>".join(intro_detail_parts)}</p>' if intro_detail_parts else ""
+        place = ", ".join(str(part) for part in (site["region"], site["country"]) if part)
+        shown = visible_summary(summary["description"], str(site["name"]), place)
+        if shown:
+            intro_detail_parts.append(f'<span data-seo-summary>{html_text(shown)}</span>')
+        else:
+            # Nothing but what the facts below already say: the whole summary stays in the page, hidden,
+            # for the page-language build (tools/page_languages.py), which looks translations up by it.
+            intro_detail_parts.append(f'<span data-seo-summary hidden>{html_text(summary["description"])}</span>')
+            if not site["aliases"]:
+                intro_hidden = " hidden"
+    intro_details_markup = f'<p class="site-intro-detail"{intro_hidden}>{"<br>".join(intro_detail_parts)}</p>' if intro_detail_parts else ""
 
     def recommendation_card(candidate: dict[str, object]) -> str:
         return f'<li>{recommendation_card_link(candidate)}</li>'
@@ -1144,7 +1158,7 @@ def generate_site_page(
 <div class="seo-contact-modal" id="seoContactModal" hidden><div class="seo-modal-backdrop" data-seo-contact-close></div><section class="seo-dialog" role="dialog" aria-modal="true" aria-labelledby="seoContactTitle"><div class="seo-dialog-header"><div><h2 id="seoContactTitle">Contact DiveAtlas</h2><p>Send a message to the DiveAtlas maintainer.</p></div><button class="seo-dialog-close" type="button" aria-label="Close" data-seo-contact-close>×</button></div><form id="seoContactForm" class="seo-contact-form" novalidate><label>Name <small>(optional)</small><input name="name" id="seoContactName" maxlength="100" autocomplete="name"></label><label>Email<input name="email" id="seoContactEmail" type="email" maxlength="254" autocomplete="email" required></label><label>Subject <small>(optional)</small><input name="subject" id="seoContactSubject" maxlength="150"></label><label>Message<textarea name="message" id="seoContactMessage" maxlength="5000" required></textarea></label><label class="seo-honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><div id="seoContactTurnstile"></div><p class="seo-dialog-status" id="seoContactStatus" role="status" aria-live="polite"></p><div class="seo-dialog-actions"><button class="seo-secondary-button" type="button" data-seo-contact-close>Cancel</button><button class="seo-primary-button" type="submit">Send message</button></div></form></section></div>
 <script type="application/ld+json">{json_ld}</script>
 <script src="/js/site-tides.js?v=7" defer></script>
-<script src="/datasets/dive-site-name-translations.js?v=4" defer></script><script src="/js/dive-site-name-localization.js?v=2" defer></script><script src="/js/dive-site-summary-translations.js?v=2" defer></script><script src="/js/dive-photo-preview.js?v=1" defer></script><script src="/js/seo-page-controls.js?v=61" defer></script><script src="/js/dive-conditions-chart.js?v=68" defer></script><script src="/js/site-recommendations.js?v=22" defer></script><script src="/js/data-assets-config.js" defer></script><script src="/js/data-assets.js" defer></script><script src="/js/seo-site-search.js?v=57" defer></script><script src="/js/seo-search-catalog-loader.js?v=6" defer></script><script src="/js/dive-site-rating-card.js?v=32" defer></script><script src="/js/site-airports.js?v=5" defer></script><script src="/js/site-species.js?v=6" defer></script>'''
+<script src="/datasets/dive-site-name-translations.js?v=4" defer></script><script src="/js/dive-site-name-localization.js?v=2" defer></script><script src="/js/dive-site-summary-translations.js?v=2" defer></script><script src="/js/dive-photo-preview.js?v=1" defer></script><script src="/js/seo-page-controls.js?v=64" defer></script><script src="/js/dive-conditions-chart.js?v=68" defer></script><script src="/js/site-recommendations.js?v=22" defer></script><script src="/js/data-assets-config.js" defer></script><script src="/js/data-assets.js" defer></script><script src="/js/seo-site-search.js?v=57" defer></script><script src="/js/seo-search-catalog-loader.js?v=6" defer></script><script src="/js/dive-site-rating-card.js?v=32" defer></script><script src="/js/site-airports.js?v=5" defer></script><script src="/js/site-species.js?v=7" defer></script>'''
     html = page_shell(title_base, description, canonical_url, body, "seo-site-detail-layout")
     return title_base, install_initial_detail_appearance(html)
 

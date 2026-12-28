@@ -112,9 +112,9 @@ def install_initial_detail_appearance(markup: str) -> str:
     markup = re.sub(r'<main\b[^>]*data-site-id=[^>]*>',
                     lambda m: m[0] if re.search(r'\sid=', m[0]) else m[0].replace('<main', '<main id="detailPage"', 1), markup, count=1)
     if '/assets/dive-site-cinematic-pilot.css' not in markup:
-        markup = markup.replace('</head>', '<link rel="stylesheet" href="/assets/dive-site-cinematic-pilot.css?v=128">\n</head>', 1)
+        markup = markup.replace('</head>', '<link rel="stylesheet" href="/assets/dive-site-cinematic-pilot.css?v=130">\n</head>', 1)
     else:
-        markup = re.sub(r'(/assets/dive-site-cinematic-pilot\.css)\?v=\d+', r'\1?v=128', markup)
+        markup = re.sub(r'(/assets/dive-site-cinematic-pilot\.css)\?v=\d+', r'\1?v=130', markup)
     rail = re.search(r'<aside\b[^>]*class="site-photo-gallery-rail[^\"]*"[^>]*>.*?</aside>', markup, re.S)
     hero = re.search(r'<section\b[^>]*class="site-hero"[^>]*>.*?</section>', markup, re.S)
     if rail and hero and rail.start() < hero.end():
@@ -182,12 +182,12 @@ def install_site_airports(markup: str) -> str:
     return markup + SITE_AIRPORTS_SCRIPT
 
 
-SITE_SPECIES_SCRIPT = '<script src="/js/site-species.js?v=6" defer></script>'
+SITE_SPECIES_SCRIPT = '<script src="/js/site-species.js?v=7" defer></script>'
 
 
 def install_site_species(markup: str) -> str:
     """Give dive site pages the "Marine life recorded nearby" script, generated pages included."""
-    markup = re.sub(r'(/js/site-species\.js)\?v=\d+', r'\1?v=6', markup)
+    markup = re.sub(r'(/js/site-species\.js)\?v=\d+', r'\1?v=7', markup)
     if 'class="detail-section facts-section"' not in markup or '/js/site-species.js' in markup:
         return markup
     if re.search(r'</body\s*>', markup, flags=re.I):
@@ -268,8 +268,8 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = install_static_icons(markup)
     markup = install_theme_boot(markup)
     markup = install_rating_first(markup)
-    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=61', markup)
-    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=227', markup)
+    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=64', markup)
+    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=229', markup)
     # The rating score is Google Sans Flex at weight 780, optical size following its 24-48px text.
     markup = markup.replace('Google+Sans+Flex:opsz,wght@17..18,400..700', 'Google+Sans+Flex:opsz,wght@17..48,400..800')
     markup = re.sub(r'(/assets/region-browse\.css)\?v=\d+', r'\1?v=36', markup)
@@ -285,7 +285,7 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = re.sub(r'(/datasets/dive-site-name-translations\.js)\?v=\d+', r'\1?v=4', markup)
     markup = re.sub(r'(/js/dive-site-name-localization\.js)\?v=\d+', r'\1?v=2', markup)
     markup = re.sub(r'(/js/dive-site-summary-translations\.js)\?v=\d+', r'\1?v=2', markup)
-    markup = re.sub(r'(/js/dive-site-detail-i18n\.js)\?v=\d+', r'\1?v=21', markup)
+    markup = re.sub(r'(/js/dive-site-detail-i18n\.js)\?v=\d+', r'\1?v=22', markup)
     markup = re.sub(r'(/js/dive-site-rating-card\.js)\?v=\d+', r'\1?v=32', markup)
     markup = re.sub(r'(/js/site-recommendations\.js)\?v=\d+', r'\1?v=22', markup)
     markup = re.sub(r'(/js/dive-photo-preview\.js)\?v=\d+', r'\1?v=6', markup)

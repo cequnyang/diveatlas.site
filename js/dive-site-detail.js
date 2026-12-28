@@ -464,6 +464,9 @@
     const creditMarkup = photo?.source_page
       ? `${escape(credit)} · <a href="${escape(safeUrl(photo.source_page))}" rel="noreferrer">Source</a> · <a href="${escape(safeUrl(photo.licence_url))}" rel="noreferrer">${escape(photo.licence)}</a> · Cropped/resized${creatorLinks}`
       : escape(credit);
+    // The summary's category and access sentences repeat the facts below, so the intro leaves them out.
+    const introSummary = window.DiveAtlasIntroSummary?.visibleSummary(site.summary, site.name,
+      [site.region, site.country].filter(Boolean).join(', ')) ?? site.summary ?? '';
     const facts = [];
     const fact = (label, value, attributes = '', className = '') => {
       if (value !== '' && value != null) facts.push(`<div class="fact ${className}"><dt>${escape(label)}</dt><dd ${attributes}>${escape(value)}</dd></div>`);
@@ -474,13 +477,14 @@
     const reportedDepths = [...new Map(depths.map(depth => [`${depth.value}:${depth.meaning}`, depth])).values()];
     if (reportedDepths.length) {
       const values = reportedDepths.map(depth => `<span data-depth-min="${escape(depth.value)}" data-depth-max="${escape(depth.value)}">${escape(depth.value)} m</span> (${escape(depth.meaning)})`);
-      facts.push(`<div class="fact"><dt>Source-reported depths</dt><dd>${values.join('; ')}</dd></div>`);
+      facts.push(`<div class="fact"><dt>Depth</dt><dd>${values.join('; ')}</dd></div>`);
     } else {
       const values = [site.depth_min, site.depth_max, site.recorded_depth].filter(value => value !== '' && value != null);
-      fact('Source-reported depths', values.length ? `${[...new Set(values)].join(' / ')} m (unknown meaning)` : '');
+      fact('Depth', values.length ? `${[...new Set(values)].join(' / ')} m (unknown meaning)` : '');
     }
-    fact('Recorded experience levels', site.difficulty);
-    fact('Features', category(site.categories.features), '', 'fact-features');
+    fact('Level', site.difficulty);
+    // Capitalised here, not by CSS, so the language layer can still match each word.
+    fact('Features', category(site.categories.features).split(' · ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' · '), '', 'fact-features');
     fact('Setting', category(site.categories.setting), '', 'fact-setting');
     fact('Access', category(site.categories.access));
     facts.push(`<div class="fact fact-coordinates"><dt>Coordinates</dt><dd><a class="coordinate-map-button" href="https://www.google.com/maps/search/?api=1&amp;query=${site.lat}%2C${site.lon}" target="_blank" rel="noopener noreferrer"><img src="/assets/google-maps-icon-2026.png?v=1" alt="" width="22" height="22"><span>Open in Google Maps</span></a></dd></div>`);
@@ -509,7 +513,7 @@
           <div class="site-title-row"><h1 id="site-title" data-seo-site-name>${escape(site.name)}</h1><button class="site-title-share" id="siteTitleShareButton" type="button" aria-label="Share this dive site"><svg class="icon icon--20 site-title-share-icon" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#upload"/></svg></button></div>
         </div>
       </section>
-      ${site.aliases || site.summary ? `<p class="intro-details">${site.aliases ? `<strong>Also recorded as:</strong> <span data-i18n-ignore>${escape(site.aliases)}</span>.<br>` : ''}${site.summary ? `<span data-seo-summary>${escape(site.summary)}</span>` : ''}</p>` : ''}
+      ${site.aliases || introSummary ? `<p class="intro-details">${site.aliases ? `<strong>Also recorded as:</strong> <span data-i18n-ignore>${escape(site.aliases)}</span>.${introSummary ? '<br>' : ''}` : ''}${introSummary ? `<span data-seo-summary>${escape(introSummary)}</span>` : ''}</p>` : ''}
       <section class="detail-section facts-section" aria-label="Dive details"><dl class="fact-grid">${facts.join('')}</dl></section>
       <section class="detail-section record-evidence" data-i18n-ignore><h2>Source evidence and uncertainty</h2><ul>${(site.evidence_notes || ['Recorded experience labels are source reports, not verified suitability. Depth meaning and source provenance have not been verified.']).map(note => `<li>${escape(note)}</li>`).join('')}</ul></section>
       ${sources.length ? `<section class="detail-section source-section"><h2>Sources</h2><ul class="source-list">${sources.map(source => `<li><a href="${escape(safeUrl(source[1]))}" target="_blank" rel="noopener noreferrer">${escape(source[0] || 'Reference')}</a></li>`).join('')}</ul></section>` : ''}
@@ -594,7 +598,7 @@
       return;
     }
     // Apply appearance first: the rating card reads the layout it applies.
-    try { await loadScript('/js/dive-site-cinematic-pilot.js?v=69'); }
+    try { await loadScript('/js/dive-site-cinematic-pilot.js?v=71'); }
     catch (_) { console.warn('Detail appearance could not load.'); }
     // The rating needs only the rendered record and that layout.
     void loadRatingCard();
@@ -610,7 +614,7 @@
         loadScripts(['/js/dive-site-summary-translations.js?v=2']),
         loadScripts(['/js/dive-photo-preview.js?v=6'])
       ]);
-      await loadScripts(['/js/seo-page-controls.js?v=61', '/js/dive-conditions-chart.js?v=68']);
+      await loadScripts(['/js/seo-page-controls.js?v=64', '/js/dive-conditions-chart.js?v=68']);
     })();
     await window.DiveAtlasAfterRating();
     await renderRecommendations(record);

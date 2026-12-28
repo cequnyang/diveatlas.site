@@ -364,6 +364,8 @@ body.cinematic-pilot--exploring { overflow: hidden; }
   /* One flat surface: every section after the facts is set off by the same
      hairline and 16px spacing the facts use. */
   .cinematic-pilot #detailPage.detail-page > .facts-section .fact-grid { padding-block: 16px; border-block: 1px solid var(--line); }
+  /* With no intro above, the facts are first: no rule over nothing. */
+  .cinematic-pilot #detailPage.detail-page > :is(.cinematic-pilot__rail, .intro-details[hidden], .site-intro-detail[hidden]) + .facts-section .fact-grid { padding-top: 0; border-top: 0; }
   .cinematic-pilot #detailPage.detail-page > :is(.site-species, .monthly-conditions-section:not([hidden]), .season-section) ~ :is(.monthly-conditions-section, .season-section, .site-plan) {
     position: relative;
     padding-top: 16px;
@@ -574,6 +576,16 @@ body.cinematic-pilot > .site-detail-footer { margin-top: 8px; }
   body.cinematic-pilot #detailPage.detail-page > :is(.intro-details, .site-intro-detail):not([hidden]) + .facts-section,
   body.cinematic-pilot #detailPage.detail-page > .enrichment-guide + .facts-section {
     border-radius: 0;
+  }
+  /* With no intro (nothing left after its repeated sentences, or none at all) the facts
+     open the sheet: the same top spacing, rounded corners and edge the intro would have. */
+  body.cinematic-pilot #detailPage.detail-page > :is(.cinematic-pilot__rail, .intro-details[hidden], .site-intro-detail[hidden]) + .facts-section {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-radius: 14px 14px 0 0;
+  }
+  body.cinematic-pilot #detailPage.detail-page > :is(.cinematic-pilot__rail, .intro-details[hidden], .site-intro-detail[hidden]) + .facts-section::before {
+    box-shadow: inset 0 1px var(--glass-border), inset 1px 0 var(--glass-border), inset -1px 0 var(--glass-border);
   }
   .cinematic-pilot #detailPage.detail-page > .facts-section .fact-grid { gap: 16px; }
   body.cinematic-pilot #detailPage.detail-page > .facts-section { padding-bottom: 0; }

@@ -987,6 +987,21 @@ for (const theme of ['light', 'dark']) {
   });
 }
 
+test('the intro leaves out the sentences the facts below already say', async ({ page }) => {
+  const obis = 'The Ocean Biodiversity Information System (OBIS) has records of 20 species within about 2 km of the site.';
+  const intro = summary => page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:{ ...record(), summary } }));
+  // Written sentences stay; the category and access sentences go.
+  await intro(`A sandy ledge. Example reef in Raja Ampat, Indonesia is a marine dive site with a reef. It is reached by boat. ${obis}`);
+  await page.goto(`/dive-site.html?id=${FIRST}`);
+  await expect(page.locator('[data-seo-summary]')).toHaveText(`A sandy ledge. ${obis}`);
+  // Nothing else to say: no intro at all, and the facts open the page.
+  await page.unroute('**/data/dive-site-details/v1/*.json');
+  await intro('Example reef is a dive site with a reef. It is a shore-entry dive.');
+  await page.goto(`/dive-site.html?id=${FIRST}`);
+  await expect(page.locator('.facts-section')).toBeVisible();
+  await expect(page.locator('.intro-details, [data-seo-summary]')).toHaveCount(0);
+});
+
 test('record evidence preserves multiple levels and unknown depths on shared pages', async ({ page }, testInfo) => {
   const notes = ['Recorded experience labels are source reports, not verified suitability.',
     'SSI snapshot: 26 m (maximum); snapshot date 2026-06-22; retrieval date unknown.',
@@ -995,9 +1010,9 @@ test('record evidence preserves multiple levels and unknown depths on shared pag
     difficulty:'Beginner | Advanced | Expert', evidence_notes:notes,
     observations:[{ depths:[{ value:26, meaning:'unknown' }, { value:26, meaning:'maximum' }, { value:37, meaning:'unknown' }] }] } }));
   await page.goto(`/dive-site.html?id=${FIRST}`);
-  await expect(page.locator('.fact').filter({ has:page.locator('dt', { hasText:'Recorded experience levels' }) })).toContainText('Beginner | Advanced | Expert');
+  await expect(page.locator('.fact').filter({ has:page.locator('dt', { hasText:'Level' }) })).toContainText('Beginner | Advanced | Expert');
   await expect(page.locator('.record-evidence')).toContainText('remain separate');
-  await expect(page.locator('.fact-grid')).toContainText('26 m The source does not say whether this is the maximum depth or the usual dive depth.; 26 m (maximum); 37 m The source does not say whether this is the maximum depth or the usual dive depth.');
+  await expect(page.locator('.fact-grid')).toContainText('26 m From third-party records. The source does not say whether this is the maximum depth or the usual dive depth.; 26 m (maximum); 37 m From third-party records. The source does not say whether this is the maximum depth or the usual dive depth.');
   await expect(page.locator('.record-evidence')).toContainText('retrieval date unknown');
   await expect(page.locator('.record-evidence')).toHaveCSS('overflow-wrap', 'anywhere');
   await expect(page.locator('.fact-grid [data-depth-min="26"]')).toHaveCount(2);
@@ -1008,7 +1023,7 @@ test('record evidence preserves multiple levels and unknown depths on shared pag
   await depthInfo.click();
   await expect(depthNote).toBeVisible();
   await expect(depthNote).toHaveCSS('backdrop-filter', 'blur(20px) saturate(1.8) brightness(1.08)');
-  await expect(depthNote).toHaveCSS('background-color', 'color(srgb 1 1 1 / 0.74)');
+  await expect(depthNote).toHaveCSS('background-color', 'color(srgb 1 1 1 / 0.92)');
   expect((await page.locator('.fact-grid').boundingBox()).height).toBe(gridBefore.height);
   await expect(depthInfo.locator('.note-icon')).toHaveCount(1);
   await expect(depthNote).toHaveAttribute('role', 'tooltip');
@@ -1040,13 +1055,13 @@ test('record evidence preserves multiple levels and unknown depths on shared pag
   await expect(disclosure.locator('.record-evidence-notes')).toContainText('经验等级来自来源记录');
   await expect(disclosure.locator('.record-evidence-notes')).toContainText('2026-06-22');
   await expect(disclosure.locator('.record-evidence-notes')).not.toContainText('Recorded experience labels are source reports');
-  await expect(page.locator('.depth-meaning-unknown').first()).toHaveText('来源未说明这是最大深度，还是通常的潜水深度。');
+  await expect(page.locator('.depth-meaning-unknown').first()).toHaveText('来自第三方记录。来源未说明这是最大深度，还是通常的潜水深度。');
   await expect(page.locator('.record-evidence-summary')).toContainText('尚未确认');
   await page.locator('.record-evidence').scrollIntoViewIfNeeded();
   await page.screenshot({ path:testInfo.outputPath('record-evidence.png'), fullPage:true });
   await page.evaluate(() => localStorage.setItem('diveatlas-length-unit', 'ft'));
   await page.reload();
-  await expect(page.locator('.fact-grid')).toContainText('85 ft The source does not say whether this is the maximum depth or the usual dive depth.; 85 ft (maximum); 121 ft The source does not say whether this is the maximum depth or the usual dive depth.');
+  await expect(page.locator('.fact-grid')).toContainText('85 ft From third-party records. The source does not say whether this is the maximum depth or the usual dive depth.; 85 ft (maximum); 121 ft From third-party records. The source does not say whether this is the maximum depth or the usual dive depth.');
 });
 
 test('legacy indexed pages show the same uncertainty and never retain a Beginner-only badge', async ({ page }) => {
@@ -1243,14 +1258,14 @@ test('record field labels follow persisted and changed language after evidence r
   await page.goto(`/dive-site.html?id=${FIRST}`);
   const depth = page.locator('[data-record-field="depth"] dt');
   const experience = page.locator('[data-record-field="difficulty"] dt');
-  await expect(depth).toHaveText('来源记录的深度');
-  await expect(experience).toHaveText('来源记录的经验等级');
+  await expect(depth).toHaveText('深度');
+  await expect(experience).toHaveText('等级');
   await page.locator('#seoLanguageSelect').selectOption('en', { force:true });
-  await expect(depth).toHaveText('Source-reported depths');
-  await expect(experience).toHaveText('Recorded experience levels');
+  await expect(depth).toHaveText('Depth');
+  await expect(experience).toHaveText('Level');
   await page.locator('#seoLanguageSelect').selectOption('zh', { force:true });
-  await expect(depth).toHaveText('来源记录的深度');
-  await expect(experience).toHaveText('来源记录的经验等级');
+  await expect(depth).toHaveText('深度');
+  await expect(experience).toHaveText('等级');
 });
 
 test('getting there lists two airports, the rest tucked away, with directions', async ({ page }) => {
@@ -1611,7 +1626,7 @@ test('the description and the marine life note fill their card', async ({ page }
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height:900 });
       await page.goto(url);
-      await expect(speciesSection(page).locator('.site-species-note')).toBeVisible();
+      await expect(speciesSection(page).locator('.site-species-list').first()).toBeVisible();
       // How far each stops short of its card's content box, and past it.
       const short = await page.evaluate(() => {
         const inner = node => {
@@ -1622,13 +1637,11 @@ test('the description and the marine life note fill their card', async ({ page }
         const intro = document.querySelector('main > .intro-details, main > .site-intro-detail');
         const summary = intro.querySelector('[data-seo-summary]');
         const card = inner(document.querySelector('.site-species'));
-        const note = document.querySelector('.site-species-note').getBoundingClientRect();
-        return { intro:inner(intro).right - facts.right, note:note.right - card.right,
+        return { intro:inner(intro).right - facts.right,
           text:summary.getBoundingClientRect().right - facts.right,
           overflow:document.documentElement.scrollWidth - document.documentElement.clientWidth };
       });
       expect(Math.abs(short.intro), `${url} ${width}`).toBeLessThanOrEqual(1);
-      expect(Math.abs(short.note), `${url} ${width}`).toBeLessThanOrEqual(1);
       // The text wraps within a word of the edge.
       expect(short.text, `${url} ${width}`).toBeLessThanOrEqual(1);
       expect(short.text, `${url} ${width}`).toBeGreaterThan(-90);
@@ -1683,7 +1696,7 @@ test('a static page keeps its server marine life and an unbuilt one renders it',
   const committed = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../dive-sites/south-kri/index.html'), 'utf8')
     .replace(/(<section class="detail-section facts-section"[\s\S]*?<\/section>)/, facts => `${facts}${markup.replace(/ data-site-species-for="[^"]*"/, '')}`);
   await page.route('**/dive-sites/south-kri/', route => route.fulfill({ contentType:'text/html; charset=utf-8',
-    body:committed.replace('</body>', '<script src="/js/site-species.js?v=6" defer></script></body>') }));
+    body:committed.replace('</body>', '<script src="/js/site-species.js?v=7" defer></script></body>') }));
   let shardRequests = 0;
   page.on('request', request => { if (request.url().includes('/datasets/site-species/')) shardRequests += 1; });
   await page.reload({ waitUntil:'networkidle' });
@@ -1835,7 +1848,7 @@ for (const kind of ['static', 'live']) {
     await page.addStyleTag({ content:'main h2 { max-width: 130px; }' });
     await expect.poll(offCentre).toEqual([]);
     await page.reload();
-    await expect(speciesSection(page).locator('.site-species-note')).toBeVisible();
+    await expect(speciesSection(page).locator('.site-species-list').first()).toBeVisible();
 
     await button.click();
     await expect(note).toBeVisible();
@@ -1850,7 +1863,7 @@ for (const kind of ['static', 'live']) {
     // Scrolling inside keeps it open, scrolling the page closes it.
     await note.evaluate(node => { node.scrollTop = 40; node.dispatchEvent(new Event('scroll')); });
     await expect(note).toBeVisible();
-    await speciesSection(page).locator('.site-species-note').click();
+    await speciesSection(page).locator('h2').click();
     await expect(note).toBeHidden();
     await button.click();
     await page.evaluate(() => {

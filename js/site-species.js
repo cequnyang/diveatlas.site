@@ -14,7 +14,7 @@
 
   const DATA_ROOT = '/datasets/site-species/';
   const DATA_VERSION = '?v=4';
-  const STYLE_URL = '/assets/site-species.css?v=5';
+  const STYLE_URL = '/assets/site-species.css?v=6';
   const SHOWN = 4;            // further species go in "More species"
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
     'August', 'September', 'October', 'November', 'December'];
@@ -108,13 +108,13 @@
       + `data-species-columns="${Math.min(cards.length, SHOWN)}" data-site-species-date="${escapeText(fetched)}" `
       + `data-site-species-year="${escapeText(year)}" data-site-species-km="${escapeText(km)}">`
       + '<h2 id="site-species-heading">Marine life recorded nearby</h2>'
-      + '<p class="site-species-note">Wildlife that people have logged near this site. These are records from the surrounding area, '
-      + 'not a promise you will see them on your dive.</p>'
       + `<ul class="site-species-list">${cards.slice(0, SHOWN).join('')}</ul>${more}${legend}`
       + '<div class="site-species-sources" data-info="About these marine life records">'
-      + '<p class="site-species-source"><span class="site-species-source__intro">Occurrence records from</span> <a href="https://www.gbif.org/" target="_blank" rel="noopener noreferrer">GBIF.org</a><span class="site-species-source__tail">, '
-      + `downloaded ${label}: days with at least one sighting since ${escapeText(year)} within ${escapeText(km)} km of this site. `
-      + 'Busier months partly reflect when more divers visit. Only species with a DiveAtlas guide are shown; each guide lists its sources and licences.</span></p>'
+      + '<p class="site-species-source"><span class="site-species-source__head">'
+      + `Logged by people within ${escapeText(km)} km of this site since ${escapeText(year)}, not a promise you will see them on your dive. `
+      + 'Days are days with at least one sighting; busier months partly reflect more divers.</span> '
+      + '<span class="site-species-source__intro">Records from</span> <a href="https://www.gbif.org/" target="_blank" rel="noopener noreferrer">GBIF.org</a>'
+      + `<span class="site-species-source__tail">, downloaded ${label}.</span></p>`
       + `${credits ? `<ul class="site-species-credits">${credits}</ul>` : ''}</div></section>`;
   }
 

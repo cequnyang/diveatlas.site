@@ -199,12 +199,38 @@ class PublicDetailRecordsTest(unittest.TestCase):
         site = records[0]
         recommendations = seo.build_recommendation_index(records)[row[12]]
         _, markup = seo.generate_site_page(site, {}, recommendations, "/candidates.json")
-        self.assertIn("Recorded experience levels", markup)
+        self.assertIn("<dt>Level</dt>", markup)
         self.assertIn("Beginner | Advanced | Expert", markup)
         self.assertIn("unknown", markup)
         self.assertIn("Source evidence and uncertainty", markup)
         self.assertIn("not verified suitability", markup)
         self.assertNotIn("<dt>Difficulty</dt><dd>Beginner</dd>", markup)
+
+    def test_intro_leaves_out_the_sentences_the_facts_repeat(self):
+        from tools.page_languages import SUMMARY_RE
+        obis = "The Ocean Biodiversity Information System (OBIS) has records of 20 species within about 2 km of the site."
+        name = self.row()[0]
+
+        def page(description):
+            row = self.row()
+            records, _ = seo.validated_candidates([row], {}, {row[12]: {"description": description}}, "", {})
+            site = records[0]
+            recommendations = seo.build_recommendation_index(records)[row[12]]
+            return seo.generate_site_page(site, {}, recommendations, "/candidates.json")[1]
+
+        markup = page(f"A sandy ledge. {name} is a marine dive site with a reef. It is reached by boat. {obis}")
+        self.assertIn(f'<span data-seo-summary>A sandy ledge. {obis}</span>', markup)
+        self.assertNotIn("is reached by boat", markup)
+        self.assertNotIn("marine dive site", markup)
+        # Nothing else left: the paragraph is hidden, and the whole summary stays in it for the
+        # page-language build, which looks its translations up by that text.
+        markup = page(f"{name} is a marine dive site with a reef. It is reached by boat.")
+        # (This record has an alias, so its paragraph stays for the alias; without one it is hidden whole.)
+        self.assertIn('<br><span data-seo-summary hidden>', markup)
+        found = SUMMARY_RE.search(markup)
+        self.assertEqual(found.group(1), f"{name} is a marine dive site with a reef. It is reached by boat.")
+        # A written summary is shown as it is.
+        self.assertIn('<br><span data-seo-summary>A published pilot description</span>', page("A published pilot description"))
 
     def test_static_page_keeps_same_depth_with_distinct_source_meanings(self):
         row = self.row(); row[3:6] = [None, None, 26]

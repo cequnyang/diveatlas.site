@@ -89,7 +89,7 @@ reviewedPhotos.then(({reviewedPhoto}) => {
     }
     return new Promise(resolve => {
       const script = document.createElement('script');
-      script.src = '/js/dive-site-detail-i18n.js?v=21';
+      script.src = '/js/dive-site-detail-i18n.js?v=22';
       script.onload = resolve;
       script.onerror = resolve;
       document.head.append(script);
@@ -99,7 +99,7 @@ reviewedPhotos.then(({reviewedPhoto}) => {
   if (document.body.classList.contains('seo-site-detail-layout') && !window.DiveAtlasSiteSpecies
       && !document.querySelector('script[src*="/js/site-species.js"]')) {
     const script = document.createElement('script');
-    script.src = '/js/site-species.js?v=6';
+    script.src = '/js/site-species.js?v=7';
     document.head.append(script);
   }
   const originalName = document.querySelector('[data-seo-site-name]')?.textContent || '';
@@ -582,7 +582,7 @@ reviewedPhotos.then(({reviewedPhoto}) => {
 })();
 
 // Shared detail pages load these controls after DOMContentLoaded.
-const refreshRecordEvidence = () => import('/js/dive-site-record-evidence.js?v=7').then(module => module.enhanceRecordedEvidence())
+const refreshRecordEvidence = () => import('/js/dive-site-record-evidence.js?v=9').then(module => module.enhanceRecordedEvidence())
   // Without it, or the popover module it loads, every note stays readable.
   .catch(() => document.documentElement.classList.add('info-notes-plain'));
 if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', refreshRecordEvidence, { once:true });
@@ -592,7 +592,7 @@ else refreshRecordEvidence();
 // the module guard prevents duplicate setup when both entry points run.
 if (document.querySelector('main.detail-page[data-site-id]:not([data-appearance-initialized])')) {
   const appearance = document.createElement('script');
-  appearance.src = '/js/dive-site-cinematic-pilot.js?v=69';
+  appearance.src = '/js/dive-site-cinematic-pilot.js?v=71';
   document.head.append(appearance);
 }
 // Offline support (sw.js, offline notice) loads after the page has loaded. The
