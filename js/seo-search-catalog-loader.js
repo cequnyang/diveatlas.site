@@ -27,9 +27,10 @@
         return sum + shard.site_count;
       }, 0);
       if (count !== payload.site_count) throw new Error('Recommendation shard counts do not match the manifest');
+      // Somebody is waiting for these: on a slow link all of them take over 15 s.
       const shards = await Promise.all(payload.shards.map(async shard => {
         const shardResponse = await fetch(urlFor(`${directory}/${shard.file}`),
-          { signal:AbortSignal.timeout(15000) });
+          { signal:AbortSignal.timeout(120000) });
         if (!shardResponse.ok) throw new Error(`Recommendation shard HTTP ${shardResponse.status}`);
         const data = await shardResponse.json();
         if (data?.schema !== 'dive-site-recommendations-v1'
