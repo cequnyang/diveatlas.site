@@ -14,7 +14,7 @@
   'use strict';
 
   const RUNTIME_URL = '/js/tides/runtime.js';
-  const STYLE_URL = '/assets/site-tides.css?v=3';
+  const STYLE_URL = '/assets/site-tides.css?v=4';
   const STEP_MS = 10 * 60 * 1000;
   const HOUR_MS = 60 * 60 * 1000;
   const DAYS = 3;

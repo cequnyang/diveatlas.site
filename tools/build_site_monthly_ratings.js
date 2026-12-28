@@ -162,6 +162,8 @@ function shardFiles(payload, extras) {
 const packed = (scores, codes) => [scores, codes.slice(0, 12), codes.slice(12, 24), codes.slice(24, 36)].flatMap(differences);
 
 // The content hash the browser puts on the shards' URLs, kept in js/site-months.js.
+const SEASON_SCRIPT = path.join(ROOT, 'js', 'site-season.js');
+const SEASON_LINE = /const MONTHS_SCRIPT = '\/js\/site-months\.js\?v=[0-9a-f]{16}';/;
 const VERSION_LINE = /const DATA_VERSION = '\?v=[0-9a-f]{16}';/;
 function dataVersion(files) {
   const hash = crypto.createHash('sha256');
@@ -176,7 +178,12 @@ function writeShards(payload, extras) {
   for (const [name, content] of Object.entries(files)) fs.writeFileSync(path.join(SHARDS, name), content);
   const loader = fs.readFileSync(LOADER, 'utf8');
   if (!VERSION_LINE.test(loader)) throw new Error('js/site-months.js has no DATA_VERSION line.');
-  fs.writeFileSync(LOADER, loader.replace(VERSION_LINE, `const DATA_VERSION = '?v=${dataVersion(files)}';`));
+  const version = dataVersion(files);
+  fs.writeFileSync(LOADER, loader.replace(VERSION_LINE, `const DATA_VERSION = '?v=${version}';`));
+  // js/site-season.js loads the loader under the same hash, so a page never runs an old loader with new shards.
+  const season = fs.readFileSync(SEASON_SCRIPT, 'utf8');
+  if (!SEASON_LINE.test(season)) throw new Error('js/site-season.js has no MONTHS_SCRIPT line.');
+  fs.writeFileSync(SEASON_SCRIPT, season.replace(SEASON_LINE, `const MONTHS_SCRIPT = '/js/site-months.js?v=${version}';`));
   const sizes = Object.values(files).map(content => zlib.gzipSync(content, { level: 9 }).length);
   return { shards: sizes.length, gzipAverage: Math.round(sizes.reduce((sum, size) => sum + size, 0) / sizes.length),
     gzipLargest: Math.max(...sizes) };

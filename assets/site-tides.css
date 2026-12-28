@@ -6,6 +6,8 @@
 .site-tides__level { color: var(--text); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .site-tides__arrow { align-self: center; color: var(--primary); }
 .site-tides__trend { color: var(--primary); font-weight: 600; }
+/* The light theme's blue is 4.2:1 on the page background; its darker hover blue passes. */
+:root:not([data-theme="dark"]) .site-tides__trend { color: var(--primary-hover); }
 .site-tides__chart { direction: ltr; }
 .site-tides__chart > svg { display: block; width: 100%; height: 100%; }
 .site-tides__curve { fill: none; stroke: var(--primary); stroke-width: 2; stroke-linejoin: round; }

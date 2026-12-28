@@ -112,9 +112,9 @@ def install_initial_detail_appearance(markup: str) -> str:
     markup = re.sub(r'<main\b[^>]*data-site-id=[^>]*>',
                     lambda m: m[0] if re.search(r'\sid=', m[0]) else m[0].replace('<main', '<main id="detailPage"', 1), markup, count=1)
     if '/assets/dive-site-cinematic-pilot.css' not in markup:
-        markup = markup.replace('</head>', '<link rel="stylesheet" href="/assets/dive-site-cinematic-pilot.css?v=127">\n</head>', 1)
+        markup = markup.replace('</head>', '<link rel="stylesheet" href="/assets/dive-site-cinematic-pilot.css?v=128">\n</head>', 1)
     else:
-        markup = re.sub(r'(/assets/dive-site-cinematic-pilot\.css)\?v=\d+', r'\1?v=127', markup)
+        markup = re.sub(r'(/assets/dive-site-cinematic-pilot\.css)\?v=\d+', r'\1?v=128', markup)
     rail = re.search(r'<aside\b[^>]*class="site-photo-gallery-rail[^\"]*"[^>]*>.*?</aside>', markup, re.S)
     hero = re.search(r'<section\b[^>]*class="site-hero"[^>]*>.*?</section>', markup, re.S)
     if rail and hero and rail.start() < hero.end():
@@ -169,12 +169,12 @@ def install_initial_header_appearance(markup: str) -> str:
     return markup
 
 
-SITE_AIRPORTS_SCRIPT = '<script src="/js/site-airports.js?v=4" defer></script>'
+SITE_AIRPORTS_SCRIPT = '<script src="/js/site-airports.js?v=5" defer></script>'
 
 
 def install_site_airports(markup: str) -> str:
     """Give dive site pages the "Nearest airports" section, generated pages included."""
-    markup = re.sub(r'(/js/site-airports\.js)\?v=\d+', r'\1?v=4', markup)
+    markup = re.sub(r'(/js/site-airports\.js)\?v=\d+', r'\1?v=5', markup)
     if 'class="detail-section facts-section"' not in markup or '/js/site-airports.js' in markup:
         return markup
     if re.search(r'</body\s*>', markup, flags=re.I):
@@ -195,12 +195,12 @@ def install_site_species(markup: str) -> str:
     return markup + SITE_SPECIES_SCRIPT
 
 
-SITE_TIDES_SCRIPT = '<script src="/js/site-tides.js?v=6" defer></script>'
+SITE_TIDES_SCRIPT = '<script src="/js/site-tides.js?v=7" defer></script>'
 
 
 def install_site_tides(markup: str) -> str:
     """Give dive site pages the "Tides" section, generated pages included."""
-    markup = re.sub(r'(/js/site-tides\.js)\?v=\d+', r'\1?v=6', markup)
+    markup = re.sub(r'(/js/site-tides\.js)\?v=\d+', r'\1?v=7', markup)
     if 'class="detail-section facts-section"' not in markup or '/js/site-tides.js' in markup:
         return markup
     if re.search(r'</body\s*>', markup, flags=re.I):
@@ -268,15 +268,17 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = install_static_icons(markup)
     markup = install_theme_boot(markup)
     markup = install_rating_first(markup)
-    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=60', markup)
-    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=225', markup)
+    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=61', markup)
+    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=227', markup)
+    # The rating score is Google Sans Flex at weight 780, optical size following its 24-48px text.
+    markup = markup.replace('Google+Sans+Flex:opsz,wght@17..18,400..700', 'Google+Sans+Flex:opsz,wght@17..48,400..800')
     markup = re.sub(r'(/assets/region-browse\.css)\?v=\d+', r'\1?v=36', markup)
     # Destination pages: monthly DiveAtlas Rating strip and its copy.
     markup = re.sub(r'(/js/seo-list-card-ratings\.js)\?v=\d+', r'\1?v=2', markup)
     markup = re.sub(r'(/js/destination-overview-i18n\.js)\?v=\d+', r'\1?v=7', markup)
     markup = re.sub(r'(/assets/destination-overview\.css)\?v=\d+', r'\1?v=92', markup)
     markup = re.sub(r'(/js/region-browse\.js)\?v=\d+', r'\1?v=38', markup)
-    markup = re.sub(r'(/js/dive-conditions-chart\.js)\?v=\d+', r'\1?v=67', markup)
+    markup = re.sub(r'(/js/dive-conditions-chart\.js)\?v=\d+', r'\1?v=68', markup)
     markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=57', markup)
     markup = re.sub(r'(/js/seo-search-catalog-loader\.js)\?v=\d+', r'\1?v=6', markup)
     markup = re.sub(r'(/assets/seo-site-search\.css)\?v=\d+', r'\1?v=13', markup)
