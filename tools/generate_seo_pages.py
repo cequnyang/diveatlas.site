@@ -1213,6 +1213,12 @@ def generate_region_page(
             group, breadcrumbs, destination_photo_figure(photo), recommendation_card_link, recommendation_feature_tokens,
             area_browse_url(location_nodes(country, region)[-1]) if location_nodes(country, region) else "/regions/",
         )
+        # The overview shows a three-site shortlist; list the first page of every site here too,
+        # with the pagination into sites/page/2/ onward, so each dive site and each list page
+        # is reachable by a link from its destination guide and not from the sitemap alone.
+        overview = overview.replace(
+            "</main>", destination_site_list(region_label, len(sites), site_items, site_navigation) + "\n</main>", 1
+        )
         body = site_header_fallback() + overview + site_footer_markup()
         page = page_shell(
             title, f"Explore {region_label}{country_suffix}: mapped dive sites, available seasonal information and a starting selection of recorded profiles.",
@@ -1232,6 +1238,20 @@ def generate_region_page(
 </main>
 {site_footer_markup()}'''
     return title, page_shell(title, description, canonical, body, body_class="region-destination-page")
+
+
+def destination_site_list(region_label: str, total: int, site_items: str, site_navigation: str) -> str:
+    """The landing page's full dive-site list: its first page of links and the pagination after it.
+
+    Folded away in a disclosure so the landing page still leads with its shortlist; the links are
+    in the HTML either way, which is what crawlers follow.
+    """
+    return (
+        '  <section class="detail-section destination-section destination-all-sites" aria-labelledby="all-sites-heading">'
+        '<details class="site-disclosure">'
+        f'<summary><h2 id="all-sites-heading">All dive sites in {html_text(region_label)} ({total:,})</h2></summary>'
+        f'<ul class="site-list destination-site-list">{site_items}</ul>{site_navigation}</details></section>'
+    )
 
 
 @lru_cache(maxsize=None)
