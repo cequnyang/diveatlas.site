@@ -176,6 +176,8 @@ p { max-width: 72ch; }
 .site-photo-gallery-rating__value, .site-photo-gallery-rating__level { display: block; }
 .site-photo-gallery-rating__value { white-space: nowrap; }
 .site-photo-gallery-rating__level { margin-top: 3px; }
+/* The score ("94/100", "Great"): Google Sans Flex at 780, then the page's usual stack. */
+.site-photo-gallery-rating__value, .site-photo-gallery-rating__level { font-family: "Google Sans Flex", "SF Pro Display", "SF Pro Icons", -apple-system, BlinkMacSystemFont, "Helvetica Neue", system-ui, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei"; font-weight: 780; }
 .site-photo-gallery-rating__score[data-status="loading"], .site-photo-gallery-rating__score[data-status="unavailable"] { color: var(--text-secondary); font-size: clamp(11px, 1.1vw, 15px); font-weight: 600; letter-spacing: 0; }
 .site-photo-gallery-map { position: relative; isolation: isolate; container-type: inline-size; background: var(--panel-soft); }
 .site-photo-gallery-map__embed { position: absolute; z-index: 0; inset: 0; display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }

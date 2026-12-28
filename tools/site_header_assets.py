@@ -269,7 +269,9 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = install_theme_boot(markup)
     markup = install_rating_first(markup)
     markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=60', markup)
-    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=226', markup)
+    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=227', markup)
+    # The rating score is Google Sans Flex at weight 780, optical size following its 24-48px text.
+    markup = markup.replace('Google+Sans+Flex:opsz,wght@17..18,400..700', 'Google+Sans+Flex:opsz,wght@17..48,400..800')
     markup = re.sub(r'(/assets/region-browse\.css)\?v=\d+', r'\1?v=36', markup)
     # Destination pages: monthly DiveAtlas Rating strip and its copy.
     markup = re.sub(r'(/js/seo-list-card-ratings\.js)\?v=\d+', r'\1?v=2', markup)

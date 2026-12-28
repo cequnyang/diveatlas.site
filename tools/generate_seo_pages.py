@@ -554,7 +554,7 @@ def page_shell(title: str, description: str, canonical: str, body: str, body_cla
         region_browse_styles_version = "36"
     else:
         region_browse_styles_version = "11"
-    seo_styles_version = "226"
+    seo_styles_version = "227"
     document_head_assets = '''  <link rel="stylesheet" href="/assets/seo-site-search.css?v=13">
     <link rel="stylesheet" href="/assets/seo-browse-header.css?v=5">
 ''' if has_document_header else ""
@@ -581,7 +581,7 @@ def page_shell(title: str, description: str, canonical: str, body: str, body_cla
   <link rel="icon" href="/assets/favicon-brand.ico" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@17..18,400..700&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@17..48,400..800&amp;display=swap">
   <link rel="stylesheet" href="/assets/dive-photo-preview.css?v=3">
   <script>(() => {{ let theme = null; try {{ theme = localStorage.getItem('global-coral-map-theme'); }} catch (_) {{}} if (theme !== 'dark' && theme !== 'light') {{ try {{ theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }} catch (_) {{ theme = 'light'; }} }} document.documentElement.dataset.theme = theme; }})();</script>
   <link rel="stylesheet" href="/assets/seo.css?v={seo_styles_version}">
