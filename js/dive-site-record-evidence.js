@@ -9,6 +9,29 @@ const safeUrl = value => {
   catch { return ''; }
 };
 
+// A value's (i) stays on the line of the value's last word: the value may wrap, the button
+// is never alone on a line. The last word (or measurement) and the button share a no-wrap span.
+function keepWithValue(button) {
+  if (button.parentElement?.classList.contains('fact-note-glue')) return;
+  const between = [];
+  let before = button.previousSibling;
+  while (before?.nodeType === Node.TEXT_NODE && !before.textContent.trim()) { between.unshift(before); before = before.previousSibling; }
+  if (!before) return;
+  const glue = document.createElement('span');
+  glue.className = 'fact-note-glue';
+  if (before.nodeType === Node.TEXT_NODE) {
+    const [, rest, word] = before.textContent.match(/^([\s\S]*?)(\S+)$/) || [];
+    if (!word) return;
+    before.textContent = rest;
+    before.after(glue);
+    glue.append(word);
+  } else {
+    before.before(glue);
+    glue.append(before);
+  }
+  glue.append(...between, button);
+}
+
 // The missing information is the depth definition, not the numeric value.
 function presentDepthNotes(page) {
   page.querySelectorAll('.fact dd').forEach(value => {
@@ -45,6 +68,7 @@ function presentDepthNotes(page) {
       note.id = `depth-explanation-${page.querySelectorAll('.depth-info-button').length + 1}`;
       note.before(button);
       attachInfoPopover(button, note, { tooltip:true });
+      keepWithValue(button);
     }
     button.setAttribute('aria-label', say('About this depth', '深度说明'));
     button.setAttribute('data-i18n-ignore', '');
@@ -52,6 +76,7 @@ function presentDepthNotes(page) {
     note.textContent = fromRecords + say('The source does not say whether this is the maximum depth or the usual dive depth.',
       '来源未说明这是最大深度，还是通常的潜水深度。');
   });
+  countNotes(page);
 }
 
 // "Level" gets the same (i) as the depth note: where the value comes from.
@@ -76,11 +101,20 @@ function presentLevelNote(page, say, fromRecords) {
     note.id = `level-explanation-${page.querySelectorAll('.level-info-button').length + 1}`;
     value.append(button, note);
     attachInfoPopover(button, note, { tooltip:true });
+    keepWithValue(button);
   }
   button.setAttribute('aria-label', say('About this level', '等级说明'));
   button.setAttribute('data-i18n-ignore', '');
   note.setAttribute('data-i18n-ignore', '');
   note.textContent = fromRecords.trim();
+}
+
+// How many (i) buttons each fact value carries (a lone one is trimmed to the line height in assets/seo.css).
+function countNotes(page) {
+  page.querySelectorAll('.fact dd').forEach(value => {
+    const count = value.querySelectorAll('.depth-info-button, .level-info-button').length;
+    if (count) value.dataset.notes = String(count); else value.removeAttribute('data-notes');
+  });
 }
 
 // Translate generated explanatory copy, never names, URLs, IDs or raw labels.

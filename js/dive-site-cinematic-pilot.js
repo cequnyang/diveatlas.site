@@ -13,7 +13,7 @@
   if (!document.querySelector('link[href*="/assets/dive-site-cinematic-pilot.css"]')) {
     const stylesheet = document.createElement('link');
     stylesheet.rel = 'stylesheet';
-    stylesheet.href = '/assets/dive-site-cinematic-pilot.css?v=129';
+    stylesheet.href = '/assets/dive-site-cinematic-pilot.css?v=130';
     document.head.append(stylesheet);
   }
   document.body.classList.add('cinematic-pilot');

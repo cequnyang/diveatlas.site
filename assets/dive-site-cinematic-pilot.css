@@ -364,6 +364,8 @@ body.cinematic-pilot--exploring { overflow: hidden; }
   /* One flat surface: every section after the facts is set off by the same
      hairline and 16px spacing the facts use. */
   .cinematic-pilot #detailPage.detail-page > .facts-section .fact-grid { padding-block: 16px; border-block: 1px solid var(--line); }
+  /* With no intro above, the facts are first: no rule over nothing. */
+  .cinematic-pilot #detailPage.detail-page > :is(.cinematic-pilot__rail, .intro-details[hidden], .site-intro-detail[hidden]) + .facts-section .fact-grid { padding-top: 0; border-top: 0; }
   .cinematic-pilot #detailPage.detail-page > :is(.site-species, .monthly-conditions-section:not([hidden]), .season-section) ~ :is(.monthly-conditions-section, .season-section, .site-plan) {
     position: relative;
     padding-top: 16px;

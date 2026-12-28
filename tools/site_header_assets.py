@@ -112,9 +112,9 @@ def install_initial_detail_appearance(markup: str) -> str:
     markup = re.sub(r'<main\b[^>]*data-site-id=[^>]*>',
                     lambda m: m[0] if re.search(r'\sid=', m[0]) else m[0].replace('<main', '<main id="detailPage"', 1), markup, count=1)
     if '/assets/dive-site-cinematic-pilot.css' not in markup:
-        markup = markup.replace('</head>', '<link rel="stylesheet" href="/assets/dive-site-cinematic-pilot.css?v=129">\n</head>', 1)
+        markup = markup.replace('</head>', '<link rel="stylesheet" href="/assets/dive-site-cinematic-pilot.css?v=130">\n</head>', 1)
     else:
-        markup = re.sub(r'(/assets/dive-site-cinematic-pilot\.css)\?v=\d+', r'\1?v=129', markup)
+        markup = re.sub(r'(/assets/dive-site-cinematic-pilot\.css)\?v=\d+', r'\1?v=130', markup)
     rail = re.search(r'<aside\b[^>]*class="site-photo-gallery-rail[^\"]*"[^>]*>.*?</aside>', markup, re.S)
     hero = re.search(r'<section\b[^>]*class="site-hero"[^>]*>.*?</section>', markup, re.S)
     if rail and hero and rail.start() < hero.end():
@@ -268,8 +268,8 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = install_static_icons(markup)
     markup = install_theme_boot(markup)
     markup = install_rating_first(markup)
-    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=63', markup)
-    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=228', markup)
+    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=64', markup)
+    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=229', markup)
     # The rating score is Google Sans Flex at weight 780, optical size following its 24-48px text.
     markup = markup.replace('Google+Sans+Flex:opsz,wght@17..18,400..700', 'Google+Sans+Flex:opsz,wght@17..48,400..800')
     markup = re.sub(r'(/assets/region-browse\.css)\?v=\d+', r'\1?v=36', markup)

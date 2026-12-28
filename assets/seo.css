@@ -748,7 +748,8 @@ button.monthly-conditions-legend-item:focus-visible { outline: 2px solid var(--p
 
 .depth-info-button, .level-info-button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; margin-inline-start: .25rem; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font: inherit; font-size: 1rem; cursor: pointer; vertical-align: middle; }
 /* One (i) beside a value does not make its line taller than the other fields' values; several share lines, so they keep their size. */
-.fact dd .depth-info-button:only-of-type, .fact dd .level-info-button { margin-block: -8px; }
+.fact dd[data-notes="1"] :is(.depth-info-button, .level-info-button) { margin-block: -8px; }
+.fact-note-glue { white-space: nowrap; }
 .depth-info-button:hover, .level-info-button:hover { color: var(--primary); background: transparent; }
 .depth-info-button:focus-visible, .level-info-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .fact dd .depth-meaning-unknown[hidden] { display: none; }

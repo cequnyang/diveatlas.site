@@ -598,7 +598,7 @@
       return;
     }
     // Apply appearance first: the rating card reads the layout it applies.
-    try { await loadScript('/js/dive-site-cinematic-pilot.js?v=70'); }
+    try { await loadScript('/js/dive-site-cinematic-pilot.js?v=71'); }
     catch (_) { console.warn('Detail appearance could not load.'); }
     // The rating needs only the rendered record and that layout.
     void loadRatingCard();
@@ -614,7 +614,7 @@
         loadScripts(['/js/dive-site-summary-translations.js?v=2']),
         loadScripts(['/js/dive-photo-preview.js?v=6'])
       ]);
-      await loadScripts(['/js/seo-page-controls.js?v=63', '/js/dive-conditions-chart.js?v=68']);
+      await loadScripts(['/js/seo-page-controls.js?v=64', '/js/dive-conditions-chart.js?v=68']);
     })();
     await window.DiveAtlasAfterRating();
     await renderRecommendations(record);
