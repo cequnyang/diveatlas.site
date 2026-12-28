@@ -799,3 +799,29 @@ html:has(body.cinematic-pilot), body.cinematic-pilot { overflow-x: clip; }
   .cinematic-pilot .site-photo-gallery-rating__score[data-status="loading"]::after,
   .cinematic-pilot .cinematic-pilot__rail .site-photo-gallery-map::before { animation: none; }
 }
+
+/* Desktop: the content sections are flat like the mobile sheet. No card box, radius,
+   shadow or fill: each section after the facts is set off by one 1px divider (the facts
+   grid keeps only its top rule, so no divider is doubled) and 24px of space either side.
+   The hero, rating block, mini map, photos and popovers keep their own styles. Dive-site
+   pages only: destination pages load this file too, so they are excluded by :not(.destination-overview). */
+@media (min-width: 1061px) {
+  body.cinematic-pilot #detailPage.detail-page:not(.destination-overview) > :is(.intro-details, .site-intro-detail, .enrichment-guide, .facts-section, .site-species, .monthly-conditions-section, .season-section, .site-plan) {
+    border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 0;
+  }
+  body.cinematic-pilot #detailPage.detail-page:not(.destination-overview) > .site-plan > .detail-section { border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 0; }
+  body.cinematic-pilot #detailPage.detail-page:not(.destination-overview) > :is(.intro-details, .site-intro-detail, .enrichment-guide) { margin-top: 24px; }
+  body.cinematic-pilot #detailPage.detail-page:not(.destination-overview) > .enrichment-guide:has(+ .facts-section),
+  body.cinematic-pilot #detailPage.detail-page:not(.destination-overview) > :is(.intro-details, .site-intro-detail):not([hidden]):has(+ .facts-section) { padding-bottom: 12px; border-radius: 0; }
+  body.cinematic-pilot #detailPage.detail-page:not(.destination-overview) > .enrichment-guide + .facts-section,
+  body.cinematic-pilot #detailPage.detail-page:not(.destination-overview) > :is(.intro-details, .site-intro-detail):not([hidden]) + .facts-section { margin-top: 0; padding-top: 12px; border-radius: 0; }
+  body.cinematic-pilot #detailPage.detail-page:not(.destination-overview) > .facts-section { margin-top: 24px; }
+  body.cinematic-pilot #detailPage.detail-page:not(.destination-overview) > .facts-section[data-shared-card-shadow]::before { content: none; }
+  body.cinematic-pilot #detailPage.detail-page:not(.destination-overview) > .facts-section .fact-grid { padding-block: 16px 0; }
+  /* The divider lives on the top of each later section. */
+  body.cinematic-pilot #detailPage.detail-page:not(.destination-overview) > :is(.site-species, .monthly-conditions-section, .season-section, .site-plan) {
+    margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line);
+  }
+  body.cinematic-pilot #detailPage.detail-page:not(.destination-overview) > .site-plan { column-gap: 48px; }
+  body.cinematic-pilot #detailPage.detail-page:not(.destination-overview) > .site-plan > .detail-section { margin: 0; }
+}
