@@ -614,7 +614,7 @@
         loadScripts(['/js/dive-site-summary-translations.js?v=2']),
         loadScripts(['/js/dive-photo-preview.js?v=6'])
       ]);
-      await loadScripts(['/js/seo-page-controls.js?v=64', '/js/dive-conditions-chart.js?v=68']);
+      await loadScripts(['/js/seo-page-controls.js?v=65', '/js/dive-conditions-chart.js?v=68']);
     })();
     await window.DiveAtlasAfterRating();
     await renderRecommendations(record);
