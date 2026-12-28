@@ -987,6 +987,21 @@ for (const theme of ['light', 'dark']) {
   });
 }
 
+test('the intro leaves out the sentences the facts below already say', async ({ page }) => {
+  const obis = 'The Ocean Biodiversity Information System (OBIS) has records of 20 species within about 2 km of the site.';
+  const intro = summary => page.route('**/data/dive-site-details/v1/*.json', route => route.fulfill({ json:{ ...record(), summary } }));
+  // Written sentences stay; the category and access sentences go.
+  await intro(`A sandy ledge. Example reef in Raja Ampat, Indonesia is a marine dive site with a reef. It is reached by boat. ${obis}`);
+  await page.goto(`/dive-site.html?id=${FIRST}`);
+  await expect(page.locator('[data-seo-summary]')).toHaveText(`A sandy ledge. ${obis}`);
+  // Nothing else to say: no intro at all, and the facts open the page.
+  await page.unroute('**/data/dive-site-details/v1/*.json');
+  await intro('Example reef is a dive site with a reef. It is a shore-entry dive.');
+  await page.goto(`/dive-site.html?id=${FIRST}`);
+  await expect(page.locator('.facts-section')).toBeVisible();
+  await expect(page.locator('.intro-details, [data-seo-summary]')).toHaveCount(0);
+});
+
 test('record evidence preserves multiple levels and unknown depths on shared pages', async ({ page }, testInfo) => {
   const notes = ['Recorded experience labels are source reports, not verified suitability.',
     'SSI snapshot: 26 m (maximum); snapshot date 2026-06-22; retrieval date unknown.',

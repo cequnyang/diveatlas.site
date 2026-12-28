@@ -464,6 +464,9 @@
     const creditMarkup = photo?.source_page
       ? `${escape(credit)} · <a href="${escape(safeUrl(photo.source_page))}" rel="noreferrer">Source</a> · <a href="${escape(safeUrl(photo.licence_url))}" rel="noreferrer">${escape(photo.licence)}</a> · Cropped/resized${creatorLinks}`
       : escape(credit);
+    // The summary's category and access sentences repeat the facts below, so the intro leaves them out.
+    const introSummary = window.DiveAtlasIntroSummary?.visibleSummary(site.summary, site.name,
+      [site.region, site.country].filter(Boolean).join(', ')) ?? site.summary ?? '';
     const facts = [];
     const fact = (label, value, attributes = '', className = '') => {
       if (value !== '' && value != null) facts.push(`<div class="fact ${className}"><dt>${escape(label)}</dt><dd ${attributes}>${escape(value)}</dd></div>`);
@@ -510,7 +513,7 @@
           <div class="site-title-row"><h1 id="site-title" data-seo-site-name>${escape(site.name)}</h1><button class="site-title-share" id="siteTitleShareButton" type="button" aria-label="Share this dive site"><svg class="icon icon--20 site-title-share-icon" aria-hidden="true"><use href="/assets/icons.svg?v=5a48745e7d#upload"/></svg></button></div>
         </div>
       </section>
-      ${site.aliases || site.summary ? `<p class="intro-details">${site.aliases ? `<strong>Also recorded as:</strong> <span data-i18n-ignore>${escape(site.aliases)}</span>.<br>` : ''}${site.summary ? `<span data-seo-summary>${escape(site.summary)}</span>` : ''}</p>` : ''}
+      ${site.aliases || introSummary ? `<p class="intro-details">${site.aliases ? `<strong>Also recorded as:</strong> <span data-i18n-ignore>${escape(site.aliases)}</span>.${introSummary ? '<br>' : ''}` : ''}${introSummary ? `<span data-seo-summary>${escape(introSummary)}</span>` : ''}</p>` : ''}
       <section class="detail-section facts-section" aria-label="Dive details"><dl class="fact-grid">${facts.join('')}</dl></section>
       <section class="detail-section record-evidence" data-i18n-ignore><h2>Source evidence and uncertainty</h2><ul>${(site.evidence_notes || ['Recorded experience labels are source reports, not verified suitability. Depth meaning and source provenance have not been verified.']).map(note => `<li>${escape(note)}</li>`).join('')}</ul></section>
       ${sources.length ? `<section class="detail-section source-section"><h2>Sources</h2><ul class="source-list">${sources.map(source => `<li><a href="${escape(safeUrl(source[1]))}" target="_blank" rel="noopener noreferrer">${escape(source[0] || 'Reference')}</a></li>`).join('')}</ul></section>` : ''}
@@ -595,7 +598,7 @@
       return;
     }
     // Apply appearance first: the rating card reads the layout it applies.
-    try { await loadScript('/js/dive-site-cinematic-pilot.js?v=69'); }
+    try { await loadScript('/js/dive-site-cinematic-pilot.js?v=70'); }
     catch (_) { console.warn('Detail appearance could not load.'); }
     // The rating needs only the rendered record and that layout.
     void loadRatingCard();
@@ -611,7 +614,7 @@
         loadScripts(['/js/dive-site-summary-translations.js?v=2']),
         loadScripts(['/js/dive-photo-preview.js?v=6'])
       ]);
-      await loadScripts(['/js/seo-page-controls.js?v=62', '/js/dive-conditions-chart.js?v=68']);
+      await loadScripts(['/js/seo-page-controls.js?v=63', '/js/dive-conditions-chart.js?v=68']);
     })();
     await window.DiveAtlasAfterRating();
     await renderRecommendations(record);

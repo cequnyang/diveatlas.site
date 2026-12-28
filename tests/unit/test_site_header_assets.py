@@ -18,7 +18,7 @@ class SharedHeaderAssetsTests(unittest.TestCase):
         self.assertEqual(install_initial_detail_appearance(result), result)
         self.assertIn('class="seo-site-detail-layout cinematic-pilot"', result)
         self.assertIn('<main id="detailPage"', result)
-        self.assertIn('dive-site-cinematic-pilot.css?v=128', result)
+        self.assertIn('dive-site-cinematic-pilot.css?v=129', result)
         self.assertIn('src="photo.webp" loading="eager" fetchpriority="high"', result)
         self.assertIn('src="thumbnail.webp" loading="lazy"', result)
         self.assertLess(result.index('Title</div></section>'), result.index('<aside'))
@@ -73,17 +73,17 @@ class SharedHeaderAssetsTests(unittest.TestCase):
                 self.assertIn('/js/site-header.js?v=31', result)
                 self.assertIn('/assets/site-header.css?v=18', result)
                 if kind != 'seo-site-detail-layout':
-                    self.assertIn('/js/seo-page-controls.js?v=62', result)
+                    self.assertIn('/js/seo-page-controls.js?v=63', result)
 
     def test_cached_generated_pages_upgrade_controller_contract(self):
         old = ('<html><head><link rel="stylesheet" href="/assets/seo-site-search.css?v=11">'
                '<link rel="stylesheet" href="/assets/search-results-menu.css?v=0"></head><body>'
                '<script src="/js/seo-browse-header.js?v=2" defer></script>'
-               '<script src="/js/seo-page-controls.js?v=62" defer></script>'
+               '<script src="/js/seo-page-controls.js?v=63" defer></script>'
                '<script src="/js/seo-site-search.js?v=54" defer></script></body></html>')
         result = install_shared_header_assets(old, '1.2.3')
         self.assertNotIn('seo-browse-header.js', result)
-        self.assertIn('seo-page-controls.js?v=62', result)
+        self.assertIn('seo-page-controls.js?v=63', result)
         self.assertIn('seo-site-search.js?v=57', result)
         self.assertIn('seo-site-search.css?v=13', result)
         self.assertEqual(result.count('/assets/search-results-menu.css?v=37'), 1)
@@ -150,7 +150,7 @@ class RatingFirstOrderTests(unittest.TestCase):
                             '<main class="detail-page" data-site-id="x"><div class="site-photo-gallery-rating"></div></main>\n'
                             '<script src="/datasets/dive-site-name-translations.js?v=4" defer></script>'
                             '<script src="/js/data-assets-config.js" defer></script><script src="/js/data-assets.js" defer></script>'
-                            '<script src="/js/seo-page-controls.js?v=62" defer></script><script src="/js/dive-site-rating-card.js?v=32" defer></script>',
+                            '<script src="/js/seo-page-controls.js?v=63" defer></script><script src="/js/dive-site-rating-card.js?v=32" defer></script>',
                             'seo-site-detail-layout')
         result = self.build(markup)
         self.assertEqual(result.count('/js/dive-site-rating-card.js'), 1)

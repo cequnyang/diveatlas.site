@@ -49,7 +49,7 @@ SITE_ID_RE = re.compile(r'<main\s[^>]*?class="detail-page[^"]*"[^>]*?data-site-i
 CANONICAL_RE = re.compile(r'<link\s+rel="canonical"\s+href="([^"]*)"', re.I)
 ROBOTS_NOINDEX_RE = re.compile(r'<meta\s+name="robots"\s+content="[^"]*noindex', re.I)
 NAME_RE = re.compile(r"<h1\b[^>]*\bdata-seo-site-name\b[^>]*>(.*?)</h1>", re.S)
-SUMMARY_RE = re.compile(r"<span\s+data-seo-summary>(.*?)</span>", re.S)
+SUMMARY_RE = re.compile(r"<span\s+data-seo-summary(?:\s+hidden)?>(.*?)</span>", re.S)
 TAG_RE = re.compile(r"<[^>]+>")
 SLUG_RE = re.compile(r"^[a-z0-9-]+$")
 
