@@ -182,12 +182,12 @@ def install_site_airports(markup: str) -> str:
     return markup + SITE_AIRPORTS_SCRIPT
 
 
-SITE_SPECIES_SCRIPT = '<script src="/js/site-species.js?v=6" defer></script>'
+SITE_SPECIES_SCRIPT = '<script src="/js/site-species.js?v=7" defer></script>'
 
 
 def install_site_species(markup: str) -> str:
     """Give dive site pages the "Marine life recorded nearby" script, generated pages included."""
-    markup = re.sub(r'(/js/site-species\.js)\?v=\d+', r'\1?v=6', markup)
+    markup = re.sub(r'(/js/site-species\.js)\?v=\d+', r'\1?v=7', markup)
     if 'class="detail-section facts-section"' not in markup or '/js/site-species.js' in markup:
         return markup
     if re.search(r'</body\s*>', markup, flags=re.I):
@@ -268,8 +268,8 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = install_static_icons(markup)
     markup = install_theme_boot(markup)
     markup = install_rating_first(markup)
-    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=61', markup)
-    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=227', markup)
+    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=62', markup)
+    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=228', markup)
     # The rating score is Google Sans Flex at weight 780, optical size following its 24-48px text.
     markup = markup.replace('Google+Sans+Flex:opsz,wght@17..18,400..700', 'Google+Sans+Flex:opsz,wght@17..48,400..800')
     markup = re.sub(r'(/assets/region-browse\.css)\?v=\d+', r'\1?v=36', markup)
@@ -285,7 +285,7 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = re.sub(r'(/datasets/dive-site-name-translations\.js)\?v=\d+', r'\1?v=4', markup)
     markup = re.sub(r'(/js/dive-site-name-localization\.js)\?v=\d+', r'\1?v=2', markup)
     markup = re.sub(r'(/js/dive-site-summary-translations\.js)\?v=\d+', r'\1?v=2', markup)
-    markup = re.sub(r'(/js/dive-site-detail-i18n\.js)\?v=\d+', r'\1?v=21', markup)
+    markup = re.sub(r'(/js/dive-site-detail-i18n\.js)\?v=\d+', r'\1?v=22', markup)
     markup = re.sub(r'(/js/dive-site-rating-card\.js)\?v=\d+', r'\1?v=32', markup)
     markup = re.sub(r'(/js/site-recommendations\.js)\?v=\d+', r'\1?v=22', markup)
     markup = re.sub(r'(/js/dive-photo-preview\.js)\?v=\d+', r'\1?v=6', markup)

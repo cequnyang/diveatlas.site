@@ -316,11 +316,11 @@ def card_link(candidate: dict) -> str:
 SITE_SPECIES = Path("datasets/site-species.json")
 SITE_SPECIES_SCHEMA = "site-species-v1"
 SITE_SPECIES_INDEX = Path("datasets/site-species/index.json")
-SITE_SPECIES_STYLESHEET = "/assets/site-species.css?v=5"
+SITE_SPECIES_STYLESHEET = "/assets/site-species.css?v=6"
 SITE_SPECIES_MARKER = 'class="detail-section site-species"'
 FACTS_SECTION = re.compile(r'<section class="detail-section facts-section"[^>]*>.*?</section>', re.S)
 # depth, difficulty, features, setting, access; other facts follow, then the map link.
-FACT_ORDER = {"Source-reported depths": 0, "Recorded depth": 0, "Recorded depth range": 0,
+FACT_ORDER = {"Depth": 0, "Level": 1, "Source-reported depths": 0, "Recorded depth": 0, "Recorded depth range": 0,
               "Recorded experience levels": 1, "Difficulty": 1, "Features": 2, "Setting": 3, "Access": 4,
               "Coordinates": 6}
 FACT = re.compile(r'<div class="fact(?: [^"]*)?"><dt>([^<]*)</dt>.*?</dd></div>', re.S)
@@ -401,13 +401,13 @@ def species_section(source: dict, items: list[tuple]) -> str:
         f'data-species-columns="{min(len(cards), SPECIES_SHOWN)}" data-site-species-date="{_text(fetched)}" '
         f'data-site-species-year="{_text(year)}" data-site-species-km="{_text(km)}">'
         '<h2 id="site-species-heading">Marine life recorded nearby</h2>'
-        '<p class="site-species-note">Wildlife that people have logged near this site. These are records from the surrounding area, '
-        'not a promise you will see them on your dive.</p>'
         f'<ul class="site-species-list">{"".join(cards[:SPECIES_SHOWN])}</ul>{more}{legend}'
         '<div class="site-species-sources" data-info="About these marine life records">'
-        '<p class="site-species-source"><span class="site-species-source__intro">Occurrence records from</span> <a href="https://www.gbif.org/" target="_blank" rel="noopener noreferrer">GBIF.org</a><span class="site-species-source__tail">, '
-        f'downloaded {label}: days with at least one sighting since {_text(year)} within {_text(km)} km of this site. '
-        'Busier months partly reflect when more divers visit. Only species with a DiveAtlas guide are shown; each guide lists its sources and licences.</span></p>'
+        '<p class="site-species-source"><span class="site-species-source__head">'
+        f'Logged by people within {_text(km)} km of this site since {_text(year)}, not a promise you will see them on your dive. '
+        'Days are days with at least one sighting; busier months partly reflect more divers.</span> '
+        '<span class="site-species-source__intro">Records from</span> <a href="https://www.gbif.org/" target="_blank" rel="noopener noreferrer">GBIF.org</a>'
+        f'<span class="site-species-source__tail">, downloaded {label}.</span></p>'
         f'{credit_list}</div></section>'
     )
 

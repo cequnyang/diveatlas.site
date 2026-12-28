@@ -199,7 +199,7 @@ class PublicDetailRecordsTest(unittest.TestCase):
         site = records[0]
         recommendations = seo.build_recommendation_index(records)[row[12]]
         _, markup = seo.generate_site_page(site, {}, recommendations, "/candidates.json")
-        self.assertIn("Recorded experience levels", markup)
+        self.assertIn("<dt>Level</dt>", markup)
         self.assertIn("Beginner | Advanced | Expert", markup)
         self.assertIn("unknown", markup)
         self.assertIn("Source evidence and uncertainty", markup)

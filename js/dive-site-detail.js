@@ -474,13 +474,14 @@
     const reportedDepths = [...new Map(depths.map(depth => [`${depth.value}:${depth.meaning}`, depth])).values()];
     if (reportedDepths.length) {
       const values = reportedDepths.map(depth => `<span data-depth-min="${escape(depth.value)}" data-depth-max="${escape(depth.value)}">${escape(depth.value)} m</span> (${escape(depth.meaning)})`);
-      facts.push(`<div class="fact"><dt>Source-reported depths</dt><dd>${values.join('; ')}</dd></div>`);
+      facts.push(`<div class="fact"><dt>Depth</dt><dd>${values.join('; ')}</dd></div>`);
     } else {
       const values = [site.depth_min, site.depth_max, site.recorded_depth].filter(value => value !== '' && value != null);
-      fact('Source-reported depths', values.length ? `${[...new Set(values)].join(' / ')} m (unknown meaning)` : '');
+      fact('Depth', values.length ? `${[...new Set(values)].join(' / ')} m (unknown meaning)` : '');
     }
-    fact('Recorded experience levels', site.difficulty);
-    fact('Features', category(site.categories.features), '', 'fact-features');
+    fact('Level', site.difficulty);
+    // Capitalised here, not by CSS, so the language layer can still match each word.
+    fact('Features', category(site.categories.features).split(' · ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' · '), '', 'fact-features');
     fact('Setting', category(site.categories.setting), '', 'fact-setting');
     fact('Access', category(site.categories.access));
     facts.push(`<div class="fact fact-coordinates"><dt>Coordinates</dt><dd><a class="coordinate-map-button" href="https://www.google.com/maps/search/?api=1&amp;query=${site.lat}%2C${site.lon}" target="_blank" rel="noopener noreferrer"><img src="/assets/google-maps-icon-2026.png?v=1" alt="" width="22" height="22"><span>Open in Google Maps</span></a></dd></div>`);
@@ -610,7 +611,7 @@
         loadScripts(['/js/dive-site-summary-translations.js?v=2']),
         loadScripts(['/js/dive-photo-preview.js?v=6'])
       ]);
-      await loadScripts(['/js/seo-page-controls.js?v=61', '/js/dive-conditions-chart.js?v=68']);
+      await loadScripts(['/js/seo-page-controls.js?v=62', '/js/dive-conditions-chart.js?v=68']);
     })();
     await window.DiveAtlasAfterRating();
     await renderRecommendations(record);
