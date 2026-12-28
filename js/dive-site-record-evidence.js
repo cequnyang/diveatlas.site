@@ -60,6 +60,8 @@ function presentDepthNotes(page) {
   page.querySelectorAll('.depth-meaning-unknown:not([data-level-note])').forEach(note => {
 
     let button = note.previousElementSibling;
+    // keepWithValue moves the button into a glue span: look inside it, or every run adds another button.
+    if (button?.classList.contains('fact-note-glue')) button = button.querySelector('.depth-info-button');
     if (!button?.classList.contains('depth-info-button')) {
       button = document.createElement('button');
       button.type = 'button'; button.className = 'depth-info-button';

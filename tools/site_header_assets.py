@@ -268,7 +268,7 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = install_static_icons(markup)
     markup = install_theme_boot(markup)
     markup = install_rating_first(markup)
-    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=64', markup)
+    markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=65', markup)
     markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=229', markup)
     # The rating score is Google Sans Flex at weight 780, optical size following its 24-48px text.
     markup = markup.replace('Google+Sans+Flex:opsz,wght@17..18,400..700', 'Google+Sans+Flex:opsz,wght@17..48,400..800')

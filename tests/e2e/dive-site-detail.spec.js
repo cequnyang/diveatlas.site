@@ -733,6 +733,25 @@ test('signed-in return resumes the saved photo submission on the detail page', a
   expect(await page.evaluate(() => sessionStorage.getItem('diveatlas:photo-upload-after-sign-in:v1'))).toBeNull();
 });
 
+test('running the notes again leaves one (i) per value on a static page', async ({ page }) => {
+  await page.goto('/dive-sites/blue-hole-dahab/');
+  const count = selector => page.locator(`.facts-section ${selector}`).count();
+  // The evidence refresh marks a depth whose meaning the source does not give; presenting it adds the (i).
+  await page.evaluate(() => {
+    document.querySelector('.fact [data-depth-min]').append(' (unknown)');
+    document.documentElement.setAttribute('lang', 'en-GB');
+  });
+  await expect(page.locator('.facts-section .depth-info-button')).toHaveCount(1);
+  await expect(page.locator('.facts-section .level-info-button')).toHaveCount(1);
+  // The notes are presented again whenever the language changes (and after each evidence refresh).
+  for (const lang of ['de', 'en', 'fr', 'en', 'en-GB', 'en'])
+    await page.evaluate(value => document.documentElement.setAttribute('lang', value), lang);
+  await page.waitForTimeout(1000);
+  expect(await count('.depth-info-button')).toBe(1);
+  expect(await count('.level-info-button')).toBe(1);
+  expect(await count('.fact-note-glue .depth-info-button')).toBe(1);
+});
+
 test('one shared shell renders two different IDs and keeps share/map links site-specific', async ({ page, request }) => {
   const shell = await (await request.get('/dive-site.html')).text();
   expect(shell).not.toContain('Example reef');
