@@ -134,8 +134,9 @@ class RatingFirstOrderTests(unittest.TestCase):
         source = self.PAGE.read_text(encoding='utf-8')
         result = self.build(source)
         scripts = re.findall(r'<script\b[^>]*src="(/(?:js|datasets)/[^"?]+)', result.split('</head>')[1])
-        self.assertEqual(scripts[:4], ['/js/data-assets-config.js', '/js/data-assets.js',
-                                       '/js/dive-site-rating-first.js', '/js/dive-site-rating-card.js'])
+        self.assertEqual(scripts[:5], ['/js/data-assets-config.js', '/js/data-assets.js',
+                                       '/js/dive-site-rating-first.js', '/js/site-score-precomputed.js',
+                                       '/js/dive-site-rating-card.js'])
         self.assertEqual(len(scripts), len(set(scripts)))
         self.assertNotIn('/datasets/dive-site-name-translations.js', result)
         self.assertEqual(result.count('rel="modulepreload" href="/js/dive-experience-outlook-map.js?v=7"'), 1)
@@ -150,7 +151,7 @@ class RatingFirstOrderTests(unittest.TestCase):
                             '<main class="detail-page" data-site-id="x"><div class="site-photo-gallery-rating"></div></main>\n'
                             '<script src="/datasets/dive-site-name-translations.js?v=4" defer></script>'
                             '<script src="/js/data-assets-config.js" defer></script><script src="/js/data-assets.js" defer></script>'
-                            '<script src="/js/seo-page-controls.js?v=65" defer></script><script src="/js/dive-site-rating-card.js?v=32" defer></script>',
+                            '<script src="/js/seo-page-controls.js?v=65" defer></script><script src="/js/dive-site-rating-card.js?v=33" defer></script>',
                             'seo-site-detail-layout')
         result = self.build(markup)
         self.assertEqual(result.count('/js/dive-site-rating-card.js'), 1)

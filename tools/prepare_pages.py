@@ -23,6 +23,7 @@ if __package__:
     from .destination_species import DestinationSpecies
     from .site_header_assets import install_shared_header_assets
     from .photo_asset_urls import migrated_photo_paths, rollback_photo_files, write_browser_url_map, browser_url_map_files
+    from .precomputed_scores import PrecomputedScores
 else:
     from seo_build_extras import StaticSiteIndex, install_analytics, install_social_meta, write_sitemaps
     from detail_page_extras import MonthlyRatings, NearbyFallback, SiteSpecies, order_facts, refresh_facts_and_intro
@@ -31,6 +32,7 @@ else:
     from destination_species import DestinationSpecies
     from site_header_assets import install_shared_header_assets
     from photo_asset_urls import migrated_photo_paths, rollback_photo_files, write_browser_url_map, browser_url_map_files
+    from precomputed_scores import PrecomputedScores
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -547,7 +549,15 @@ def main() -> None:
     copy_started = time.perf_counter()
     total_bytes = 0
     static_site_index = StaticSiteIndex()
-    monthly_ratings = MonthlyRatings(ROOT)
+    # With the deployed data's address known, the scores every page shows are sampled from that data now;
+    # any failure stops the build. Without it (a local preview) the committed scores are used.
+    fresh_scores = None
+    if data_asset_base_url is not None and not args.skip_external_data:
+        scores_started = time.perf_counter()
+        fresh_scores = PrecomputedScores.compute(ROOT / ".cache" / "precomputed-scores", data_asset_base_url)
+        print(f"Scores recomputed from {data_asset_base_url}: {fresh_scores.summary} "
+              f"in {time.perf_counter() - scores_started:.1f}s")
+    monthly_ratings = MonthlyRatings(ROOT, fresh_scores.scores_file if fresh_scores else None)
     nearby_fallback = NearbyFallback(ROOT)
     site_species = SiteSpecies(ROOT)
     page_languages = PageLanguages(ROOT)
@@ -571,6 +581,8 @@ def main() -> None:
             static_site_index.add_page(relative, markup)
             destination.write_text(markup, encoding="utf-8")
         total_bytes += destination.stat().st_size
+    if fresh_scores:
+        fresh_scores.install(output)
     # The share-preview Worker reads these shards to land detail shares on indexed pages.
     share_index_count = static_site_index.write(output)
     # The site-i18n Worker reads these to serve /<lang>/dive-sites/<slug>/ (tools/page_languages.py).

@@ -213,7 +213,8 @@ def install_site_tides(markup: str) -> str:
 RATING_FIRST_SCRIPTS = ('<script src="/js/data-assets-config.js" defer></script>\n'
                         '<script src="/js/data-assets.js" defer></script>\n'
                         '<script src="/js/dive-site-rating-first.js?v=2" defer></script>\n'
-                        '<script src="/js/dive-site-rating-card.js?v=32" defer></script>\n')
+                        '<script src="/js/site-score-precomputed.js?v=1" defer></script>\n'
+                        '<script src="/js/dive-site-rating-card.js?v=33" defer></script>\n')
 RATING_MODULE_PRELOAD = '<link rel="modulepreload" href="/js/dive-experience-outlook-map.js?v=7">\n'
 # Recommendation photos are below the first screen, but a slow connection makes
 # browsers fetch lazy images far ahead. Hold them until the score is shown; this
@@ -235,7 +236,7 @@ def install_rating_first(markup: str) -> str:
             or '/js/dive-site-rating-card.js' not in markup:
         return markup
     # Rebuild our own tags, so that repeating the build changes nothing.
-    markup = re.sub(r'<script\b[^>]*src="/(?:js/(?:data-assets-config|data-assets|dive-site-rating-first|dive-site-rating-card)'
+    markup = re.sub(r'<script\b[^>]*src="/(?:js/(?:data-assets-config|data-assets|dive-site-rating-first|site-score-precomputed|dive-site-rating-card)'
                     r'|datasets/dive-site-name-translations)\.js[^"]*"[^>]*>\s*</script>\n?', '', markup)
     markup = re.sub(r'<link rel="modulepreload" href="/js/dive-experience-outlook-map\.js[^"]*">\n?', '', markup)
     markup = re.sub(r'<script data-photo-hold>.*?</script>\n?', '', markup, flags=re.S)
@@ -286,7 +287,7 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = re.sub(r'(/js/dive-site-name-localization\.js)\?v=\d+', r'\1?v=2', markup)
     markup = re.sub(r'(/js/dive-site-summary-translations\.js)\?v=\d+', r'\1?v=2', markup)
     markup = re.sub(r'(/js/dive-site-detail-i18n\.js)\?v=\d+', r'\1?v=22', markup)
-    markup = re.sub(r'(/js/dive-site-rating-card\.js)\?v=\d+', r'\1?v=32', markup)
+    markup = re.sub(r'(/js/dive-site-rating-card\.js)\?v=\d+', r'\1?v=33', markup)
     markup = re.sub(r'(/js/site-recommendations\.js)\?v=\d+', r'\1?v=22', markup)
     markup = re.sub(r'(/js/dive-photo-preview\.js)\?v=\d+', r'\1?v=6', markup)
     markup = re.sub(r'(/js/life-list\.js)\?v=\d+', r'\1?v=2', markup)

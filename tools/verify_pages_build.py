@@ -119,7 +119,9 @@ def verify(output: Path) -> dict:
                        else verify_dive_experience_assets(output))
     seo_extras = verify_seo_extras(output)
     page_languages = verify_page_languages(output)
+    precomputed = verify_precomputed_scores(output)
     return {
+        "precomputedScores": precomputed,
         "seoExtras": seo_extras,
         "pageLanguages": page_languages,
         "output": str(output),
@@ -132,6 +134,77 @@ def verify(output: Path) -> dict:
         "tideAssets": tides,
         "dataAssets": data_assets,
     }
+
+
+def verify_precomputed_scores(output: Path) -> dict:
+    """The scores the pages show without the outlook grid agree with each other.
+
+    Every shard is from one outlook data version and scoring version; the page scripts name the shards
+    by their content hash; and each static page that carries its twelve scores carries the same
+    versions and the scores its shard holds for it.
+    """
+    import hashlib
+    import re
+
+    shard_dir = output / "datasets" / "site-months"
+    shards = {path.name: path.read_bytes() for path in sorted(shard_dir.glob("*.json"))}
+    if len(shards) != 256:
+        raise ValueError(f"Expected 256 score shards, found {len(shards)}")
+    parsed = {name: json.loads(content) for name, content in shards.items()}
+    versions = {(shard["outlookDataVersion"], shard["scoringVersion"]) for shard in parsed.values()}
+    if len(versions) != 1:
+        raise ValueError(f"The score shards come from more than one data version: {sorted(versions)}")
+    (data_version, scoring_version), = versions
+    if not data_version or not scoring_version:
+        raise ValueError("The score shards carry no data version")
+    digest = hashlib.sha256()
+    for name in sorted(shards):
+        digest.update(name.encode())
+        digest.update(shards[name])
+    shard_version = digest.hexdigest()[:16]
+    for relative, pattern in (("js/site-months.js", r"DATA_VERSION = '\?v=([0-9a-f]{16})'"),
+                              ("js/site-season.js", r"MONTHS_SCRIPT = '/js/site-months\.js\?v=([0-9a-f]{16})'"),
+                              ("js/dive-site-rating-card.js", r"MONTHS_SCRIPT = '/js/site-months\.js\?v=([0-9a-f]{16})'")):
+        found = re.findall(pattern, (output / relative).read_text(encoding="utf-8"))
+        if found != [shard_version]:
+            raise ValueError(f"{relative} names score shards {found}, not {shard_version}")
+
+    def decode(stored: list) -> list:
+        total, scores = 0, []
+        for difference in stored[:12]:
+            if difference is None:
+                scores.append(None)
+            else:
+                total += difference
+                scores.append(total)
+        return scores
+
+    checked = 0
+    attribute = re.compile(r'class="site-photo-gallery-rating" data-rating-lat="([^"]+)" data-rating-lng="([^"]+)" '
+                           r'data-rating-months="([^"]*)" data-rating-data-version="([^"]*)" '
+                           r'data-rating-scoring-version="([^"]*)" data-rating-thresholds="([^"]*)"')
+    for page in sorted((output / "dive-sites").glob("*/index.html")):
+        match = attribute.search(page.read_text(encoding="utf-8"))
+        if not match:
+            continue
+        lat, lng, months, page_data, page_scoring, bands = match.groups()
+        if (page_data, page_scoring) != (data_version, scoring_version):
+            raise ValueError(f"{page.parent.name} carries scores from {page_data}/{page_scoring}, not {data_version}/{scoring_version}")
+        if bands != "{excellent},{good},{fair}".format(**next(iter(parsed.values()))["thresholds"]):
+            raise ValueError(f"{page.parent.name} carries different score bands than the shards")
+        site_id = re.search(r'data-site-id="([0-9a-f-]{36})"', page.read_text(encoding="utf-8"))
+        shard = parsed[f"{site_id[1][:2]}.json"]
+        key = site_id[1][:13]
+        written = ["" if value is None else str(value) for value in (decode(shard["sites"][key]) if key in shard["sites"] else [None] * 12)]
+        if key not in shard["sites"] and key not in shard["none"]:
+            raise ValueError(f"{page.parent.name} carries scores its shard does not have")
+        if written != months.split(","):
+            raise ValueError(f"{page.parent.name} carries different scores than its shard: {months} != {','.join(written)}")
+        if shard["coordinates"][key] != [round(float(lat) * 1e6), round(float(lng) * 1e6)]:
+            raise ValueError(f"{page.parent.name} carries scores for other coordinates than its shard")
+        checked += 1
+    return {"outlookDataVersion": data_version, "scoringVersion": scoring_version, "shardVersion": shard_version,
+            "pagesWithScores": checked}
 
 
 def verify_seo_extras(output: Path) -> dict:

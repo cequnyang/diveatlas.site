@@ -159,6 +159,16 @@ jobs:
             --startup-assets-only --require-site-details --require-search-catalogs
           npm run build
 
+      # The scores the pages show without the outlook grid must be the ones the browser works out from it.
+      # The built pages are opened twice, as deployed and with the precomputed scores switched off, and
+      # must show the same score; any difference stops the deployment.
+      - name: Check precomputed scores against the grid
+        env:
+          DATA_ASSET_BASE_URL: ${{ vars.DATA_ASSET_BASE_URL }}
+        run: |
+          npx playwright install chromium
+          node tools/check_precomputed_score_parity.js --site=_site --data-url="$DATA_ASSET_BASE_URL"
+
       - name: Upload static Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

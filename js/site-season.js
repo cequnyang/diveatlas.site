@@ -16,7 +16,7 @@
 
   const STYLE_URL = '/assets/site-season.css?v=4';
   // The loader's own ?v= is the shards' content hash: tools/build_site_monthly_ratings.js keeps it in step.
-  const MONTHS_SCRIPT = '/js/site-months.js?v=98ef0051f514af1b';
+  const MONTHS_SCRIPT = '/js/site-months.js?v=1e9a951356609383';
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
     'August', 'September', 'October', 'November', 'December'];
   const CARD_LABELS = { Challenging: 'Not ideal', Fair: 'Okay', Good: 'Good', Excellent: 'Great' };

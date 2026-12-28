@@ -5,7 +5,7 @@
   'use strict';
   const DATA_ROOT = '/datasets/site-months/';
   // The shards' content hash, written by the build that writes them.
-  const DATA_VERSION = '?v=98ef0051f514af1b';
+  const DATA_VERSION = '?v=1e9a951356609383';
   const KEY_LENGTH = 13;
   const key = siteId => String(siteId).slice(0, KEY_LENGTH).toLowerCase();
   const shardName = siteId => `${String(siteId).slice(0, 2).toLowerCase()}.json`;
@@ -79,7 +79,25 @@
     return requests.get(name).then(shard => decode(shard, siteId)).catch(() => null);
   }
 
-  const api = { DATA_VERSION, KEY_LENGTH, decode, shades, bestMonths, initials, peek, unscored, load };
+  // What a page needs to show the site's score without the outlook grid (js/site-score-precomputed.js):
+  // the data the scores were computed from and where the site was. A site with no score has twelve nulls.
+  // null when the site is not in the data.
+  function record(shard, siteId) {
+    const name = key(siteId);
+    const data = decode(shard, siteId);
+    if (!data && !shard.none?.includes(name)) return null;
+    const at = shard.coordinates?.[name];
+    return {
+      outlookDataVersion: shard.outlookDataVersion, scoringVersion: shard.scoringVersion, thresholds: shard.thresholds,
+      scores: data ? data.scores : Array(12).fill(null), coordinates: Array.isArray(at) ? at : null
+    };
+  }
+  // The same request as load(); null when the shard cannot be read.
+  function loadRecord(siteId) {
+    return load(siteId).then(() => record(files.get(shardName(siteId)), siteId)).catch(() => null);
+  }
+
+  const api = { DATA_VERSION, KEY_LENGTH, decode, record, shades, bestMonths, initials, peek, unscored, load, loadRecord };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.DiveAtlasSiteMonths = api;
 })(typeof window === 'object' ? window : globalThis);
