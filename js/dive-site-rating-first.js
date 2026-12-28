@@ -1,6 +1,6 @@
 // Dive-site pages show their content, then the rating, then the rest. This runs
 // before the other page scripts on both page types: it holds back what can wait
-// and loads the dive-site name list when it is needed.
+// and loads the dive-site name list when the page's language or search needs it.
 (() => {
   'use strict';
   if (window.DiveAtlasAfterRating) return;
@@ -73,7 +73,6 @@
   }
   // The live page's script order waits for these names; see dive-site-detail.js.
   window.DiveAtlasPageNames = language === 'en' ? null : loadNames();
-  if (language === 'en') void window.DiveAtlasAfterRating().then(loadNames);
   // A language chosen before the names arrive needs them now.
   window.addEventListener('diveatlas:language-change', event => {
     if (event.detail?.language && event.detail.language !== 'en') void loadNames();

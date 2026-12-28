@@ -1,6 +1,22 @@
 (async () => {
   'use strict';
-  if (!window.DiveAtlasHeader) await import('/js/site-header.js?v=30');
+  // The search data is megabytes and loads only once search is used: a focus or
+  // a press on the header control, or a mouse over it.
+  function markSearchUsed() {
+    window.DIVE_ATLAS_SEARCH_USED = true;
+    window.dispatchEvent(new CustomEvent('diveatlas:search-used'));
+  }
+  const onSearchSign = event => {
+    // A mouse passing again is not another opening, which asks again for data that failed.
+    if (event.type === 'pointerover' && (window.DIVE_ATLAS_SEARCH_USED || event.pointerType !== 'mouse')) return;
+    if (event.target?.closest?.('#seoSiteSearchSlot')) markSearchUsed();
+  };
+  for (const type of ['focusin', 'pointerdown', 'pointerover']) {
+    document.addEventListener(type, onSearchSign, { capture:true, passive:true });
+  }
+  // area-search.js must not fetch its alias table by itself: loadTables() does.
+  window.DiveAtlasAreaSearchOnDemand = true;
+  if (!window.DiveAtlasHeader) await import('/js/site-header.js?v=31');
   window.DiveAtlasHeader.mount();
 
   const slot = document.getElementById('seoSiteSearchSlot');
@@ -20,20 +36,20 @@
   const filterClear = document.getElementById('seoSiteSearchFilterClear');
   const mobileLayoutQuery = window.matchMedia('(max-width: 720px)');
   if (!slot || !section || !searchBox || !input || !results || !resultsScroll || !filterControls) return;
-  // On a dive-site page area-search.js must not fetch its alias table by itself:
-  // ready() below fetches it when its turn comes.
-  if (document.querySelector('.site-photo-gallery-rating, main.detail-page[aria-busy="true"]')) {
-    window.DiveAtlasAreaSearchOnDemand = true;
-  }
   if (!window.DiveAtlasAreaSearch) await import('/js/area-search.js?v=44');
-  // The alias and name tables are megabytes: on a dive-site page they wait for
-  // the rating, unless search is opened first (js/dive-site-rating-first.js).
-  // The controls below work meanwhile; results follow once the tables are in.
-  const tablesReady = (window.DiveAtlasAfterRating?.() || Promise.resolve()).then(async () => {
-    await window.DiveAtlasAreaSearch.ready?.().catch(error => console.warn('Search aliases unavailable:', error));
+  // The alias and name tables. On a dive-site page they wait for the rating, which
+  // opening search ends (js/dive-site-rating-first.js). A failed one is asked for
+  // again at the next use; search works without it meanwhile.
+  let tables;
+  const loadTables = () => tables ||= (window.DiveAtlasAfterRating?.() || Promise.resolve()).then(async () => {
+    let complete = true;
+    const missing = what => error => { complete = false; console.warn(what, error); };
+    await window.DiveAtlasAreaSearch.ready?.().catch(missing('Search aliases unavailable:'));
     if (!window.DIVE_SITE_NAME_TRANSLATIONS) await (window.DiveAtlasLoadNames?.()
       || import('/datasets/dive-site-name-translations.js?v=4'))
-      .catch(error => console.warn('Verified search names unavailable:', error));
+      .catch(missing('Verified search names unavailable:'));
+    if (!complete) tables = null;
+    return complete;
   });
   if (!window.DiveAtlasSearchResultsMenu) await import('/js/search-results-menu.js?v=22');
   let areas = [];
@@ -204,12 +220,29 @@
   }
 
   // The catalog is indexed with the tables, so it is taken in once they are in.
-  const takeCatalog = sites => tablesReady.then(() => setCatalog(sites));
-  if (Array.isArray(window.DIVE_ATLAS_SEO_SEARCH_CATALOG)) {
-    takeCatalog(window.DIVE_ATLAS_SEO_SEARCH_CATALOG);
+  // A catalog that comes unasked (dive-site-detail.js) is indexed at first use.
+  let rawCatalog = window.DIVE_ATLAS_SEO_SEARCH_CATALOG;
+  let takenCatalog = null;
+  function takeCatalog() {
+    if (!window.DIVE_ATLAS_SEARCH_USED) return;
+    const sites = rawCatalog;
+    const loading = loadTables();
+    if (!Array.isArray(sites) || takenCatalog === sites) return;
+    takenCatalog = sites;
+    loading.then(complete => {
+      // Indexed again once a table that failed has arrived.
+      if (!complete) takenCatalog = null;
+      setCatalog(sites);
+    });
   }
-  window.addEventListener('diveatlas:seo-search-catalog-ready', event => takeCatalog(event.detail?.sites));
-  window.addEventListener('diveatlas:seo-search-catalog-error', () => { if (isOpen) renderResults(); });
+  window.addEventListener('diveatlas:search-used', takeCatalog);
+  window.addEventListener('diveatlas:seo-search-catalog-ready', event => {
+    rawCatalog = event.detail?.sites;
+    takeCatalog();
+  });
+  for (const type of ['diveatlas:seo-search-catalog-loading', 'diveatlas:seo-search-catalog-error']) {
+    window.addEventListener(type, () => { if (isOpen) renderResults(); });
+  }
 
   function activeFilters() {
     return {
@@ -491,4 +524,6 @@
   clearButton?.classList.toggle('visible', Boolean(input.value));
   searchBox.classList.toggle('has-query', Boolean(input.value.trim()));
   setOpen(document.activeElement === input);
+  if (input.value || slot.contains(document.activeElement)) markSearchUsed();
+  else takeCatalog();
 })();

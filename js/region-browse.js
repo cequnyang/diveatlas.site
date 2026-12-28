@@ -32,28 +32,12 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
   let pagination = null;
   // Each data file is asked for once; a failed one can be asked for again.
   const dataFiles = new Map();
-  const recommendationSitesById = new Map();
   let currentArea = null;
   let shownSites = null;
   let siteGeneration = 0;
   let pageGeneration = 0;
   let areaRatingStorePromise = null;
   let ratingRenderGeneration = 0;
-
-  function setRecommendationSites(sites) {
-    recommendationSitesById.clear();
-    for (const site of sites) {
-      if (site && typeof site.site_id === 'string') recommendationSitesById.set(site.site_id, site);
-    }
-    if (shownSites) drawSites(shownSites.page, shownSites.sites);
-  }
-
-  window.addEventListener('diveatlas:seo-search-catalog-ready', event => {
-    if (Array.isArray(event.detail?.sites)) setRecommendationSites(event.detail.sites);
-  });
-  if (Array.isArray(window.DIVE_ATLAS_SEO_SEARCH_CATALOG)) {
-    setRecommendationSites(window.DIVE_ATLAS_SEO_SEARCH_CATALOG);
-  }
 
   if (new URLSearchParams(location.search).has('area')) {
     document.documentElement.classList.add('region-area-detail-page');
@@ -87,7 +71,6 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
   }
 
   function createRegionSiteCard(site) {
-    const recommendation = recommendationSitesById.get(site.site_id) || {};
     const item = document.createElement('li');
     const link = document.createElement('a');
     link.className = 'site-recommendations__card';
@@ -96,7 +79,7 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
     link.dataset.ratingLng = String(site.lon);
     link.href = `/dive-site.html?id=${encodeURIComponent(site.site_id)}`;
 
-    const photoUrl = safeRecommendationPhoto(recommendation.photo);
+    const photoUrl = safeRecommendationPhoto(site.photo);
     if (photoUrl) {
       const image = document.createElement('img');
       image.className = 'site-recommendations__image';
@@ -104,7 +87,7 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
       image.alt = '';
       image.loading = 'lazy';
       image.decoding = 'async';
-      if (recommendation.photo_credit) image.title = recommendation.photo_credit;
+      if (site.photo_credit) image.title = site.photo_credit;
       image.addEventListener('error', () => image.classList.add('site-recommendations__image--placeholder'), { once: true });
       link.append(image);
     } else {
@@ -125,7 +108,7 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
     meta.className = 'site-recommendations__meta';
     const locationLabel = document.createElement('span');
     locationLabel.className = 'site-recommendations__location';
-    locationLabel.textContent = recommendation.region || recommendation.country || site.region || site.country || '';
+    locationLabel.textContent = site.region || site.country || '';
     const rating = document.createElement('span');
     rating.className = 'site-recommendations__rating';
     rating.setAttribute('aria-label', 'DiveAtlas rating');
@@ -135,8 +118,8 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
     const features = document.createElement('span');
     features.className = 'site-recommendations__features';
     features.setAttribute('aria-label', 'Recorded features');
-    const featureValues = Array.isArray(recommendation.features)
-      ? recommendation.features.filter(feature => typeof feature === 'string' && feature).slice(0, 2)
+    const featureValues = Array.isArray(site.features)
+      ? site.features.filter(feature => typeof feature === 'string' && feature).slice(0, 2)
       : [];
     for (const feature of featureValues) {
       const badge = document.createElement('span');
@@ -476,19 +459,22 @@ import('/js/dive-site-reviewed-thumbnails.js').catch(error => console.warn('Revi
     return Math.max(1, Math.ceil(currentArea.count / PAGE_SIZE));
   }
 
-  function siteFrom([site_id, name, lat, lon, region, country]) {
-    return { site_id, name, lat, lon, region, country };
+  // A photo with no "/" in it is a file name under the file's photo_base.
+  function siteFrom(row, photoBase) {
+    const [site_id, name, lat, lon, region, country, photo, photo_credit, features] = row;
+    return { site_id, name, lat, lon, region, country, photo_credit, features,
+      photo: photo && !photo.includes('/') ? `${photoBase}${photo}` : photo };
   }
 
   // The area file holds the first page; later pages come 300 sites to a file.
   async function sitesOnPage(area, page) {
-    if (page === 1) return area.sites.map(siteFrom);
+    if (page === 1) return area.sites.map(row => siteFrom(row, area.photo_base));
     const start = (page - 1) * PAGE_SIZE;
     const chunk = Math.floor(start / CHUNK_SIZE);
     const file = await dataFile(`sites/${areaFileName(area.key)}.${chunk}.json`);
     if (file?.key !== area.key || !Array.isArray(file.sites)) throw new Error('The published area data has an unsupported format');
     const offset = start - chunk * CHUNK_SIZE;
-    return file.sites.slice(offset, offset + PAGE_SIZE).map(siteFrom);
+    return file.sites.slice(offset, offset + PAGE_SIZE).map(row => siteFrom(row, file.photo_base));
   }
 
   function showSites(page, beforeDrawing, onFailure) {

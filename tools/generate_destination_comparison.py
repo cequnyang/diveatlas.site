@@ -3,6 +3,7 @@
 from pathlib import Path
 import json
 import re
+import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -10,6 +11,35 @@ sys.path.insert(0, str(ROOT))
 from tools.generate_seo_pages import page_shell, site_footer_markup
 from tools.site_header_assets import site_header_fallback
 from tools.attribution_markup import attribution_content
+
+
+# The suggested pairs as js/destination-comparison.js draws them, from the pages'
+# own JavaScript, so neither the pairs nor their markup is written twice.
+SUGGESTIONS_HELPER = """
+const api = require(process.argv[1]);
+let input = '';
+process.stdin.setEncoding('utf8').on('data', part => { input += part; }).on('end', () => {
+  const { index, title, pair } = JSON.parse(input);
+  process.stdout.write(api.suggestionsHtml(api.suggestedPairs(api.buildDestinations(index)), { title,
+    pairText: (left, right) => pair.replace('{left}', () => left).replace('{right}', () => right) }));
+});
+"""
+# Runs as the list is read: an address with a pair never shows it, and a month in
+# the address stays with the links.
+SUGGESTIONS_SCRIPT = """<script>(() => { const query = new URLSearchParams(location.search), list = document.getElementById('comparisonSuggestions');
+if ((query.get('left') && query.get('right')) || query.get('card') === '1') list.hidden = true;
+const month = query.get('month');
+if (/^([1-9]|1[0-2])$/.test(month)) for (const link of list.querySelectorAll('a')) link.setAttribute('href', `${link.getAttribute('href')}&month=${month}`); })();</script>"""
+
+
+def suggestions_markup(english):
+    index = json.loads((ROOT / 'regions/area-index.json').read_text(encoding='utf-8'))
+    result = subprocess.run(
+        ['node', '-e', SUGGESTIONS_HELPER, str(ROOT / 'js/destination-comparison-data.js')],
+        input=json.dumps({'index': index, 'title': english['suggestionsTitle'], 'pair': english['suggestionPair']}),
+        capture_output=True, text=True, encoding='utf-8', check=True)
+    return ('<nav class="comparison-suggestions" id="comparisonSuggestions" aria-labelledby="comparisonSuggestionsTitle">'
+            + result.stdout + '</nav>' + SUGGESTIONS_SCRIPT)
 
 
 def build():
@@ -88,6 +118,8 @@ def build():
     dictionary = (ROOT / 'js' / 'destination-comparison-i18n.js').read_text(encoding='utf-8')
     translations, _ = json.JSONDecoder().raw_decode(dictionary.split('const copy = ', 1)[1])
     body = re.sub(r'(<(?:p|span)[^>]*data-comparison-text="([^"]+)"[^>]*>)(</(?:p|span)>)', lambda m: m[1] + translations['en'][m[2]].replace('&', '&amp;') + m[3], body)
+    status = 'id="comparisonSelectionStatus" role="status"></p>'
+    body = body.replace(status, status + suggestions_markup(translations['en']), 1)
     static_keys = ['menu', 'lead', 'first', 'second', 'planning', 'wheel', 'historical', 'retry', 'loadingIndex', 'coverageTitle', 'sourcesTitle', 'scopeTitle', 'methodsTitle', 'currentTitle', 'guidanceTitle', 'map', 'regions']
     for key in static_keys:
         source = translations['en'][key].replace('&', '&amp;')
@@ -102,7 +134,8 @@ def build():
     # occupy its 16px icon column and wrap vertically.
     markup = re.sub(r'<summary>([^<]+)</summary>', r'<summary><span class="note-icon" aria-hidden="true"></span><span class="record-evidence-action">\1</span></summary>', markup)
     markup = markup.replace('</head>', '<link rel="stylesheet" href="/assets/scroll-wheel.css?v=1">\n<link rel="stylesheet" href="/assets/destination-overview.css?v=92">\n</head>')
-    markup = markup.replace('</body>', ''.join(f'<script src="/js/{name}.js?v={{"destination-comparison": 32, "destination-comparison-data": 26}.get(name, 1)}" defer></script>\n' for name in modules) + '</body>')
+    versions = {'destination-comparison': 33, 'destination-comparison-data': 27}
+    markup = markup.replace('</body>', ''.join(f'<script src="/js/{name}.js?v={versions.get(name, 1)}" defer></script>\n' for name in modules) + '</body>')
     output = ROOT / 'compare' / 'index.html'
     output.parent.mkdir(exist_ok=True)
     output.write_text(markup, encoding='utf-8', newline='\n')

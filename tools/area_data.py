@@ -15,6 +15,11 @@ tools/serve_test_site.js build it):
 <name> is the 64-bit FNV-1a hash of the area key, which js/region-browse.js and
 js/destination-comparison-data.js compute for themselves. Photos come from
 datasets/area-photos-published.json (tools/region_thumbs.py).
+
+A site row is [site_id, name, lat, lon, region, country, photo, photo credit,
+features]: the last three are the site card's, as the dive-site search catalog
+has them (tools/export_dive_site_details.py), and a site the catalog leaves out
+has none. A photo with no "/" in it is a file name under the file's photo_base.
 """
 from __future__ import annotations
 
@@ -23,6 +28,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+if __package__:
+    from . import export_dive_site_details as export
+else:
+    import export_dive_site_details as export
+
 ROOT = Path(__file__).resolve().parents[1]
 AREA_INDEX = Path("regions/area-index.json")
 PHOTOS = Path("datasets/area-photos-published.json")
@@ -30,6 +40,8 @@ OUTPUT = Path("regions/area-data")
 # js/region-browse.js and js/destination-comparison-data.js have the same numbers.
 PAGE_SIZE = 30
 CHUNK_SIZE = 300
+# Nearly every card photo is under this address; the rows leave it out.
+PHOTO_BASE = "https://assets.diveatlas.site/site-photos/v1/"
 # The destinations and the name order come from the pages' own JavaScript, so
 # neither is written twice.
 NODE_HELPER = """
@@ -89,8 +101,25 @@ def position_summary(sites: list[dict]) -> tuple[list[float], list[float]] | tup
             [lat_total / len(sites), lon_total / len(sites)])
 
 
-def site_row(site: dict) -> list:
-    return [site["site_id"], site["name"], site["lat"], site["lon"], site.get("region"), site.get("country")]
+def row_photo(url: str) -> str:
+    if url.startswith(PHOTO_BASE):
+        return url[len(PHOTO_BASE):]
+    # Any other address says where it is from, so it cannot be taken for a file name.
+    return url if not url or url.startswith(("https://", "http://")) else "/" + url.lstrip("/")
+
+
+def site_cards() -> dict[str, list]:
+    """The photo, photo credit and features of every site's card, keyed by site ID."""
+    base, fallback = export.load_fallback_photos()
+    records = export.public_records(export.load_rows(), export.load_photos(), export.load_summaries(),
+                                    base, fallback, located=False)
+    return {site["site_id"]: [row_photo(site.get("photo", "")), site.get("photo_credit", ""), site["features"]]
+            for site in export.recommendation_catalog(records)["sites"]}
+
+
+def site_row(site: dict, cards: dict[str, list]) -> list:
+    return [site["site_id"], site["name"], site["lat"], site["lon"], site.get("region"), site.get("country"),
+            *cards.get(site["site_id"], [])]
 
 
 def child_entry(area: dict, photo: dict | None) -> dict:
@@ -117,6 +146,7 @@ def build(root: Path = ROOT) -> dict[str, str]:
     all_sites = index["sites"]
     by_key = {area["key"]: area for area in index["areas"]}
     names = file_names(by_key)
+    cards = site_cards()
     rank = {key: at for at, key in enumerate(view["order"])}
     children: dict[str | None, list[dict]] = {}
     for area in index["areas"]:
@@ -143,13 +173,14 @@ def build(root: Path = ROOT) -> dict[str, str]:
         if photo:
             payload["photo"] = {name: value for name, value in photo.items() if name != "thumb"}
         payload["children"] = listed(key)
-        payload["sites"] = [site_row(site) for site in sites[:PAGE_SIZE]]
+        payload["photo_base"] = PHOTO_BASE
+        payload["sites"] = [site_row(site, cards) for site in sites[:PAGE_SIZE]]
         files[f"area/{names[key]}.json"] = dump(payload)
         if len(sites) > PAGE_SIZE:
             for at in range(0, len(sites), CHUNK_SIZE):
                 files[f"sites/{names[key]}.{at // CHUNK_SIZE}.json"] = dump(
-                    {"schema": "diveatlas-region-sites-v1", "key": key,
-                     "sites": [site_row(site) for site in sites[at:at + CHUNK_SIZE]]})
+                    {"schema": "diveatlas-region-sites-v1", "key": key, "photo_base": PHOTO_BASE,
+                     "sites": [site_row(site, cards) for site in sites[at:at + CHUNK_SIZE]]})
     return files
 
 

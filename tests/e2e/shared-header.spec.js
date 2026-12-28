@@ -127,7 +127,7 @@ test.beforeEach(async ({ page }) => {
       : route.fallback());
   await page.route('**/plain-page-fixture.html', route => route.fulfill({
     contentType:'text/html',
-    body:'<!doctype html><html><head><title>Plain document</title><link rel="stylesheet" href="/assets/site-header.css?v=1"><script src="/js/site-header.js?v=30" defer></script></head><body><main><h1>Plain document</h1></main></body></html>'
+    body:'<!doctype html><html><head><title>Plain document</title><link rel="stylesheet" href="/assets/site-header.css?v=1"><script src="/js/site-header.js?v=31" defer></script></head><body><main><h1>Plain document</h1></main></body></html>'
   }));
 });
 
@@ -1553,7 +1553,6 @@ test('localized dive names search both shared header and map without merging nam
   await routeMapCatalog(page, catalogRows);
   const lembeh = '[data-area-key="region:indonesia:lembeh strait"]';
   await page.goto('/compare/', {waitUntil:'domcontentloaded'});
-  await expect.poll(() => page.evaluate(() => window.DIVE_ATLAS_SEO_SEARCH_STATUS)).toBe('ready');
   await expect(page.locator('html')).toHaveAttribute('lang', /^zh/);
   if (hasTouch) await page.locator('#seoSiteSearchToggle').click();
   const input = page.locator('#seoSiteSearchInput');
@@ -1613,4 +1612,75 @@ test('opening the header language menu during welcome dismissal preserves focus'
       if (language !== languages.at(-1)) await trigger.click();
     }
   }
+});
+
+// The catalog, alias and name tables are megabytes, so a page asks for them only
+// once search is used.
+const searchData = /recommendations[^/]*\.json|area-search-aliases\.js|dive-site-name-translations\.js/;
+const recordSearchData = page => {
+  const asked = [];
+  page.on('request', request => { if (searchData.test(request.url())) asked.push(request.url()); });
+  return asked;
+};
+const mockCatalog = (page, respond) => page.route('**/data/dive-site-details/*/recommendations.json*', respond
+  || (route => route.fulfill({ json:{ schema:'dive-site-recommendations-v1', sites:documentSearchSites } })));
+
+for (const url of ['/regions/', '/regions/?area=%5B%22africa%22%5D', '/compare/', '/destinations/', '/regions/egypt/red-sea/', '/dive-sites/']) {
+  test(`${url} asks for no search data until search is used`, async ({ page }) => {
+    const asked = recordSearchData(page);
+    await mockCatalog(page);
+    await page.goto(url, { waitUntil:'domcontentloaded' });
+    await expect(page.locator('#seoSiteSearchSlot')).toBeAttached();
+    await expect.poll(() => page.evaluate(() => Boolean(window.DiveAtlasSearchResultsMenu))).toBe(true);
+    await page.waitForLoadState('networkidle');
+    expect(asked).toEqual([]);
+    const input = page.locator('#seoSiteSearchInput');
+    if (!await input.isVisible()) await page.locator('#seoSiteSearchToggle').click();
+    await input.fill('Cape Kri');
+    await expect(page.locator('#seoSiteSearchResultsScroll')).toContainText('Cape Kri', { timeout:15000 });
+    for (const file of ['/recommendations.json', 'area-search-aliases.js', 'dive-site-name-translations.js']) {
+      expect(asked.filter(request => request.includes(file)), file).toHaveLength(1);
+    }
+  });
+}
+
+test('a mouse over the search control loads the search data once @desktop-only', async ({ page }) => {
+  const asked = recordSearchData(page);
+  await mockCatalog(page);
+  await page.goto('/plain-page-fixture.html');
+  const input = page.locator('#seoSiteSearchInput');
+  await expect.poll(() => page.evaluate(() => Boolean(window.DiveAtlasSearchResultsMenu))).toBe(true);
+  await input.hover();
+  await expect.poll(() => page.evaluate(() => window.DIVE_ATLAS_SEO_SEARCH_STATUS)).toBe('ready');
+  await page.locator('#seoSiteSearchFilterToggle').click();
+  await input.click({ position:{ x:12, y:12 } });
+  expect(asked.filter(request => request.includes('recommendations'))).toHaveLength(1);
+});
+
+test('the filter button loads the search data', async ({ page }) => {
+  await mockCatalog(page);
+  await page.goto('/plain-page-fixture.html');
+  await expect.poll(() => page.evaluate(() => Boolean(window.DiveAtlasSearchResultsMenu))).toBe(true);
+  if (!await page.locator('#seoSiteSearchFilterToggle').isVisible()) await page.locator('#seoSiteSearchToggle').click();
+  await page.locator('#seoSiteSearchFilterToggle').click();
+  await expect.poll(() => page.evaluate(() => window.DIVE_ATLAS_SEO_SEARCH_STATUS)).toBe('ready');
+});
+
+test('a failed search load is asked for again when search is next opened', async ({ page }) => {
+  let failed = false;
+  await mockCatalog(page, route => {
+    if (failed) return route.fulfill({ json:{ schema:'dive-site-recommendations-v1', sites:documentSearchSites } });
+    failed = true;
+    return route.fulfill({ status:503, body:'Unavailable' });
+  });
+  // The plain page's own fixture would answer before this one.
+  await page.goto('/regions/');
+  await expect.poll(() => page.evaluate(() => Boolean(window.DiveAtlasSearchResultsMenu))).toBe(true);
+  const input = page.locator('#seoSiteSearchInput'), surface = page.locator('#seoSiteSearchResults');
+  if (!await input.isVisible()) await page.locator('#seoSiteSearchToggle').click();
+  await input.fill('Cape Kri');
+  await expect(surface.getByRole('status')).toContainText(/unavailable/i);
+  await input.blur();
+  await input.click({ position:{ x:12, y:12 } });
+  await expect(surface).toContainText('Cape Kri', { timeout:15000 });
 });
