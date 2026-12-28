@@ -169,12 +169,12 @@ def install_initial_header_appearance(markup: str) -> str:
     return markup
 
 
-SITE_AIRPORTS_SCRIPT = '<script src="/js/site-airports.js?v=4" defer></script>'
+SITE_AIRPORTS_SCRIPT = '<script src="/js/site-airports.js?v=5" defer></script>'
 
 
 def install_site_airports(markup: str) -> str:
     """Give dive site pages the "Nearest airports" section, generated pages included."""
-    markup = re.sub(r'(/js/site-airports\.js)\?v=\d+', r'\1?v=4', markup)
+    markup = re.sub(r'(/js/site-airports\.js)\?v=\d+', r'\1?v=5', markup)
     if 'class="detail-section facts-section"' not in markup or '/js/site-airports.js' in markup:
         return markup
     if re.search(r'</body\s*>', markup, flags=re.I):
@@ -195,12 +195,12 @@ def install_site_species(markup: str) -> str:
     return markup + SITE_SPECIES_SCRIPT
 
 
-SITE_TIDES_SCRIPT = '<script src="/js/site-tides.js?v=6" defer></script>'
+SITE_TIDES_SCRIPT = '<script src="/js/site-tides.js?v=7" defer></script>'
 
 
 def install_site_tides(markup: str) -> str:
     """Give dive site pages the "Tides" section, generated pages included."""
-    markup = re.sub(r'(/js/site-tides\.js)\?v=\d+', r'\1?v=6', markup)
+    markup = re.sub(r'(/js/site-tides\.js)\?v=\d+', r'\1?v=7', markup)
     if 'class="detail-section facts-section"' not in markup or '/js/site-tides.js' in markup:
         return markup
     if re.search(r'</body\s*>', markup, flags=re.I):
@@ -269,14 +269,14 @@ def install_shared_header_assets(markup: str, version: str) -> str:
     markup = install_theme_boot(markup)
     markup = install_rating_first(markup)
     markup = re.sub(r'(/js/seo-page-controls\.js)\?v=\d+', r'\1?v=59', markup)
-    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=225', markup)
+    markup = re.sub(r'(/assets/seo\.css)\?v=\d+', r'\1?v=226', markup)
     markup = re.sub(r'(/assets/region-browse\.css)\?v=\d+', r'\1?v=36', markup)
     # Destination pages: monthly DiveAtlas Rating strip and its copy.
     markup = re.sub(r'(/js/seo-list-card-ratings\.js)\?v=\d+', r'\1?v=2', markup)
     markup = re.sub(r'(/js/destination-overview-i18n\.js)\?v=\d+', r'\1?v=7', markup)
     markup = re.sub(r'(/assets/destination-overview\.css)\?v=\d+', r'\1?v=92', markup)
     markup = re.sub(r'(/js/region-browse\.js)\?v=\d+', r'\1?v=37', markup)
-    markup = re.sub(r'(/js/dive-conditions-chart\.js)\?v=\d+', r'\1?v=67', markup)
+    markup = re.sub(r'(/js/dive-conditions-chart\.js)\?v=\d+', r'\1?v=68', markup)
     markup = re.sub(r'(/js/seo-site-search\.js)\?v=\d+', r'\1?v=56', markup)
     markup = re.sub(r'(/js/seo-search-catalog-loader\.js)\?v=\d+', r'\1?v=5', markup)
     markup = re.sub(r'(/assets/seo-site-search\.css)\?v=\d+', r'\1?v=13', markup)

@@ -293,6 +293,9 @@ body .monthly-conditions-tooltip.monthly-conditions-tooltip-html {
 .fact dd a { text-decoration: none; }
 .fact dd .coordinate-map-button { display: inline-flex; min-height: 30px; align-items: center; gap: 3px; padding: 0; border: 0; border-radius: 0; background: transparent; color: #4285f4; font-family: "Google Sans Flex", "Product Sans", sans-serif; font-size: 14px; font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap; }
 .fact dd .coordinate-map-button:hover { background: transparent; color: #1a73e8; text-decoration: none; }
+/* The light theme's blue (#4285f4) is 3.3-3.6:1 on the page; its darker hover blue passes. Dark is already above 4.5:1. */
+:root:not([data-theme="dark"]) .fact dd .coordinate-map-button, :root:not([data-theme="dark"]) .fact dd .coordinate-map-button:hover { color: var(--primary-hover); }
+:root[data-theme="dark"] .fact dd .coordinate-map-button:hover { color: var(--primary-hover); }
 .fact dd .coordinate-map-button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .coordinate-map-button img { display: block; width: 22px; height: 22px; flex: 0 0 auto; object-fit: contain; }
 .site-intro-detail { max-width: 100%; margin: 10px 0 0; color: var(--text-primary); font-size: 14px; line-height: 1.5; }
@@ -594,6 +597,8 @@ body.seo-site-detail-layout > main, body.seo-site-detail-layout > footer { posit
     width: 100%;
   }
   .site-photo-gallery-map__cta {
+    /* Clear of Google's "Map data / Terms" strip along the bottom edge of the embed. */
+    bottom: max(12%, 22px);
     box-sizing: border-box;
     width: calc(100% - 6px);
     min-width: 0;
@@ -681,6 +686,14 @@ html:has(> body.seo-site-detail-layout)::-webkit-scrollbar-button { display: non
 .seo-site-detail-layout .hero-copy > .breadcrumbs a[aria-current="page"] { color: inherit; font-weight: inherit; }
 .seo-site-detail-layout .hero-copy > .breadcrumbs a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .seo-site-detail-layout .hero-copy > .breadcrumbs > span[aria-hidden="true"] { color: inherit; }
+/* Touch: each link reaches 16px above and 8px below its 17px line, a 41px-high target, without moving anything.
+   The extension sits behind the links' own boxes (z-index -1 inside the isolated row), so where wrapped rows
+   touch, a link's own text always wins over its neighbour's extension. */
+@media (pointer: coarse) {
+  .seo-site-detail-layout .hero-copy > .breadcrumbs { isolation: isolate; }
+  .seo-site-detail-layout .hero-copy > .breadcrumbs a { position: relative; }
+  .seo-site-detail-layout .hero-copy > .breadcrumbs a::after { content: ''; position: absolute; z-index: -1; inset: -16px 0 -8px; }
+}
 
 /* The inspected month: a column tinted with its score color, matching the map popup's selected month. */
 .monthly-conditions-active-column { fill: var(--active-month-tint, var(--text)); fill-opacity: .16; opacity: 0; pointer-events: none; transition: opacity 140ms ease-out; }

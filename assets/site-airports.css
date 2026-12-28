@@ -12,7 +12,17 @@
 .site-airports__route { color: var(--primary); font-size: 13px; text-decoration: none; white-space: nowrap; }
 .site-airports__route:hover { text-decoration: underline; }
 .site-airports__route:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+/* The light theme's blue is 4.2:1 on the page background; its darker hover blue passes. */
+:root:not([data-theme="dark"]) .site-airports__route { color: var(--primary-hover); }
 .site-airports__more { margin-top: 8px; }
+/* Touch: each link is a 40px-high target without moving anything. The rows are 16px apart
+   (8px padding below "Directions", 8px above "More airports"), so the two split that gap:
+   "Directions" reaches 10px past its text each way and "More airports" 6px up, 14px down. */
+@media (pointer: coarse) {
+  .site-airports__route, .site-airports__more > summary { position: relative; }
+  .site-airports__route::after { content: ''; position: absolute; inset: -10px 0; }
+  .site-airports__more > summary::before { content: ''; position: absolute; inset: -6px 0 -14px; }
+}
 .site-airports__note { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
 .site-airports__credit { color: inherit; }
 

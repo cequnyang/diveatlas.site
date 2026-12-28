@@ -12,7 +12,7 @@
   'use strict';
 
   const DATA_URL = '/datasets/airports.json?v=1';
-  const STYLE_URL = '/assets/site-airports.css?v=2';
+  const STYLE_URL = '/assets/site-airports.css?v=3';
   const NEAR_KM = 400;          // list up to MAX_NEAR airports within this distance
   const MAX_NEAR = 3;
   const SHOWN = 2;              // the rest wait under "More airports"
