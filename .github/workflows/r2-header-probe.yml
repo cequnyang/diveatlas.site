@@ -96,7 +96,9 @@ jobs:
           ref: 975443cda38f04668abd6194d39b6d49a83b3a8e
           fetch-depth: 0
       - name: Make the test say what the page was doing when it fails
-        run: python3 .github/probe/patch_spec.py
+        run: |
+          git show origin/claude/r2-request-headers:.github/probe/patch_spec.py > /tmp/patch_spec.py
+          python3 /tmp/patch_spec.py
       - uses: actions/setup-node@v4
         with:
           node-version: 22
