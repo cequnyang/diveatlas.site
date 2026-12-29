@@ -1,6 +1,6 @@
-name: R2 download probe (temporary)
+name: Full build probe (temporary)
 
-# Temporary: reproduces the build's data download on a runner, with the same steps in front of it. Deploys nothing.
+# Temporary: the deployment's build job, step by step on a runner, without the artifact upload and without a deploy.
 on:
   push:
     branches: [claude/r2-download-in-python]
@@ -10,53 +10,74 @@ permissions:
   contents: read
 
 jobs:
-  probe:
+  build:
+    name: Build and parity check
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - uses: actions/setup-python@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Probe script
-        run: |
-          cat > probe.js <<'JS'
-          const { R2_REQUEST_HEADERS } = require('./tools/r2_request_headers.js');
-          const url = `${process.env.BASE}data/dive-experience-outlook/v3/manifest.json`;
-          (async () => {
-            for (let i = 0; i < 3; i += 1) {
-              const response = await fetch(url, { headers: R2_REQUEST_HEADERS });
-              const body = await response.text();
-              console.log(`${process.env.LABEL} #${i + 1}: HTTP ${response.status} ${response.status === 200 ? body.length + ' bytes' : JSON.stringify(body.slice(0, 160)) + ' cf-ray=' + response.headers.get('cf-ray') + ' server=' + response.headers.get('server')}`);
-            }
-          })();
-          JS
-      - name: Node with the headers, before anything else
-        env:
-          BASE: ${{ vars.DATA_ASSET_BASE_URL }}
-          LABEL: before-verify
-        run: node probe.js
-      - name: The deployment's own release check
+
+      # Fail in minutes, with the exact stale files, when a commit changes data
+      # that R2 does not serve yet. Otherwise the browser suite reports it an
+      # hour later as scattered UI timeouts.
+      - name: Check R2 holds this commit's data
+        id: r2_release
         env:
           DATA_ASSET_BASE_URL: ${{ vars.DATA_ASSET_BASE_URL }}
         run: |
-          python tools/verify_r2_data_release.py --asset-base-url "$DATA_ASSET_BASE_URL" --app-origin https://diveatlas.site --startup-assets-only --require-site-details --require-search-catalogs > /dev/null
-      - name: Node with the headers, right after it
-        env:
-          BASE: ${{ vars.DATA_ASSET_BASE_URL }}
-          LABEL: after-verify
-        run: node probe.js
-      - name: Python urllib after it, and curl
-        env:
-          BASE: ${{ vars.DATA_ASSET_BASE_URL }}
+          if [[ -z "$DATA_ASSET_BASE_URL" ]]; then
+            echo "Repository variable DATA_ASSET_BASE_URL is required." >&2
+            exit 1
+          fi
+          python tools/check_r2_release_matches_source.py --asset-base-url "$DATA_ASSET_BASE_URL"
+
+      - name: Install locked test dependencies
         run: |
-          python - <<'PY'
-          import os, urllib.request
-          request = urllib.request.Request(os.environ['BASE'] + 'data/dive-experience-outlook/v3/manifest.json', headers={'Origin': 'https://diveatlas.site', 'User-Agent': 'DiveAtlas-release-check/1'})
-          print('python urllib:', urllib.request.urlopen(request).status)
-          PY
-          curl -s -o /dev/null -w "curl with the headers: HTTP %{http_code}\n" -H "Origin: https://diveatlas.site" -A "DiveAtlas-release-check/1" "${BASE}data/dive-experience-outlook/v3/manifest.json"
+          npm ci
+          python -m pip install -r tools/image_discovery/requirements.txt
+          # maintenance/distinct_photo_allocation.py (and its test) needs SciPy;
+          # same pin as tools/fish_ecological_requirements.txt.
+          python -m pip install scipy==1.15.2
+
+      - name: Validate and assemble static site
+        env:
+          APP_VERSION: 0.0.1
+          DATA_ASSET_BASE_URL: ${{ vars.DATA_ASSET_BASE_URL }}
+        run: |
+          if [[ -z "$DATA_ASSET_BASE_URL" ]]; then
+            echo "Repository variable DATA_ASSET_BASE_URL is required for deployment." >&2
+            exit 1
+          fi
+          python tools/verify_r2_data_release.py \
+            --asset-base-url "$DATA_ASSET_BASE_URL" \
+            --app-origin https://diveatlas.site \
+            --startup-assets-only --require-site-details --require-search-catalogs
+          npm run build
+
+      # The scores the pages show without the outlook grid must be the ones the browser works out from it.
+      # The built pages are opened twice, as deployed and with the precomputed scores switched off, and
+      # must show the same score; any difference stops the deployment.
+      - name: Check precomputed scores against the grid
+        run: |
+          npx playwright install chromium
+          # The files the build downloaded for the scores (tools/precomputed_scores.py): no request to the data host here.
+          node tools/check_precomputed_score_parity.js --site=_site --data-dir=.cache/outlook-data
+
+      - name: Time spent and size of the artifact
+        run: |
+          du -sh _site
+          ls .cache/outlook-data/dive-experience-outlook/v3 | wc -l
