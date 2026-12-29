@@ -749,7 +749,10 @@
   }
 
   // The shard script of the scores computed at build time; tools/build_site_monthly_ratings.js keeps its hash.
-  const MONTHS_SCRIPT = '/js/site-months.js?v=1e9a951356609383';
+  const MONTHS_SCRIPT = '/js/site-months.js?v=ee205479a3fbc7f1';
+  // What the precomputed scores must have been computed by: a version of the sampling code, land mask and
+  // decision rule (tools/scoring_inputs_version.js). The build and tools/build_site_monthly_ratings.js write it.
+  const INPUTS_VERSION = '986d89fc93a834e6';
   const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   function loadSiteMonths() {
@@ -757,7 +760,9 @@
     return new Promise(resolve => {
       const script = document.createElement('script');
       script.src = MONTHS_SCRIPT;
-      script.onload = script.onerror = () => resolve();
+      // The scores cannot be had: the rating comes from the grid, after the same limit as its own files.
+      const timer = window.setTimeout(resolve, answerLimitMs);
+      script.onload = script.onerror = () => { window.clearTimeout(timer); resolve(); };
       document.head.append(script);
     });
   }
@@ -799,7 +804,7 @@
     const record = await precomputedRecord().catch(() => null);
     if (!record) return null;
     const manifest = await readManifest();
-    const decision = window.DiveAtlasPrecomputedScore.decide(record, manifest, location, currentMonth);
+    const decision = window.DiveAtlasPrecomputedScore.decide(record, manifest, location, currentMonth, INPUTS_VERSION);
     if (decision) precomputedYear = record.scores;
     return decision;
   }

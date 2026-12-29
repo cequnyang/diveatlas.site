@@ -23,7 +23,8 @@ if __package__:
     from .destination_species import DestinationSpecies
     from .site_header_assets import install_shared_header_assets
     from .photo_asset_urls import migrated_photo_paths, rollback_photo_files, write_browser_url_map, browser_url_map_files
-    from .precomputed_scores import PrecomputedScores
+    from .precomputed_scores import PrecomputedScores, inputs_version
+    from .script_versions import ScriptVersions
 else:
     from seo_build_extras import StaticSiteIndex, install_analytics, install_social_meta, write_sitemaps
     from detail_page_extras import MonthlyRatings, NearbyFallback, SiteSpecies, order_facts, refresh_facts_and_intro
@@ -32,7 +33,8 @@ else:
     from destination_species import DestinationSpecies
     from site_header_assets import install_shared_header_assets
     from photo_asset_urls import migrated_photo_paths, rollback_photo_files, write_browser_url_map, browser_url_map_files
-    from precomputed_scores import PrecomputedScores
+    from precomputed_scores import PrecomputedScores, inputs_version
+    from script_versions import ScriptVersions
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -557,7 +559,12 @@ def main() -> None:
         fresh_scores = PrecomputedScores.compute(ROOT / ".cache" / "precomputed-scores", data_asset_base_url)
         print(f"Scores recomputed from {data_asset_base_url}: {fresh_scores.summary} "
               f"in {time.perf_counter() - scores_started:.1f}s")
-    monthly_ratings = MonthlyRatings(ROOT, fresh_scores.scores_file if fresh_scores else None)
+    # What the scores were computed by, and the shards' hash: the rating scripts carry both, and every
+    # reference to them is versioned by the text that is deployed (tools/script_versions.py).
+    scoring_inputs = fresh_scores.inputs_version if fresh_scores else inputs_version(ROOT)
+    script_versions = ScriptVersions(ROOT, shard_version=fresh_scores.summary["shardVersion"] if fresh_scores else None,
+                                     inputs_version=scoring_inputs)
+    monthly_ratings = MonthlyRatings(ROOT, fresh_scores.scores_file if fresh_scores else None, inputs_version=scoring_inputs if fresh_scores else None)
     nearby_fallback = NearbyFallback(ROOT)
     site_species = SiteSpecies(ROOT)
     page_languages = PageLanguages(ROOT)
@@ -570,6 +577,7 @@ def main() -> None:
         if relative.suffix == ".html":
             markup = install_shared_header_assets(destination.read_text(encoding="utf-8"), app_version)
             markup = install_analytics(install_social_meta(markup))
+            markup = script_versions.rewrite(markup)
             # Cards written before a site had its own photo get it here too.
             markup = card_photos.install(markup)
             if relative.parts[0] == "dive-sites":
@@ -583,6 +591,7 @@ def main() -> None:
         total_bytes += destination.stat().st_size
     if fresh_scores:
         fresh_scores.install(output)
+    script_versions.install(output)
     # The share-preview Worker reads these shards to land detail shares on indexed pages.
     share_index_count = static_site_index.write(output)
     # The site-i18n Worker reads these to serve /<lang>/dive-sites/<slug>/ (tools/page_languages.py).

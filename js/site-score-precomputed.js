@@ -4,6 +4,9 @@
 // A precomputed score is shown only when everything that could make it differ from the grid's own
 // answer is known to agree with the data the page will use:
 //   - the outlook data version and the scoring version it was computed from are those of the manifest,
+//   - it was computed by the code this page runs: the stamp the build puts on the scores (a version made
+//     from the sampling code, the land mask and this rule, tools/scoring_inputs_version.js) is the one
+//     the page script carries, so scores from before a change to any of them are never shown,
 //   - the score bands are the manifest's,
 //   - it was computed for these very coordinates (the page's record may be newer than the build),
 //   - it holds twelve months.
@@ -30,7 +33,7 @@
   // The twelve scores a built page carries on its rating card, as a record; null when it has none.
   function fromAttributes(dataset, location) {
     const months = dataset?.ratingMonths;
-    if (typeof months !== 'string' || !dataset.ratingDataVersion || !dataset.ratingScoringVersion) return null;
+    if (typeof months !== 'string' || !dataset.ratingDataVersion || !dataset.ratingScoringVersion || !dataset.ratingInputsVersion) return null;
     const parts = months.split(',');
     if (parts.length !== 12 || parts.some(part => part !== '' && !/^\d{1,3}$/.test(part))) return null;
     const bands = String(dataset.ratingThresholds || '').split(',').map(Number);
@@ -38,6 +41,7 @@
     return {
       outlookDataVersion: dataset.ratingDataVersion,
       scoringVersion: dataset.ratingScoringVersion,
+      inputsVersion: dataset.ratingInputsVersion,
       thresholds: { excellent: bands[0], good: bands[1], fair: bands[2] },
       scores: parts.map(part => part === '' ? null : Number(part)),
       // The build wrote these months only for the coordinates the page carries.
@@ -46,8 +50,9 @@
   }
 
   // { state: 'ready', score, label } | { state: 'unavailable' } | null (work it out from the grid).
-  function decide(record, manifest, location, month) {
+  function decide(record, manifest, location, month, inputsVersion) {
     if (!record || !manifest || !Number.isInteger(month) || month < 1 || month > 12) return null;
+    if (typeof inputsVersion !== 'string' || !inputsVersion || record.inputsVersion !== inputsVersion) return null;
     if (!record.outlookDataVersion || record.outlookDataVersion !== manifest.dataVersion) return null;
     if (!record.scoringVersion || record.scoringVersion !== manifest.scoringVersion) return null;
     const bands = manifest.scoring?.overallThresholds;

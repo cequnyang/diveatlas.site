@@ -21,6 +21,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const build = require('./build_site_monthly_ratings.js');
+const { scoringInputsVersion } = require('./scoring_inputs_version.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const LAND_MASK = path.join(ROOT, 'datasets', 'dive-experience-land-mask-v1.bin.gz');
@@ -98,8 +99,9 @@ async function main() {
     scores[siteId] = [lat, lng, ...samples.get(`${lat},${lng}`)];
   }
   fs.writeFileSync(path.join(out, 'scores.json'), JSON.stringify({ schema: 'site-scores-v1', outlookDataVersion: manifest.dataVersion,
-    scoringVersion: manifest.scoringVersion, thresholds: manifest.scoring.overallThresholds, sites: scores }));
+    scoringVersion: manifest.scoringVersion, inputsVersion: scoringInputsVersion(ROOT), thresholds: manifest.scoring.overallThresholds, sites: scores }));
   const summary = { outlookDataVersion: manifest.dataVersion, scoringVersion: manifest.scoringVersion,
+    inputsVersion: scoringInputsVersion(ROOT),
     shardVersion: build.dataVersion(files), sites: sites.size, published: published.length,
     rated: Object.keys(payload.sites).length, scoredElsewhere: Object.keys(extras.sites).length, noScore: extras.none.length,
     checksummedFiles: checked.size, seconds: Math.round((Date.now() - started) / 100) / 10 };

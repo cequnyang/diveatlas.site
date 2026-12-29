@@ -18,20 +18,28 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SHARDS = Path("datasets/site-months")
-# Each holds the content hash of the shards (tools/build_site_monthly_ratings.js keeps the repository's copies).
-VERSIONED_FILES = (
-    (Path("js/site-months.js"), re.compile(r"const DATA_VERSION = '\?v=[0-9a-f]{16}';"), "const DATA_VERSION = '?v={}';"),
-    (Path("js/site-season.js"), re.compile(r"const MONTHS_SCRIPT = '/js/site-months\.js\?v=[0-9a-f]{16}';"),
-     "const MONTHS_SCRIPT = '/js/site-months.js?v={}';"),
-    (Path("js/dive-site-rating-card.js"), re.compile(r"const MONTHS_SCRIPT = '/js/site-months\.js\?v=[0-9a-f]{16}';"),
-     "const MONTHS_SCRIPT = '/js/site-months.js?v={}';"),
-)
+# The shards' content hash is written into the loader that names them.
+LOADER = Path("js/site-months.js")
+LOADER_LINE = re.compile(r"const DATA_VERSION = '\?v=[0-9a-f]{16}';")
+
+
+def inputs_version(root: Path = ROOT) -> str:
+    """What the committed scoring code and land mask hash to (tools/scoring_inputs_version.js)."""
+    result = subprocess.run(["node", str(root / "tools" / "scoring_inputs_version.js")], cwd=root,
+                            capture_output=True, text=True, encoding="utf-8")
+    if result.returncode != 0:
+        raise SystemExit(f"The scoring inputs version could not be computed:\n{result.stderr}")
+    return result.stdout.strip()
 
 
 class PrecomputedScores:
     def __init__(self, work: Path, summary: dict) -> None:
         self.work = work
         self.summary = summary
+
+    @property
+    def inputs_version(self) -> str:
+        return self.summary["inputsVersion"]
 
     @property
     def scores_file(self) -> Path:
@@ -66,9 +74,8 @@ class PrecomputedScores:
         version = self.summary["shardVersion"]
         if not re.fullmatch(r"[0-9a-f]{16}", version):
             raise SystemExit(f"Unexpected score shard version: {version}")
-        for relative, pattern, template in VERSIONED_FILES:
-            path = output / relative
-            text = path.read_text(encoding="utf-8")
-            if len(pattern.findall(text)) != 1:
-                raise SystemExit(f"Expected one shard version line in {relative.as_posix()}")
-            path.write_text(pattern.sub(lambda _: template.format(version), text), encoding="utf-8")
+        loader = output / LOADER
+        text = loader.read_text(encoding="utf-8")
+        if len(LOADER_LINE.findall(text)) != 1:
+            raise SystemExit(f"Expected one shard version line in {LOADER.as_posix()}")
+        loader.write_text(LOADER_LINE.sub(lambda _: f"const DATA_VERSION = '?v={version}';", text), encoding="utf-8")

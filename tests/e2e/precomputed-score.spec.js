@@ -126,3 +126,108 @@ test('with the precomputed scores switched off the grid gives the score', async 
   await expect(score(page)).toContainText(`${GRID_SCORE}/100`);
   expect(await source(page)).toBe('grid');
 });
+
+// Scores computed by other sampling code or land mask than the page's script was written for are never shown.
+test('shards stamped by other scoring code than the card script (an old shard with a new script) use the grid', async ({ page }) => {
+  await page.route('**/datasets/site-months/*.json*', async route => {
+    const shardFile = await (await route.fetch()).json();
+    await route.fulfill({ json: { ...shardFile, inputsVersion: 'aaaaaaaaaaaaaaaa' } });
+  });
+  await open(page, rated);
+  await expect(score(page)).toContainText(`${GRID_SCORE}/100`);
+  expect(await source(page)).toBe('grid');
+});
+
+test('a card script stamped for other scoring code than the shards (a new shard with an old script) uses the grid', async ({ page }) => {
+  await page.route('**/js/dive-site-rating-card.js*', async route => {
+    const script = await (await route.fetch()).text();
+    expect(script).toMatch(/const INPUTS_VERSION = '[0-9a-f]{16}';/);
+    await route.fulfill({ contentType: 'text/javascript', body: script.replace(/const INPUTS_VERSION = '[0-9a-f]{16}';/, "const INPUTS_VERSION = 'bbbbbbbbbbbbbbbb';") });
+  });
+  await open(page, rated);
+  await expect(score(page)).toContainText(`${GRID_SCORE}/100`);
+  expect(await source(page)).toBe('grid');
+});
+
+test('shards without a stamp use the grid', async ({ page }) => {
+  await page.route('**/datasets/site-months/*.json*', async route => {
+    const { inputsVersion, ...unstamped } = await (await route.fetch()).json();
+    await route.fulfill({ json: unstamped });
+  });
+  await open(page, rated);
+  await expect(score(page)).toContainText(`${GRID_SCORE}/100`);
+  expect(await source(page)).toBe('grid');
+});
+
+// A shard that never arrives is given up on after the grid path's own limit (45 s for a first answer).
+test('a shard that never answers falls back to the grid after the answer limit', async ({ page }) => {
+  await page.route('**/datasets/site-months/*.json*', () => new Promise(() => {}));
+  const asked = page.waitForRequest('**/datasets/site-months/*.json*');
+  await open(page, rated);
+  await asked;
+  await page.clock.fastForward(30000);
+  await expect(score(page)).toHaveText('Loading rating…');
+  await page.clock.fastForward(16000);
+  await expect(score(page)).toContainText(`${GRID_SCORE}/100`);
+  expect(await source(page)).toBe('grid');
+});
+
+test('a shard that starts and then stalls falls back to the grid after the stall limit', async ({ page }) => {
+  await page.route('**/datasets/site-months/*.json*', async route => {
+    // Headers now, the body never.
+    await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'content-length': '100000' }, body: '{"sch' });
+  });
+  const asked = page.waitForRequest('**/datasets/site-months/*.json*');
+  await open(page, rated);
+  await asked;
+  await page.clock.fastForward(20000);
+  await expect(score(page)).toContainText(`${GRID_SCORE}/100`, { timeout: 15000 });
+  expect(await source(page)).toBe('grid');
+});
+
+// A committed page, as the build rewrites it (the same step the rating-load tests use).
+const builtPage = slug => require('node:child_process').execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['-c',
+  'import sys; from tools.site_header_assets import install_shared_header_assets as build; '
+  + 'sys.stdout.buffer.write(build(open(sys.argv[1], encoding="utf-8").read(), "0.0.1").encode("utf-8"))',
+  `dive-sites/${slug}/index.html`], { maxBuffer: 8 * 1024 * 1024 }).toString('utf8');
+
+test('a months script that never loads falls back to the grid after the answer limit', async ({ page }) => {
+  // The shared page's season section asks for the same script and holds the page's load event while it
+  // hangs, so this is checked on a built page, whose card is the only one asking.
+  const slug = 'ss-thistlegorm-wreck';
+  await page.clock.install({ time: new Date(2026, 6, 15, 12) });
+  await page.addInitScript(state => { window.__grid = state; }, { stores: 0, samples: 0, scoreWhenCreated: null });
+  await page.route('https://**', route => route.abort());
+  await mockR2Images(page);
+  await page.route(`**/dive-sites/${slug}/`, route => route.fulfill({ contentType: 'text/html; charset=utf-8', body: builtPage(slug) }));
+  await page.route('**/data/dive-experience-outlook/**/manifest.json', route => route.fulfill({ json: {
+    dataVersion: rated.file.outlookDataVersion, scoringVersion: rated.file.scoringVersion, scoring: { overallThresholds: rated.file.thresholds } } }));
+  await page.route('**/js/dive-experience-outlook-map.js*', route => route.fulfill({ contentType: 'text/javascript', body: gridModule }));
+  await page.route('**/datasets/dive-experience-land-mask-v1.bin.gz', route => route.fulfill({ body: 'mask' }));
+  await page.route('**/js/site-months.js*', () => new Promise(() => {}));
+  let asked = false;
+  page.on('request', request => { if (request.url().includes('/js/site-months.js')) asked = true; });
+  await page.goto(`/dive-sites/${slug}/`, { waitUntil: 'domcontentloaded' });
+  await expect.poll(() => asked).toBe(true);
+  await page.clock.fastForward(30000);
+  await expect(score(page)).toHaveText('Loading rating…');
+  await page.clock.fastForward(16000);
+  await expect(score(page)).toContainText(`${GRID_SCORE}/100`);
+  expect(await source(page)).toBe('grid');
+});
+
+// js/site-season.js used to add a script tag each time the page changed while the months script was
+// still on its way, which changed the page again, and so on without end: the page stopped responding.
+test('a slow months script does not freeze the shared page', async ({ page }) => {
+  let requests = 0;
+  await page.route('**/js/site-months.js*', async route => {
+    requests++;
+    await new Promise(resolve => setTimeout(resolve, 3000));
+    await route.continue();
+  });
+  await open(page, rated);
+  await expect(score(page)).toContainText('/100', { timeout: 20000 });
+  // The season section asks once and the rating card once.
+  expect(requests).toBeLessThanOrEqual(2);
+  expect(await page.evaluate(() => document.querySelectorAll('script[src*="site-months.js"]').length)).toBeLessThanOrEqual(2);
+});

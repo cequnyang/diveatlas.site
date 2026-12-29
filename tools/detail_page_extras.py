@@ -180,12 +180,18 @@ class MonthlyRatings:
     ratings (datasets/dive-site-monthly-ratings.json.gz) are used.
     """
 
-    def __init__(self, root: Path = ROOT, scores: Path | None = None) -> None:
+    def __init__(self, root: Path = ROOT, scores: Path | None = None, inputs_version: str | None = None) -> None:
         path = scores or root / MONTHLY_RATINGS
         self.sites: dict[str, list] = {}
         self.thresholds: dict[str, int] = {}
         self.data_version = ""
         self.scoring_version = ""
+        # What the scores were computed by: from this build's own run, else from the committed shards that carry them.
+        self.inputs_version = inputs_version or ""
+        if inputs_version is None:
+            committed = root / "datasets" / "site-months" / "00.json"
+            if committed.is_file():
+                self.inputs_version = str(json.loads(committed.read_text(encoding="utf-8")).get("inputsVersion", ""))
         if path.is_file():
             raw = path.read_bytes()
             payload = json.loads((raw if scores else gzip.decompress(raw)).decode("utf-8"))
@@ -203,13 +209,15 @@ class MonthlyRatings:
         js/site-score-precomputed.js shows the current month's score from these once the data version
         matches the outlook manifest's; the build writes them only for the coordinates the card carries.
         """
-        if not (self.data_version and self.scoring_version and self.thresholds) or " data-rating-months=" in markup:
+        if not (self.data_version and self.scoring_version and self.inputs_version and self.thresholds) \
+                or " data-rating-months=" in markup:
             return markup
         scores = ",".join("" if value is None else str(int(value)) for value in entry[2:14])
         bands = ",".join(str(self.thresholds[key]) for key in ("excellent", "good", "fair"))
         return RATING_COORDS_RE.sub(lambda match: (
             f'{match[0]} data-rating-months="{scores}" data-rating-data-version="{_text(self.data_version)}"'
-            f' data-rating-scoring-version="{_text(self.scoring_version)}" data-rating-thresholds="{bands}"'), markup, count=1)
+            f' data-rating-scoring-version="{_text(self.scoring_version)}" data-rating-inputs-version="{_text(self.inputs_version)}"'
+            f' data-rating-thresholds="{bands}"'), markup, count=1)
 
     def install(self, markup: str) -> str:
         if not self.sites or SEASON_MARKER in markup:

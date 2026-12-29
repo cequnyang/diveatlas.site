@@ -37,6 +37,7 @@ const SHARD_SCHEMA = 'site-months-v1';
 const KEY_LENGTH = 13;
 const LOADER = path.join(ROOT, 'js', 'site-months.js');
 const outlook = require(path.join(ROOT, 'js', 'dive-experience-outlook-map.js'));
+const { scoringInputsVersion } = require('./scoring_inputs_version.js');
 
 function candidatesFile() {
   const directory = path.join(ROOT, 'dive-sites');
@@ -163,7 +164,7 @@ function shardFiles(payload, extras) {
   const sorted = object => Object.fromEntries(Object.keys(object).sort().map(key => [key, object[key]]));
   return Object.fromEntries([...shards].map(([name, { sites, none, coordinates }]) => [`${name}.json`, JSON.stringify({
     schema: SHARD_SCHEMA, outlookDataVersion: payload.outlookDataVersion, scoringVersion: payload.scoringVersion,
-    conditionsVersions: payload.conditionsVersions, thresholds: payload.thresholds, scales: payload.conditionsScales,
+    inputsVersion: scoringInputsVersion(ROOT), conditionsVersions: payload.conditionsVersions, thresholds: payload.thresholds, scales: payload.conditionsScales,
     sites: sorted(sites), none: none.sort(), coordinates: sorted(coordinates)
   }) + '\n']));
 }
@@ -174,6 +175,7 @@ const packed = (scores, codes) => [scores, codes.slice(0, 12), codes.slice(12, 2
 const SEASON_SCRIPT = path.join(ROOT, 'js', 'site-season.js');
 const CARD_SCRIPT = path.join(ROOT, 'js', 'dive-site-rating-card.js');
 const SEASON_LINE = /const MONTHS_SCRIPT = '\/js\/site-months\.js\?v=[0-9a-f]{16}';/;
+const INPUTS_LINE = /const INPUTS_VERSION = '[0-9a-f]{16}';/;
 const VERSION_LINE = /const DATA_VERSION = '\?v=[0-9a-f]{16}';/;
 function dataVersion(files) {
   const hash = crypto.createHash('sha256');
@@ -197,7 +199,9 @@ function writeShards(payload, extras) {
   // The rating card loads the same shards for the score it shows without the outlook grid.
   const card = fs.readFileSync(CARD_SCRIPT, 'utf8');
   if (!SEASON_LINE.test(card)) throw new Error('js/dive-site-rating-card.js has no MONTHS_SCRIPT line.');
-  fs.writeFileSync(CARD_SCRIPT, card.replace(SEASON_LINE, `const MONTHS_SCRIPT = '/js/site-months.js?v=${version}';`));
+  if (!INPUTS_LINE.test(card)) throw new Error('js/dive-site-rating-card.js has no INPUTS_VERSION line.');
+  fs.writeFileSync(CARD_SCRIPT, card.replace(SEASON_LINE, `const MONTHS_SCRIPT = '/js/site-months.js?v=${version}';`)
+    .replace(INPUTS_LINE, `const INPUTS_VERSION = '${scoringInputsVersion(ROOT)}';`));
   const sizes = Object.values(files).map(content => zlib.gzipSync(content, { level: 9 }).length);
   return { shards: sizes.length, gzipAverage: Math.round(sizes.reduce((sum, size) => sum + size, 0) / sizes.length),
     gzipLargest: Math.max(...sizes) };
@@ -335,7 +339,7 @@ async function main() {
     ...writeShards(payload, extras) }));
 }
 
-module.exports = { SEASON_LINE, VERSION_LINE, rescored, outlookSites, sampleScores, packed, shardFiles, dataVersion, readRatings, readExtras, catalogSites, siteKey, SHARDS };
+module.exports = { INPUTS_LINE, SEASON_LINE, VERSION_LINE, rescored, outlookSites, sampleScores, packed, shardFiles, dataVersion, readRatings, readExtras, catalogSites, siteKey, SHARDS };
 if (require.main === module) {
   main().catch(error => {
     console.error(error);
