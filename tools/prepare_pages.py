@@ -24,6 +24,7 @@ if __package__:
     from .site_header_assets import install_shared_header_assets
     from .photo_asset_urls import migrated_photo_paths, rollback_photo_files, write_browser_url_map, browser_url_map_files
     from .precomputed_scores import PrecomputedScores, inputs_version
+    from .destination_scores import write as write_destination_scores
     from .script_versions import ScriptVersions
 else:
     from seo_build_extras import StaticSiteIndex, install_analytics, install_social_meta, write_sitemaps
@@ -34,6 +35,7 @@ else:
     from site_header_assets import install_shared_header_assets
     from photo_asset_urls import migrated_photo_paths, rollback_photo_files, write_browser_url_map, browser_url_map_files
     from precomputed_scores import PrecomputedScores, inputs_version
+    from destination_scores import write as write_destination_scores
     from script_versions import ScriptVersions
 
 
@@ -559,6 +561,12 @@ def main() -> None:
         fresh_scores = PrecomputedScores.compute(ROOT / ".cache" / "precomputed-scores", data_asset_base_url)
         print(f"Scores recomputed from {data_asset_base_url}: {fresh_scores.summary} "
               f"in {time.perf_counter() - scores_started:.1f}s")
+    # The destination values derived from those scores, packaged instead of the committed ones.
+    fresh_files = write_destination_scores(
+        fresh_scores.scores_file, ROOT / ".cache" / "destination-scores") if fresh_scores else {}
+    unpackaged = sorted(path.as_posix() for path in set(fresh_files) - set(paths))
+    if unpackaged:
+        raise SystemExit("Recomputed destination files are not part of the site: " + ", ".join(unpackaged))
     # What the scores were computed by, and the shards' hash: the rating scripts carry both, and every
     # reference to them is versioned by the text that is deployed (tools/script_versions.py).
     scoring_inputs = fresh_scores.inputs_version if fresh_scores else inputs_version(ROOT)
@@ -573,7 +581,7 @@ def main() -> None:
     for relative in paths:
         destination = output / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(ROOT / relative, destination)
+        shutil.copy2(fresh_files.get(relative, ROOT / relative), destination)
         if relative.suffix == ".html":
             markup = install_shared_header_assets(destination.read_text(encoding="utf-8"), app_version)
             markup = install_analytics(install_social_meta(markup))
