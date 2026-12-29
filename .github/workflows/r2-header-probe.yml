@@ -95,10 +95,8 @@ jobs:
         with:
           ref: 975443cda38f04668abd6194d39b6d49a83b3a8e
           fetch-depth: 0
-      - name: Make the test say what the page was doing when it fails
-        run: |
-          git show origin/claude/r2-request-headers:.github/probe/patch_spec.py > /tmp/patch_spec.py
-          python3 /tmp/patch_spec.py
+      - name: Use this branch's version of the test
+        run: git checkout origin/claude/r2-request-headers -- tests/e2e/destination-labels.spec.js
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -122,4 +120,4 @@ jobs:
         env:
           DIVEATLAS_TEST_FORCE_R2_STARTUP_ASSETS: '1'
         run: |
-          npx playwright test tests/e2e/destination-labels.spec.js -g "fits the sheet at (390px in de|320px in zh|390px in zh|320px in de)" --project=mobile-touch-chromium --workers=1 --retries=0 --repeat-each=8 --reporter=line 2>&1 | tail -40
+          npx playwright test tests/e2e/destination-labels.spec.js -g "fits the sheet at (390px in de|320px in zh|390px in zh|320px in de)" --project=mobile-touch-chromium --workers=1 --retries=0 --repeat-each=12 --reporter=line 2>&1 | tail -40

@@ -601,16 +601,21 @@ for (const language of ['en', 'de', 'zh', 'ru']) {
       await page.setViewportSize({ width, height:760 });
       await page.addInitScript(value => localStorage.setItem('global-coral-map-lang', value), language);
       const { rows } = await openList(page, true);
+      // The popup's content is drawn again when its data arrives (rows keep their room meanwhile), which
+      // replaces the element being measured: measure where the content stands, and look again (null)
+      // when it was replaced under the measurement. What is measured, and the widths allowed, are as before.
       const clipped = () => card(page).locator('.destination-popup').evaluate(element => {
-        const sheet = element.closest('.leaflet-popup-content').getBoundingClientRect();
+        const content = element.closest('.leaflet-popup-content');
+        if (!content) return null;
+        const sheet = content.getBoundingClientRect();
         return [...element.querySelectorAll('.bio-popup-title, .destination-popup-row[data-destination-key] .destination-popup-row__meta, .destination-popup-back, .dive-popup-location, .dive-popup-more')]
           .filter(part => part.getBoundingClientRect().right > sheet.right + 1 || part.scrollWidth > part.clientWidth + 1 && part.clientWidth)
           .map(part => part.className);
       });
-      expect(await clipped()).toEqual([]);
+      await expect.poll(clipped, { intervals:[100, 250, 500] }).toEqual([]);
       await rows.first().locator('a').tap();
       await expect(card(page).locator('.destination-popup-back')).toBeVisible();
-      expect(await clipped()).toEqual([]);
+      await expect.poll(clipped, { intervals:[100, 250, 500] }).toEqual([]);
     });
   }
 }
