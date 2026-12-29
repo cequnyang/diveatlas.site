@@ -749,10 +749,10 @@
   }
 
   // The shard script of the scores computed at build time; tools/build_site_monthly_ratings.js keeps its hash.
-  const MONTHS_SCRIPT = '/js/site-months.js?v=ee205479a3fbc7f1';
+  const MONTHS_SCRIPT = '/js/site-months.js?v=db179d36457e0de3';
   // What the precomputed scores must have been computed by: a version of the sampling code, land mask and
   // decision rule (tools/scoring_inputs_version.js). The build and tools/build_site_monthly_ratings.js write it.
-  const INPUTS_VERSION = '986d89fc93a834e6';
+  const INPUTS_VERSION = 'd25056b5732f4039';
   const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   function loadSiteMonths() {

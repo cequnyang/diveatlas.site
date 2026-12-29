@@ -25,6 +25,7 @@ const http = require('node:http');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
+const { R2_REQUEST_HEADERS } = require('./r2_request_headers.js');
 const argument = (name, fallback) => process.argv.find(value => value.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.gz': 'application/gzip' };
@@ -142,7 +143,8 @@ async function routeData(context, { dataUrl, dataDir }) {
         const file = path.join(dataDir, 'dive-experience-outlook', 'v3', match[1]);
         return fs.existsSync(file) ? route.fulfill({ body: fs.readFileSync(file) }) : route.fulfill({ status: 404 });
       }
-      return route.fulfill({ response: await route.fetch() });
+      // Fetched from here, with the headers the data host accepts from a runner, not by the page.
+      return route.fulfill({ response: await route.fetch({ headers: { ...route.request().headers(), ...R2_REQUEST_HEADERS } }) });
     }
     // The page's own files, and nothing else: no map tiles, photos or analytics.
     return url.startsWith('http://127.0.0.1') ? route.continue() : route.abort();
