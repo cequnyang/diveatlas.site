@@ -37,6 +37,7 @@ const SHARD_SCHEMA = 'site-months-v1';
 const KEY_LENGTH = 13;
 const LOADER = path.join(ROOT, 'js', 'site-months.js');
 const outlook = require(path.join(ROOT, 'js', 'dive-experience-outlook-map.js'));
+const { scoringInputsVersion } = require('./scoring_inputs_version.js');
 
 function candidatesFile() {
   const directory = path.join(ROOT, 'dive-sites');
@@ -141,7 +142,7 @@ function readExtras(payload) {
 // and the starts of the ids of catalog sites that have no score in any month.
 // extras holds the sites without a static page, keyed and stored the same way.
 function shardFiles(payload, extras) {
-  const shards = new Map(Array.from({ length: 256 }, (_, index) => [index.toString(16).padStart(2, '0'), { sites: {}, none: [] }]));
+  const shards = new Map(Array.from({ length: 256 }, (_, index) => [index.toString(16).padStart(2, '0'), { sites: {}, none: [], coordinates: {} }]));
   const add = (key, values) => {
     const { sites } = shards.get(key.slice(0, 2));
     if (sites[key]) throw new Error(`Two sites start with ${key}; raise KEY_LENGTH here and in js/site-months.js.`);
@@ -152,10 +153,19 @@ function shardFiles(payload, extras) {
   }
   for (const [key, values] of Object.entries(extras.sites)) add(key, values);
   for (const key of extras.none) shards.get(key.slice(0, 2)).none.push(key);
+  // Where each site was sampled, in millionths of a degree: a page whose own record puts the site
+  // anywhere else does not use these scores (js/site-months.js, js/dive-site-rating-card.js).
+  const places = outlookSites().sites;
+  for (const [siteId, [lat, lng]] of places) {
+    const key = siteKey(siteId);
+    const shard = shards.get(key.slice(0, 2));
+    if (shard.sites[key] || shard.none.includes(key)) shard.coordinates[key] = [Math.round(lat * 1e6), Math.round(lng * 1e6)];
+  }
   const sorted = object => Object.fromEntries(Object.keys(object).sort().map(key => [key, object[key]]));
-  return Object.fromEntries([...shards].map(([name, { sites, none }]) => [`${name}.json`, JSON.stringify({
-    schema: SHARD_SCHEMA, outlookDataVersion: payload.outlookDataVersion, conditionsVersions: payload.conditionsVersions,
-    thresholds: payload.thresholds, scales: payload.conditionsScales, sites: sorted(sites), none: none.sort()
+  return Object.fromEntries([...shards].map(([name, { sites, none, coordinates }]) => [`${name}.json`, JSON.stringify({
+    schema: SHARD_SCHEMA, outlookDataVersion: payload.outlookDataVersion, scoringVersion: payload.scoringVersion,
+    inputsVersion: scoringInputsVersion(ROOT), conditionsVersions: payload.conditionsVersions, thresholds: payload.thresholds, scales: payload.conditionsScales,
+    sites: sorted(sites), none: none.sort(), coordinates: sorted(coordinates)
   }) + '\n']));
 }
 
@@ -163,7 +173,9 @@ const packed = (scores, codes) => [scores, codes.slice(0, 12), codes.slice(12, 2
 
 // The content hash the browser puts on the shards' URLs, kept in js/site-months.js.
 const SEASON_SCRIPT = path.join(ROOT, 'js', 'site-season.js');
+const CARD_SCRIPT = path.join(ROOT, 'js', 'dive-site-rating-card.js');
 const SEASON_LINE = /const MONTHS_SCRIPT = '\/js\/site-months\.js\?v=[0-9a-f]{16}';/;
+const INPUTS_LINE = /const INPUTS_VERSION = '[0-9a-f]{16}';/;
 const VERSION_LINE = /const DATA_VERSION = '\?v=[0-9a-f]{16}';/;
 function dataVersion(files) {
   const hash = crypto.createHash('sha256');
@@ -184,6 +196,12 @@ function writeShards(payload, extras) {
   const season = fs.readFileSync(SEASON_SCRIPT, 'utf8');
   if (!SEASON_LINE.test(season)) throw new Error('js/site-season.js has no MONTHS_SCRIPT line.');
   fs.writeFileSync(SEASON_SCRIPT, season.replace(SEASON_LINE, `const MONTHS_SCRIPT = '/js/site-months.js?v=${version}';`));
+  // The rating card loads the same shards for the score it shows without the outlook grid.
+  const card = fs.readFileSync(CARD_SCRIPT, 'utf8');
+  if (!SEASON_LINE.test(card)) throw new Error('js/dive-site-rating-card.js has no MONTHS_SCRIPT line.');
+  if (!INPUTS_LINE.test(card)) throw new Error('js/dive-site-rating-card.js has no INPUTS_VERSION line.');
+  fs.writeFileSync(CARD_SCRIPT, card.replace(SEASON_LINE, `const MONTHS_SCRIPT = '/js/site-months.js?v=${version}';`)
+    .replace(INPUTS_LINE, `const INPUTS_VERSION = '${scoringInputsVersion(ROOT)}';`));
   const sizes = Object.values(files).map(content => zlib.gzipSync(content, { level: 9 }).length);
   return { shards: sizes.length, gzipAverage: Math.round(sizes.reduce((sum, size) => sum + size, 0) / sizes.length),
     gzipLargest: Math.max(...sizes) };
@@ -196,19 +214,9 @@ function coordinate(value) {
   return Number(Number(value).toFixed(6));
 }
 
-async function main() {
-  if (process.argv.includes('--shards')) {
-    const ratings = readRatings();
-    console.log(JSON.stringify(writeShards(ratings, readExtras(ratings))));
-    return;
-  }
-  if (!fs.existsSync(path.join(OUTLOOK_DIR, 'manifest.json'))) {
-    throw new Error(`Outlook data is missing at ${path.relative(ROOT, OUTLOOK_DIR)}. Download the release data first.`);
-  }
+// Every site a score is wanted for: id -> [lat, lng]. `published` are the ones with a static page.
+function outlookSites() {
   const candidates = JSON.parse(fs.readFileSync(candidatesFile(), 'utf8'));
-  const store = outlook.createDataStore({ fetchImpl: localFetch, baseUrl: 'outlook/', landMaskUrl: 'land-mask' });
-  const manifest = await store.loadManifest();
-
   const sites = new Map();
   for (const candidate of candidates) {
     const lat = coordinate(candidate.lat);
@@ -216,11 +224,15 @@ async function main() {
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
     sites.set(String(candidate.site_id), [lat, lng]);
   }
-
   const published = [...sites.keys()].sort();
   for (const [siteId, place] of catalogSites()) if (!sites.has(siteId)) sites.set(siteId, place);
+  return { sites, published };
+}
 
-  // Month-outer order: the store keeps only two decoded months in memory.
+// Twelve monthly scores for each distinct place: "lat,lng" -> 12 values (null where there is none).
+// The one sampling the browser's rating card does (js/dive-experience-outlook-map.js), month by month
+// because the store keeps only two decoded months in memory.
+async function sampleScores(store, sites, log = message => process.stderr.write(message)) {
   const samples = new Map();
   for (let month = 1; month <= 12; month += 1) {
     for (const [siteId, [lat, lng]] of sites) {
@@ -231,8 +243,47 @@ async function main() {
       const result = await store.sample({ lat, lng }, month);
       values.push(result?.score == null ? null : Math.round(Number(result.score)));
     }
-    process.stderr.write(`month ${month} done\n`);
+    log(`month ${month} done\n`);
   }
+  return samples;
+}
+
+// The committed ratings and shards with the scores replaced by freshly sampled ones. The conditions
+// (water temperature, clarity, waves) stay as committed; a site with none yet gets none.
+function rescored(ratings, extras, { sites, published, samples, manifest }) {
+  const isPublished = new Set(published);
+  const unknown = Array(36).fill(null);
+  const payload = { ...ratings, outlookDataVersion: manifest.dataVersion, scoringVersion: manifest.scoringVersion,
+    thresholds: manifest.scoring.overallThresholds, sites: {}, conditions: {} };
+  const rest = { sites: {}, none: [] };
+  for (const siteId of [...sites.keys()].sort()) {
+    const [lat, lng] = sites.get(siteId);
+    const scores = samples.get(`${lat},${lng}`);
+    const key = siteKey(siteId);
+    if (!scores.some(value => value != null)) rest.none.push(key);
+    else if (isPublished.has(siteId)) {
+      payload.sites[siteId] = [lat, lng, ...scores];
+      payload.conditions[siteId] = ratings.conditions[siteId] || unknown;
+    } else {
+      rest.sites[key] = [...differences(scores), ...(extras.sites[key] ? extras.sites[key].slice(12, 48) : unknown)];
+    }
+  }
+  return { payload, extras: rest };
+}
+
+async function main() {
+  if (process.argv.includes('--shards')) {
+    const ratings = readRatings();
+    console.log(JSON.stringify(writeShards(ratings, readExtras(ratings))));
+    return;
+  }
+  if (!fs.existsSync(path.join(OUTLOOK_DIR, 'manifest.json'))) {
+    throw new Error(`Outlook data is missing at ${path.relative(ROOT, OUTLOOK_DIR)}. Download the release data first.`);
+  }
+  const store = outlook.createDataStore({ fetchImpl: localFetch, baseUrl: 'outlook/', landMaskUrl: 'land-mask' });
+  const manifest = await store.loadManifest();
+  const { sites, published } = outlookSites();
+  const samples = await sampleScores(store, sites);
 
   // Conditions for the rated places, month by month so nearby chunks are reused.
   const conditions = conditionsSampler();
@@ -288,7 +339,7 @@ async function main() {
     ...writeShards(payload, extras) }));
 }
 
-module.exports = { shardFiles, dataVersion, readRatings, readExtras, catalogSites, siteKey, SHARDS };
+module.exports = { INPUTS_LINE, SEASON_LINE, VERSION_LINE, rescored, outlookSites, sampleScores, packed, shardFiles, dataVersion, readRatings, readExtras, catalogSites, siteKey, SHARDS };
 if (require.main === module) {
   main().catch(error => {
     console.error(error);

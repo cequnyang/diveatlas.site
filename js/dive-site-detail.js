@@ -558,7 +558,9 @@
   }
 
   async function loadRatingCard() {
-    const src = '/js/dive-site-rating-card.js?v=32';
+    const src = '/js/dive-site-rating-card.js?v=33';
+    // The checked scores the card shows without the outlook grid; without them it uses the grid.
+    await loadScript('/js/site-score-precomputed.js?v=1').catch(() => {});
     try { await loadScript(src); return; }
     catch (_) { await new Promise(resolve => setTimeout(resolve, 2000)); }
     try { await loadScript(src); }

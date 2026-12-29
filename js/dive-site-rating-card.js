@@ -212,6 +212,9 @@
   let ratingStore = null;
   let currentRecommendationScore = NaN;
   let trendScores = null;
+  // The twelve scores of a precomputed record that was checked against the data the page uses
+  // (js/site-score-precomputed.js): the monthly chart shows these, with no grid.
+  let precomputedYear = null;
 
   function renderRatingTrend(monthlyScores) {
     trendScores = monthlyScores;
@@ -366,6 +369,7 @@
     if (score.dataset.status !== 'ready') return;
     if (trendPromise) return trendPromise;
     trendPromise = (async () => {
+      if (precomputedYear) { renderRatingTrend([...precomputedYear]); return; }
       const values = [];
       for (let start = 1; start <= 12; start += 3) {
         const batch = await Promise.all(Array.from({ length:Math.min(3, 13 - start) }, (_, offset) =>
@@ -605,6 +609,8 @@
 
   // Bring the rating list up to date with a score that is already known.
   function showOutcomeInRecommendations() {
+    // The comparison samples other sites from the grid, which a precomputed score has not loaded yet.
+    if (outcome === 'ready' && !ratingStore) return;
     if (outcome === 'error') showSimilarUnavailable();
     else if (outcome === 'unavailable') showRatingRecommendations(NaN, ratingStore);
     else if (outcome === 'ready' && ratingTab?.getAttribute('aria-selected') === 'true') {
@@ -722,7 +728,7 @@
 
   // The scoring files are the same for every site, so ask for them while the
   // scoring module loads.
-  function requestEarly(manifestUrl, landMaskUrl) {
+  function requestEarly(manifestUrl, landMaskUrl, manifestRequest) {
     const early = new Map();
     const get = url => {
       const request = fetchOnce(url, { cache:'force-cache' });
@@ -731,7 +737,10 @@
       return request;
     };
     get(landMaskUrl);
-    get(manifestUrl).then(response => response.clone().json()).then(manifest => {
+    // The manifest may already be on its way: the version check asks for it first.
+    const manifestResponse = manifestRequest || get(manifestUrl);
+    if (manifestRequest) early.set(manifestUrl, manifestRequest);
+    manifestResponse.then(response => response.clone().json()).then(manifest => {
       const baseUrl = new URL('./', manifestUrl).href;
       for (const file of [manifest.oceanMask.file, manifest.encoding.staticSupport.file,
         manifest.months[currentMonth - 1].asset]) get(`${baseUrl}${file}`);
@@ -739,38 +748,73 @@
     return early;
   }
 
-  async function loadRating() {
-    // Detail pages have nested URLs; resolve the release explicitly rather than
-    // relying on the map page's fetch rewrite, which uses the document directory.
-    const manifestUrl = window.DiveAtlasDataAssets?.external
-      ? window.DiveAtlasDataAssets.url('data/dive-experience-outlook/v3/manifest.json')
-      : new URL('/data/dive-experience-outlook/v3/manifest.json', window.location.origin).href;
-    const baseUrl = new URL('./', manifestUrl).href;
-    const landMaskUrl = new URL('/datasets/dive-experience-land-mask-v1.bin.gz', window.location.origin).href;
-    const early = requestEarly(manifestUrl, landMaskUrl);
-    await loadOutlookModule();
-    const outlook = window.DiveAtlasDiveExperienceMap;
-    if (!outlook) throw new Error('Dive Experience Outlook module did not initialize.');
-    // Calls that overlap share one download.
-    const pending = new Map();
-    const fetchImpl = (url, options) => {
-      if (!pending.has(url)) {
-        const started = early.get(url);
-        early.delete(url);
-        pending.set(url, fetchRatingData(url, options, started).finally(() => pending.delete(url)));
-      }
-      return pending.get(url).then(response => response.clone());
-    };
-    const store = outlook.createDataStore({ baseUrl, landMaskUrl, fetchImpl });
-    ratingStore = store;
-    const sample = await store.sample(location, currentMonth);
-    if (card.matches(':hover')) void loadRatingTrend(store);
+  // The shard script of the scores computed at build time; tools/build_site_monthly_ratings.js keeps its hash.
+  const MONTHS_SCRIPT = '/js/site-months.js?v=ee205479a3fbc7f1';
+  // What the precomputed scores must have been computed by: a version of the sampling code, land mask and
+  // decision rule (tools/scoring_inputs_version.js). The build and tools/build_site_monthly_ratings.js write it.
+  const INPUTS_VERSION = '986d89fc93a834e6';
+  const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+  function loadSiteMonths() {
+    if (window.DiveAtlasSiteMonths) return Promise.resolve();
+    return new Promise(resolve => {
+      const script = document.createElement('script');
+      script.src = MONTHS_SCRIPT;
+      // The scores cannot be had: the rating comes from the grid, after the same limit as its own files.
+      const timer = window.setTimeout(resolve, answerLimitMs);
+      script.onload = script.onerror = () => { window.clearTimeout(timer); resolve(); };
+      document.head.append(script);
+    });
+  }
+
+  // The precomputed twelve months of this site: written on the page by the build, else the site's
+  // shard. null when there are none; whether they can be used is decided against the manifest.
+  async function precomputedRecord() {
+    const api = window.DiveAtlasPrecomputedScore;
+    if (!api || window.DIVEATLAS_PRECOMPUTED_RATING === false) return null;
+    const written = api.fromAttributes(card.dataset, location);
+    if (written) return written;
+    if (!uuidPattern.test(currentSiteId)) return null;
+    await loadSiteMonths();
+    return window.DiveAtlasSiteMonths?.loadRecord ? window.DiveAtlasSiteMonths.loadRecord(currentSiteId) : null;
+  }
+
+  const outlookManifestUrl = () => window.DiveAtlasDataAssets?.external
+    ? window.DiveAtlasDataAssets.url('data/dive-experience-outlook/v3/manifest.json')
+    : new URL('/data/dive-experience-outlook/v3/manifest.json', window.location.origin).href;
+  // One request for the manifest (about 26 KB), whether it is for the version check or for the grid.
+  let manifestRequestPromise = null;
+  function manifestRequest() {
+    if (!manifestRequestPromise) {
+      manifestRequestPromise = fetchOnce(outlookManifestUrl(), { cache:'force-cache' });
+      manifestRequestPromise.catch(() => {});
+    }
+    return manifestRequestPromise;
+  }
+
+  // Only the manifest is needed to know the grid's version. Null when it cannot be read.
+  async function readManifest() {
+    try {
+      const manifest = await (await manifestRequest()).clone().json();
+      return manifest && typeof manifest.dataVersion === 'string' ? manifest : null;
+    } catch (_) { return null; }
+  }
+
+  async function verifiedDecision() {
+    const record = await precomputedRecord().catch(() => null);
+    if (!record) return null;
+    const manifest = await readManifest();
+    const decision = window.DiveAtlasPrecomputedScore.decide(record, manifest, location, currentMonth, INPUTS_VERSION);
+    if (decision) precomputedYear = record.scores;
+    return decision;
+  }
+
+  function showSample(sample) {
     if (sample?.score == null) {
       score.textContent = 'No score available';
       score.dataset.status = 'unavailable';
       outcome = 'unavailable';
-      showRatingRecommendations(NaN, store);
+      showRatingRecommendations(NaN, ratingStore);
       return;
     }
     const value = document.createElement('span');
@@ -786,6 +830,68 @@
     showOutcomeInRecommendations();
   }
 
+  // The store that samples the grid: the large downloads and the scoring module, started once.
+  let storePromise = null;
+  function ensureStore() {
+    return storePromise ||= (async () => {
+      // Detail pages have nested URLs; resolve the release explicitly rather than
+      // relying on the map page's fetch rewrite, which uses the document directory.
+      const manifestUrl = window.DiveAtlasDataAssets?.external
+        ? window.DiveAtlasDataAssets.url('data/dive-experience-outlook/v3/manifest.json')
+        : new URL('/data/dive-experience-outlook/v3/manifest.json', window.location.origin).href;
+      const baseUrl = new URL('./', manifestUrl).href;
+      const landMaskUrl = new URL('/datasets/dive-experience-land-mask-v1.bin.gz', window.location.origin).href;
+      const early = requestEarly(manifestUrl, landMaskUrl, manifestRequestPromise);
+      await loadOutlookModule();
+      const outlook = window.DiveAtlasDiveExperienceMap;
+      if (!outlook) throw new Error('Dive Experience Outlook module did not initialize.');
+      // Calls that overlap share one download.
+      const pending = new Map();
+      const fetchImpl = (url, options) => {
+        if (!pending.has(url)) {
+          const started = early.get(url);
+          early.delete(url);
+          pending.set(url, fetchRatingData(url, options, started).finally(() => pending.delete(url)));
+        }
+        return pending.get(url).then(response => response.clone());
+      };
+      ratingStore = outlook.createDataStore({ baseUrl, landMaskUrl, fetchImpl });
+      return ratingStore;
+    })().catch(error => { storePromise = null; throw error; });
+  }
+
+  // Resolves with how the score was found: 'precomputed' (the grid is not loaded) or 'grid'.
+  async function loadRating() {
+    // Asked for now, alongside the precomputed months: the version check needs it, and so does the grid.
+    if (window.DiveAtlasPrecomputedScore && window.DIVEATLAS_PRECOMPUTED_RATING !== false) manifestRequest();
+    const decision = await verifiedDecision();
+    if (decision) {
+      card.dataset.ratingSource = 'precomputed';
+      showSample(decision.state === 'ready' ? decision : null);
+      return 'precomputed';
+    }
+    const store = await ensureStore();
+    const sample = await store.sample(location, currentMonth);
+    card.dataset.ratingSource = 'grid';
+    if (card.matches(':hover')) void loadRatingTrend(store);
+    showSample(sample);
+    return 'grid';
+  }
+
+  // With the score on the page, the grid is fetched in a quiet moment, for the comparison with other sites.
+  function loadGridLater() {
+    const start = () => ensureStore().then(store => {
+      refreshAllCardRatings(store);
+      showOutcomeInRecommendations();
+    }).catch(error => {
+      console.warn('Dive Experience Outlook grid could not be loaded:', error);
+      outcome = 'error';
+      showSimilarUnavailable();
+    });
+    if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout:3000 });
+    else window.setTimeout(start, 1500);
+  }
+
   // Large downloads elsewhere on the page wait for this.
   function announceSettled() {
     window.DiveAtlasRatingSettled = true;
@@ -793,7 +899,10 @@
   }
 
   // Card ratings are below the first screen: they follow the site's own score.
-  loadRating().then(() => refreshAllCardRatings(ratingStore)).catch(error => {
+  loadRating().then(source => {
+    if (source === 'precomputed') loadGridLater();
+    else refreshAllCardRatings(ratingStore);
+  }).catch(error => {
     console.warn('Dive-site rating card could not be loaded:', error);
     score.textContent = 'Rating unavailable';
     score.dataset.status = 'unavailable';

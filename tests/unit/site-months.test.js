@@ -53,7 +53,7 @@ test('a shard gives back every rated site\'s scores and source values', () => {
 
 test('shards stay small', () => {
   const sizes = Object.values(files).map(content => zlib.gzipSync(content, { level: 9 }).length);
-  assert.ok(sizes.reduce((sum, size) => sum + size, 0) / sizes.length <= 5120);
+  assert.ok(sizes.reduce((sum, size) => sum + size, 0) / sizes.length <= 6144);
 });
 
 test('a missing value stays missing and an unlisted site has none', () => {

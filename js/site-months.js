@@ -5,7 +5,7 @@
   'use strict';
   const DATA_ROOT = '/datasets/site-months/';
   // The shards' content hash, written by the build that writes them.
-  const DATA_VERSION = '?v=98ef0051f514af1b';
+  const DATA_VERSION = '?v=ee205479a3fbc7f1';
   const KEY_LENGTH = 13;
   const key = siteId => String(siteId).slice(0, KEY_LENGTH).toLowerCase();
   const shardName = siteId => `${String(siteId).slice(0, 2).toLowerCase()}.json`;
@@ -55,6 +55,24 @@
     return names.every(name => Array.from(name).length === 1) ? names : names.map((_, index) => String(index + 1));
   }
 
+  // A shard that does not arrive is given up on after the same limits as the rating grid's files
+  // (js/dive-site-rating-card.js): this long for a first answer, this long without more of the body.
+  const ANSWER_LIMIT_MS = 45000;
+  const STALL_LIMIT_MS = 15000;
+  async function fetchJson(url) {
+    const controller = new AbortController();
+    let timer = setTimeout(() => controller.abort(), ANSWER_LIMIT_MS);
+    try {
+      const response = await root.fetch(url, { signal: controller.signal });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      clearTimeout(timer);
+      timer = setTimeout(() => controller.abort(), STALL_LIMIT_MS);
+      return await response.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   const files = new Map();
   const requests = new Map();
   const failed = new Set();
@@ -71,15 +89,33 @@
     const name = shardName(siteId);
     if (!requests.has(name)) {
       failed.delete(name);
-      requests.set(name, root.fetch(`${DATA_ROOT}${name}${DATA_VERSION}`)
-        .then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
+      requests.set(name, fetchJson(`${DATA_ROOT}${name}${DATA_VERSION}`)
         .then(data => { files.set(name, data); return data; })
         .catch(error => { requests.delete(name); failed.add(name); throw error; }));
     }
     return requests.get(name).then(shard => decode(shard, siteId)).catch(() => null);
   }
 
-  const api = { DATA_VERSION, KEY_LENGTH, decode, shades, bestMonths, initials, peek, unscored, load };
+  // What a page needs to show the site's score without the outlook grid (js/site-score-precomputed.js):
+  // the data the scores were computed from and where the site was. A site with no score has twelve nulls.
+  // null when the site is not in the data.
+  function record(shard, siteId) {
+    const name = key(siteId);
+    const data = decode(shard, siteId);
+    if (!data && !shard.none?.includes(name)) return null;
+    const at = shard.coordinates?.[name];
+    return {
+      outlookDataVersion: shard.outlookDataVersion, scoringVersion: shard.scoringVersion, inputsVersion: shard.inputsVersion,
+      thresholds: shard.thresholds,
+      scores: data ? data.scores : Array(12).fill(null), coordinates: Array.isArray(at) ? at : null
+    };
+  }
+  // The same request as load(); null when the shard cannot be read.
+  function loadRecord(siteId) {
+    return load(siteId).then(() => record(files.get(shardName(siteId)), siteId)).catch(() => null);
+  }
+
+  const api = { DATA_VERSION, ANSWER_LIMIT_MS, STALL_LIMIT_MS, KEY_LENGTH, decode, record, shades, bestMonths, initials, peek, unscored, load, loadRecord };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.DiveAtlasSiteMonths = api;
 })(typeof window === 'object' ? window : globalThis);

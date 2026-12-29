@@ -174,19 +174,50 @@ def _insert_stylesheet(markup: str) -> str:
 
 
 class MonthlyRatings:
-    def __init__(self, root: Path = ROOT) -> None:
-        path = root / MONTHLY_RATINGS
+    """Each rated site's twelve scores: the "Rating by month" section and the data the rating card reads.
+
+    `scores` is the file tools/precompute_site_scores.js wrote for this build; without it the committed
+    ratings (datasets/dive-site-monthly-ratings.json.gz) are used.
+    """
+
+    def __init__(self, root: Path = ROOT, scores: Path | None = None, inputs_version: str | None = None) -> None:
+        path = scores or root / MONTHLY_RATINGS
         self.sites: dict[str, list] = {}
         self.thresholds: dict[str, int] = {}
         self.data_version = ""
+        self.scoring_version = ""
+        # What the scores were computed by: from this build's own run, else from the committed shards that carry them.
+        self.inputs_version = inputs_version or ""
+        if inputs_version is None:
+            committed = root / "datasets" / "site-months" / "00.json"
+            if committed.is_file():
+                self.inputs_version = str(json.loads(committed.read_text(encoding="utf-8")).get("inputsVersion", ""))
         if path.is_file():
-            payload = json.loads(gzip.decompress(path.read_bytes()).decode("utf-8"))
-            if payload.get("schema") != MONTHLY_RATINGS_SCHEMA:
-                raise ValueError(f"{MONTHLY_RATINGS} has an unknown schema.")
+            raw = path.read_bytes()
+            payload = json.loads((raw if scores else gzip.decompress(raw)).decode("utf-8"))
+            if payload.get("schema") != ("site-scores-v1" if scores else MONTHLY_RATINGS_SCHEMA):
+                raise ValueError(f"{path.name} has an unknown schema.")
             self.sites = payload["sites"]
             self.thresholds = {key: int(value) for key, value in payload["thresholds"].items()}
             self.data_version = str(payload.get("outlookDataVersion", ""))
+            self.scoring_version = str(payload.get("scoringVersion", ""))
         self.installed = 0
+
+    def card_data(self, markup: str, entry: list) -> str:
+        """Put the twelve scores, and the data they come from, on the page's rating card.
+
+        js/site-score-precomputed.js shows the current month's score from these once the data version
+        matches the outlook manifest's; the build writes them only for the coordinates the card carries.
+        """
+        if not (self.data_version and self.scoring_version and self.inputs_version and self.thresholds) \
+                or " data-rating-months=" in markup:
+            return markup
+        scores = ",".join("" if value is None else str(int(value)) for value in entry[2:14])
+        bands = ",".join(str(self.thresholds[key]) for key in ("excellent", "good", "fair"))
+        return RATING_COORDS_RE.sub(lambda match: (
+            f'{match[0]} data-rating-months="{scores}" data-rating-data-version="{_text(self.data_version)}"'
+            f' data-rating-scoring-version="{_text(self.scoring_version)}" data-rating-inputs-version="{_text(self.inputs_version)}"'
+            f' data-rating-thresholds="{bands}"'), markup, count=1)
 
     def install(self, markup: str) -> str:
         if not self.sites or SEASON_MARKER in markup:
@@ -199,6 +230,9 @@ class MonthlyRatings:
         # A moved site keeps its old ratings out rather than showing stale ones.
         if abs(float(coords.group(1)) - entry[0]) > 1e-6 or abs(float(coords.group(2)) - entry[1]) > 1e-6:
             return markup
+        markup = self.card_data(markup, entry)
+        if all(value is None for value in entry[2:14]):
+            return markup  # no score in any month: no section, but the card knows it
         section = season_section(list(entry[2:14]), self.thresholds)
         # Straight after the facts: SiteSpecies then puts marine life between the
         # two, and js/dive-conditions-chart.js puts "When to dive" above this.

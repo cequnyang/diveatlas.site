@@ -16,7 +16,7 @@
 
   const STYLE_URL = '/assets/site-season.css?v=4';
   // The loader's own ?v= is the shards' content hash: tools/build_site_monthly_ratings.js keeps it in step.
-  const MONTHS_SCRIPT = '/js/site-months.js?v=98ef0051f514af1b';
+  const MONTHS_SCRIPT = '/js/site-months.js?v=ee205479a3fbc7f1';
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
     'August', 'September', 'October', 'November', 'December'];
   const CARD_LABELS = { Challenging: 'Not ideal', Fair: 'Okay', Good: 'Good', Excellent: 'Great' };
@@ -145,9 +145,13 @@
     }
   }
 
+  // One request for the script, however often this is asked. Adding the tag changes the document, and the
+  // observer below runs on every change: a tag added for each call would call again, without end, in
+  // microtasks that never let the script arrive, and the page would stop responding.
+  let monthsRequest = null;
   function loadMonths() {
     if (window.DiveAtlasSiteMonths) return Promise.resolve();
-    return new Promise(resolve => {
+    return monthsRequest ||= new Promise(resolve => {
       const script = document.createElement('script');
       script.src = MONTHS_SCRIPT;
       script.onload = script.onerror = () => resolve();

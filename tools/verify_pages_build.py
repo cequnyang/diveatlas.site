@@ -119,7 +119,9 @@ def verify(output: Path) -> dict:
                        else verify_dive_experience_assets(output))
     seo_extras = verify_seo_extras(output)
     page_languages = verify_page_languages(output)
+    precomputed = verify_precomputed_scores(output, require_every_page=data_assets["mode"] == "external")
     return {
+        "precomputedScores": precomputed,
         "seoExtras": seo_extras,
         "pageLanguages": page_languages,
         "output": str(output),
@@ -133,6 +135,114 @@ def verify(output: Path) -> dict:
         "dataAssets": data_assets,
     }
 
+
+def verify_precomputed_scores(output: Path, require_every_page: bool = False) -> dict:
+    """The scores the pages show without the outlook grid agree with each other.
+
+    Every shard is from one outlook data version, scoring version and scoring-inputs stamp; the rating
+    scripts carry that stamp and name the shards and each other by the hash of their text; and each static
+    page that carries its twelve scores carries the same versions and the scores its shard holds for it.
+    A build with scores recomputed for the deployment (require_every_page) must have them on every page that
+    has a rating card; and any build must have found some: a page whose structure no longer matches what
+    is checked here is an error, not a pass with nothing checked.
+    """
+    import hashlib
+    import re
+
+    shard_dir = output / "datasets" / "site-months"
+    shards = {path.name: path.read_bytes() for path in sorted(shard_dir.glob("*.json"))}
+    if len(shards) != 256:
+        raise ValueError(f"Expected 256 score shards, found {len(shards)}")
+    parsed = {name: json.loads(content) for name, content in shards.items()}
+    versions = {(shard["outlookDataVersion"], shard["scoringVersion"], shard.get("inputsVersion")) for shard in parsed.values()}
+    if len(versions) != 1:
+        raise ValueError(f"The score shards come from more than one data version: {sorted(versions, key=str)}")
+    (data_version, scoring_version, inputs_version), = versions
+    if not data_version or not scoring_version or not inputs_version:
+        raise ValueError("The score shards carry no data version, scoring version or scoring-inputs stamp")
+    digest = hashlib.sha256()
+    for name in sorted(shards):
+        digest.update(name.encode())
+        digest.update(shards[name])
+    shard_version = digest.hexdigest()[:16]
+    for relative, pattern in (("js/site-months.js", r"DATA_VERSION = '\?v=([0-9a-f]{16})'"),
+                              ("js/site-season.js", r"MONTHS_SCRIPT = '/js/site-months\.js\?v=([0-9a-f]{16})'"),
+                              ("js/dive-site-rating-card.js", r"MONTHS_SCRIPT = '/js/site-months\.js\?v=([0-9a-f]{16})'")):
+        found = re.findall(pattern, (output / relative).read_text(encoding="utf-8"))
+        if found != [shard_version]:
+            raise ValueError(f"{relative} names score shards {found}, not {shard_version}")
+    stamped = re.findall(r"const INPUTS_VERSION = '([0-9a-f]{16})';", (output / "js/dive-site-rating-card.js").read_text(encoding="utf-8"))
+    if stamped != [inputs_version]:
+        raise ValueError(f"The rating card expects scores computed by {stamped}, the shards were computed by {inputs_version}")
+
+    # Every reference to a rating script names the hash of the text that is deployed.
+    reference = re.compile(r"(/js/(?:site-score-precomputed|dive-site-rating-card|site-season|dive-site-detail)\.js)\?v=([0-9A-Za-z._-]+)")
+    deployed = {}
+    for name in ("site-score-precomputed", "dive-site-rating-card", "site-season", "dive-site-detail"):
+        text = (output / "js" / f"{name}.js").read_text(encoding="utf-8").replace("\r\n", "\n")
+        deployed[f"/js/{name}.js"] = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+
+    def check_references(label: str, text: str) -> int:
+        found = reference.findall(text)
+        for path, version in found:
+            if version != deployed[path]:
+                raise ValueError(f"{label} loads {path}?v={version}, but the deployed script hashes to {deployed[path]}")
+        return len(found)
+
+    if check_references("js/dive-site-detail.js", (output / "js/dive-site-detail.js").read_text(encoding="utf-8")) < 2:
+        raise ValueError("js/dive-site-detail.js no longer names the rating card and its helper")
+    if check_references("dive-site.html", (output / "dive-site.html").read_text(encoding="utf-8")) < 2:
+        raise ValueError("dive-site.html no longer names the rating scripts")
+
+    def decode(stored: list) -> list:
+        total, scores = 0, []
+        for difference in stored[:12]:
+            if difference is None:
+                scores.append(None)
+            else:
+                total += difference
+                scores.append(total)
+        return scores
+
+    checked = cards = 0
+    attribute = re.compile(r'class="site-photo-gallery-rating" data-rating-lat="([^"]+)" data-rating-lng="([^"]+)" '
+                           r'data-rating-months="([^"]*)" data-rating-data-version="([^"]*)" '
+                           r'data-rating-scoring-version="([^"]*)" data-rating-inputs-version="([^"]*)" '
+                           r'data-rating-thresholds="([^"]*)"')
+    for page in sorted((output / "dive-sites").glob("*/index.html")):
+        text = page.read_text(encoding="utf-8")
+        if not re.search(r'class="site-photo-gallery-rating[" ]', text):
+            continue
+        cards += 1
+        if "/js/dive-site-rating-card.js" in text and not check_references(page.parent.name, text):
+            raise ValueError(f"{page.parent.name} names no rating script versions")
+        match = attribute.search(text)
+        if not match:
+            if require_every_page:
+                raise ValueError(f"{page.parent.name} has a rating card without its precomputed scores")
+            continue
+        lat, lng, months, page_data, page_scoring, page_inputs, bands = match.groups()
+        if (page_data, page_scoring, page_inputs) != (data_version, scoring_version, inputs_version):
+            raise ValueError(f"{page.parent.name} carries scores from {page_data}/{page_scoring}/{page_inputs}, "
+                             f"not {data_version}/{scoring_version}/{inputs_version}")
+        if bands != "{excellent},{good},{fair}".format(**next(iter(parsed.values()))["thresholds"]):
+            raise ValueError(f"{page.parent.name} carries different score bands than the shards")
+        site_id = re.search(r'data-site-id="([0-9a-f-]{36})"', text)
+        shard = parsed[f"{site_id[1][:2]}.json"]
+        key = site_id[1][:13]
+        written = ["" if value is None else str(value) for value in (decode(shard["sites"][key]) if key in shard["sites"] else [None] * 12)]
+        if key not in shard["sites"] and key not in shard["none"]:
+            raise ValueError(f"{page.parent.name} carries scores its shard does not have")
+        if written != months.split(","):
+            raise ValueError(f"{page.parent.name} carries different scores than its shard: {months} != {','.join(written)}")
+        if shard["coordinates"][key] != [round(float(lat) * 1e6), round(float(lng) * 1e6)]:
+            raise ValueError(f"{page.parent.name} carries scores for other coordinates than its shard")
+        checked += 1
+    if not checked or (require_every_page and checked != cards):
+        raise ValueError(f"{checked} of {cards} pages with a rating card carry precomputed scores; "
+                         "the page structure may have changed")
+    return {"outlookDataVersion": data_version, "scoringVersion": scoring_version, "inputsVersion": inputs_version,
+            "shardVersion": shard_version, "pagesWithRatingCard": cards, "pagesWithScores": checked}
 
 def verify_seo_extras(output: Path) -> dict:
     """Social cards, the share-preview Worker's static-page index and the sitemap index."""
