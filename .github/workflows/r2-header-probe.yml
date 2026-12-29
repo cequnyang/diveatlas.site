@@ -14,9 +14,44 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium
+      - name: The checks' own browser-side request
+        env:
+          BASE: ${{ vars.DATA_ASSET_BASE_URL }}
+        run: |
+          cat > browser-probe.js <<'JS'
+          const { chromium } = require('@playwright/test');
+          const { R2_REQUEST_HEADERS } = require('./tools/r2_request_headers.js');
+          const url = `${process.env.BASE}data/dive-experience-outlook/v3/manifest.json`;
+          (async () => {
+            const browser = await chromium.launch();
+            for (const [name, withHeaders] of [['route.fetch as the browser sends it', false], ['route.fetch with the headers', true]]) {
+              const context = await browser.newContext();
+              await context.route('http://probe.test/**', async route => {
+                const response = await route.fetch(withHeaders ? { url, headers: { ...route.request().headers(), ...R2_REQUEST_HEADERS } } : { url });
+                console.log(`${name}: HTTP ${response.status()} (${(await response.body()).length} bytes)`);
+                await route.fulfill({ status: 200, body: 'x' });
+              });
+              const page = await context.newPage();
+              await page.goto('http://probe.test/');
+              await context.close();
+            }
+            const context = await browser.newContext();
+            await context.route('http://probe.test/', route => route.fulfill({ contentType: 'text/html', body: '<p>x</p>' }));
+            const page = await context.newPage();
+            await page.goto('http://probe.test/');
+            console.log('page-initiated fetch from Chromium (HeadlessChrome user agent):', await page.evaluate(async address => { try { return (await fetch(address)).status; } catch (error) { return `blocked by the browser: ${error.message}`; } }, url));
+            console.log('user agent:', await page.evaluate(() => navigator.userAgent));
+            await browser.close();
+          })();
+          JS
+          node browser-probe.js
       - name: Request the manifest with different headers
         env:
           BASE: ${{ vars.DATA_ASSET_BASE_URL }}

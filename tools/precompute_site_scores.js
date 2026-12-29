@@ -22,6 +22,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const build = require('./build_site_monthly_ratings.js');
 const { scoringInputsVersion } = require('./scoring_inputs_version.js');
+const { R2_REQUEST_HEADERS } = require('./r2_request_headers.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const LAND_MASK = path.join(ROOT, 'datasets', 'dive-experience-land-mask-v1.bin.gz');
@@ -30,10 +31,11 @@ const outlook = require(path.join(ROOT, 'js', 'dive-experience-outlook-map.js'))
 const argument = name => process.argv.find(value => value.startsWith(`--${name}=`))?.slice(name.length + 3);
 
 function reader(location) {
-  if (location.startsWith('https://')) {
+  if (location.startsWith('https://') || location.startsWith('http://127.0.0.1')) {
     const base = location.endsWith('/') ? location : `${location}/`;
     return async file => {
-      const response = await fetch(`${base}${file}`);
+      // A runner's request without these headers is refused (tools/r2_request_headers.js).
+      const response = await fetch(`${base}${file}`, { headers: R2_REQUEST_HEADERS });
       if (!response.ok) throw new Error(`${base}${file} returned HTTP ${response.status}.`);
       return Buffer.from(await response.arrayBuffer());
     };
@@ -109,4 +111,5 @@ async function main() {
   console.log(JSON.stringify(summary));
 }
 
-main().catch(error => { console.error(error); process.exit(1); });
+module.exports = { reader };
+if (require.main === module) main().catch(error => { console.error(error); process.exit(1); });
