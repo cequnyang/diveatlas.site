@@ -89,22 +89,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [old-version-in-url, old-loader-new-version]
+        variant: [merge-diagnose]
     steps:
       - uses: actions/checkout@v4
         with:
           ref: 975443cda38f04668abd6194d39b6d49a83b3a8e
           fetch-depth: 0
-      - name: Put one part back as it was before #166
-        run: |
-          case "${{ matrix.variant }}" in
-            old-version-in-url)
-              sed -i "s/const DATA_VERSION = '?v=[0-9a-f]*';/const DATA_VERSION = '?v=98ef0051f514af1b';/" js/site-months.js ;;
-            old-loader-new-version)
-              git checkout 972a13b26e791782ea5704f10da50be5d4471b5b -- js/site-months.js
-              sed -i "s/const DATA_VERSION = '?v=[0-9a-f]*';/const DATA_VERSION = '?v=ee205479a3fbc7f1';/" js/site-months.js ;;
-          esac
-          grep -n "DATA_VERSION =" js/site-months.js
+      - name: Make the test say what the page was doing when it fails
+        run: python3 .github/probe/patch_spec.py
       - uses: actions/setup-node@v4
         with:
           node-version: 22
