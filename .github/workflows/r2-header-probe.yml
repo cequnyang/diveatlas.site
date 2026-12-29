@@ -5,6 +5,7 @@ on:
   push:
     branches: [claude/r2-request-headers]
     paths: ['.github/workflows/r2-header-probe.yml']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -80,3 +81,41 @@ jobs:
           echo "--- curl Origin+UA"; curl -s -o /dev/null -w "HTTP %{http_code}\n" -H "Origin: https://diveatlas.site" -A "DiveAtlas-release-check/1" "${BASE}data/dive-experience-outlook/v3/manifest.json"
           echo "--- python default"
           python3 -c "import os,urllib.request as r,urllib.error as e; u=os.environ['BASE']+'data/dive-experience-outlook/v3/manifest.json'; exec('try:\\n print(r.urlopen(u).status)\\nexcept e.HTTPError as x:\\n print(x.code)')"
+
+  # Is the destination-list test less stable after #166 than before? The same test, repeated on a runner,
+  # at the commit before the merge and at the merge.
+  labels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        sha: [972a13b26e791782ea5704f10da50be5d4471b5b, 975443cda38f04668abd6194d39b6d49a83b3a8e]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium
+      - name: Point the test server at the R2 data release
+        env:
+          DATA_ASSET_BASE_URL: ${{ vars.DATA_ASSET_BASE_URL }}
+        run: |
+          mkdir -p _site/js
+          python3 - <<'PY'
+          import json, os, sys
+          sys.path.insert(0, 'tools')
+          from prepare_pages import normalize_data_asset_base_url
+          base = normalize_data_asset_base_url(os.environ['DATA_ASSET_BASE_URL'])
+          with open('_site/js/data-assets-config.js', 'w', encoding='utf-8') as handle:
+              handle.write(f'window.DIVEATLAS_DATA_ASSET_BASE_URL = {json.dumps(base)};\n')
+          PY
+      - name: Repeat the test
+        env:
+          DIVEATLAS_TEST_FORCE_R2_STARTUP_ASSETS: '1'
+        run: |
+          npx playwright test tests/e2e/destination-labels.spec.js -g "fits the sheet at (390px in de|320px in zh|390px in zh|320px in de)" --project=mobile-touch-chromium --workers=1 --retries=0 --repeat-each=8 --reporter=line 2>&1 | tail -40
