@@ -1,0 +1,49 @@
+name: R2 request header probe (temporary)
+
+# Temporary: shows which request headers the data host accepts from a GitHub runner. Runs only on this branch; deploys nothing.
+on:
+  push:
+    branches: [claude/r2-request-headers]
+    paths: ['.github/workflows/r2-header-probe.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Request the manifest with different headers
+        env:
+          BASE: ${{ vars.DATA_ASSET_BASE_URL }}
+        run: |
+          set -u
+          cat > probe.js <<'JS'
+          const url = `${process.env.BASE}data/dive-experience-outlook/v3/manifest.json`;
+          const variants = {
+            'node default': {},
+            'node, User-Agent only': { 'User-Agent': 'DiveAtlas-release-check/1' },
+            'node, Origin only': { Origin: 'https://diveatlas.site' },
+            'node, Origin and User-Agent': { Origin: 'https://diveatlas.site', 'User-Agent': 'DiveAtlas-release-check/1' },
+          };
+          (async () => {
+            for (const [name, headers] of Object.entries(variants)) {
+              try {
+                const response = await fetch(url, { headers });
+                const body = await response.arrayBuffer();
+                console.log(`${name}: HTTP ${response.status}, ${body.byteLength} bytes, cf-ray=${response.headers.get('cf-ray')}, allow-origin=${response.headers.get('access-control-allow-origin')}`);
+              } catch (error) { console.log(`${name}: ${error.message}`); }
+            }
+          })();
+          JS
+          node probe.js
+          echo "--- curl default"; curl -s -o /dev/null -w "HTTP %{http_code}\n" "${BASE}data/dive-experience-outlook/v3/manifest.json"
+          echo "--- curl Origin+UA"; curl -s -o /dev/null -w "HTTP %{http_code}\n" -H "Origin: https://diveatlas.site" -A "DiveAtlas-release-check/1" "${BASE}data/dive-experience-outlook/v3/manifest.json"
+          echo "--- python default"; python3 -c "import os,urllib.request,urllib.error
+u=os.environ['BASE']+'data/dive-experience-outlook/v3/manifest.json'
+try: print('HTTP', urllib.request.urlopen(u).status)
+except urllib.error.HTTPError as e: print('HTTP', e.code)"
