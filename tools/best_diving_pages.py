@@ -3,7 +3,8 @@
 
 Each destination page group (see generate_seo_pages.destination_groups) gets a
 monthly score: the median rating of its dive sites for that month, from
-datasets/dive-site-monthly-ratings.json.gz. A destination is ranked for a month
+datasets/dive-site-monthly-ratings.json.gz (a deploy build uses the scores it
+recomputed instead: tools/destination_scores.py). A destination is ranked for a month
 only when that month is within PEAK_MARGIN points of its best month and at least
 "good"; destinations that barely change through the year are listed separately
 as good in any month, so the twelve pages do not repeat the same places.
@@ -49,11 +50,16 @@ RATING_NOTE = ("Scores out of 100 for a typical month, modelled from water clari
                "check local conditions before you dive.")
 
 
-def load_ratings() -> tuple[dict[str, list], dict[str, int]]:
-    payload = json.loads(gzip.decompress(RATINGS.read_bytes()))
-    if payload.get("schema") != RATINGS_SCHEMA:
+def load_ratings(scores: Path | None = None) -> tuple[dict[str, list], dict[str, int]]:
+    """The committed ratings, or the scores.json a build recomputed (tools/precompute_site_scores.js)."""
+    payload = json.loads(scores.read_text(encoding="utf-8") if scores else gzip.decompress(RATINGS.read_bytes()))
+    if payload.get("schema") != ("site-scores-v1" if scores else RATINGS_SCHEMA):
         raise ValueError("Unsupported monthly ratings dataset")
-    return payload["sites"], dict(payload["thresholds"])
+    # scores.json lists a site without any score as twelve nulls; the committed ratings leave it out,
+    # so it must not count as a rated site here either.
+    sites = {site_id: entry for site_id, entry in payload["sites"].items()
+             if any(value is not None for value in entry[2:14])}
+    return sites, dict(payload["thresholds"])
 
 
 def _distance_km(a: dict, b: dict) -> float:
@@ -245,16 +251,19 @@ def index_page(rankings: list[list[dict]], steady: list[dict]) -> str:
                  [f"{seo.BASE_URL}/best-diving/{slug}/" for slug in MONTH_SLUGS])
 
 
-def build_pages(groups: list[dict], photos_by_path: dict[str, dict]) -> list[str]:
+def build_pages(groups: list[dict], photos_by_path: dict[str, dict],
+                ratings_and_thresholds: tuple[dict[str, list], dict[str, int]] | None = None,
+                output: Path | None = None) -> list[str]:
     """Rewrite best-diving/ from destination groups; return the page URLs for the sitemap."""
-    ratings, thresholds = load_ratings()
+    ratings, thresholds = ratings_and_thresholds or load_ratings()
+    output = output or OUTPUT
     rankings, steady = month_rankings(rated_destinations(groups, ratings), thresholds["good"])
-    if OUTPUT.exists():
-        shutil.rmtree(OUTPUT)
-    seo.write_page(OUTPUT / "index.html", index_page(rankings, steady))
+    if output.exists():
+        shutil.rmtree(output)
+    seo.write_page(output / "index.html", index_page(rankings, steady))
     urls = [f"{seo.BASE_URL}/best-diving/"]
     for month, ranked in enumerate(rankings):
-        seo.write_page(OUTPUT / MONTH_SLUGS[month] / "index.html",
+        seo.write_page(output / MONTH_SLUGS[month] / "index.html",
                        month_page(month, ranked, steady, photos_by_path, thresholds))
         urls.append(f"{seo.BASE_URL}/best-diving/{MONTH_SLUGS[month]}/")
     return urls
@@ -277,19 +286,28 @@ def replace_sitemap_urls(urls: list[str], prefix_path: str = "/best-diving/") ->
     seo.SITEMAP.write_text('<?xml version="1.0" encoding="UTF-8"?>\n' + xml + "\n", encoding="utf-8", newline="\n")
 
 
-def main() -> None:
+def _published(path: str) -> bool:
+    return (ROOT / path.strip("/") / "index.html").is_file()
+
+
+def published_groups() -> list[dict]:
+    """The generator's destination groups whose landing page is committed."""
     rows, photos, summaries = seo.load_rows(), seo.load_photos(), seo.load_summaries()
     fallback_base, fallback_photos = seo.load_fallback_photos()
     candidates, _ = seo.validated_candidates(rows, photos, summaries, fallback_base, fallback_photos)
-    # Without a full SEO build, link only to destination and site pages that are already published.
-    def published(path: str) -> bool:
-        return (ROOT / path.strip("/") / "index.html").is_file()
+    return [group for group in seo.destination_groups(candidates) if _published(str(group["path"]))]
 
-    groups = [group for group in seo.destination_groups(candidates) if published(str(group["path"]))]
-    for group in groups:
-        group["sites"] = [site for site in group["sites"] if published(f'dive-sites/{site["slug"]}')]
+
+def ranking_inputs(groups: list[dict]) -> tuple[list[dict], dict[str, dict]]:
+    """Without a full SEO build, link only to destination and site pages that are already published."""
+    groups = [{**group, "sites": [site for site in group["sites"] if _published(f'dive-sites/{site["slug"]}')]}
+              for group in groups]
     photos = seo.load_destination_photos(groups, strict=False)
-    groups = [group for group in groups if str(group["path"]) in photos]
+    return [group for group in groups if str(group["path"]) in photos], photos
+
+
+def main() -> None:
+    groups, photos = ranking_inputs(published_groups())
     urls = build_pages(groups, photos)
     replace_sitemap_urls(urls)
     print(json.dumps({"pages": len(urls)}))
