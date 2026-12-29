@@ -8,8 +8,9 @@
 // code the browser runs (tools/build_site_monthly_ratings.js sampleScores, which uses
 // js/dive-experience-outlook-map.js). Any download, checksum or sampling problem is an error.
 //
-//   node tools/precompute_site_scores.js --out=<dir> --data-url=https://host/path/   (R2 release root)
-//   node tools/precompute_site_scores.js --out=<dir> --data-dir=<local data/ directory>
+//   node tools/precompute_site_scores.js --out=<dir> --data-dir=<data directory>
+// The directory holds dive-experience-outlook/v3/ (tools/precomputed_scores.py downloads the release there:
+// the data host's bot challenge refuses Node's first request from a runner). Nothing here asks the network.
 //
 // <dir>/scores.json   { outlookDataVersion, scoringVersion, thresholds, sites: { id: [lat, lng, 12 scores] } }
 //                     for every published site (a site with no score has twelve nulls)
@@ -29,28 +30,16 @@ const outlook = require(path.join(ROOT, 'js', 'dive-experience-outlook-map.js'))
 
 const argument = name => process.argv.find(value => value.startsWith(`--${name}=`))?.slice(name.length + 3);
 
-function reader(location) {
-  if (location.startsWith('https://')) {
-    const base = location.endsWith('/') ? location : `${location}/`;
-    return async file => {
-      const response = await fetch(`${base}${file}`);
-      if (!response.ok) throw new Error(`${base}${file} returned HTTP ${response.status}.`);
-      return Buffer.from(await response.arrayBuffer());
-    };
-  }
-  const directory = path.resolve(location);
-  return async file => fs.readFileSync(path.join(directory, file));
+function reader(directory) {
+  const resolved = path.resolve(directory);
+  return async file => fs.readFileSync(path.join(resolved, file));
 }
 
 async function main() {
   const out = argument('out');
-  const dataUrl = argument('data-url');
   const dataDir = argument('data-dir');
-  if (!out || (!dataUrl && !dataDir) || (dataUrl && dataDir)) {
-    throw new Error('Usage: precompute_site_scores.js --out=<dir> (--data-url=<R2 data root> | --data-dir=<data directory>)');
-  }
-  const read = reader(dataUrl ? `${dataUrl.replace(/\/?$/, '/')}data/dive-experience-outlook/v3/`
-    : path.join(dataDir, 'dive-experience-outlook', 'v3'));
+  if (!out || !dataDir) throw new Error('Usage: precompute_site_scores.js --out=<dir> --data-dir=<data directory>');
+  const read = reader(path.join(dataDir, 'dive-experience-outlook', 'v3'));
   const started = Date.now();
   const manifestBytes = await read('manifest.json');
   const manifest = JSON.parse(manifestBytes.toString('utf8'));
@@ -109,4 +98,5 @@ async function main() {
   console.log(JSON.stringify(summary));
 }
 
-main().catch(error => { console.error(error); process.exit(1); });
+module.exports = { reader };
+if (require.main === module) main().catch(error => { console.error(error); process.exit(1); });

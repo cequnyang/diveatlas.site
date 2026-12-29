@@ -16,8 +16,9 @@
 // are covered by tests/e2e/precomputed-score.spec.js.) The check also fails when it checked too little:
 // every group of the sample and both page types must reach a minimum, and most built pages must carry scores.
 //
-//   node tools/check_precomputed_score_parity.js --site=_site --data-url=https://host/releases/x/
-//   node tools/check_precomputed_score_parity.js --site=_site --data-dir=<local data/ directory>
+//   node tools/check_precomputed_score_parity.js --site=_site --data-dir=<data directory>
+// The directory is the one the build downloaded the release to (tools/precomputed_scores.py): the page's
+// requests for the outlook data are answered from it, and nothing here asks the data host.
 'use strict';
 
 const fs = require('node:fs');
@@ -132,17 +133,14 @@ function serve(site) {
 }
 
 // The outlook data comes from the release being deployed, fetched here so the page is not subject to CORS.
-async function routeData(context, { dataUrl, dataDir }) {
+async function routeData(context, { dataDir }) {
   const outlook = /\/data\/dive-experience-outlook\/v3\/(.+)$/;
   await context.route(() => true, async route => {
     const url = route.request().url();
     const match = outlook.exec(url.split('?')[0]);
-    if (match && (dataDir || url.startsWith(dataUrl))) {
-      if (dataDir) {
-        const file = path.join(dataDir, 'dive-experience-outlook', 'v3', match[1]);
-        return fs.existsSync(file) ? route.fulfill({ body: fs.readFileSync(file) }) : route.fulfill({ status: 404 });
-      }
-      return route.fulfill({ response: await route.fetch() });
+    if (match) {
+      const file = path.join(dataDir, 'dive-experience-outlook', 'v3', match[1]);
+      return fs.existsSync(file) ? route.fulfill({ body: fs.readFileSync(file) }) : route.fulfill({ status: 404 });
     }
     // The page's own files, and nothing else: no map tiles, photos or analytics.
     return url.startsWith('http://127.0.0.1') ? route.continue() : route.abort();
@@ -223,9 +221,8 @@ async function read(browser, base, entry, mode, options, retries) {
 async function main() {
   const { chromium } = require('@playwright/test');
   const site = path.resolve(ROOT, argument('site', '_site'));
-  const dataUrl = argument('data-url') ? argument('data-url').replace(/\/?$/, '/') : undefined;
-  const dataDir = argument('data-dir');
-  if (!dataUrl && !dataDir) throw new Error('Give --data-url=<release root> or --data-dir=<data directory>.');
+  const dataDir = argument('data-dir') ? path.resolve(argument('data-dir')) : undefined;
+  if (!dataDir) throw new Error('Give --data-dir=<data directory>.');
   const { sample, counts, built, carrying } = samplePages(site, Number(argument('per-group', 7)));
   const server = await serve(site);
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -244,7 +241,7 @@ async function main() {
     while (next < jobs.length) {
       const { entry, shared } = jobs[next++];
       try {
-        const options = { dataUrl, dataDir };
+        const options = { dataDir };
         const precomputed = await read(browser, base, entry, { shared, grid: false }, options, retries);
         const grid = await read(browser, base, entry, { shared, grid: true }, options, retries);
         rows.push({ page: entry.slug, shared, group: entry.group, precomputed: precomputed.text, grid: grid.text });
